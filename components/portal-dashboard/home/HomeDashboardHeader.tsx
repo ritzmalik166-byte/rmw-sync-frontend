@@ -87,6 +87,7 @@ export default function HomeDashboardHeader({
                   className="h-5 w-5 shrink-0 text-amber-500"
                   aria-label="Premium"
                 />
+                
               </h1>
               <p className="mt-2 max-w-2xl text-[14px] leading-relaxed text-[#4B5563] sm:text-[15px]">
                 Let&apos;s do great things together.

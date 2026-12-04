@@ -1,18 +1,30 @@
+import type { Metadata } from "next";
+import { Plus_Jakarta_Sans, Sora } from "next/font/google";
 import type { ReactNode } from "react";
 
 import Footer from "@/components/website/layout/Footer";
 import Navbar from "@/components/website/layout/Navbar";
 import WebsiteAuthRedirect from "@/components/website/layout/WebsiteAuthRedirect";
+import WebsiteMain from "@/components/website/layout/WebsiteMain";
+
+import "./landing.css";
+
+const sora = Sora({ variable: "--font-sora", subsets: ["latin"], display: "swap" });
+const jakarta = Plus_Jakarta_Sans({ variable: "--font-jakarta", subsets: ["latin"], display: "swap" });
+
+export const metadata: Metadata = {
+  title: "RMWSync — Attendance, Leave & HR, finally in sync",
+  description:
+    "RMWSync is the connected HR & attendance suite: biometric device sync, IP-safe check-in, leave, regularization, comp-off, tasks, team chat, payroll inputs and exit management. Free for up to 10 employees.",
+};
 
 export default function WebsiteLayout({ children }: { children: ReactNode }) {
   return (
-    <>
+    <div className={`${sora.variable} ${jakarta.variable} lp-root flex min-h-screen flex-col font-body text-ink`}>
       <WebsiteAuthRedirect />
       <Navbar />
-      <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-10 sm:px-6">
-        {children}
-      </main>
+      <WebsiteMain>{children}</WebsiteMain>
       <Footer />
-    </>
+    </div>
   );
 }

@@ -1,18 +1,14 @@
 "use client";
 
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 
+import { NAV_SECTIONS } from "@/components/website/landing/data";
 import { getMe, type ApiError } from "@/services/auth";
 
 const ADMIN_ORGS_SESSION_KEY = "admin_org_data";
 const NAVBAR_AUTH_CACHE_KEY = "navbar_auth_cache_v1";
-
-const baseNavLinks = [
-  { label: "About Us", href: "/about" },
-  { label: "Pricing", href: "/pricing" },
-  { label: "Contact Us", href: "/contact" },
-];
 
 type DashboardType = "management" | "employee";
 
@@ -89,6 +85,10 @@ export default function Navbar() {
     dashboardType: "employee",
   });
   const [isAuthLoading, setIsAuthLoading] = useState(true);
+  const [scrolled, setScrolled] = useState(false);
+  const [activeId, setActiveId] = useState<string>("");
+  const pathname = usePathname();
+  const isHome = pathname === "/";
 
   useEffect(() => {
     let isMounted = true;
@@ -187,95 +187,161 @@ export default function Navbar() {
     };
   }, []);
 
-  const navLinks = useMemo(() => {
-    if (isAuthLoading) {
-      return [...baseNavLinks, { label: "Checking...", href: "#" }];
+  // Scroll state + active section (scroll-spy) for the single-page landing.
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 24);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+
+  useEffect(() => {
+    if (!isHome || typeof IntersectionObserver === "undefined") return;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) setActiveId(entry.target.id);
+        });
+      },
+      { rootMargin: "-45% 0px -50% 0px" },
+    );
+    NAV_SECTIONS.forEach((s) => {
+      const el = document.getElementById(s.id);
+      if (el) observer.observe(el);
+    });
+    return () => observer.disconnect();
+  }, [isHome]);
+
+  useEffect(() => {
+    document.body.style.overflow = isOpen ? "hidden" : "";
+    return () => {
+      document.body.style.overflow = "";
+    };
+  }, [isOpen]);
+
+  const actions = useMemo((): { label: string; href: string; primary?: boolean }[] => {
+    if (isAuthLoading) return [];
+    if (auth.isAuthenticated && auth.role === "admin") {
+      return [{ label: "Admin Panel", href: "/portal", primary: true }];
     }
-    if (!auth.isAuthenticated) {
+    if (auth.isAuthenticated && (auth.role === "hr" || auth.role === "manager" || auth.role === "employee")) {
       return [
-        ...baseNavLinks,
-        { label: "Login", href: "/login" },
-        { label: "Register", href: "/register" },
+        {
+          label: auth.dashboardType === "management" ? "Team Portal" : "My Portal",
+          href: PORTAL_ENTRANCE_PATH,
+          primary: true,
+        },
       ];
     }
-    if (auth.role === "admin") {
-      return [...baseNavLinks, { label: "Admin Panel", href: "/portal" }];
-    }
-    if (auth.role === "hr" || auth.role === "manager" || auth.role === "employee") {
-      const entranceLabel =
-        auth.dashboardType === "management" ? "Team Portal" : "My Portal";
-      return [...baseNavLinks, { label: entranceLabel, href: PORTAL_ENTRANCE_PATH }];
-    }
     return [
-      ...baseNavLinks,
       { label: "Login", href: "/login" },
-      { label: "Register", href: "/register" },
+      { label: "Get started", href: "/register?plan=basic", primary: true },
     ];
   }, [auth, isAuthLoading]);
+
+  // Transparent over the dark hero; frosted white once scrolled or on inner pages.
+  const solid = scrolled || !isHome || isOpen;
+  const linkBase = "text-slate-600 hover:text-ink";
+
   return (
-    <header className="sticky top-0 z-50 border-b border-slate-200 bg-white/95 backdrop-blur">
-      <div className="mx-auto flex w-full max-w-6xl items-center justify-between px-4 py-3 sm:px-6">
-        <Link href="/" className="inline-flex items-center">
-          <img
-            src="/portal/layout/logo.png"
-            alt="Attendance Portal"
-            width={160}
-            height={40}
-            className="h-10 w-auto"
-          />
+    <header
+      className={`fixed inset-x-0 top-0 z-50 transition-all duration-300 ${
+        solid ? "border-b border-slate-200/70 bg-white/85 shadow-[0_8px_30px_-12px_rgba(16,12,60,0.18)] backdrop-blur-xl" : "bg-transparent"
+      }`}
+    >
+      <div className="mx-auto flex w-full max-w-7xl items-center justify-between gap-4 px-4 py-3 sm:px-6 lg:px-8">
+        <Link href="/#home" className="flex items-center gap-2.5" onClick={() => setIsOpen(false)}>
+          <span className="relative flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-brand to-brand-2 font-display text-base font-bold text-white shadow-lg shadow-brand/40">
+            R
+          </span>
+          <span className={`font-display text-lg font-semibold tracking-tight text-ink`}>
+            RMW<span className="lp-gradient-text">Sync</span>
+          </span>
         </Link>
+
+        <nav className="hidden items-center gap-1 lg:flex">
+          {NAV_SECTIONS.map((s) => {
+            const active = isHome && activeId === s.id;
+            return (
+              <a
+                key={s.id}
+                href={`/#${s.id}`}
+                className={`relative rounded-full px-3.5 py-2 text-sm font-medium transition ${
+                  active ? "bg-brand/10 text-brand" : linkBase
+                }`}
+              >
+                {s.label}
+              </a>
+            );
+          })}
+        </nav>
+
+        <div className="hidden items-center gap-2 lg:flex">
+          {isAuthLoading ? <span className={`h-9 w-28 animate-pulse rounded-xl bg-slate-100`} /> : null}
+          {actions.map((a) =>
+            a.primary ? (
+              <Link
+                key={a.href}
+                href={a.href}
+                className="rounded-xl bg-gradient-to-r from-brand to-brand-2 px-4 py-2.5 text-sm font-semibold text-white shadow-lg shadow-brand/30 transition hover:-translate-y-0.5"
+              >
+                {a.label}
+              </Link>
+            ) : (
+              <Link key={a.href} href={a.href} className={`rounded-xl px-4 py-2.5 text-sm font-semibold transition ${linkBase}`}>
+                {a.label}
+              </Link>
+            ),
+          )}
+        </div>
 
         <button
           type="button"
           onClick={() => setIsOpen((prev) => !prev)}
-          className="rounded-md border border-slate-300 px-3 py-2 text-sm font-medium text-[#0C123A] md:hidden"
+          className={`relative flex h-10 w-10 items-center justify-center rounded-xl lg:hidden bg-slate-100 text-ink`}
           aria-label="Toggle menu"
+          aria-expanded={isOpen}
         >
-          Menu
+          <span className={`absolute h-0.5 w-5 rounded bg-current transition ${isOpen ? "rotate-45" : "-translate-y-1.5"}`} />
+          <span className={`absolute h-0.5 w-5 rounded bg-current transition ${isOpen ? "opacity-0" : ""}`} />
+          <span className={`absolute h-0.5 w-5 rounded bg-current transition ${isOpen ? "-rotate-45" : "translate-y-1.5"}`} />
         </button>
-
-        <nav className="hidden items-center gap-6 md:flex">
-          {navLinks.map((link) => (
-            link.href === "#" ? (
-              <span key={`${link.label}-desktop`} className="text-sm font-medium text-[#0C123A]">
-                {link.label}
-              </span>
-            ) : (
-              <Link
-                key={link.href}
-                href={link.href}
-                className="text-sm font-medium text-[#0C123A] transition-colors hover:text-[#C99237]"
-              >
-                {link.label}
-              </Link>
-            )
-          ))}
-        </nav>
       </div>
 
-      {isOpen ? (
-        <nav className="border-t border-slate-200 bg-white px-4 py-3 md:hidden">
-          <ul className="space-y-2">
-            {navLinks.map((link) => (
-              <li key={link.href}>
-                {link.href === "#" ? (
-                  <span className="block rounded-md px-3 py-2 text-sm font-medium text-[#0C123A]">
-                    {link.label}
-                  </span>
-                ) : (
-                  <Link
-                    href={link.href}
-                    onClick={() => setIsOpen(false)}
-                    className="block rounded-md px-3 py-2 text-sm font-medium text-[#0C123A] hover:bg-slate-100"
-                  >
-                    {link.label}
-                  </Link>
-                )}
-              </li>
+      <div
+        className={`overflow-hidden border-t border-slate-100 bg-white transition-all duration-300 lg:hidden ${
+          isOpen ? "max-h-[85vh] opacity-100" : "max-h-0 border-transparent opacity-0"
+        }`}
+      >
+        <nav className="space-y-1 px-4 py-4">
+          {NAV_SECTIONS.map((s) => (
+            <a
+              key={s.id}
+              href={`/#${s.id}`}
+              onClick={() => setIsOpen(false)}
+              className={`block rounded-xl px-4 py-3 text-base font-medium ${
+                isHome && activeId === s.id ? "bg-brand/10 text-brand" : "text-ink hover:bg-slate-50"
+              }`}
+            >
+              {s.label}
+            </a>
+          ))}
+          <div className="grid gap-2 pt-3">
+            {actions.map((a) => (
+              <Link
+                key={a.href}
+                href={a.href}
+                onClick={() => setIsOpen(false)}
+                className={`rounded-xl px-4 py-3 text-center text-sm font-semibold ${
+                  a.primary ? "bg-gradient-to-r from-brand to-brand-2 text-white" : "bg-slate-100 text-ink"
+                }`}
+              >
+                {a.label}
+              </Link>
             ))}
-          </ul>
+          </div>
         </nav>
-      ) : null}
+      </div>
     </header>
   );
 }

@@ -306,6 +306,15 @@
   --color-foreground: var(--foreground);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
+
+  /* Marketing website (RMWSync landing) tokens */
+  --font-display: var(--font-sora), ui-sans-serif, system-ui, sans-serif;
+  --font-body: var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
+  --color-ink: #150b2e;
+  --color-brand: #6e2bf2;
+  --color-brand-2: #c026d3;
+  --color-mint: #2ee6a8;
+  --color-coral: #ff7a59;
 }
 
 body {
