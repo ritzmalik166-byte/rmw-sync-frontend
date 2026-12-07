@@ -107,6 +107,10 @@ export default function WebsiteDashboardPage() {
         if (!isMounted) return;
 
         const role = String(result?.role || result?.data?.user_role || "").toLowerCase();
+        if (role === "super_admin") {
+          router.replace("/super-admin-panel");
+          return;
+        }
         if (role === "admin") {
           router.replace("/portal");
           return;

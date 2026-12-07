@@ -51,6 +51,7 @@ type GetMeResponse = {
         dashboard_type?: DashboardType | null;
       }>;
   success?: boolean;
+  role?: string;
   data?: {
     user_role?: string;
     role_name?: string;

@@ -20,6 +20,7 @@ function resolvePortalPath(result: unknown): string | null {
   const role = String((result as { role?: string })?.role ?? "")
     .trim()
     .toLowerCase();
+  if (role === "super_admin") return "/super-admin-panel";
   if (role === "admin") return ADMIN_PORTAL_PATH;
   if (role === "hr" || role === "manager" || role === "employee") {
     return PORTAL_ENTRANCE_PATH;

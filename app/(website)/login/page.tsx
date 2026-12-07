@@ -38,7 +38,9 @@ export default function LoginPage() {
         if (cancelled) return;
 
         const role = String(me?.role ?? "").trim().toLowerCase();
-        if (role === "admin") {
+        if (role === "super_admin") {
+          router.replace("/super-admin-panel");
+        } else if (role === "admin") {
           router.replace("/portal");
         } else if (role === "hr" || role === "manager" || role === "employee") {
           router.replace("/dashboard");
@@ -67,7 +69,9 @@ export default function LoginPage() {
       try {
         const me: any = await getMe(result.token);
         const role = String(me?.role ?? "").trim().toLowerCase();
-        if (role === "admin") {
+        if (role === "super_admin") {
+          router.replace("/super-admin-panel");
+        } else if (role === "admin") {
           router.replace("/portal");
         } else if (role === "hr" || role === "manager" || role === "employee") {
           router.replace("/dashboard");

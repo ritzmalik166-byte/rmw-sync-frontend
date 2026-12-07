@@ -57,10 +57,24 @@ export default function AdminPortalPage() {
         }
 
         const result = await getMe(token);
-        const userRole = (result.data?.user_role || result.data?.role_name || "").toLowerCase();
-        const orgDetails = Array.isArray(result.data?.org_details)
-          ? (result.data.org_details as Organization[])
-          : [];
+        // /api/auth/get-me returns role + org_details at the top level; keep data.* as fallback.
+        const userRole = String(
+          result.role || result.data?.user_role || result.data?.role_name || "",
+        )
+          .trim()
+          .toLowerCase();
+
+        if (userRole === "super_admin") {
+          router.replace("/super-admin-panel");
+          return;
+        }
+
+        const rawOrgDetails = Array.isArray(result.org_details)
+          ? result.org_details
+          : Array.isArray(result.data?.org_details)
+            ? result.data.org_details
+            : [];
+        const orgDetails = rawOrgDetails as unknown as Organization[];
 
         if (userRole !== "admin" || orgDetails.length === 0) {
           if (isMounted) {

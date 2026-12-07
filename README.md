@@ -164,7 +164,7 @@ DB_HOST=127.0.0.1
 DB_PORT=3306
 DB_USER=rmwsync_admin
 DB_PASS=your_ultra_secure_password
-DB_NAME=rmwsync_production_node
+DB_NAME=rmw_sync_db
 DB_POOL_MAX_CONNECTIONS=50
 
 
