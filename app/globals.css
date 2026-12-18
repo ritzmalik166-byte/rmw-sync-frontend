@@ -307,12 +307,19 @@
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
 
-  /* Marketing website (RMWSync landing) tokens */
+  /* Marketing website (Why RMW-HR landing) tokens */
   --font-display: var(--font-sora), ui-sans-serif, system-ui, sans-serif;
   --font-body: var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
-  --color-ink: #150b2e;
-  --color-brand: #6e2bf2;
-  --color-brand-2: #c026d3;
+  /* RMW-HR brand: metallic navy + champagne gold */
+  --color-ink: #082b4d; /* deep midnight navy */
+  --color-brand: #083f6d; /* royal navy */
+  --color-brand-2: #d0922a; /* metallic antique gold */
+  --color-navy: #082b4d;
+  --color-navy-2: #083f6d;
+  --color-gold: #d0922a;
+  --color-champagne: #e4ae44;
+  --color-gold-light: #f2cc70;
+  --color-bronze: #875512;
   --color-mint: #2ee6a8;
   --color-coral: #ff7a59;
 }

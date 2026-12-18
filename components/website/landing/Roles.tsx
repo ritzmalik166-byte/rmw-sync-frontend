@@ -9,7 +9,7 @@ const ROLES = [
     key: "owner",
     role: "Founders & Owners",
     headline: "See the whole company in one glance",
-    gradient: "from-[#6E2BF2] via-[#8B5CF6] to-[#C026D3]",
+    gradient: "from-[#082B4D] via-[#083F6D] to-[#0B5A94]",
     points: ["Live presence across every branch", "Multi-organisation control", "Payroll-ready numbers every month"],
     metric: ["All sites", "live in one dashboard"],
   },
@@ -17,7 +17,7 @@ const ROLES = [
     key: "hr",
     role: "HR Teams",
     headline: "Stop chasing registers and spreadsheets",
-    gradient: "from-[#FF7A59] via-[#F43F5E] to-[#8B5CF6]",
+    gradient: "from-[#875512] via-[#D0922A] to-[#E4AE44]",
     points: ["Auto late / half-day calculation", "Leave & regularization automation", "One-click Excel exports"],
     metric: ["0 registers", "attendance calculated for you"],
   },
@@ -25,7 +25,7 @@ const ROLES = [
     key: "manager",
     role: "Managers & Team Leads",
     headline: "Approve, assign and track from anywhere",
-    gradient: "from-[#C026D3] via-[#14B8A6] to-[#2EE6A8]",
+    gradient: "from-[#083F6D] via-[#D0922A] to-[#F2CC70]",
     points: ["Team attendance in real time", "Approve leave & comp-off in a tap", "Assign tasks in bulk"],
     metric: ["1 tap", "to approve a request"],
   },
@@ -33,7 +33,7 @@ const ROLES = [
     key: "employee",
     role: "Employees",
     headline: "Self-service that just works",
-    gradient: "from-[#F5B941] via-[#FF7A59] to-[#E879F9]",
+    gradient: "from-[#F2CC70] via-[#D0922A] to-[#875512]",
     points: ["Check in from web or Android", "See balances & history instantly", "Chat with the team inside the portal"],
     metric: ["24/7", "access to their own records"],
   },
@@ -50,7 +50,7 @@ export default function Roles() {
   }, [index]);
 
   return (
-    <section id="roles" className="relative scroll-mt-20 bg-[#FAF7FF] py-24 sm:py-32">
+    <section id="roles" className="relative scroll-mt-20 bg-[#FBF8F1] py-24 sm:py-32">
       <div className="mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8">
         <SectionHeading
           eyebrow="Built for everyone"
@@ -69,7 +69,7 @@ export default function Roles() {
               onClick={() => setIndex(i)}
               className={`group flex items-center gap-3 rounded-2xl border p-4 text-left transition duration-300 ${
                 i === index
-                  ? "border-brand/40 bg-white shadow-[0_20px_40px_-20px_rgba(110,43,242,0.5)]"
+                  ? "border-brand/40 bg-white shadow-[0_20px_40px_-20px_rgba(8,63,109,0.5)]"
                   : "border-slate-200 bg-slate-50 hover:-translate-y-0.5 hover:border-brand/30 hover:bg-white"
               }`}
             >

@@ -13,9 +13,9 @@ const sora = Sora({ variable: "--font-sora", subsets: ["latin"], display: "swap"
 const jakarta = Plus_Jakarta_Sans({ variable: "--font-jakarta", subsets: ["latin"], display: "swap" });
 
 export const metadata: Metadata = {
-  title: "RMWSync — Attendance, Leave & HR, finally in sync",
+  title: "Why RMW-HR — Attendance, Leave & HR, finally in sync",
   description:
-    "RMWSync is the connected HR & attendance suite: biometric device sync, IP-safe check-in, leave, regularization, comp-off, tasks, team chat, payroll inputs and exit management. Free for up to 10 employees.",
+    "Why RMW-HR is the connected HR & attendance suite: biometric device sync, IP-safe check-in, leave, regularization, comp-off, tasks, team chat, payroll inputs and exit management. Free for up to 10 employees.",
 };
 
 export default function WebsiteLayout({ children }: { children: ReactNode }) {

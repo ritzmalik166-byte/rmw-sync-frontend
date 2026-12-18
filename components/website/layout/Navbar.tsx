@@ -246,17 +246,13 @@ export default function Navbar() {
   return (
     <header
       className={`fixed inset-x-0 top-0 z-50 transition-all duration-300 ${
-        solid ? "border-b border-slate-200/70 bg-white/85 shadow-[0_8px_30px_-12px_rgba(16,12,60,0.18)] backdrop-blur-xl" : "bg-transparent"
+        solid ? "border-b border-slate-200/70 bg-white/85 shadow-[0_8px_30px_-12px_rgba(8,43,77,0.18)] backdrop-blur-xl" : "bg-transparent"
       }`}
     >
       <div className="mx-auto flex w-full max-w-7xl items-center justify-between gap-4 px-4 py-3 sm:px-6 lg:px-8">
         <Link href="/#home" className="flex items-center gap-2.5" onClick={() => setIsOpen(false)}>
-          <span className="relative flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-brand to-brand-2 font-display text-base font-bold text-white shadow-lg shadow-brand/40">
-            R
-          </span>
-          <span className={`font-display text-lg font-semibold tracking-tight text-ink`}>
-            RMW<span className="lp-gradient-text">Sync</span>
-          </span>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/logo/rmw-hr-logo2.png" alt="RMW-HR" width={2172} height={724} className="h-12 w-auto sm:h-14" />
         </Link>
 
         <nav className="hidden items-center gap-1 lg:flex">
@@ -283,7 +279,7 @@ export default function Navbar() {
               <Link
                 key={a.href}
                 href={a.href}
-                className="rounded-xl bg-gradient-to-r from-brand to-brand-2 px-4 py-2.5 text-sm font-semibold text-white shadow-lg shadow-brand/30 transition hover:-translate-y-0.5"
+                className="rounded-xl lp-metal-gold px-4 py-2.5 text-sm font-semibold text-ink shadow-lg shadow-brand-2/40 transition hover:-translate-y-0.5"
               >
                 {a.label}
               </Link>
@@ -333,7 +329,7 @@ export default function Navbar() {
                 href={a.href}
                 onClick={() => setIsOpen(false)}
                 className={`rounded-xl px-4 py-3 text-center text-sm font-semibold ${
-                  a.primary ? "bg-gradient-to-r from-brand to-brand-2 text-white" : "bg-slate-100 text-ink"
+                  a.primary ? "lp-metal-gold text-ink" : "bg-slate-100 text-ink"
                 }`}
               >
                 {a.label}

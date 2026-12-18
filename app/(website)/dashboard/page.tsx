@@ -183,7 +183,7 @@ export default function WebsiteDashboardPage() {
 
   return (
     <section className="space-y-8">
-      <div className="overflow-hidden rounded-3xl bg-gradient-to-r from-[#0C123A] via-[#1E2A75] to-[#008CD3] p-8 text-white shadow-xl">
+      <div className="overflow-hidden rounded-3xl bg-gradient-to-r from-[#082B4D] via-[#1E2A75] to-[#008CD3] p-8 text-white shadow-xl">
         <p className="text-sm uppercase tracking-[0.16em] text-white/70">{portalTitle}</p>
         <h1 className="mt-2 text-3xl font-bold sm:text-4xl">
           Welcome back, {payload.user?.user_name || "User"}
@@ -238,7 +238,7 @@ export default function WebsiteDashboardPage() {
 
         <div className="space-y-4">
           <div>
-            <h2 className="text-lg font-bold text-[#0C123A]">Your organizations</h2>
+            <h2 className="text-lg font-bold text-[#082B4D]">Your organizations</h2>
             <p className="mt-1 text-sm text-slate-500">
               Select an organization to enter your {payload.dashboardType === "management" ? "management" : "employee"} dashboard.
             </p>
@@ -265,7 +265,7 @@ export default function WebsiteDashboardPage() {
                         <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#008CD3]">
                           Organization #{String(org.id)}
                         </p>
-                        <h3 className="mt-1 text-xl font-bold text-[#0C123A]">
+                        <h3 className="mt-1 text-xl font-bold text-[#082B4D]">
                           {org.org_name || `Organization #${String(org.id)}`}
                         </h3>
                       </div>
@@ -305,7 +305,7 @@ export default function WebsiteDashboardPage() {
                         localStorage.setItem("dashboard_type", dashboardType);
                         sessionStorage.setItem("org_details", JSON.stringify(org));
                       }}
-                      className="inline-flex w-full items-center justify-center rounded-xl bg-[#0C123A] px-4 py-3 text-sm font-semibold text-white transition-all hover:bg-[#151e59]"
+                      className="inline-flex w-full items-center justify-center rounded-xl bg-[#082B4D] px-4 py-3 text-sm font-semibold text-white transition-all hover:bg-[#151e59]"
                     >
                       Enter {orgDashboardType === "management" ? "Management" : "Employee"} Dashboard
                     </Link>

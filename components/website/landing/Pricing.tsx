@@ -97,19 +97,19 @@ export default function Pricing() {
                 <div
                   className={`relative flex h-full flex-col rounded-3xl p-7 transition duration-300 hover:-translate-y-1 ${
                     p.highlight
-                      ? "lp-border-glow bg-ink text-white shadow-[0_40px_80px_-30px_rgba(110,43,242,0.6)]"
+                      ? "lp-border-glow bg-ink text-white shadow-[0_40px_80px_-30px_rgba(8,63,109,0.6)]"
                       : "bg-white text-ink ring-1 ring-slate-200 hover:shadow-xl"
                   }`}
                 >
                   {p.highlight ? (
-                    <span className="absolute -top-3 left-1/2 -translate-x-1/2 rounded-full bg-gradient-to-r from-brand to-brand-2 px-3 py-1 text-xs font-semibold text-white shadow-lg">
+                    <span className="absolute -top-3 left-1/2 -translate-x-1/2 rounded-full lp-metal-gold px-3 py-1 text-xs font-semibold text-ink shadow-lg">
                       Most popular
                     </span>
                   ) : null}
                   <div className="flex items-center justify-between">
                     <h3 className="font-display text-xl font-semibold">{p.name}</h3>
                     {selected ? (
-                      <span className={`rounded-full px-2 py-0.5 text-[10px] font-semibold ${p.highlight ? "bg-white/10 text-fuchsia-300" : "bg-brand/10 text-brand"}`}>
+                      <span className={`rounded-full px-2 py-0.5 text-[10px] font-semibold ${p.highlight ? "bg-white/10 text-gold-light" : "bg-brand/10 text-brand"}`}>
                         In your quote
                       </span>
                     ) : null}
@@ -125,7 +125,7 @@ export default function Pricing() {
                   <ul className="mt-6 flex-1 space-y-3 text-sm">
                     {p.includes.map((f) => (
                       <li key={f} className="flex items-start gap-2.5">
-                        <span className={`mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded-full text-[9px] ${p.highlight ? "bg-fuchsia-300 text-ink" : "bg-brand/10 text-brand"}`}>✓</span>
+                        <span className={`mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded-full text-[9px] ${p.highlight ? "bg-gold-light text-ink" : "bg-brand/10 text-brand"}`}>✓</span>
                         <span className={p.highlight ? "text-slate-200" : "text-slate-600"}>{f}</span>
                       </li>
                     ))}
@@ -134,7 +134,7 @@ export default function Pricing() {
                     href={`/register?plan=${p.key}`}
                     className={`mt-8 inline-flex items-center justify-center rounded-xl px-5 py-3 text-sm font-semibold transition ${
                       p.highlight
-                        ? "bg-gradient-to-r from-brand to-brand-2 text-white hover:opacity-90"
+                        ? "lp-metal-gold text-ink hover:opacity-90"
                         : "bg-ink text-white hover:bg-brand"
                     }`}
                   >
@@ -148,11 +148,11 @@ export default function Pricing() {
 
         {/* configurator */}
         <Reveal className="mt-20">
-          <div className="overflow-hidden rounded-[2rem] bg-white shadow-[0_40px_100px_-40px_rgba(16,12,60,0.35)] ring-1 ring-slate-200">
+          <div className="overflow-hidden rounded-[2rem] bg-white shadow-[0_40px_100px_-40px_rgba(8,43,77,0.35)] ring-1 ring-slate-200">
             <div className="grid lg:grid-cols-[1.35fr_1fr]">
               <div className="p-6 sm:p-10">
                 <span className="text-xs font-semibold uppercase tracking-[0.18em] text-brand">Build your plan</span>
-                <h3 className="mt-2 font-display text-2xl font-semibold text-ink sm:text-3xl">Customise RMWSync for your team</h3>
+                <h3 className="mt-2 font-display text-2xl font-semibold text-ink sm:text-3xl">Customise Why RMW-HR for your team</h3>
 
                 {/* employees */}
                 <div className="mt-8">
@@ -179,7 +179,7 @@ export default function Pricing() {
                     value={Math.min(employees, 1000)}
                     onChange={(e) => setEmployees(Number(e.target.value))}
                     className="lp-range mt-4 w-full"
-                    style={{ background: `linear-gradient(90deg, #6E2BF2, #C026D3) 0 0 / ${Math.min(100, sliderPct)}% 100% no-repeat, #E2E8F0` }}
+                    style={{ background: `linear-gradient(90deg, #875512, #D0922A, #F2CC70) 0 0 / ${Math.min(100, sliderPct)}% 100% no-repeat, #E2E8F0` }}
                   />
                   <div className="mt-2 flex justify-between text-[11px] text-slate-400">
                     <span>1</span>
@@ -239,7 +239,7 @@ export default function Pricing() {
                             on ? "border-brand/40 bg-brand/[0.04]" : "border-slate-200 hover:border-brand/30"
                           } ${included ? "cursor-default" : ""}`}
                         >
-                          <span className={`relative h-5 w-9 shrink-0 rounded-full transition ${on ? "bg-gradient-to-r from-brand to-brand-2" : "bg-slate-200"}`}>
+                          <span className={`relative h-5 w-9 shrink-0 rounded-full transition ${on ? "lp-metal-gold" : "bg-slate-200"}`}>
                             <span className={`absolute top-0.5 h-4 w-4 rounded-full bg-white shadow transition-all ${on ? "left-[18px]" : "left-0.5"}`} />
                           </span>
                           <span className="min-w-0 flex-1">
@@ -260,7 +260,7 @@ export default function Pricing() {
               <div className="relative overflow-hidden bg-ink p-6 text-white sm:p-10">
                 <div className="lp-blob absolute -right-20 -top-20 h-64 w-64 rounded-full bg-brand/40 blur-3xl" />
                 <div className="relative">
-                  <p className="text-xs font-semibold uppercase tracking-[0.18em] text-fuchsia-300">Your estimate</p>
+                  <p className="text-xs font-semibold uppercase tracking-[0.18em] text-gold-light">Your estimate</p>
                   <div className="mt-6 space-y-3 text-sm">
                     <div className="flex justify-between">
                       <span className="text-slate-300">
@@ -297,7 +297,7 @@ export default function Pricing() {
                   ) : null}
                   <Link
                     href={`/register?plan=${plan.key}`}
-                    className="lp-shine relative mt-8 flex w-full items-center justify-center overflow-hidden rounded-xl bg-gradient-to-r from-brand to-brand-2 px-5 py-3.5 text-sm font-semibold text-white transition hover:opacity-90"
+                    className="lp-shine relative mt-8 flex w-full items-center justify-center overflow-hidden rounded-xl lp-metal-gold px-5 py-3.5 text-sm font-semibold text-ink transition hover:opacity-90"
                   >
                     Get started with {plan.name} →
                   </Link>

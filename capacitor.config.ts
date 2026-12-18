@@ -1,8 +1,8 @@
 import type { CapacitorConfig } from '@capacitor/cli';
 
 const config: CapacitorConfig = {
-  appId: 'com.rmwsync.attendance',
-  appName: 'RMWSync',
+  appId: 'com.Why RMW-HR.attendance',
+  appName: 'Why RMW-HR',
   webDir: 'out'
 };
 

@@ -2,7 +2,7 @@
 
 import type { ReactNode } from "react";
 
-const avatarColors = ["#6E2BF2", "#C026D3", "#2EE6A8", "#FF7A59", "#F5B941", "#E879F9"];
+const avatarColors = ["#083F6D", "#D0922A", "#082B4D", "#875512", "#E4AE44", "#0B5A94"];
 
 function Avatar({ name, i = 0, size = 28 }: { name: string; i?: number; size?: number }) {
   const initials = name
@@ -22,13 +22,13 @@ function Avatar({ name, i = 0, size = 28 }: { name: string; i?: number; size?: n
 
 function WindowChrome({ title, children, className = "" }: { title: string; children: ReactNode; className?: string }) {
   return (
-    <div className={`overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-[0_30px_80px_-30px_rgba(16,12,60,0.45)] ${className}`}>
+    <div className={`overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-[0_30px_80px_-30px_rgba(8,43,77,0.45)] ${className}`}>
       <div className="flex items-center gap-2 border-b border-slate-100 bg-slate-50/80 px-4 py-2.5">
         <span className="h-2.5 w-2.5 rounded-full bg-[#FF5F57]" />
         <span className="h-2.5 w-2.5 rounded-full bg-[#FEBC2E]" />
         <span className="h-2.5 w-2.5 rounded-full bg-[#28C840]" />
         <span className="ml-3 truncate rounded-md bg-white px-3 py-0.5 text-[10px] text-slate-400 ring-1 ring-slate-200">
-          app.rmwsync.com/{title}
+          app.Why RMW-HR.com/{title}
         </span>
       </div>
       {children}
@@ -60,7 +60,7 @@ export function DashboardMock() {
       <div className="grid grid-cols-[52px_1fr] sm:grid-cols-[150px_1fr]">
         <aside className="hidden min-h-full flex-col gap-1 bg-ink p-3 text-[11px] text-slate-400 sm:flex">
           <div className="mb-3 flex items-center gap-2 font-display text-sm font-semibold text-white">
-            <span className="h-5 w-5 rounded-md bg-gradient-to-br from-brand to-brand-2" /> RMWSync
+            <span className="h-5 w-5 rounded-md lp-metal-gold" /> Why RMW-HR
           </div>
           {["Home", "Attendance", "Leaves", "Employees", "Teams", "Tasks", "Payroll", "Settings"].map((item, i) => (
             <div key={item} className={`rounded-lg px-2.5 py-1.5 ${i === 1 ? "bg-white/10 text-white" : ""}`}>
@@ -103,7 +103,7 @@ export function DashboardMock() {
             </div>
             <div className="flex h-20 items-end gap-1.5">
               {bars.map((h, i) => (
-                <div key={i} className="flex-1 rounded-t-md bg-gradient-to-t from-brand to-brand-2 lp-bar" style={{ height: `${h}%`, animationDelay: `${i * 60}ms` }} />
+                <div key={i} className="flex-1 rounded-t-md bg-gradient-to-t from-brand to-[#0B5A94] lp-bar" style={{ height: `${h}%`, animationDelay: `${i * 60}ms` }} />
               ))}
             </div>
           </div>
@@ -192,12 +192,12 @@ export function AttendanceMock() {
             <svg viewBox="0 0 200 70" className="h-20 w-full">
               <defs>
                 <linearGradient id="lp-area" x1="0" x2="0" y1="0" y2="1">
-                  <stop offset="0%" stopColor="#6E2BF2" stopOpacity="0.35" />
-                  <stop offset="100%" stopColor="#6E2BF2" stopOpacity="0" />
+                  <stop offset="0%" stopColor="#083F6D" stopOpacity="0.35" />
+                  <stop offset="100%" stopColor="#083F6D" stopOpacity="0" />
                 </linearGradient>
               </defs>
               <path d="M0 40 L20 30 L40 34 L60 22 L80 28 L100 18 L120 26 L140 14 L160 22 L180 12 L200 18 L200 70 L0 70 Z" fill="url(#lp-area)" />
-              <path className="lp-draw" d="M0 40 L20 30 L40 34 L60 22 L80 28 L100 18 L120 26 L140 14 L160 22 L180 12 L200 18" fill="none" stroke="#6E2BF2" strokeWidth="2" strokeLinejoin="round" />
+              <path className="lp-draw" d="M0 40 L20 30 L40 34 L60 22 L80 28 L100 18 L120 26 L140 14 L160 22 L180 12 L200 18" fill="none" stroke="#083F6D" strokeWidth="2" strokeLinejoin="round" />
             </svg>
           </div>
           <div className="rounded-xl bg-white ring-1 ring-slate-100">
@@ -229,7 +229,7 @@ export function LeaveMock() {
             ["Casual", 6, 12, "from-brand to-brand-2"],
             ["Sick", 4, 8, "from-mint to-brand-2"],
             ["Comp-off", 2, 3, "from-coral to-amber-400"],
-            ["Regularization", 1, 2, "from-fuchsia-500 to-brand"],
+            ["Regularization", 1, 2, "from-bronze to-brand"],
           ].map(([l, used, total, g]) => (
             <div key={l as string} className="rounded-xl bg-slate-50 p-3">
               <div className="flex justify-between text-[10px]">
@@ -306,12 +306,12 @@ export function ChatMock() {
             </div>
           </div>
           <div className="max-w-[75%] rounded-2xl rounded-tl-sm bg-slate-100 px-3 py-2 text-[10px] text-slate-700">Landing page is live on staging 🚀</div>
-          <div className="ml-auto max-w-[75%] rounded-2xl rounded-tr-sm bg-gradient-to-r from-brand to-brand-2 px-3 py-2 text-[10px] text-white">
+          <div className="ml-auto max-w-[75%] rounded-2xl rounded-tr-sm lp-metal-gold px-3 py-2 text-[10px] text-ink">
             Looks premium! Sharing with the client now.
             <span className="ml-1 text-[8px] opacity-80">✓✓ Seen</span>
           </div>
           <div className="max-w-[75%] rounded-2xl rounded-tl-sm bg-slate-100 p-1.5">
-            <div className="h-16 w-40 rounded-xl bg-gradient-to-br from-brand-2/60 via-brand/50 to-coral/60" />
+            <div className="h-16 w-40 rounded-xl bg-gradient-to-br from-brand-2/60 via-brand/50 to-gold-light/60" />
             <p className="px-1.5 pt-1 text-[9px] text-slate-500">hero-v3.png</p>
           </div>
           <div className="flex items-center gap-1 text-[9px] text-slate-400">
@@ -338,7 +338,7 @@ export function BiometricMock() {
             <span className="lp-flow h-0.5 w-10 rounded-full sm:w-16" />
             <span className="rounded-lg bg-white/10 px-2 py-1">Sync Agent</span>
             <span className="lp-flow h-0.5 w-10 rounded-full sm:w-16" />
-            <span className="rounded-lg bg-gradient-to-r from-brand to-brand-2 px-2 py-1">Cloud</span>
+            <span className="rounded-lg lp-metal-gold px-2 py-1 font-semibold text-ink">Cloud</span>
           </div>
           <span className="hidden text-[10px] text-emerald-300 sm:block">● 5s interval</span>
         </div>
@@ -381,7 +381,7 @@ export function ExitMock() {
           {steps.map((s, i) => (
             <div key={s} className="flex flex-1 items-center last:flex-none">
               <div className="flex flex-col items-center gap-1">
-                <span className={`flex h-6 w-6 items-center justify-center rounded-full text-[10px] font-bold ${i < 3 ? "bg-gradient-to-br from-brand to-brand-2 text-white" : "bg-slate-100 text-slate-400"}`}>
+                <span className={`flex h-6 w-6 items-center justify-center rounded-full text-[10px] font-bold ${i < 3 ? "lp-metal-gold text-ink" : "bg-slate-100 text-slate-400"}`}>
                   {i < 2 ? "✓" : i + 1}
                 </span>
                 <span className="text-[9px] text-slate-500">{s}</span>
@@ -451,7 +451,7 @@ export function PayrollMock() {
 /* Small floating cards for the hero */
 export function FloatCard({ className = "", children }: { className?: string; children: ReactNode }) {
   return (
-    <div className={`rounded-2xl border border-white/60 bg-white/90 p-3 shadow-[0_20px_50px_-20px_rgba(16,12,60,0.5)] backdrop-blur ${className}`}>{children}</div>
+    <div className={`rounded-2xl border border-white/60 bg-white/90 p-3 shadow-[0_20px_50px_-20px_rgba(8,43,77,0.5)] backdrop-blur ${className}`}>{children}</div>
   );
 }
 

@@ -8,6 +8,7 @@ import Button from "@/components/website/ui/Button";
 import Input from "@/components/website/ui/Input";
 import Loader from "@/components/website/ui/Loader";
 import Modal from "@/components/website/ui/Modal";
+import AuthShell from "@/components/website/layout/AuthShell";
 import { type ApiError, registerUser } from "@/services/auth";
 
 const planLabels: Record<string, string> = {
@@ -84,15 +85,29 @@ function RegisterPageContent() {
   };
 
   return (
-    <div className="mx-auto w-full max-w-xl">
-      <section className="rounded-2xl border border-slate-200 bg-[#FFFFFF] p-8 shadow-sm">
-        <h1 className="text-3xl font-bold text-[#0C123A]">Register</h1>
-        <p className="mt-2 text-sm text-slate-600">Create your account to start using the portal.</p>
-        <p className="mt-2 rounded-lg bg-[#C99237]/10 px-3 py-2 text-sm font-medium text-[#0C123A]">
-          Selected plan: {selectedPlanLabel}
-        </p>
+    <>
+      <AuthShell
+        eyebrow="Get started"
+        title={<>Create your <span className="lp-gradient-text">account</span></>}
+        subtitle="Create your account to start using the portal."
+        panelTitle={<>Set up your HR suite in <span className="lp-gradient-text">minutes.</span></>}
+        panelText="One account for attendance, leave, tasks, team chat and exit management, scaling with your team."
+        points={["Free for up to 10 employees", "Biometric device & IP-safe check-in", "Upgrade or customise anytime"]}
+        footer={
+          <>
+            Already have an account?{" "}
+            <Link href="/login" className="font-semibold text-[#B47A1E] underline-offset-4 hover:text-[#875512] hover:underline">
+              Login
+            </Link>
+          </>
+        }
+      >
+        <div className="mb-6 flex items-center justify-between gap-3 rounded-xl border border-[#D0922A]/30 bg-gradient-to-r from-[#FCF5E6] to-white px-4 py-3">
+          <span className="text-xs font-semibold uppercase tracking-[0.14em] text-[#875512]">Selected plan</span>
+          <span className="lp-metal-gold rounded-full px-3 py-1 text-xs font-semibold">{selectedPlanLabel}</span>
+        </div>
 
-        <form className="mt-6 space-y-4" onSubmit={handleSubmit}>
+        <form className="space-y-5" onSubmit={handleSubmit}>
           <Input
             label="Name"
             name="name"
@@ -133,14 +148,7 @@ function RegisterPageContent() {
             {isSubmitting ? <Loader text="Creating Account..." /> : "Create Account"}
           </Button>
         </form>
-
-        <p className="mt-4 text-sm text-slate-600">
-          Already have an account?{" "}
-          <Link href="/login" className="font-medium text-[#C99237] hover:underline">
-            Login
-          </Link>
-        </p>
-      </section>
+      </AuthShell>
 
       <Modal
         isOpen={showSuccessModal}
@@ -160,7 +168,7 @@ function RegisterPageContent() {
         buttonLabel="Close"
         onClose={() => setErrorMessage("")}
       />
-    </div>
+    </>
   );
 }
 

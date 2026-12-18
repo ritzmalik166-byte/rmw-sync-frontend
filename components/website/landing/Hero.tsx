@@ -19,20 +19,20 @@ export default function Hero() {
       <div className="mx-auto grid w-full max-w-7xl items-center gap-14 px-4 sm:px-6 lg:grid-cols-[1.02fr_1fr] lg:px-8">
         <div>
           <span className="lp-rise inline-flex items-center gap-2 rounded-full border border-brand/15 bg-brand/5 py-1 pl-1 pr-3 text-xs font-medium text-ink">
-            <span className="rounded-full bg-gradient-to-r from-brand to-brand-2 px-2 py-0.5 font-semibold text-white">New</span>
+            <span className="rounded-full lp-metal-gold px-2 py-0.5 font-semibold text-ink">New</span>
             Biometric live sync &amp; Android app are here →
           </span>
           <h1 className="lp-rise mt-6 font-display text-4xl font-semibold leading-[1.08] tracking-tight text-ink sm:text-5xl lg:text-6xl xl:text-[4.1rem]" style={{ animationDelay: "80ms" }}>
             Attendance, leave &amp; HR, <span className="lp-gradient-text">finally in sync.</span>
           </h1>
           <p className="lp-rise mt-6 max-w-xl text-base leading-7 text-slate-600 sm:text-lg" style={{ animationDelay: "160ms" }}>
-            RMWSync connects your biometric machines, your people and your policies in one HR suite. From first punch to
+            Why RMW-HR connects your biometric machines, your people and your policies in one HR suite. From first punch to
             final settlement, everything is automatic, accurate and audit-ready.
           </p>
           <div className="lp-rise mt-8 flex flex-col gap-3 sm:flex-row" style={{ animationDelay: "240ms" }}>
             <Link
               href="/register?plan=basic"
-              className="lp-shine group relative inline-flex items-center justify-center gap-2 overflow-hidden rounded-full bg-gradient-to-r from-brand to-brand-2 px-7 py-3.5 text-sm font-semibold text-white shadow-[0_12px_40px_-12px_rgba(110,43,242,0.8)] transition hover:-translate-y-0.5"
+              className="lp-shine group relative inline-flex items-center justify-center gap-2 overflow-hidden rounded-full lp-metal-gold px-7 py-3.5 text-sm font-semibold text-ink shadow-[0_12px_40px_-12px_rgba(208,146,42,0.75)] transition hover:-translate-y-0.5"
             >
               Start a free account
               <span className="transition group-hover:translate-x-1">→</span>
@@ -79,7 +79,7 @@ export default function Hero() {
               </div>
             </div>
             <div className="mt-2 h-1 overflow-hidden rounded-full bg-slate-100">
-              <div className="lp-grow h-full w-2/3 rounded-full bg-gradient-to-r from-brand to-brand-2" />
+              <div className="lp-grow h-full w-2/3 rounded-full lp-metal-gold" />
             </div>
           </FloatCard>
         </div>
@@ -87,7 +87,7 @@ export default function Hero() {
 
       {/* stats band */}
       <div className="mx-auto mt-20 w-full max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div className="grid grid-cols-2 gap-y-8 rounded-3xl bg-gradient-to-r from-[#F6F0FF] via-white to-[#FDF0FB] px-4 py-8 ring-1 ring-brand/10 md:grid-cols-4 md:divide-x md:divide-brand/10">
+        <div className="grid grid-cols-2 gap-y-8 rounded-3xl bg-gradient-to-r from-[#EEF3F8] via-white to-[#FCF5E6] px-4 py-8 ring-1 ring-brand/10 md:grid-cols-4 md:divide-x md:divide-brand/10">
           {HERO_STATS.map((s) => (
             <div key={s.label} className="text-center">
               <p className="font-display text-3xl font-semibold text-ink sm:text-4xl">

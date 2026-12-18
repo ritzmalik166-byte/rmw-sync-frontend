@@ -22,7 +22,7 @@ function Mark({ value, highlight }: { value: CompareValue; highlight?: boolean }
     return (
       <span
         className={`inline-flex h-7 w-7 items-center justify-center rounded-full text-sm font-bold ${
-          highlight ? "bg-gradient-to-br from-brand to-brand-2 text-white shadow-md shadow-brand/30" : "bg-emerald-50 text-emerald-600"
+          highlight ? "lp-metal-gold text-ink shadow-md shadow-brand-2/40" : "bg-emerald-50 text-emerald-600"
         }`}
       >
         ✓
@@ -40,13 +40,13 @@ export default function Compare() {
     <section id="compare" className="relative scroll-mt-20 bg-white py-24 sm:py-32">
       <div className="mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8">
         <SectionHeading
-          eyebrow="Why RMWSync"
+          eyebrow="Why RMW-HR"
           title={
             <>
               The difference is <span className="lp-gradient-text">in the details</span>
             </>
           }
-          text="Most teams juggle registers, Excel and a generic HRMS that ignores their biometric machines. RMWSync was built to close exactly those gaps."
+          text="Most teams juggle registers, Excel and a generic HRMS that ignores their biometric machines. Why RMW-HR was built to close exactly those gaps."
         />
 
         <div className="mt-14 grid gap-5 md:grid-cols-3">
@@ -66,7 +66,7 @@ export default function Compare() {
         <div className="mt-14 grid gap-5 lg:grid-cols-2">
           <Reveal variant="left">
             <div className="h-full rounded-3xl border border-rose-100 bg-rose-50/50 p-8">
-              <p className="font-display text-xl font-semibold text-ink">Without RMWSync</p>
+              <p className="font-display text-xl font-semibold text-ink">Without Why RMW-HR</p>
               <ul className="mt-6 space-y-4">
                 {WITHOUT.map((t) => (
                   <li key={t} className="flex items-start gap-3 text-sm leading-6 text-slate-600">
@@ -78,13 +78,13 @@ export default function Compare() {
             </div>
           </Reveal>
           <Reveal variant="right">
-            <div className="lp-border-glow relative h-full overflow-hidden rounded-3xl bg-gradient-to-br from-brand to-brand-2 p-8 text-white">
+            <div className="lp-border-glow lp-metal-navy relative h-full overflow-hidden rounded-3xl p-8 text-white">
               <div aria-hidden className="absolute -bottom-16 -right-16 h-56 w-56 rounded-full border-[30px] border-white/10" />
-              <p className="relative font-display text-xl font-semibold">With RMWSync</p>
+              <p className="relative font-display text-xl font-semibold">With Why RMW-HR</p>
               <ul className="relative mt-6 space-y-4">
                 {WITH.map((t) => (
                   <li key={t} className="flex items-start gap-3 text-sm leading-6 text-white/95">
-                    <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-white text-[10px] font-bold text-brand">✓</span>
+                    <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full lp-metal-gold text-[10px] font-bold text-ink">✓</span>
                     {t}
                   </li>
                 ))}
@@ -94,7 +94,7 @@ export default function Compare() {
         </div>
 
         <Reveal className="mt-14">
-          <div className="overflow-x-auto rounded-3xl border border-slate-200 shadow-[0_30px_80px_-40px_rgba(16,12,60,0.35)]">
+          <div className="overflow-x-auto rounded-3xl border border-slate-200 shadow-[0_30px_80px_-40px_rgba(8,43,77,0.35)]">
             <table className="w-full min-w-[640px] border-collapse text-left">
               <thead>
                 <tr className="bg-slate-50">
@@ -102,7 +102,7 @@ export default function Compare() {
                   {COMPARE_COLUMNS.map((c, i) => (
                     <th key={c} className={`px-4 py-5 text-center text-sm font-semibold ${i === 0 ? "relative text-brand" : "text-slate-500"}`}>
                       {i === 0 ? (
-                        <span className="inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-brand to-brand-2 px-4 py-1.5 font-display text-white">
+                        <span className="inline-flex items-center gap-2 rounded-full lp-metal-gold px-4 py-1.5 font-display text-ink">
                           {c}
                         </span>
                       ) : (

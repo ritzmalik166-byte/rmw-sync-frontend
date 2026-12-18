@@ -128,7 +128,7 @@ export default function AdminPortalPage() {
 
   return (
     <section className="space-y-8">
-      <div className="overflow-hidden rounded-3xl bg-gradient-to-r from-[#0C123A] via-[#1E2A75] to-[#4F46E5] p-8 text-white shadow-xl">
+      <div className="overflow-hidden rounded-3xl bg-gradient-to-r from-[#082B4D] via-[#1E2A75] to-[#4F46E5] p-8 text-white shadow-xl">
         <p className="text-sm uppercase tracking-[0.16em] text-white/70">Admin Portal</p>
         <h1 className="mt-2 text-3xl font-bold sm:text-4xl">Manage Your Organizations</h1>
         <p className="mt-3 max-w-2xl text-sm text-white/80 sm:text-base">
@@ -159,7 +159,7 @@ export default function AdminPortalPage() {
                   <p className="text-xs font-semibold uppercase tracking-[0.14em] text-indigo-600">
                     Organization #{organization.id}
                   </p>
-                  <h2 className="mt-1 text-xl font-bold text-[#0C123A]">{organization.org_name}</h2>
+                  <h2 className="mt-1 text-xl font-bold text-[#082B4D]">{organization.org_name}</h2>
                 </div>
                 <span className="rounded-full bg-emerald-50 px-3 py-1 text-xs font-medium text-emerald-700">
                   Active
@@ -186,7 +186,7 @@ export default function AdminPortalPage() {
 
               <Link
                 href={`/dashboard/${organization.id}/home`}
-                className="inline-flex w-full items-center justify-center rounded-xl bg-[#0C123A] px-4 py-3 text-sm font-semibold text-white transition-all hover:bg-[#151e59]"
+                className="inline-flex w-full items-center justify-center rounded-xl bg-[#082B4D] px-4 py-3 text-sm font-semibold text-white transition-all hover:bg-[#151e59]"
               >
                 Enter Organization
               </Link>

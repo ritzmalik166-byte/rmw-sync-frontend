@@ -5,7 +5,6 @@ import RightMainSide from "@/components/portal-dashboard/user-layout/RightMainSi
 import UserHeader from "@/components/portal-dashboard/user-layout/UserHeader";
 import { ManagementShellProvider } from "@/components/portal-dashboard/Layout/ManagementShellContext";
 import { useIsSyncConnectionRoute } from "@/lib/useIsSyncConnectionRoute";
-import { useIsDashboardV2Home } from "@/lib/useIsDashboardV2Home";
 import { useEffect } from "react";
 
 function UserDashboardComponent({
@@ -17,10 +16,10 @@ function UserDashboardComponent({
 }) {
   return (
     <main
-      className={`relative w-full bg-slate-50 ${
+      className={`relative flex w-full bg-slate-50 ${
         containScroll
-          ? "flex h-dvh max-h-dvh min-h-0 overflow-hidden"
-          : "min-h-screen overflow-x-hidden"
+          ? "h-dvh max-h-dvh min-h-0 overflow-hidden"
+          : "min-h-screen overflow-x-clip"
       }`}
     >
       <LeftSideBar />
@@ -45,9 +44,8 @@ export default function UserDashboardOrgClientLayout({
 }: {
   children: React.ReactNode;
 }) {
-  const isSyncConnection = useIsSyncConnectionRoute();
-  const isDashboardV2Home = useIsDashboardV2Home();
-  const containScroll = isSyncConnection || isDashboardV2Home;
+  // The new home dashboard scrolls normally; only chat needs a fixed-height shell.
+  const containScroll = useIsSyncConnectionRoute();
 
   useEffect(() => {
     if (!containScroll) return;

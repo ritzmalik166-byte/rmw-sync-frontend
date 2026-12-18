@@ -7,7 +7,7 @@ export const NAV_SECTIONS = [
   { id: "about", label: "Product" },
   { id: "features", label: "Features" },
   { id: "tour", label: "Tour" },
-  { id: "compare", label: "Why RMWSync" },
+  { id: "compare", label: "Why RMW-HR" },
   { id: "pricing", label: "Pricing" },
   { id: "faq", label: "FAQ" },
   { id: "contact", label: "Contact" },
@@ -134,7 +134,7 @@ export const FEATURE_GROUPS: FeatureGroup[] = [
 
 export type CompareValue = "yes" | "partial" | "no";
 
-export const COMPARE_COLUMNS = ["RMWSync", "Registers & Excel", "Typical HRMS"] as const;
+export const COMPARE_COLUMNS = ["Why RMW-HR", "Registers & Excel", "Typical HRMS"] as const;
 
 export const COMPARE_ROWS: { feature: string; values: [CompareValue, CompareValue, CompareValue] }[] = [
   { feature: "Real-time biometric device sync", values: ["yes", "no", "partial"] },
@@ -204,7 +204,7 @@ export const PLANS: Plan[] = [
     name: "Pro",
     monthly: 999,
     maxEmployees: 200,
-    blurb: "For companies running HR end-to-end on RMWSync.",
+    blurb: "For companies running HR end-to-end on Why RMW-HR.",
     highlight: true,
     includes: ["Up to 200 employees", "Everything in Medium", "Biometric device sync", "Sync Connection chat", "Advanced analytics & roles"],
     includedAddOns: ["android", "biometric", "chat"],
@@ -263,11 +263,11 @@ export const PLAN_TABLE: { group: string; rows: { label: string; values: (boolea
 ];
 
 export const FAQS = [
-  { q: "Do we need to replace our biometric machines?", a: "No. RMWSync works with eSSL / eTimeTrack devices you already own. A lightweight agent on an office PC reads new punches and syncs them to the cloud every 5 seconds." },
+  { q: "Do we need to replace our biometric machines?", a: "No. Why RMW-HR works with eSSL / eTimeTrack devices you already own. A lightweight agent on an office PC reads new punches and syncs them to the cloud every 5 seconds." },
   { q: "Can employees mark attendance from home?", a: "Only if you allow it. Web and app check-ins are validated against the office IP addresses you assign to each employee, so remote punching is blocked by default." },
   { q: "How is pricing calculated?", a: "Choose a plan based on your team size, then switch on only the add-ons you need. Yearly billing saves 20%. You can change plans or add-ons at any time." },
   { q: "Is there a free plan?", a: "Yes. The Basic plan is free forever for up to 10 employees, with no credit card required." },
   { q: "Is our data secure?", a: "Access is protected with JWT authentication, bcrypt-hashed passwords and permission checks at organisation, role and employee level. Documents are stored on secure cloud storage." },
-  { q: "Can we run multiple companies?", a: "Yes. RMWSync is multi-organisation. Each company keeps its own employees, roles, shifts and policies, managed from one login on the Pro+ plan." },
+  { q: "Can we run multiple companies?", a: "Yes. Why RMW-HR is multi-organisation. Each company keeps its own employees, roles, shifts and policies, managed from one login on the Pro+ plan." },
   { q: "Is there a mobile app?", a: "Yes. An Android app is included from the Medium plan and available as an add-on on Basic." },
 ];

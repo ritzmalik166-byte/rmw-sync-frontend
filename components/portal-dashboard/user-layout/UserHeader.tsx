@@ -2,11 +2,17 @@
 
 import { useCallback, useState } from "react";
 import Link from "next/link";
-import { useParams, useRouter } from "next/navigation";
+import { useParams, usePathname, useRouter } from "next/navigation";
 import { LayoutGrid, LogOut } from "lucide-react";
 import UserHeaderFeatureSearch from "@/components/portal-dashboard/user-layout/UserHeaderFeatureSearch";
 import { useManagementShell } from "@/components/portal-dashboard/Layout/ManagementShellContext";
 import { btnGhostCls } from "@/components/portal-dashboard/home/dashboardTokens";
+import {
+  USER_DASHBOARD_NAV_ITEMS,
+  USER_NAV_CHILDREN,
+  resolveUserDashboardHref,
+  userDashboardRouteActive,
+} from "@/lib/userDashboardNav";
 
 function headerIconBtnCls(active = false) {
   return `inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border transition-all duration-200 active:scale-95 ${
@@ -23,6 +29,14 @@ export default function UserHeader() {
   const homeHref = orgId ? `/user-dashboard/${orgId}/home` : "/";
   const { appsPanelOpen, toggleAppsPanel } = useManagementShell();
   const [showLogoutConfirm, setShowLogoutConfirm] = useState(false);
+  const pathname = usePathname();
+
+  // Section of the current route (for the page title) and its sub-page links, if any.
+  const section = USER_DASHBOARD_NAV_ITEMS.find((item) =>
+    userDashboardRouteActive(pathname, resolveUserDashboardHref(item.href, orgId)),
+  );
+  const sectionHref = section ? resolveUserDashboardHref(section.href, orgId) : "";
+  const subLinks = section ? USER_NAV_CHILDREN[section.id] ?? [] : [];
 
   const confirmLogout = useCallback(() => {
     try {
@@ -38,7 +52,7 @@ export default function UserHeader() {
     <>
       <header className="sticky top-0 z-[10010] w-full border-b border-slate-200/80 bg-white/90 shadow-[0_1px_3px_rgba(15,23,42,0.05)] backdrop-blur-lg">
         <div className="mx-auto flex h-14 min-h-14 w-full max-w-[min(100%,1880px)] min-w-0 items-center gap-2 px-3 sm:gap-3 sm:px-5 lg:px-6">
-          <div className="flex shrink-0 items-center gap-2">
+          <div className="flex shrink-0 items-center gap-2 lg:hidden">
             <button
               type="button"
               onClick={toggleAppsPanel}
@@ -62,6 +76,13 @@ export default function UserHeader() {
             </Link>
           </div>
 
+          {section ? (
+            <div className="hidden min-w-0 shrink-0 lg:block">
+              <p className="text-[11px] font-medium uppercase tracking-wide text-slate-400">{section.description}</p>
+              <h1 className="truncate text-[15px] font-semibold leading-tight text-slate-900">{section.label}</h1>
+            </div>
+          ) : null}
+
           <div className="min-w-0 flex-1">
             <UserHeaderFeatureSearch />
           </div>
@@ -77,6 +98,21 @@ export default function UserHeader() {
             </button>
           </div>
         </div>
+        {subLinks.length ? (
+          <nav className="mx-auto flex w-full max-w-[min(100%,1880px)] gap-1 overflow-x-auto px-3 [scrollbar-width:none] sm:px-5 lg:px-6" aria-label={`${section?.label} pages`}>
+            {subLinks.map((link) => {
+              const href = resolveUserDashboardHref(link.href, orgId);
+              const active = href === sectionHref ? pathname === href : userDashboardRouteActive(pathname, href);
+              return (
+                <Link key={link.href} href={href} aria-current={active ? "page" : undefined}
+                  className={`relative shrink-0 px-3 py-2.5 text-[13px] font-medium transition ${active ? "text-[#0077B6]" : "text-slate-500 hover:text-slate-800"}`}>
+                  {link.label}
+                  {active ? <span className="absolute inset-x-2 -bottom-px h-0.5 rounded-full bg-[#008CD3]" /> : null}
+                </Link>
+              );
+            })}
+          </nav>
+        ) : null}
       </header>
 
       {showLogoutConfirm ? (

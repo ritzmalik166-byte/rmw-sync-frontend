@@ -21,7 +21,7 @@ export default function Input({
 }: InputProps) {
   return (
     <div>
-      <label htmlFor={name} className="mb-1 block text-sm font-medium text-[#0C123A]">
+      <label htmlFor={name} className="mb-1.5 block text-sm font-semibold text-[#082B4D]">
         {label}
       </label>
       <input
@@ -32,7 +32,7 @@ export default function Input({
         placeholder={placeholder}
         required={required}
         onChange={(event) => onChange(event.target.value)}
-        className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-[#0C123A] outline-none transition focus:border-[#C99237] focus:ring-2 focus:ring-[#C99237]/30"
+        className="w-full rounded-xl border border-slate-200 bg-slate-50/60 px-4 py-3 text-sm text-[#082B4D] outline-none transition placeholder:text-slate-400 hover:border-[#D0922A]/50 focus:border-[#D0922A] focus:bg-white focus:ring-4 focus:ring-[#D0922A]/15"
       />
     </div>
   );

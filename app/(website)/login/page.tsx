@@ -8,6 +8,7 @@ import Button from "@/components/website/ui/Button";
 import Input from "@/components/website/ui/Input";
 import Loader from "@/components/website/ui/Loader";
 import Modal from "@/components/website/ui/Modal";
+import AuthShell from "@/components/website/layout/AuthShell";
 import { type ApiError, getMe, loginUser } from "@/services/auth";
 
 const LOGIN_REDIRECT_TO_CREATE_ORG_MESSAGES = new Set([
@@ -109,12 +110,24 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="mx-auto flex w-full max-w-xl items-center justify-center">
-      <section className="w-full rounded-2xl border border-slate-200 bg-[#FFFFFF] p-8 shadow-sm">
-        <h1 className="text-3xl font-bold text-[#0C123A]">Login</h1>
-        <p className="mt-2 text-sm text-slate-600">Sign in to continue managing your portal.</p>
-
-        <form className="mt-6 space-y-4" onSubmit={handleSubmit}>
+    <>
+      <AuthShell
+        eyebrow="Welcome back"
+        title={<>Sign in to <span className="lp-gradient-text">RMW-HR</span></>}
+        subtitle="Sign in to continue managing your portal."
+        panelTitle={<>Attendance, leave &amp; HR, <span className="lp-gradient-text">finally in sync.</span></>}
+        panelText="Pick up right where your team left off: live punches, approvals and payroll inputs in one place."
+        points={["Real-time biometric attendance", "Leave, regularization & comp-off approvals", "Payroll-ready reports in a click"]}
+        footer={
+          <>
+            New here?{" "}
+            <Link href="/register" className="font-semibold text-[#B47A1E] underline-offset-4 hover:text-[#875512] hover:underline">
+              Create an account
+            </Link>
+          </>
+        }
+      >
+        <form className="space-y-5" onSubmit={handleSubmit}>
           <Input
             label="Email"
             name="email"
@@ -138,14 +151,7 @@ export default function LoginPage() {
             {isSubmitting ? <Loader text="Logging in..." /> : "Login"}
           </Button>
         </form>
-
-        <p className="mt-4 text-sm text-slate-600">
-          New here?{" "}
-          <Link href="/register" className="font-medium text-[#C99237] hover:underline">
-            Create an account
-          </Link>
-        </p>
-      </section>
+      </AuthShell>
 
       <Modal
         isOpen={Boolean(errorMessage)}
@@ -154,6 +160,6 @@ export default function LoginPage() {
         buttonLabel="Close"
         onClose={() => setErrorMessage("")}
       />
-    </div>
+    </>
   );
 }

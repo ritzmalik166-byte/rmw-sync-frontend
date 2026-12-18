@@ -1,6 +1,6 @@
 "use client";
-import EmployeeDashboardV2 from "@/components/portal-dashboard/employee-dashboard-v2/EmployeeDashboardV2";
+import EmployeeHomeDashboard from "@/components/portal-dashboard/employee-portal/EmployeeHomeDashboard";
 
 export default function UserDashboardHomePage() {
-    return <EmployeeDashboardV2 />;
+  return <EmployeeHomeDashboard />;
 }

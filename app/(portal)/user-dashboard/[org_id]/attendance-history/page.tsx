@@ -1,860 +1,270 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useParams } from "next/navigation";
 import {
-  formatAttendanceTimeLocal,
-  localYmdFromAttendanceValue,
-} from "@/lib/attendanceDates";
+  MdBeachAccess, MdCheckCircle, MdDownload, MdEditCalendar, MdPercent, MdRemoveCircleOutline, MdSchedule, MdWarningAmber,
+} from "react-icons/md";
 import {
-  clearOwnAttendanceHistoryCaches,
-  readOwnAttendanceHistoryCache,
-  shouldRefreshOwnAttendanceHistoryCache,
-  stableFilterKey,
-  writeOwnAttendanceHistoryCache,
-} from "@/lib/employeeManagementCache";
-import AttendanceRulesNotice from "@/components/portal-dashboard/attendance/AttendanceRulesNotice";
-import AttendanceSheetOverview from "@/components/portal-dashboard/attendance/AttendanceSheetOverview";
+  type AttendanceDay, type DayStatus, type MonthAttendance, MONTHS, STATUS_META,
+  fmtDate, fmtDuration, fmtTime, useEmployeePortal,
+} from "@/lib/employeePortal";
+import { type RegularizationRow, fetchMyRegularization } from "@/services/regularization";
 import {
-  calculatedStatusBadgeClass,
-  formatCalculatedStatusLabel,
-  mapOwnRowsToHistoryRows,
-  matchesCalculatedStatusFilter,
-  mobileCalculatedStatusBadgeCls,
-  resolveCalculatedStatusForRow,
-} from "@/lib/attendanceMonthAnalytics";
-import { useAttendanceSheetCalculation } from "@/hooks/useAttendanceSheetCalculation";
-import {
-  AttendanceDonutChart,
-  EnhancedStatusBars,
-  MonthCalendarHeatmap,
-  StackedMonthBar,
-} from "@/components/portal-dashboard/attendance/AttendanceAnalyticsCharts";
-import DailyHoursRechartsChart from "@/app/(portal)/dashboard/[org_id]/attendance-management/manage-attendance/DailyHoursRechartsChart";
-import MonthlyActivityRechartsChart from "@/app/(portal)/dashboard/[org_id]/attendance-management/manage-attendance/MonthlyActivityRechartsChart";
-import {
-  BarChart3,
-  RefreshCw,
-  Loader2,
-  AlertCircle,
-  ChevronLeft,
-  ChevronRight,
-  CalendarDays,
-  TrendingUp,
-} from "lucide-react";
+  Card, EmptyState, ErrorBlock, LoadingBlock, MonthSwitcher, PageHeader, RefreshButton, StatCard, StatusBadge,
+} from "@/components/portal-dashboard/employee-portal/ui";
+import AttendanceMonthCalendar from "@/components/portal-dashboard/employee-portal/AttendanceMonthCalendar";
+import RegularizationModal from "@/components/portal-dashboard/employee-portal/RegularizationModal";
 
-const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:3000";
+const FILTERS: { id: "all" | DayStatus | "late"; label: string }[] = [
+  { id: "all", label: "All days" },
+  { id: "present", label: "Present" },
+  { id: "late", label: "Late" },
+  { id: "half_day", label: "Half day" },
+  { id: "leave", label: "Leave" },
+  { id: "absent", label: "Absent" },
+  { id: "weekly_off", label: "Weekly off" },
+];
 
-type AttendanceRow = {
-  attendance_id: number | string;
-  date?: string;
-  check_in?: string | null;
-  check_out?: string | null;
-  status?: string | null;
-  working_time?: string | number | null;
+const REG_BADGE: Record<RegularizationRow["reg_status"], string> = {
+  pending: "bg-amber-50 text-amber-700",
+  hr_pending: "bg-sky-50 text-sky-700",
+  approved: "bg-emerald-50 text-emerald-700",
+  rejected: "bg-rose-50 text-rose-700",
 };
 
-type AttendanceApiResponse = {
-  success?: boolean;
-  page?: number;
-  limit?: number;
-  data?: AttendanceRow[];
-  message?: string;
-};
-
-function toNumberWorkingHours(value: string | number | null | undefined): number {
-  if (value == null) return 0;
-  const n = Number(value);
-  return Number.isNaN(n) ? 0 : n / 60;
+function ymd(d: Date) {
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 }
 
-const PAGE_SIZE = 20;
-
-const MONTH_LABELS = Array.from({ length: 12 }, (_, i) =>
-  new Date(2000, i, 1).toLocaleDateString(undefined, { month: "long" }),
-);
-
-function formatMonthYearLabel(month: string, year: string): string {
-  const d = new Date(Number(year), Number(month) - 1, 1);
-  if (Number.isNaN(d.getTime())) return `${month}/${year}`;
-  return d.toLocaleDateString(undefined, { month: "long", year: "numeric" });
+function downloadCsv(rows: AttendanceDay[], name: string) {
+  const head = ["Date", "Day", "Status", "eSSL status", "Check-in", "Check-out", "Worked (min)", "Late by (min)", "Early by (min)", "Punches"];
+  const body = rows.map((d) => [
+    d.date, d.weekday, STATUS_META[d.status].label, d.essl_status ?? "", d.check_in?.slice(11, 19) ?? "",
+    d.check_out?.slice(11, 19) ?? "", d.duration_min, d.late_by_min, d.early_by_min, d.punch_records ?? "",
+  ]);
+  const csv = [head, ...body].map((r) => r.map((c) => `"${String(c).replace(/"/g, '""')}"`).join(",")).join("\n");
+  const url = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
+  const a = Object.assign(document.createElement("a"), { href: url, download: name });
+  a.click();
+  URL.revokeObjectURL(url);
 }
 
-function shiftMonthYear(month: string, year: string, delta: number): { month: string; year: string } {
-  const d = new Date(Number(year), Number(month) - 1 + delta, 1);
-  return {
-    month: String(d.getMonth() + 1),
-    year: String(d.getFullYear()),
-  };
-}
-
-function zohoSelectCls() {
-  return "w-full rounded-lg border border-[#E4E7EC] bg-white px-3 py-2.5 text-[15px] text-[#1F2937] outline-none transition focus:border-[#008CD3] focus:ring-2 focus:ring-[#008CD3]/15 lg:text-sm";
-}
-
-function zohoSecondaryBtnCls(full = false) {
-  return `inline-flex min-h-[40px] items-center justify-center rounded-lg border border-[#E4E7EC] bg-white px-4 py-2 text-[14px] font-medium text-[#1F2937] transition active:scale-[0.98] hover:bg-[#F5F7FA] disabled:pointer-events-none disabled:opacity-50 ${full ? "w-full flex-1" : ""}`;
-}
-
-function mobileStatusBadgeCls(status: string | null | undefined): string {
-  return mobileCalculatedStatusBadgeCls(status ?? undefined);
-}
-
-type MobileAttendanceRowProps = {
-  row: AttendanceRow;
-  calculatedStatus?: string;
-};
-
-function MobileAttendanceRow({ row, calculatedStatus }: MobileAttendanceRowProps) {
-  const dateLabel = localYmdFromAttendanceValue(row.date) || "—";
-  const [y, m, d] = dateLabel.split("-");
-  const dayNum = d ? String(Number(d)).padStart(2, "0") : "--";
-  const monLabel = m
-    ? new Date(Number(y), Number(m) - 1, 1)
-        .toLocaleDateString(undefined, { month: "short" })
-        .toUpperCase()
-    : "---";
-  const hours = toNumberWorkingHours(row.working_time);
-  const displayStatus = calculatedStatus ?? row.status ?? "";
-  const statusCls = mobileStatusBadgeCls(displayStatus);
-
-  return (
-    <li>
-      <div className="px-4 py-3.5">
-        <div className="flex items-start gap-3">
-          <div
-            className={`flex h-12 w-12 shrink-0 flex-col items-center justify-center rounded-lg ${statusCls}`}
-          >
-            <span className="text-[10px] font-semibold leading-none">{monLabel}</span>
-            <span className="text-lg font-bold leading-tight">{dayNum}</span>
-          </div>
-          <div className="min-w-0 flex-1">
-            <div className="flex items-start justify-between gap-2">
-              <p className="text-[15px] font-medium text-[#1F2937]">{dateLabel}</p>
-              <span
-                className={`shrink-0 rounded-full px-2 py-0.5 text-[11px] font-semibold capitalize ${statusCls}`}
-              >
-                {formatCalculatedStatusLabel(displayStatus)}
-              </span>
-            </div>
-            <div className="mt-1.5 grid grid-cols-2 gap-x-3 gap-y-1 text-[13px] text-[#6B7280]">
-              <p>
-                <span className="text-[#9CA3AF]">In </span>
-                {formatAttendanceTimeLocal(row.check_in)}
-              </p>
-              <p>
-                <span className="text-[#9CA3AF]">Out </span>
-                {formatAttendanceTimeLocal(row.check_out)}
-              </p>
-            </div>
-            <p className="mt-1 text-[12px] font-medium tabular-nums text-[#008CD3]">
-              {hours.toFixed(2)}h recorded
-            </p>
-          </div>
-        </div>
-      </div>
-    </li>
-  );
-}
-
-export default function AttendanceHistoryPage() {
+export default function AttendanceDailyRecordsPage() {
   const params = useParams();
-  const orgId = Number(params?.org_id);
-
+  const orgId = String(params?.org_id ?? "");
   const now = new Date();
-  const [month, setMonth] = useState(String(now.getMonth() + 1));
-  const [year, setYear] = useState(String(now.getFullYear()));
-  const [status, setStatus] = useState("");
-  const [page, setPage] = useState(1);
-  const limit = 100;
+  const today = ymd(now);
+  const current = { year: now.getFullYear(), month: now.getMonth() + 1 };
+  const [ym, setYm] = useState(current);
+  const [filter, setFilter] = useState<(typeof FILTERS)[number]["id"]>("all");
+  const [regDay, setRegDay] = useState<AttendanceDay | null | undefined>(undefined); // undefined = closed
+  const [notice, setNotice] = useState<string | null>(null);
+  const [regs, setRegs] = useState<RegularizationRow[]>([]);
+  const [regsNonce, setRegsNonce] = useState(0);
+  const { data, loading, error, reload } = useEmployeePortal<MonthAttendance>(orgId, "attendance", ym);
 
-  const historyFilterKey = stableFilterKey({
-    month,
-    year,
-    page,
-    limit,
-    sort: "DESC",
-  });
-  const cachedHistory =
-    orgId && !Number.isNaN(orgId)
-      ? readOwnAttendanceHistoryCache<AttendanceRow>(orgId, historyFilterKey)
-      : null;
-
-  const [loading, setLoading] = useState(() => !cachedHistory);
-  const [refreshing, setRefreshing] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  const [rows, setRows] = useState<AttendanceRow[]>(() => cachedHistory?.rows ?? []);
-  const [meta, setMeta] = useState<{ page: number; limit: number }>(
-    () => cachedHistory?.meta ?? { page: 1, limit },
-  );
-  const [mobileMainTab, setMobileMainTab] = useState<"log" | "calendar" | "overview">("log");
-
-  const monthYear = `${year}-${String(Number(month)).padStart(2, "0")}`;
-
-  const loadHistory = useCallback(
-    async (force = false) => {
-      if (!orgId || Number.isNaN(orgId)) {
-        setError("Invalid organization.");
-        setLoading(false);
-        setRefreshing(false);
-        return;
-      }
-
-      const filterKey = stableFilterKey({
-        month,
-        year,
-        page,
-        limit,
-        sort: "DESC",
-      });
-      const cached = readOwnAttendanceHistoryCache<AttendanceRow>(orgId, filterKey);
-
-      if (cached && !force) {
-        setRows(cached.rows);
-        setMeta(cached.meta);
-        setError(null);
-        setLoading(false);
-        if (!shouldRefreshOwnAttendanceHistoryCache(orgId, filterKey)) {
-          return;
-        }
-        setRefreshing(true);
-      } else {
-        if (force) {
-          clearOwnAttendanceHistoryCaches(orgId);
-        }
-        if (force) setRefreshing(true);
-        else setLoading(true);
-        setError(null);
-      }
-
-      const token = localStorage.getItem("token");
-      if (!token) {
-        setError("Not signed in.");
-        setLoading(false);
-        setRefreshing(false);
-        if (!cached) setRows([]);
-        return;
-      }
-
-      try {
-        const search = new URLSearchParams({
-          month: String(month),
-          year: String(year),
-          page: String(page),
-          limit: String(limit),
-          sort: "DESC",
-        });
-        const res = await fetch(
-          `${API_URL}/api/attendance-history/get-attendance-history-of-employee?${search.toString()}`,
-          {
-            method: "GET",
-            headers: { Authorization: `Bearer ${token}` },
-          },
-        );
-        const data = (await res.json()) as AttendanceApiResponse;
-        if (!res.ok) throw new Error(data.message || "Could not load attendance history.");
-        const nextRows = Array.isArray(data.data) ? data.data : [];
-        const nextMeta = {
-          page: data.page ?? page,
-          limit: data.limit ?? limit,
-        };
-        setRows(nextRows);
-        setMeta(nextMeta);
-        writeOwnAttendanceHistoryCache(orgId, filterKey, { rows: nextRows, meta: nextMeta });
-      } catch (e) {
-        if (!cached || force) {
-          setRows([]);
-        }
-        setError(e instanceof Error ? e.message : "Could not load attendance history.");
-      } finally {
-        setLoading(false);
-        setRefreshing(false);
-      }
-    },
-    [orgId, month, year, page, limit],
+  // last 24 months for the month filter
+  const monthOptions = useMemo(
+    () => Array.from({ length: 24 }, (_, i) => {
+      const d = new Date(current.year, current.month - 1 - i, 1);
+      return { year: d.getFullYear(), month: d.getMonth() + 1 };
+    }),
+    [current.year, current.month],
   );
 
+  // existing regularization requests, to mark days that already have one
   useEffect(() => {
-    void loadHistory(false);
-  }, [loadHistory]);
+    const token = localStorage.getItem("token");
+    if (!token || !orgId) return;
+    let cancelled = false;
+    fetchMyRegularization(token, Number(orgId))
+      .then((rows) => !cancelled && setRegs(rows))
+      .catch(() => !cancelled && setRegs([]));
+    return () => {
+      cancelled = true;
+    };
+  }, [orgId, regsNonce]);
 
-  const historyRows = useMemo(() => mapOwnRowsToHistoryRows(rows), [rows]);
-  const yearNum = Number(year);
-  const monthNum = Number(month);
+  const regByDate = useMemo(() => {
+    const map = new Map<string, RegularizationRow>();
+    for (const r of regs) map.set(String(r.action_date).slice(0, 10), r);
+    return map;
+  }, [regs]);
 
-  const {
-    analytics,
-    statusByDate,
-    sheetReport,
-    loading: sheetLoading,
-    error: sheetError,
-    reload: reloadSheet,
-  } = useAttendanceSheetCalculation({
-    orgId,
-    month: monthNum,
-    year: yearNum,
-    enabled: Boolean(orgId) && !Number.isNaN(orgId),
-  });
+  const rows = useMemo(() => {
+    const past = (data?.days ?? []).filter((d) => d.date <= today).reverse();
+    if (filter === "all") return past;
+    if (filter === "late") return past.filter((d) => d.late_by_min > 0);
+    return past.filter((d) => d.status === filter);
+  }, [data, filter, today]);
 
-  const monthlyKpi = analytics?.monthlyKpi;
-  const monthAnalytics = analytics?.monthAnalytics;
-  const kpiSegments = analytics?.kpiSegments ?? [];
-  const statusDistribution = analytics?.statusDistribution ?? [];
-  const monthlyTrend = analytics?.monthlyTrend ?? [];
-
-  const sharePct = (count: number) =>
-    (monthAnalytics?.kpiTotal ?? 0) > 0
-      ? Math.round((count / (monthAnalytics?.kpiTotal ?? 1)) * 100)
-      : 0;
-
-  const getCalculatedStatus = useCallback(
-    (row: AttendanceRow) =>
-      resolveCalculatedStatusForRow(
-        {
-          date: row.date,
-          check_in: row.check_in,
-          check_out: row.check_out,
-          working_time: row.working_time,
-          status: row.status,
-        },
-        statusByDate,
-      ),
-    [statusByDate],
-  );
-
-  const filteredRows = useMemo(
-    () =>
-      rows.filter((row) => matchesCalculatedStatusFilter(getCalculatedStatus(row), status)),
-    [rows, status, getCalculatedStatus],
-  );
-
-  const pagedRows = useMemo(
-    () => filteredRows.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE),
-    [filteredRows, page],
-  );
-
-  const hasNextPage = page * PAGE_SIZE < filteredRows.length;
-
-  const mobileTabs = [
-    { id: "log" as const, label: "Log", count: filteredRows.length },
-    { id: "calendar" as const, label: "Calendar" },
-    { id: "overview" as const, label: "Overview" },
-  ];
+  const s = data?.summary;
+  const monthLabel = `${MONTHS[ym.month - 1]} ${ym.year}`;
+  const selectCls = "h-10 border border-slate-300 bg-white px-3 text-[13px] font-medium text-slate-700 outline-none focus:border-[#008CD3]";
 
   return (
-    <div className="min-h-full bg-[#F5F7FA] lg:bg-transparent">
-      {/* Mobile & tablet: Zoho admin portal style */}
-      <div className="lg:hidden">
-        <div className="sticky top-0 z-20 border-b border-[#E4E7EC] bg-white shadow-sm">
-          <div className="flex items-center gap-2 px-4 py-3">
-            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-[#E8F4FB] text-[#008CD3]">
-              <BarChart3 className="h-5 w-5" />
-            </span>
-            <div className="min-w-0 flex-1">
-              <h1 className="truncate text-[17px] font-semibold text-[#1F2937]">Attendance history</h1>
-              <p className="truncate text-[13px] text-[#6B7280]">
-                {loading
-                  ? "Loading…"
-                  : `${filteredRows.length} record${filteredRows.length === 1 ? "" : "s"} · ${formatMonthYearLabel(month, year)}${monthAnalytics ? ` · ${monthAnalytics.attendanceRate}% attendance` : ""}`}
-              </p>
-            </div>
-            <button
-              type="button"
-              onClick={() => {
-                void loadHistory(true);
-                void reloadSheet();
-              }}
-              disabled={loading || refreshing}
-              className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-[#E4E7EC] text-[#008CD3] active:bg-[#F5F7FA] disabled:opacity-50"
-              aria-label="Refresh attendance"
-            >
-              <RefreshCw className={`h-5 w-5 ${refreshing ? "animate-spin" : ""}`} />
-            </button>
-          </div>
-
-          <div className="px-4 pb-3">
-            <div className="flex rounded-lg bg-[#F5F7FA] p-1">
-              {mobileTabs.map((tab) => (
-                <button
-                  key={tab.id}
-                  type="button"
-                  onClick={() => setMobileMainTab(tab.id)}
-                  className={`flex flex-1 items-center justify-center gap-1 rounded-md py-2 text-[12px] font-medium transition sm:text-[13px] ${
-                    mobileMainTab === tab.id
-                      ? "bg-white text-[#008CD3] shadow-sm"
-                      : "text-[#6B7280]"
-                  }`}
-                >
-                  {tab.label}
-                  {"count" in tab && tab.count != null ? (
-                    <span
-                      className={`inline-flex h-5 min-w-5 items-center justify-center rounded-full px-1 text-[11px] ${
-                        mobileMainTab === tab.id
-                          ? "bg-[#E8F4FB] text-[#008CD3]"
-                          : "bg-[#E4E7EC] text-[#6B7280]"
-                      }`}
-                    >
-                      {tab.count > 99 ? "99+" : tab.count}
-                    </span>
-                  ) : null}
-                </button>
-              ))}
-            </div>
-          </div>
-
-          {mobileMainTab === "log" ? (
-            <div className="space-y-2.5 border-t border-[#E4E7EC] px-4 py-2.5">
-              <input
-                type="month"
-                value={monthYear}
-                onChange={(e) => {
-                  const [y, m] = e.target.value.split("-");
-                  if (y) setYear(y);
-                  if (m) setMonth(String(Number(m)));
-                  setPage(1);
-                }}
-                className={zohoSelectCls()}
-                aria-label="Select month"
-              />
-              <select
-                value={status}
-                onChange={(e) => {
-                  setStatus(e.target.value);
-                  setPage(1);
-                }}
-                className={zohoSelectCls()}
-              >
-                <option value="">All statuses</option>
-                <option value="present">Present</option>
-                <option value="present_full_day">Full day</option>
-                <option value="late">Late</option>
-                <option value="absent">Absent</option>
-                <option value="half_day">Half day</option>
-                <option value="short_leave">Short leave</option>
-              </select>
-            </div>
-          ) : null}
-        </div>
-
-        {error && !loading ? (
-          <div className="mx-4 mt-3 flex items-start gap-2 rounded-lg border border-[#F5C6C2] bg-[#FCE8E6] px-4 py-3 text-[14px] text-[#D93025]">
-            <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
-            <span>{error}</span>
-          </div>
-        ) : null}
-
-        {loading ? (
-          <div className="flex flex-col items-center justify-center gap-3 py-24 text-[#6B7280]">
-            <Loader2 className="h-9 w-9 animate-spin text-[#008CD3]" />
-            <p className="text-[15px]">Loading attendance history…</p>
-          </div>
-        ) : null}
-
-        {!loading && !error && mobileMainTab === "overview" ? (
-          <div className="space-y-3 p-4">
-            {sheetError ? (
-              <div className="flex items-start gap-2 rounded-lg border border-[#F5C6C2] bg-[#FCE8E6] px-4 py-3 text-[14px] text-[#D93025]">
-                <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
-                <span>{sheetError}</span>
-              </div>
-            ) : null}
-            {sheetLoading && !sheetReport ? (
-              <div className="flex flex-col items-center justify-center gap-3 py-12 text-[#6B7280]">
-                <Loader2 className="h-8 w-8 animate-spin text-[#008CD3]" />
-                <p className="text-[14px]">Calculating attendance summary…</p>
-              </div>
-            ) : null}
-            {sheetReport && monthAnalytics ? (
-              <>
-                <AttendanceSheetOverview
-                  sheetReport={sheetReport}
-                  kpiSegments={kpiSegments}
-                  kpiTotal={monthAnalytics.kpiTotal}
-                  compact
-                />
-                <div className="rounded-xl border border-[#E4E7EC] bg-white p-4 shadow-sm">
-                  <p className="text-[13px] font-semibold text-[#1F2937]">Status distribution</p>
-                  <div className="mt-4">
-                    <AttendanceDonutChart
-                      segments={kpiSegments}
-                      total={monthAnalytics.kpiTotal}
-                      centerLabel="Work days"
-                      centerValue={String(monthAnalytics.kpiTotal)}
-                      size={120}
-                    />
-                  </div>
-                </div>
-                <div className="rounded-xl border border-[#E4E7EC] bg-white p-4 shadow-sm">
-                  <div className="mb-3 flex items-center gap-2">
-                    <TrendingUp className="h-4 w-4 text-[#008CD3]" />
-                    <p className="text-[13px] font-semibold text-[#1F2937]">Daily working hours</p>
-                  </div>
-                  <DailyHoursRechartsChart
-                    year={yearNum}
-                    month={monthNum}
-                    daysInMonth={monthAnalytics.daysInMonth}
-                    points={monthAnalytics.dailyHours}
-                  />
-                </div>
-                <AttendanceRulesNotice lateCount={monthlyKpi?.late ?? 0} />
-              </>
-            ) : null}
-          </div>
-        ) : null}
-
-        {!loading && !error && mobileMainTab === "calendar" ? (
-          <div className="space-y-3 p-4">
-            <div className="rounded-xl border border-[#E4E7EC] bg-white shadow-sm">
-              <div className="flex items-center justify-between border-b border-[#E4E7EC] px-4 py-3">
-                <div>
-                  <p className="text-[15px] font-semibold text-[#1F2937]">
-                    {formatMonthYearLabel(month, year)}
-                  </p>
-                  <p className="text-[13px] text-[#6B7280]">Calculated status · Sat/Sun week off</p>
-                </div>
-                <div className="flex items-center gap-1">
-                  <button
-                    type="button"
-                    onClick={() => {
-                      const next = shiftMonthYear(month, year, -1);
-                      setMonth(next.month);
-                      setYear(next.year);
-                      setPage(1);
-                    }}
-                    className="flex h-9 w-9 items-center justify-center rounded-lg border border-[#E4E7EC] text-[#6B7280] active:bg-[#F5F7FA]"
-                    aria-label="Previous month"
-                  >
-                    <ChevronLeft className="h-4 w-4" />
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      const next = shiftMonthYear(month, year, 1);
-                      setMonth(next.month);
-                      setYear(next.year);
-                      setPage(1);
-                    }}
-                    className="flex h-9 w-9 items-center justify-center rounded-lg border border-[#E4E7EC] text-[#6B7280] active:bg-[#F5F7FA]"
-                    aria-label="Next month"
-                  >
-                    <ChevronRight className="h-4 w-4" />
-                  </button>
-                </div>
-              </div>
-              <div className="px-4 py-3">
-                <MonthCalendarHeatmap
-                  year={yearNum}
-                  month={monthNum}
-                  cells={monthAnalytics?.calendarCells ?? []}
-                />
-              </div>
-              <div className="grid grid-cols-2 gap-2 border-t border-[#E4E7EC] px-4 py-3 text-[12px] text-[#6B7280]">
-                <p>
-                  <span className="mr-1.5 inline-block h-2.5 w-2.5 rounded-full bg-[#0F9D58]" />
-                  Present
-                </p>
-                <p>
-                  <span className="mr-1.5 inline-block h-2.5 w-2.5 rounded-full bg-[#E8710A]" />
-                  Late
-                </p>
-                <p>
-                  <span className="mr-1.5 inline-block h-2.5 w-2.5 rounded-full bg-[#DC2626]" />
-                  Absent
-                </p>
-                <p>
-                  <span className="mr-1.5 inline-block h-2.5 w-2.5 rounded-full bg-[#008CD3]" />
-                  Half day
-                </p>
-                <p className="col-span-2">
-                  <span className="mr-1.5 inline-block h-2.5 w-2.5 rounded-full bg-[#E5E7EB]" />
-                  Sat / Sun off
-                </p>
-              </div>
-            </div>
-          </div>
-        ) : null}
-
-        {!loading && !error && mobileMainTab === "log" && filteredRows.length === 0 ? (
-          <div className="mx-4 mt-4 rounded-xl border border-dashed border-[#E4E7EC] bg-white px-6 py-16 text-center">
-            <CalendarDays className="mx-auto h-10 w-10 text-[#9CA3AF]" />
-            <p className="mt-4 text-[17px] font-semibold text-[#1F2937]">No records found</p>
-            <p className="mt-2 text-[14px] text-[#6B7280]">
-              Try another month or status filter.
-            </p>
-          </div>
-        ) : null}
-
-        {!loading && !error && mobileMainTab === "log" && filteredRows.length > 0 ? (
+    <div>
+      <PageHeader
+        title="Daily records"
+        description="Your day-by-day attendance from the biometric machine. Click any day to request a regularization."
+        actions={
           <>
-            <ul className="mt-1 divide-y divide-[#E4E7EC] border-t border-[#E4E7EC] bg-white">
-              {pagedRows.map((row) => (
-                <MobileAttendanceRow
-                  key={String(row.attendance_id)}
-                  row={row}
-                  calculatedStatus={getCalculatedStatus(row)}
-                />
-              ))}
-            </ul>
-            <div className="flex items-center gap-2 border-t border-[#E4E7EC] bg-white px-4 py-3">
-              <button
-                type="button"
-                disabled={page <= 1 || loading}
-                onClick={() => setPage((p) => Math.max(1, p - 1))}
-                className={zohoSecondaryBtnCls(true)}
-              >
-                Previous
-              </button>
-              <span className="flex flex-1 items-center justify-center text-[13px] font-medium text-[#6B7280]">
-                Page {meta.page}
-              </span>
-              <button
-                type="button"
-                disabled={!hasNextPage || loading}
-                onClick={() => setPage((p) => p + 1)}
-                className={zohoSecondaryBtnCls(true)}
-              >
-                Next
-              </button>
-            </div>
-          </>
-        ) : null}
-      </div>
-
-      {/* Desktop layout */}
-      <section className="hidden w-full max-w-none space-y-6 p-6 lg:block">
-        <header className="overflow-hidden rounded-2xl border border-slate-200 bg-gradient-to-br from-[#0C123A] via-[#151e59] to-[#008CD3] p-6 text-white shadow-sm">
-          <p className="text-[11px] font-semibold uppercase tracking-[0.15em] text-white/70">My attendance</p>
-          <h1 className="mt-1 text-2xl font-bold tracking-tight sm:text-3xl">Attendance History Analytics</h1>
-          <p className="mt-2 max-w-2xl text-sm text-white/85">
-            Summary is calculated on the server using company rules, approved leaves, regularization, and comp off balance.
-          </p>
-          {!loading && sheetReport ? (
-            <div className="mt-6 grid gap-3 sm:grid-cols-4">
-              <div className="rounded-xl bg-white/10 px-4 py-3 backdrop-blur-sm">
-                <p className="text-[10px] font-semibold uppercase tracking-wide text-white/70">Payable days</p>
-                <p className="mt-1 text-2xl font-bold tabular-nums">{sheetReport.payable_days}</p>
-              </div>
-              <div className="rounded-xl bg-white/10 px-4 py-3 backdrop-blur-sm">
-                <p className="text-[10px] font-semibold uppercase tracking-wide text-white/70">Working days</p>
-                <p className="mt-1 text-2xl font-bold tabular-nums">{sheetReport.working_days}</p>
-              </div>
-              <div className="rounded-xl bg-white/10 px-4 py-3 backdrop-blur-sm">
-                <p className="text-[10px] font-semibold uppercase tracking-wide text-white/70">Total hours</p>
-                <p className="mt-1 text-2xl font-bold tabular-nums">{sheetReport.total_working_hours.toFixed(1)}h</p>
-              </div>
-              <div className="rounded-xl bg-white/10 px-4 py-3 backdrop-blur-sm">
-                <p className="text-[10px] font-semibold uppercase tracking-wide text-white/70">Weekly offs</p>
-                <p className="mt-1 text-2xl font-bold tabular-nums">
-                  {sheetReport.weekly_offs ?? sheetReport.weekly_off_days ?? 0}
-                </p>
-              </div>
-            </div>
-          ) : null}
-        </header>
-
-        <section className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
-          <div className="grid gap-3 md:grid-cols-4">
-            <select
-              value={month}
-              onChange={(e) => {
-                setMonth(e.target.value);
-                setPage(1);
-              }}
-              className="rounded-lg border border-slate-200 px-3 py-2 text-sm"
-            >
-              {MONTH_LABELS.map((label, i) => (
-                <option key={i + 1} value={String(i + 1)}>
-                  {label}
+            <select aria-label="Month" className={selectCls} value={`${ym.year}-${ym.month}`}
+              onChange={(e) => { const [y, m] = e.target.value.split("-").map(Number); setYm({ year: y, month: m }); }}>
+              {monthOptions.map((o) => (
+                <option key={`${o.year}-${o.month}`} value={`${o.year}-${o.month}`}>
+                  {MONTHS[o.month - 1]} {o.year}{o.year === current.year && o.month === current.month ? " (current)" : ""}
                 </option>
               ))}
             </select>
-            <input
-              type="number"
-              value={year}
-              onChange={(e) => {
-                setYear(e.target.value);
-                setPage(1);
-              }}
-              className="rounded-lg border border-slate-200 px-3 py-2 text-sm"
-              placeholder="Year"
-            />
-            <select
-              value={status}
-              onChange={(e) => {
-                setStatus(e.target.value);
-                setPage(1);
-              }}
-              className="rounded-lg border border-slate-200 px-3 py-2 text-sm"
-            >
-              <option value="">All statuses</option>
-              <option value="present">Present</option>
-              <option value="present_full_day">Full day</option>
-              <option value="late">Late</option>
-              <option value="absent">Absent</option>
-              <option value="half_day">Half day</option>
-              <option value="short_leave">Short leave</option>
-            </select>
-            <button
-              type="button"
-              onClick={() => {
-                void loadHistory(true);
-                void reloadSheet();
-              }}
-              disabled={loading || refreshing}
-              className="inline-flex items-center justify-center gap-2 rounded-lg bg-[#008CD3] px-4 py-2 text-sm font-semibold text-white disabled:opacity-50"
-            >
-              <RefreshCw className={`h-4 w-4 ${refreshing ? "animate-spin" : ""}`} />
-              Refresh
+            <MonthSwitcher year={ym.year} month={ym.month} max={current} onChange={(year, month) => setYm({ year, month })} />
+            <RefreshButton onClick={() => { reload(); setRegsNonce((n) => n + 1); }} loading={loading} />
+            <button type="button" disabled={!rows.length}
+              onClick={() => downloadCsv(rows, `attendance-${ym.year}-${String(ym.month).padStart(2, "0")}.csv`)}
+              className="inline-flex h-10 items-center gap-2 border border-slate-300 bg-white px-3 text-sm font-medium text-slate-700 transition hover:bg-slate-50 disabled:opacity-40">
+              <MdDownload className="text-lg" /> CSV
             </button>
-          </div>
-        </section>
-
-        {loading ? (
-          <div className="flex flex-col items-center justify-center gap-3 rounded-xl border border-slate-200 bg-white py-16 text-sm text-slate-500">
-            <Loader2 className="h-8 w-8 animate-spin text-[#008CD3]" />
-            Loading attendance history…
-          </div>
-        ) : null}
-        {error ? (
-          <div className="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700">{error}</div>
-        ) : null}
-
-        {!loading && !error && sheetReport && monthAnalytics ? (
-          <>
-            <AttendanceSheetOverview
-              sheetReport={sheetReport}
-              kpiSegments={kpiSegments}
-              kpiTotal={monthAnalytics.kpiTotal}
-            />
-
-            <AttendanceRulesNotice lateCount={monthlyKpi?.late ?? 0} />
-
-            <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-              <p className="text-sm font-semibold text-slate-700">Month status mix</p>
-              <div className="mt-4">
-                <StackedMonthBar segments={kpiSegments} total={monthAnalytics.kpiTotal} />
-              </div>
-            </section>
-
-            <section className="grid gap-6 xl:grid-cols-2">
-              <article className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
-                <h2 className="text-sm font-semibold text-slate-700">Status distribution</h2>
-                <div className="mt-4">
-                  <AttendanceDonutChart
-                    segments={kpiSegments}
-                    total={monthAnalytics.kpiTotal}
-                    centerLabel="Work days"
-                    centerValue={String(monthAnalytics.kpiTotal)}
-                  />
-                </div>
-              </article>
-
-              <article className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
-                <h2 className="text-sm font-semibold text-slate-700">Status breakdown bars</h2>
-                <div className="mt-4">
-                  <EnhancedStatusBars items={statusDistribution} />
-                </div>
-              </article>
-            </section>
-
-            <section className="grid gap-6 xl:grid-cols-[1.4fr_1fr]">
-              <article className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
-                <div className="mb-4 flex items-center justify-between gap-2">
-                  <h2 className="text-sm font-semibold text-slate-700">Daily working hours</h2>
-                  <span className="text-xs text-slate-500">{monthAnalytics.totalHours.toFixed(1)}h total</span>
-                </div>
-                <DailyHoursRechartsChart
-                  year={yearNum}
-                  month={monthNum}
-                  daysInMonth={monthAnalytics.daysInMonth}
-                  points={monthAnalytics.dailyHours}
-                />
-              </article>
-
-              <article className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
-                <h2 className="text-sm font-semibold text-slate-700">Attendance calendar</h2>
-                <div className="mt-4">
-                  <MonthCalendarHeatmap
-                    year={yearNum}
-                    month={monthNum}
-                    cells={monthAnalytics?.calendarCells ?? []}
-                  />
-                </div>
-              </article>
-            </section>
-
-            {monthlyTrend.length > 1 ? (
-              <article className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
-                <div className="mb-4 flex items-center gap-2">
-                  <BarChart3 className="h-4 w-4 text-[#008CD3]" />
-                  <h2 className="text-sm font-semibold text-slate-700">Monthly activity trend</h2>
-                </div>
-                <MonthlyActivityRechartsChart items={monthlyTrend} />
-              </article>
-            ) : null}
-
-            <section className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
-              <h2 className="text-sm font-semibold text-slate-700">Attendance logs</h2>
-              <div className="mt-4 overflow-x-auto">
-                <table className="min-w-full text-left text-sm">
-                  <thead>
-                    <tr className="border-b border-slate-200 text-xs uppercase tracking-wider text-slate-500">
-                      <th className="px-2 py-2">Date</th>
-                      <th className="px-2 py-2">Check in</th>
-                      <th className="px-2 py-2">Check out</th>
-                      <th className="px-2 py-2">Working hours</th>
-                      <th className="px-2 py-2">Calculated status</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {pagedRows.map((r) => {
-                      const calcStatus = getCalculatedStatus(r);
-                      return (
-                        <tr key={String(r.attendance_id)} className="border-b border-slate-100 last:border-b-0">
-                          <td className="px-2 py-2 font-medium text-slate-700">
-                            {localYmdFromAttendanceValue(r.date) || "—"}
-                          </td>
-                          <td className="px-2 py-2 text-slate-600">{formatAttendanceTimeLocal(r.check_in)}</td>
-                          <td className="px-2 py-2 text-slate-600">{formatAttendanceTimeLocal(r.check_out)}</td>
-                          <td className="px-2 py-2 text-slate-600">{toNumberWorkingHours(r.working_time).toFixed(2)}h</td>
-                          <td className="px-2 py-2">
-                            <span className={`rounded-full px-2 py-0.5 text-xs font-semibold ${calculatedStatusBadgeClass(calcStatus)}`}>
-                              {formatCalculatedStatusLabel(calcStatus)}
-                            </span>
-                          </td>
-                        </tr>
-                      );
-                    })}
-                  </tbody>
-                </table>
-              </div>
-              {filteredRows.length > PAGE_SIZE ? (
-                <div className="mt-4 flex items-center justify-between gap-2">
-                  <button
-                    type="button"
-                    disabled={page <= 1}
-                    onClick={() => setPage((p) => Math.max(1, p - 1))}
-                    className="rounded-lg border border-slate-200 px-3 py-1.5 text-sm text-slate-600 disabled:opacity-50"
-                  >
-                    Previous
-                  </button>
-                  <span className="text-sm text-slate-500">
-                    Page {page} · {filteredRows.length} records
-                  </span>
-                  <button
-                    type="button"
-                    disabled={!hasNextPage}
-                    onClick={() => setPage((p) => p + 1)}
-                    className="rounded-lg border border-slate-200 px-3 py-1.5 text-sm text-slate-600 disabled:opacity-50"
-                  >
-                    Next
-                  </button>
-                </div>
-              ) : null}
-            </section>
+            <button type="button" onClick={() => setRegDay(null)}
+              className="inline-flex h-10 items-center gap-2 bg-[#008CD3] px-4 text-sm font-semibold text-white transition hover:bg-[#0077B6]">
+              <MdEditCalendar className="text-lg" /> Regularize
+            </button>
           </>
-        ) : null}
-      </section>
+        }
+      />
+
+      {notice ? (
+        <div className="mb-4 flex items-center justify-between border-l-4 border-emerald-500 bg-emerald-50 px-4 py-3 text-[13px] text-emerald-800">
+          {notice}
+          <button type="button" onClick={() => setNotice(null)} className="font-semibold">Dismiss</button>
+        </div>
+      ) : null}
+      {error ? <ErrorBlock message={error} onRetry={reload} /> : null}
+      {loading && !data ? <LoadingBlock rows={3} /> : null}
+
+      {s && data ? (
+        <div className={`space-y-6 transition-opacity ${loading ? "opacity-60" : ""}`}>
+          <div className="grid grid-cols-2 gap-4 md:grid-cols-4 xl:grid-cols-7">
+            <StatCard tone="emerald" icon={<MdCheckCircle />} label="Present" value={s.present} hint={monthLabel} />
+            <StatCard tone="amber" icon={<MdWarningAmber />} label="Late" value={s.late} hint={`${Math.floor(s.late / 3)} leave(s) from lates`} />
+            <StatCard tone="amber" icon={<MdSchedule />} label="Half day" value={s.half_day} />
+            <StatCard tone="sky" icon={<MdBeachAccess />} label="Leave" value={s.leave} />
+            <StatCard tone="rose" icon={<MdRemoveCircleOutline />} label="Absent" value={s.absent} />
+            <StatCard tone="sky" icon={<MdSchedule />} label="Avg. hours" value={fmtDuration(s.avg_minutes)} hint={`${s.early_exit} early exit`} />
+            <StatCard tone="violet" icon={<MdPercent />} label="Attendance" value={`${s.attendance_rate}%`} hint={`${s.weekly_off} weekly off`} />
+          </div>
+
+          <Card title={`${monthLabel} calendar`} subtitle="Lates, leaves, present and half days at a glance. Click a day to regularize it.">
+            <AttendanceMonthCalendar year={data.year} month={data.month} days={data.days} onSelect={(d) => setRegDay(d)} />
+          </Card>
+
+          <Card
+            title={`${monthLabel} · ${rows.length} day${rows.length === 1 ? "" : "s"}`}
+            subtitle="Hover the punches column to see every in/out recorded on the machine."
+            bodyClassName="p-0"
+            action={
+              <div className="flex flex-wrap gap-1">
+                {FILTERS.map((f) => (
+                  <button key={f.id} type="button" onClick={() => setFilter(f.id)}
+                    className={`px-2.5 py-1 text-[12px] font-medium transition ${filter === f.id ? "bg-[#0B1220] text-white" : "bg-slate-100 text-slate-600 hover:bg-slate-200"}`}>
+                    {f.label}
+                  </button>
+                ))}
+              </div>
+            }
+          >
+            {rows.length ? (
+              <>
+                <div className="hidden overflow-x-auto md:block">
+                  <table className="w-full text-left text-[13px]">
+                    <thead className="bg-slate-50 text-[11px] uppercase tracking-wide text-slate-500">
+                      <tr>
+                        {["Date", "Status", "Check-in", "Check-out", "Worked", "Late by", "Early by", "Punches", ""].map((h) => (
+                          <th key={h} className="px-4 py-3 font-semibold">{h}</th>
+                        ))}
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-slate-100">
+                      {rows.map((d) => {
+                        const reg = regByDate.get(d.date);
+                        return (
+                          <tr key={d.date} className="group hover:bg-slate-50/70">
+                            <td className="whitespace-nowrap px-4 py-3">
+                              <span className="font-medium text-slate-900">{fmtDate(d.date, { day: "2-digit", month: "short" })}</span>
+                              <span className="ml-2 text-slate-400">{d.weekday}</span>
+                            </td>
+                            <td className="px-4 py-3">
+                              <div className="flex flex-wrap items-center gap-1.5">
+                                <StatusBadge status={d.status} label={d.holiday_name || undefined} />
+                                {d.late_by_min > 0 ? <span className="bg-amber-500 px-1.5 text-[10.5px] font-bold uppercase leading-5 text-white">Late</span> : null}
+                              </div>
+                            </td>
+                            <td className="px-4 py-3 tabular-nums">{fmtTime(d.check_in)}</td>
+                            <td className="px-4 py-3 tabular-nums">{fmtTime(d.check_out)}</td>
+                            <td className="px-4 py-3 tabular-nums">{fmtDuration(d.duration_min)}</td>
+                            <td className={`px-4 py-3 tabular-nums ${d.late_by_min ? "font-medium text-amber-600" : "text-slate-400"}`}>{d.late_by_min ? `${d.late_by_min} min` : "—"}</td>
+                            <td className={`px-4 py-3 tabular-nums ${d.early_by_min && d.check_out ? "font-medium text-rose-600" : "text-slate-400"}`}>{d.early_by_min && d.check_out ? `${d.early_by_min} min` : "—"}</td>
+                            <td className="max-w-[14rem] truncate px-4 py-3 text-slate-500" title={d.punch_records ?? ""}>{d.punch_records ?? "—"}</td>
+                            <td className="whitespace-nowrap px-4 py-3 text-right">
+                              {reg ? (
+                                <span className={`px-2 py-0.5 text-[11.5px] font-semibold capitalize ${REG_BADGE[reg.reg_status]}`}>
+                                  Reg. {reg.reg_status.replace("_", " ")}
+                                </span>
+                              ) : d.date <= today && d.status !== "weekly_off" && d.status !== "holiday" ? (
+                                <button type="button" onClick={() => setRegDay(d)}
+                                  className="text-[12.5px] font-semibold text-[#008CD3] opacity-60 transition hover:underline group-hover:opacity-100">
+                                  Regularize
+                                </button>
+                              ) : null}
+                            </td>
+                          </tr>
+                        );
+                      })}
+                    </tbody>
+                  </table>
+                </div>
+                <ul className="divide-y divide-slate-100 md:hidden">
+                  {rows.map((d) => {
+                    const reg = regByDate.get(d.date);
+                    return (
+                      <li key={d.date} className="px-4 py-3">
+                        <div className="flex items-center justify-between">
+                          <span className="font-medium text-slate-900">{fmtDate(d.date, { weekday: "short", day: "2-digit", month: "short" })}</span>
+                          <StatusBadge status={d.status} label={d.holiday_name || undefined} />
+                        </div>
+                        <div className="mt-2 grid grid-cols-3 gap-2 text-[12px] text-slate-500">
+                          <span>In <b className="text-slate-800">{fmtTime(d.check_in)}</b></span>
+                          <span>Out <b className="text-slate-800">{fmtTime(d.check_out)}</b></span>
+                          <span>{fmtDuration(d.duration_min)}</span>
+                        </div>
+                        <div className="mt-1.5 flex items-center justify-between text-[12px]">
+                          {d.late_by_min ? <span className="text-amber-600">Late by {d.late_by_min} min</span> : <span />}
+                          {reg ? <span className={`px-2 py-0.5 font-semibold capitalize ${REG_BADGE[reg.reg_status]}`}>Reg. {reg.reg_status.replace("_", " ")}</span>
+                            : <button type="button" onClick={() => setRegDay(d)} className="font-semibold text-[#008CD3]">Regularize</button>}
+                        </div>
+                      </li>
+                    );
+                  })}
+                </ul>
+              </>
+            ) : <div className="p-5"><EmptyState>No days match this filter.</EmptyState></div>}
+          </Card>
+        </div>
+      ) : null}
+
+      {regDay !== undefined ? (
+        <RegularizationModal
+          orgId={Number(orgId)}
+          day={regDay}
+          maxDate={today}
+          onClose={() => setRegDay(undefined)}
+          onSubmitted={(message) => {
+            setRegDay(undefined);
+            setNotice(message);
+            setRegsNonce((n) => n + 1);
+          }}
+        />
+      ) : null}
     </div>
   );
 }

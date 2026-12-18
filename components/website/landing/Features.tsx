@@ -22,7 +22,7 @@ function BentoCard({
 }) {
   return (
     <Reveal delay={delay} className={className}>
-      <div className="group relative flex h-full flex-col overflow-hidden rounded-3xl border border-slate-200 bg-white p-6 transition duration-300 hover:-translate-y-1 hover:border-brand/30 hover:shadow-[0_30px_60px_-30px_rgba(110,43,242,0.45)] sm:p-7">
+      <div className="group relative flex h-full flex-col overflow-hidden rounded-3xl border border-slate-200 bg-white p-6 transition duration-300 hover:-translate-y-1 hover:border-brand/30 hover:shadow-[0_30px_60px_-30px_rgba(8,63,109,0.45)] sm:p-7">
         <h3 className="font-display text-lg font-semibold text-ink sm:text-xl">{title}</h3>
         <p className="mt-2 text-sm leading-6 text-slate-600">{text}</p>
         {children ? <div className="mt-6 flex-1">{children}</div> : null}
@@ -56,9 +56,9 @@ export default function Features() {
             text="Punches from eSSL / eTimeTrack devices reach the cloud in seconds and are matched to employees automatically."
           >
             <div className="flex flex-wrap items-center gap-3 rounded-2xl bg-ink p-4 text-xs text-white">
-              {["Device", "Office agent", "RMWSync cloud", "HR dashboard"].map((n, i, arr) => (
+              {["Device", "Office agent", "Why RMW-HR cloud", "HR dashboard"].map((n, i, arr) => (
                 <div key={n} className="flex items-center gap-3">
-                  <span className={`rounded-xl px-3 py-2 ${i === 2 ? "bg-gradient-to-r from-brand to-brand-2" : "bg-white/10"}`}>{n}</span>
+                  <span className={`rounded-xl px-3 py-2 ${i === 2 ? "lp-metal-gold font-semibold text-ink" : "bg-white/10"}`}>{n}</span>
                   {i < arr.length - 1 ? <span className="lp-flow h-0.5 w-6 rounded-full sm:w-10" /> : null}
                 </div>
               ))}
@@ -108,7 +108,7 @@ export default function Features() {
 
           <BentoCard className="md:col-span-2" title="Android app" text="Check-in, leave and chat from every employee's pocket." delay={200}>
             <div className="mx-auto flex h-28 w-20 flex-col gap-1.5 rounded-2xl border-4 border-ink bg-white p-1.5">
-              <span className="h-3 rounded bg-gradient-to-r from-brand to-brand-2" />
+              <span className="h-3 rounded lp-metal-gold" />
               <span className="h-2 rounded bg-slate-100" />
               <span className="h-2 w-2/3 rounded bg-slate-100" />
               <span className="mt-auto h-5 rounded-lg bg-emerald-400" />
@@ -151,7 +151,7 @@ export default function Features() {
                 className="lp-card-in group flex gap-4 rounded-2xl border border-slate-200 bg-white p-5 transition hover:border-brand/30 hover:shadow-lg hover:shadow-brand/10"
                 style={{ animationDelay: `${i * 60}ms` }}
               >
-                <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-brand/15 to-brand-2/15 text-lg text-brand transition group-hover:from-brand group-hover:to-brand-2 group-hover:text-white">
+                <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-brand/15 to-brand-2/15 text-lg text-brand transition group-hover:from-[#D0922A] group-hover:to-[#F2CC70] group-hover:text-ink">
                   {featureIcons[i % featureIcons.length]}
                 </span>
                 <div>

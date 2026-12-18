@@ -88,7 +88,7 @@ export default function ProductSlider() {
           eyebrow="Product tour"
           title={
             <>
-              See RMWSync <span className="lp-gradient-text">in action</span>
+              See Why RMW-HR <span className="lp-gradient-text">in action</span>
             </>
           }
           text="Swipe through the screens your HR team and employees will use every day."
@@ -107,7 +107,7 @@ export default function ProductSlider() {
             >
               {s.label}
               {i === index && !paused ? (
-                <span key={index} className="lp-progress absolute bottom-0 left-0 h-0.5 bg-gradient-to-r from-brand to-brand-2" style={{ animationDuration: `${AUTOPLAY_MS}ms` }} />
+                <span key={index} className="lp-progress absolute bottom-0 left-0 h-0.5 lp-metal-gold" style={{ animationDuration: `${AUTOPLAY_MS}ms` }} />
               ) : null}
             </button>
           ))}
@@ -130,7 +130,7 @@ export default function ProductSlider() {
           }}
         >
           <div key={`text-${slide.key}`} className="lp-slide-text order-2 lg:order-1">
-            <p className="font-display text-sm font-semibold text-fuchsia-300">
+            <p className="font-display text-sm font-semibold text-gold-light">
               {String(index + 1).padStart(2, "0")} / {String(SLIDES.length).padStart(2, "0")}
             </p>
             <h3 className="mt-3 font-display text-2xl font-semibold leading-tight sm:text-3xl lg:text-4xl">{slide.title}</h3>
@@ -138,7 +138,7 @@ export default function ProductSlider() {
             <ul className="mt-6 space-y-3">
               {slide.points.map((p) => (
                 <li key={p} className="flex items-center gap-3 text-sm text-slate-200">
-                  <span className="flex h-6 w-6 items-center justify-center rounded-full bg-gradient-to-br from-brand to-brand-2 text-[11px]">✓</span>
+                  <span className="flex h-6 w-6 items-center justify-center rounded-full lp-metal-gold text-[11px] font-bold text-ink">✓</span>
                   {p}
                 </li>
               ))}
@@ -167,7 +167,7 @@ export default function ProductSlider() {
                     type="button"
                     aria-label={`Show ${s.label}`}
                     onClick={() => go(i)}
-                    className={`h-1.5 rounded-full transition-all ${i === index ? "w-8 bg-fuchsia-300" : "w-1.5 bg-white/30"}`}
+                    className={`h-1.5 rounded-full transition-all ${i === index ? "w-8 bg-gold-light" : "w-1.5 bg-white/30"}`}
                   />
                 ))}
               </div>

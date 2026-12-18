@@ -43,7 +43,7 @@ export function Faq() {
                     <span className="font-semibold text-ink">{f.q}</span>
                     <span
                       className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-lg transition ${
-                        isOpen ? "rotate-45 bg-gradient-to-br from-brand to-brand-2 text-white" : "bg-slate-100 text-slate-500"
+                        isOpen ? "rotate-45 lp-metal-gold text-ink" : "bg-slate-100 text-slate-500"
                       }`}
                     >
                       +
@@ -88,7 +88,7 @@ export function Contact() {
       <div className="relative mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8">
         {/* CTA banner */}
         <Reveal>
-          <div className="lp-border-glow relative overflow-hidden rounded-[2rem] bg-gradient-to-br from-brand via-[#9333EA] to-brand-2 p-8 text-center sm:p-14">
+          <div className="lp-border-glow relative overflow-hidden rounded-[2rem] lp-metal-navy p-8 text-center sm:p-14">
             <div aria-hidden className="absolute -left-16 -top-16 h-56 w-56 rounded-full border-[30px] border-white/10" />
             <div aria-hidden className="absolute -bottom-20 -right-10 h-72 w-72 rounded-full border-[40px] border-white/10" />
             <h2 className="relative font-display text-3xl font-semibold leading-tight sm:text-5xl">Put attendance on autopilot this week.</h2>
@@ -96,10 +96,10 @@ export function Contact() {
               Free for up to 10 employees. Upgrade only when you grow.
             </p>
             <div className="relative mt-8 flex flex-col justify-center gap-3 sm:flex-row">
-              <Link href="/register?plan=basic" className="rounded-xl bg-white px-6 py-3.5 text-sm font-semibold text-ink transition hover:-translate-y-0.5 hover:shadow-xl">
+              <Link href="/register?plan=basic" className="lp-metal-gold rounded-xl px-6 py-3.5 text-sm font-semibold text-ink transition hover:-translate-y-0.5 hover:shadow-xl">
                 Create free account
               </Link>
-              <a href="#pricing" className="rounded-xl border border-white/40 px-6 py-3.5 text-sm font-semibold text-white transition hover:bg-white/10">
+              <a href="#pricing" className="rounded-xl border border-champagne/60 px-6 py-3.5 text-sm font-semibold text-white transition hover:bg-white/10">
                 Customise your plan
               </a>
             </div>
@@ -108,19 +108,19 @@ export function Contact() {
 
         <div className="mt-20 grid gap-12 lg:grid-cols-2">
           <Reveal>
-            <span className="text-xs font-semibold uppercase tracking-[0.18em] text-fuchsia-300">Contact us</span>
+            <span className="text-xs font-semibold uppercase tracking-[0.18em] text-gold-light">Contact us</span>
             <h3 className="mt-4 font-display text-3xl font-semibold sm:text-4xl">Book a personalised demo</h3>
             <p className="mt-4 max-w-md leading-7 text-slate-300">
-              Tell us about your team and biometric setup. We&apos;ll show you RMWSync with your own workflows and help you migrate.
+              Tell us about your team and biometric setup. We&apos;ll show you Why RMW-HR with your own workflows and help you migrate.
             </p>
             <div className="mt-10 space-y-4">
               {[
-                ["✉", "Email", "support@rmwsync.com"],
+                ["✉", "Email", "support@Why RMW-HR.com"],
                 ["☏", "Phone / WhatsApp", "+91 00000 00000"],
                 ["⌂", "Office", "New Delhi, India"],
               ].map(([icon, label, value]) => (
                 <div key={label} className="flex items-center gap-4">
-                  <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-white/5 text-lg text-fuchsia-300 ring-1 ring-white/10">{icon}</span>
+                  <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-white/5 text-lg text-gold-light ring-1 ring-white/10">{icon}</span>
                   <div>
                     <p className="text-xs text-slate-400">{label}</p>
                     <p className="font-semibold">{value}</p>
@@ -149,7 +149,7 @@ export function Contact() {
               <textarea name="message" rows={4} placeholder="What would you like to see?" className={`${field} mt-4`} />
               <button
                 type="submit"
-                className="lp-shine relative mt-5 w-full overflow-hidden rounded-xl bg-gradient-to-r from-brand to-brand-2 px-5 py-3.5 text-sm font-semibold text-white transition hover:opacity-90"
+                className="lp-shine relative mt-5 w-full overflow-hidden rounded-xl lp-metal-gold px-5 py-3.5 text-sm font-semibold text-ink transition hover:opacity-90"
               >
                 Request a demo
               </button>

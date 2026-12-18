@@ -1,4 +1,4 @@
-# 🚀 RMWSync — Smart Attendance & Workforce Management SaaS
+# 🚀 Why RMW-HR — Smart Attendance & Workforce Management SaaS
 
 <div align="center">
 
@@ -17,7 +17,7 @@
 </p>
 
 <p align="center">
-  <a href="#-about-rmwsync">🪐 Mission Control</a> •
+  <a href="#-about-Why RMW-HR">🪐 Mission Control</a> •
   <a href="#-core-capabilities">🔮 Core Engine</a> •
   <a href="#-isometric-system-architecture">🏗️ Architecture</a> •
   <a href="#-installation-matrix">🚀 Deployment</a> •
@@ -25,9 +25,9 @@
 </p>
 
 
-## 🪐 About RMWSync
+## 🪐 About Why RMW-HR
 
-**RMWSync** is an enterprise-grade, zero-trust workforce virtualization and synchronization platform built for modern global operations. Inspired by the sleek UX paradigms of Linear, Vercel, and Stripe, RMWSync unifies physical biometric hardware ingestion points with dynamic real-time cloud analytics layers.
+**Why RMW-HR** is an enterprise-grade, zero-trust workforce virtualization and synchronization platform built for modern global operations. Inspired by the sleek UX paradigms of Linear, Vercel, and Stripe, Why RMW-HR unifies physical biometric hardware ingestion points with dynamic real-time cloud analytics layers.
 
 Engineered over **Next.js 15**, **TypeScript**, and a hardened **Node.js/MySQL core**, the system acts as a high-throughput transaction loop capable of tracking, processing, and routing attendance matrices across multi-tenant conglomerates with microsecond latency.
 
@@ -72,7 +72,7 @@ Engineered over **Next.js 15**, **TypeScript**, and a hardened **Node.js/MySQL c
 
 ## 🏗️ Isometric System Architecture
 
-Below is the multi-dimensional, layered representation of the RMWSync hyper-scale architecture:
+Below is the multi-dimensional, layered representation of the Why RMW-HR hyper-scale architecture:
 
 
                ▲
@@ -142,8 +142,8 @@ Below is the multi-dimensional, layered representation of the RMWSync hyper-scal
 ### 1. Provision Code Repository
 
 ```bash
-git clone [https://github.com/your-organization/RMWSync.git](https://github.com/your-organization/RMWSync.git)
-cd RMWSync
+git clone [https://github.com/your-organization/Why RMW-HR.git](https://github.com/your-organization/Why RMW-HR.git)
+cd Why RMW-HR
 
 ```
 
@@ -162,7 +162,7 @@ IP_WHITE_LIST_STRICT=true
 # PERSISTENCE DATA SYSTEM
 DB_HOST=127.0.0.1
 DB_PORT=3306
-DB_USER=rmwsync_admin
+DB_USER=Why RMW-HR_admin
 DB_PASS=your_ultra_secure_password
 DB_NAME=rmw_sync_db
 DB_POOL_MAX_CONNECTIONS=50
@@ -243,7 +243,7 @@ Every endpoint returns unified JSON structures with tracking headers:
 
 ## 🛡️ Zero-Trust Security Configuration
 
-RMWSync handles sensitive identity data through structural isolation mechanisms:
+Why RMW-HR handles sensitive identity data through structural isolation mechanisms:
 
 * **Dynamic Request Sanitization:** No parameter string directly communicates with the database tier; everything routes through strongly typed ORM/Prepared Statement boundaries.
 * **IP-Gate Middleware Matrix:** Evaluates request headers at the earliest gateway lifecycle step to defend background computing clusters against unauthorized automated scans.

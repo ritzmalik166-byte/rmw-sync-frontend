@@ -8,7 +8,7 @@ const columns = [
     links: [
       { label: "Features", href: "/#features" },
       { label: "Product tour", href: "/#tour" },
-      { label: "Why RMWSync", href: "/#compare" },
+      { label: "Why RMW-HR", href: "/#compare" },
       { label: "Pricing", href: "/#pricing" },
     ],
   },
@@ -34,14 +34,12 @@ const columns = [
 
 export default function Footer() {
   return (
-    <footer className="relative overflow-hidden border-t border-white/10 bg-[#05071A] text-slate-400">
+    <footer className="relative overflow-hidden border-t border-white/10 bg-[#04182D] text-slate-400">
       <div className="mx-auto grid w-full max-w-7xl gap-12 px-4 py-16 sm:px-6 lg:grid-cols-[1.4fr_2fr] lg:px-8">
         <div>
-          <Link href="/#home" className="flex items-center gap-2.5">
-            <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-brand to-brand-2 font-display font-bold text-white">R</span>
-            <span className="font-display text-lg font-semibold text-white">
-              RMW<span className="lp-gradient-text">Sync</span>
-            </span>
+          <Link href="/#home" className="inline-flex items-center rounded-2xl bg-white px-3 py-1 shadow-lg shadow-black/30">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/logo/rmw-hr-logo2.png" alt="RMW-HR" width={2172} height={724} className="h-14 w-auto" />
           </Link>
           <p className="mt-5 max-w-sm text-sm leading-6">
             The connected HR &amp; attendance suite. Biometric sync, leave, tasks, chat, payroll inputs and exits in one place.
@@ -79,12 +77,12 @@ export default function Footer() {
       </div>
       <div className="border-t border-white/10">
         <div className="mx-auto flex w-full max-w-7xl flex-col items-center justify-between gap-3 px-4 py-6 text-xs sm:flex-row sm:px-6 lg:px-8">
-          <p>© {new Date().getFullYear()} RMWSync. All rights reserved.</p>
+          <p>© {new Date().getFullYear()} Why RMW-HR. All rights reserved.</p>
           <p>Made in India · Hosted securely</p>
         </div>
       </div>
       <p aria-hidden className="pointer-events-none select-none text-center font-display text-[18vw] font-bold leading-none tracking-tighter text-white/[0.03]">
-        RMWSync
+      RMW-HR
       </p>
     </footer>
   );

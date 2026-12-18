@@ -6,6 +6,7 @@ import {
   MdGroups,
   MdInventory2,
   MdOutlineChat,
+  MdPerson,
 } from "react-icons/md";
 import { BiTask } from "react-icons/bi";
 import { LuFileSpreadsheet } from "react-icons/lu";
@@ -79,6 +80,14 @@ export const USER_DASHBOARD_NAV_ITEMS: UserDashboardNavItem[] = [
     keywords: ["chat", "messages", "sync"],
   },
   {
+    id: "my-info",
+    label: "My info",
+    icon: MdPerson,
+    href: "/user-dashboard/[org_id]/my-info",
+    description: "Your profile, biometric record & account",
+    keywords: ["profile", "me", "account", "details", "employee code"],
+  },
+  {
     id: "exit-process",
     label: "Exit process",
     icon: MdExitToApp,
@@ -87,6 +96,24 @@ export const USER_DASHBOARD_NAV_ITEMS: UserDashboardNavItem[] = [
     keywords: ["exit", "resign", "offboarding"],
   },
 ];
+
+/** Sidebar sections (desktop). Ids refer to USER_DASHBOARD_NAV_ITEMS. */
+export const USER_SIDEBAR_GROUPS: { title: string; ids: string[] }[] = [
+  { title: "Overview", ids: ["dashboard"] },
+  { title: "Attendance", ids: ["attendance-history", "my-leaves"] },
+  { title: "Work", ids: ["tasks-management", "my-team", "asset-handover", "chat"] },
+  { title: "Account", ids: ["my-info", "exit-process"] },
+];
+
+/** Child links shown under a sidebar item and in the header while inside its route. */
+export const USER_NAV_CHILDREN: Record<string, { label: string; href: string }[]> = {
+  "attendance-history": [
+    { label: "Daily records", href: "/user-dashboard/[org_id]/attendance-history" },
+    { label: "Analytics", href: "/user-dashboard/[org_id]/attendance-history/analytics" },
+    { label: "Punch log", href: "/user-dashboard/[org_id]/attendance-history/punches" },
+    { label: "Rules & policy", href: "/user-dashboard/[org_id]/attendance-history/rules" },
+  ],
+};
 
 export const USER_DASHBOARD_BOTTOM_TAB_IDS = ["dashboard", "my-leaves", "chat"] as const;
 
@@ -141,6 +168,24 @@ export const USER_NAV_ICON_THEMES: Record<string, NavIconTheme> = {
     text: "text-cyan-600",
     activeBg: "bg-cyan-100",
     activeRing: "ring-cyan-200/80",
+  },
+  regularization: {
+    bg: "bg-orange-50",
+    text: "text-orange-600",
+    activeBg: "bg-orange-100",
+    activeRing: "ring-orange-200/80",
+  },
+  "comp-off": {
+    bg: "bg-teal-50",
+    text: "text-teal-600",
+    activeBg: "bg-teal-100",
+    activeRing: "ring-teal-200/80",
+  },
+  "my-info": {
+    bg: "bg-sky-50",
+    text: "text-sky-600",
+    activeBg: "bg-sky-100",
+    activeRing: "ring-sky-200/80",
   },
   "exit-process": {
     bg: "bg-rose-50",

@@ -16,10 +16,10 @@ export default function Card({
   return (
     <article
       className={`rounded-2xl border bg-white p-6 shadow-sm transition-all duration-200 hover:-translate-y-1 hover:shadow-lg ${
-        highlight ? "border-[#C99237] ring-1 ring-[#C99237]" : "border-slate-200"
+        highlight ? "border-[#D0922A] ring-1 ring-[#D0922A]" : "border-slate-200"
       }`}
     >
-      <h3 className="text-xl font-bold text-[#0C123A]">{title}</h3>
+      <h3 className="text-xl font-bold text-[#082B4D]">{title}</h3>
       {description ? (
         <p className="mt-3 text-sm leading-6 text-slate-600">{description}</p>
       ) : null}

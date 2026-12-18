@@ -83,7 +83,7 @@ export function SectionHeading({
     <Reveal className={align === "center" ? "mx-auto max-w-3xl text-center" : "max-w-2xl"}>
       <span
         className={`inline-flex items-center gap-2 rounded-full border px-3 py-1 text-xs font-semibold uppercase tracking-[0.18em] ${
-          dark ? "border-white/15 bg-white/5 text-fuchsia-300" : "border-brand/20 bg-brand/5 text-brand"
+          dark ? "border-white/15 bg-white/5 text-gold-light" : "border-brand/20 bg-brand/5 text-brand"
         }`}
       >
         <span className="h-1.5 w-1.5 rounded-full bg-current" />

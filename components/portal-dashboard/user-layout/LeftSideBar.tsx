@@ -1,11 +1,10 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
 import { useParams, usePathname, useRouter } from "next/navigation";
 import { MdCalendarMonth, MdClose, MdLogout, MdMenu } from "react-icons/md";
 import { useManagementShellOptional } from "@/components/portal-dashboard/Layout/ManagementShellContext";
-import { btnBrandCls } from "@/components/portal-dashboard/home/dashboardTokens";
 import {
   MAX_USER_MOBILE_BOTTOM_SLOTS,
   USER_DASHBOARD_NAV_ITEMS,
@@ -13,12 +12,27 @@ import {
   userBottomTabShortLabel,
   userDashboardRouteActive,
   userNavIconBadgeCls,
+  USER_NAV_CHILDREN,
+  USER_SIDEBAR_GROUPS,
 } from "@/lib/userDashboardNav";
+
+type TokenUser = { user_email?: string; user_role_name?: string };
+
+const subscribeNoop = () => () => {};
+
+/** Read display info from the JWT payload (no verification needed for UI labels). */
+function readTokenUser(token: string | null): TokenUser | null {
+  try {
+    const part = token?.split(".")[1];
+    if (!part) return null;
+    return JSON.parse(atob(part.replace(/-/g, "+").replace(/_/g, "/"))) as TokenUser;
+  } catch {
+    return null;
+  }
+}
 
 const MOBILE_BOTTOM_LIGHT =
   "border-t border-slate-200/90 bg-white/95 text-slate-700 shadow-[0_-1px_0_0_rgba(15,23,42,0.06)] backdrop-blur-md";
-
-const LG_ICON = "shrink-0 text-[17px] leading-none";
 
 function LeftSideBar() {
   const params = useParams();
@@ -31,6 +45,12 @@ function LeftSideBar() {
 
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [showLogoutConfirm, setShowLogoutConfirm] = useState(false);
+  const token = useSyncExternalStore(
+    subscribeNoop,
+    () => localStorage.getItem("token"),
+    () => null,
+  );
+  const tokenUser = useMemo(() => readTokenUser(token), [token]);
 
   const myLeavesHref = resolveUserDashboardHref(
     "/user-dashboard/[org_id]/my-leaves",
@@ -115,13 +135,6 @@ function LeftSideBar() {
     setShowLogoutConfirm(true);
   }
 
-  const desktopNavButtonCls = (active: boolean) =>
-    `group mb-0.5 flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-[14px] font-medium transition-all duration-200 ${
-      active
-        ? "bg-[#E8F4FB]/90 text-[#0077B6] shadow-[inset_3px_0_0_0_#008CD3]"
-        : "text-slate-700 hover:bg-slate-50 hover:text-[#008CD3]"
-    }`;
-
   const mobileDrawerItemCls = (active: boolean) =>
     `flex w-full items-center gap-3 border-b border-slate-100 px-4 py-3 text-left text-sm font-medium transition-colors duration-150 ${
       active
@@ -172,84 +185,98 @@ function LeftSideBar() {
 
   return (
     <>
-      {/* Desktop (lg+): floating apps panel — toggled from header */}
-      <div className="pointer-events-none hidden lg:block" aria-hidden={!appsPanelOpen}>
-        <div
-          className={`fixed inset-0 z-[10015] bg-slate-900/25 backdrop-blur-[3px] transition-opacity duration-300 ${
-            appsPanelOpen
-              ? "pointer-events-auto opacity-100"
-              : "pointer-events-none opacity-0"
-          }`}
-          onClick={() => closeAppsPanel?.()}
-          aria-hidden={!appsPanelOpen}
-        />
-        <div
-          className={`fixed left-4 top-[calc(3.75rem+0.75rem)] z-[10020] transition-all duration-300 ease-[cubic-bezier(0.32,0.72,0,1)] ${
-            appsPanelOpen
-              ? "pointer-events-auto translate-x-0 opacity-100"
-              : "pointer-events-none -translate-x-4 opacity-0"
-          }`}
-        >
-          <aside
-            className={`flex max-h-[min(78vh,640px)] w-[min(19rem,88vw)] flex-col overflow-hidden rounded-2xl border border-slate-200/90 bg-white shadow-[0_24px_64px_rgba(15,23,42,0.14)] ${
-              appsPanelOpen ? "apps-panel-enter" : ""
-            }`}
-            role="dialog"
-            aria-modal={appsPanelOpen}
-            aria-label="Your workspace"
-            aria-hidden={!appsPanelOpen}
-          >
-            <div className="border-b border-slate-100 bg-gradient-to-r from-[#F8FAFC] via-white to-[#F0F9FF]/40 px-4 py-3.5">
-              <p className="text-[11px] font-semibold uppercase tracking-[0.1em] text-slate-400">
-                Your workspace
-              </p>
-              <p className="mt-0.5 text-[13px] font-medium text-slate-600">
-                Jump to any feature below
-              </p>
-            </div>
-
-            <nav className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-2 py-2 [scrollbar-width:thin]">
-              {USER_DASHBOARD_NAV_ITEMS.map((item) => {
-                const Icon = item.icon;
-                const href = resolveUserDashboardHref(item.href, orgSlug);
-                const isActive = userDashboardRouteActive(pathname, href);
-                return (
-                  <button
-                    key={item.id}
-                    type="button"
-                    onClick={() => pushNav(href)}
-                    className={desktopNavButtonCls(isActive)}
-                  >
-                    <span className={userNavIconBadgeCls(item.id, isActive)}>
-                      <Icon className={LG_ICON} aria-hidden />
-                    </span>
-                    <span className="min-w-0 flex-1 leading-snug">{item.label}</span>
-                  </button>
-                );
-              })}
-            </nav>
-
-            <div className="space-y-2 border-t border-slate-100 p-3">
-              <button
-                type="button"
-                onClick={openLeaveFromMenu}
-                className={`${btnBrandCls()} w-full`}
-              >
-                <MdCalendarMonth className="h-4 w-4" aria-hidden />
-                Apply leave
-              </button>
-              <button
-                type="button"
-                onClick={openLogoutFromMenu}
-                className="flex w-full items-center justify-center gap-2 rounded-xl border border-rose-200/80 bg-rose-50/50 px-3 py-2.5 text-sm font-medium text-rose-600 transition hover:bg-rose-50"
-              >
-                <MdLogout className="text-[18px]" aria-hidden />
-                Sign out
-              </button>
-            </div>
-          </aside>
+      {/* Desktop (lg+): permanent left sidebar — light, square, compact */}
+      <aside
+        className="sticky top-0 z-[10012] hidden h-dvh w-[252px] shrink-0 flex-col border-r border-slate-200 bg-white text-slate-600 lg:flex"
+        aria-label="Main navigation"
+      >
+        <div className="flex h-14 shrink-0 items-center gap-2.5 border-b border-slate-200 px-5">
+          <button type="button" onClick={() => pushNav(resolveUserDashboardHref("/user-dashboard/[org_id]/home", orgSlug))} aria-label="Go to dashboard">
+            <img src="/portal/layout/logo.png" alt="Company" className="h-7 w-auto max-w-[150px] object-contain object-left" />
+          </button>
         </div>
-      </div>
+
+        <nav className="min-h-0 flex-1 overflow-y-auto overscroll-contain py-4 [scrollbar-color:#E2E8F0_transparent] [scrollbar-width:thin]">
+          {USER_SIDEBAR_GROUPS.map((group) => {
+            const items = group.ids
+              .map((id) => USER_DASHBOARD_NAV_ITEMS.find((i) => i.id === id))
+              .filter((i): i is NonNullable<typeof i> => Boolean(i));
+            if (!items.length) return null;
+            return (
+              <div key={group.title} className="mb-5">
+                <p className="mb-1 px-5 text-[11px] font-semibold uppercase tracking-[0.14em] text-slate-400">{group.title}</p>
+                {items.map((item) => {
+                  const Icon = item.icon;
+                  const href = resolveUserDashboardHref(item.href, orgSlug);
+                  const isActive = userDashboardRouteActive(pathname, href);
+                  const children = USER_NAV_CHILDREN[item.id] ?? [];
+                  return (
+                    <div key={item.id}>
+                      <button
+                        type="button"
+                        onClick={() => pushNav(href)}
+                        aria-current={isActive ? "page" : undefined}
+                        className={`relative flex h-10 w-full items-center gap-3 px-5 text-left text-[14px] font-medium tracking-[0.01em] transition-colors duration-150 ${
+                          isActive ? "bg-sky-50 font-semibold text-slate-900" : "text-slate-600 hover:bg-slate-50 hover:text-slate-900"
+                        }`}
+                      >
+                        {isActive ? <span className="absolute inset-y-0 left-0 w-[2px] bg-[#008CD3]" aria-hidden /> : null}
+                        <Icon className={`shrink-0 text-[18px] ${isActive ? "text-[#008CD3]" : "text-slate-400"}`} aria-hidden />
+                        <span className="min-w-0 flex-1 truncate">{item.label}</span>
+                      </button>
+                      {isActive && children.length ? (
+                        <div className="pb-1">
+                          {children.map((child) => {
+                            const childHref = resolveUserDashboardHref(child.href, orgSlug);
+                            const childActive = childHref === href ? pathname === href : userDashboardRouteActive(pathname, childHref);
+                            return (
+                              <button
+                                key={child.href}
+                                type="button"
+                                onClick={() => pushNav(childHref)}
+                                className={`flex h-9 w-full items-center gap-2.5 pl-[50px] pr-5 text-left text-[13px] transition-colors ${
+                                  childActive ? "font-semibold text-[#0077B6]" : "text-slate-500 hover:text-slate-900"
+                                }`}
+                              >
+                                <span className={`h-1 w-1 ${childActive ? "bg-[#008CD3]" : "bg-slate-300"}`} aria-hidden />
+                                {child.label}
+                              </button>
+                            );
+                          })}
+                        </div>
+                      ) : null}
+                    </div>
+                  );
+                })}
+              </div>
+            );
+          })}
+        </nav>
+
+        <div className="shrink-0 border-t border-slate-200">
+          <button
+            type="button"
+            onClick={openLeaveFromMenu}
+            className="flex h-11 w-full items-center gap-3 px-5 text-[14px] font-semibold text-[#008CD3] transition-colors hover:bg-sky-50 hover:text-[#0077B6]"
+          >
+            <MdCalendarMonth className="text-[18px]" aria-hidden />
+            Apply leave
+          </button>
+          <div className="flex items-center gap-3 border-t border-slate-200 bg-slate-50/60 px-5 py-3">
+            <span className="flex h-9 w-9 shrink-0 items-center justify-center bg-[#008CD3] text-[13px] font-bold uppercase text-white">
+              {(tokenUser?.user_email ?? "?")[0]}
+            </span>
+            <button type="button" onClick={() => pushNav(resolveUserDashboardHref("/user-dashboard/[org_id]/my-info", orgSlug))}
+              className="min-w-0 flex-1 text-left leading-tight" title="View my info">
+              <p className="truncate text-[13px] font-medium text-slate-800 hover:text-[#008CD3]">{tokenUser?.user_email ?? "Signed in"}</p>
+              <p className="truncate text-[11.5px] uppercase tracking-[0.1em] text-slate-400">{tokenUser?.user_role_name ?? "employee"}</p>
+            </button>
+            <button type="button" onClick={openLogoutFromMenu} className="p-1 text-slate-400 transition-colors hover:text-rose-600" aria-label="Sign out" title="Sign out">
+              <MdLogout className="text-[18px]" aria-hidden />
+            </button>
+          </div>
+        </div>
+      </aside>
 
       {/* Bottom tab bar: quick tabs + Menu */}
       <nav
