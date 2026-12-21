@@ -36,15 +36,15 @@ function labelCls() {
 }
 
 function inputCls() {
-  return "w-full rounded-lg border border-[#E4E7EC] bg-white px-3 py-2 text-[14px] text-[#1F2937] outline-none transition placeholder:text-[#9CA3AF] focus:border-[#008CD3] focus:ring-2 focus:ring-[#008CD3]/15";
+  return "w-full border border-[#E4E7EC] bg-white px-3 py-2 text-[14px] text-[#1F2937] outline-none transition placeholder:text-[#9CA3AF] focus:border-[#008CD3] focus:ring-2 focus:ring-[#008CD3]/15";
 }
 
 function primaryBtnCls() {
-  return "inline-flex min-h-[40px] items-center justify-center gap-1.5 rounded-lg bg-[#008CD3] px-4 py-2 text-[14px] font-medium text-white transition hover:bg-[#0070AA] disabled:pointer-events-none disabled:opacity-50";
+  return "inline-flex min-h-[40px] items-center justify-center gap-1.5 bg-[#008CD3] px-4 py-2 text-[14px] font-medium text-white transition hover:bg-[#0070AA] disabled:pointer-events-none disabled:opacity-50";
 }
 
 function secondaryBtnCls() {
-  return "inline-flex min-h-[40px] items-center justify-center gap-1.5 rounded-lg border border-[#E4E7EC] bg-white px-4 py-2 text-[14px] font-medium text-[#374151] transition hover:bg-[#F9FAFB] disabled:pointer-events-none disabled:opacity-50";
+  return "inline-flex min-h-[40px] items-center justify-center gap-1.5 border border-[#E4E7EC] bg-white px-4 py-2 text-[14px] font-medium text-[#374151] transition hover:bg-[#F9FAFB] disabled:pointer-events-none disabled:opacity-50";
 }
 
 function formatYmdLabel(ymd: string): string {
@@ -230,11 +230,11 @@ export default function AssignRegularizationTokensModal({
         aria-label="Close"
         onClick={handleClose}
       />
-      <div className="relative z-10 flex max-h-[94vh] w-full flex-col overflow-hidden rounded-t-2xl border border-[#E4E7EC] bg-white shadow-2xl sm:max-h-[92vh] sm:max-w-2xl sm:rounded-xl">
+      <div className="relative z-10 flex max-h-[94vh] w-full flex-col overflow-hidden border border-[#E4E7EC] bg-white shadow-2xl sm:max-h-[92vh] sm:max-w-2xl">
         <div className="border-b border-[#E4E7EC] px-4 py-4 sm:px-5">
           <div className="flex items-start justify-between gap-3">
             <div className="flex gap-3">
-              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#E8F4FB] text-[#008CD3]">
+              <span className="flex h-10 w-10 shrink-0 items-center justify-center bg-[#E8F4FB] text-[#008CD3]">
                 <CalendarClock className="h-5 w-5" aria-hidden />
               </span>
               <div>
@@ -253,7 +253,7 @@ export default function AssignRegularizationTokensModal({
               type="button"
               disabled={submitting}
               onClick={handleClose}
-              className="rounded-lg p-1.5 text-[#6B7280] hover:bg-[#F3F4F6] disabled:opacity-50"
+              className=" p-1.5 text-[#6B7280] hover:bg-[#F3F4F6] disabled:opacity-50"
               aria-label="Close"
             >
               <X className="h-5 w-5" />
@@ -291,13 +291,13 @@ export default function AssignRegularizationTokensModal({
 
         <div className="flex-1 overflow-y-auto px-4 py-4 sm:px-5">
           {error ? (
-            <div className="mb-3 flex items-start gap-2 rounded-lg border border-[#F5C6C2] bg-[#FCE8E6] px-3 py-2.5 text-[13px] text-[#1F2937]">
+            <div className="mb-3 flex items-start gap-2 border border-[#F5C6C2] bg-[#FCE8E6] px-3 py-2.5 text-[13px] text-[#1F2937]">
               <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-[#D93025]" aria-hidden />
               <span>{error}</span>
             </div>
           ) : null}
           {success ? (
-            <div className="mb-3 flex items-start gap-2 rounded-lg border border-[#A8DAB5] bg-[#E6F4EA] px-3 py-2.5 text-[13px] text-[#1F2937]">
+            <div className="mb-3 flex items-start gap-2 border border-[#A8DAB5] bg-[#E6F4EA] px-3 py-2.5 text-[13px] text-[#1F2937]">
               <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#0F9D58]" aria-hidden />
               <span>{success}</span>
             </div>
@@ -305,7 +305,7 @@ export default function AssignRegularizationTokensModal({
 
           {step === "select" ? (
             <div className="space-y-3">
-              <div className="rounded-xl border border-[#D6EAF8] bg-gradient-to-br from-[#F0F9FF] via-white to-[#F9FAFB] p-3.5">
+              <div className=" border border-[#D6EAF8] bg-gradient-to-br from-[#F0F9FF] via-white to-[#F9FAFB] p-3.5">
                 <div className="flex items-start gap-2.5">
                   <Sparkles className="mt-0.5 h-4 w-4 shrink-0 text-[#008CD3]" aria-hidden />
                   <p className="text-[12px] leading-relaxed text-[#6B7280]">
@@ -326,7 +326,7 @@ export default function AssignRegularizationTokensModal({
                     value={search}
                     onChange={(e) => setSearch(e.target.value)}
                     placeholder="Search name, email, code, role…"
-                    className="w-full rounded-lg border border-[#E4E7EC] bg-white py-2 pl-9 pr-3 text-[14px] text-[#1F2937] outline-none placeholder:text-[#9CA3AF] focus:border-[#008CD3] focus:ring-2 focus:ring-[#008CD3]/15"
+                    className="w-full border border-[#E4E7EC] bg-white py-2 pl-9 pr-3 text-[14px] text-[#1F2937] outline-none placeholder:text-[#9CA3AF] focus:border-[#008CD3] focus:ring-2 focus:ring-[#008CD3]/15"
                     disabled={submitting}
                   />
                 </div>
@@ -358,7 +358,7 @@ export default function AssignRegularizationTokensModal({
               </div>
 
               {employees.length === 0 ? (
-                <div className="rounded-xl border border-dashed border-[#E4E7EC] bg-[#F9FAFB] px-4 py-10 text-center">
+                <div className=" border border-dashed border-[#E4E7EC] bg-[#F9FAFB] px-4 py-10 text-center">
                   <Users className="mx-auto mb-2 h-8 w-8 text-[#9CA3AF]" aria-hidden />
                   <p className="text-[14px] font-medium text-[#374151]">No active employees</p>
                   <p className="mt-1 text-[12px] text-[#6B7280]">
@@ -366,7 +366,7 @@ export default function AssignRegularizationTokensModal({
                   </p>
                 </div>
               ) : filteredEmployees.length === 0 ? (
-                <div className="rounded-xl border border-dashed border-[#E4E7EC] bg-[#F9FAFB] px-4 py-8 text-center">
+                <div className=" border border-dashed border-[#E4E7EC] bg-[#F9FAFB] px-4 py-8 text-center">
                   <Search className="mx-auto mb-2 h-7 w-7 text-[#9CA3AF]" aria-hidden />
                   <p className="text-[14px] font-medium text-[#374151]">No matches</p>
                   <p className="mt-1 text-[12px] text-[#6B7280]">
@@ -383,7 +383,7 @@ export default function AssignRegularizationTokensModal({
                           type="button"
                           onClick={() => toggleEmployee(emp.userId)}
                           disabled={submitting}
-                          className={`flex w-full items-start gap-3 rounded-xl border px-3 py-2.5 text-left transition ${
+                          className={`flex w-full items-start gap-3 border px-3 py-2.5 text-left transition ${
                             checked
                               ? "border-[#008CD3]/40 bg-[#F0F9FF] ring-1 ring-[#008CD3]/15"
                               : "border-[#E4E7EC] bg-white hover:border-[#008CD3]/25 hover:bg-[#FAFCFE]"
@@ -401,7 +401,7 @@ export default function AssignRegularizationTokensModal({
                               <span className="text-[14px] font-semibold text-[#1F2937]">
                                 {emp.name}
                               </span>
-                              <span className="rounded-md bg-[#F3F4F6] px-1.5 py-0.5 text-[10px] font-medium text-[#6B7280]">
+                              <span className=" bg-[#F3F4F6] px-1.5 py-0.5 text-[10px] font-medium text-[#6B7280]">
                                 {emp.empCode}
                               </span>
                             </span>
@@ -421,7 +421,7 @@ export default function AssignRegularizationTokensModal({
             </div>
           ) : (
             <form id="assign-reg-balance-form" onSubmit={handleSubmit} className="space-y-4">
-              <div className="rounded-xl border border-[#D6EAF8] bg-gradient-to-br from-[#F0F9FF] via-white to-[#F9FAFB] p-3.5">
+              <div className=" border border-[#D6EAF8] bg-gradient-to-br from-[#F0F9FF] via-white to-[#F9FAFB] p-3.5">
                 <div className="flex items-start gap-2.5">
                   <Sparkles className="mt-0.5 h-4 w-4 shrink-0 text-[#008CD3]" aria-hidden />
                   <p className="text-[12px] leading-relaxed text-[#6B7280]">
@@ -459,7 +459,7 @@ export default function AssignRegularizationTokensModal({
               </div>
 
               <div className="grid gap-3 sm:grid-cols-2">
-                <div className="rounded-lg border border-[#E4E7EC] bg-[#F9FAFB] px-3 py-2.5">
+                <div className=" border border-[#E4E7EC] bg-[#F9FAFB] px-3 py-2.5">
                   <p className="text-[10px] font-semibold uppercase tracking-wide text-[#9CA3AF]">
                     Valid from
                   </p>
@@ -467,7 +467,7 @@ export default function AssignRegularizationTokensModal({
                     {formatYmdLabel(validity.validFrom)}
                   </p>
                 </div>
-                <div className="rounded-lg border border-[#E4E7EC] bg-[#F9FAFB] px-3 py-2.5">
+                <div className=" border border-[#E4E7EC] bg-[#F9FAFB] px-3 py-2.5">
                   <p className="text-[10px] font-semibold uppercase tracking-wide text-[#9CA3AF]">
                     Valid to
                   </p>
@@ -477,7 +477,7 @@ export default function AssignRegularizationTokensModal({
                 </div>
               </div>
 
-              <div className="rounded-xl border border-[#E4E7EC] bg-white">
+              <div className=" border border-[#E4E7EC] bg-white">
                 <div className="border-b border-[#E4E7EC] bg-[#F9FAFB] px-3 py-2">
                   <p className="text-[12px] font-semibold text-[#374151]">
                     Selected employees ({selectedEmployees.length})

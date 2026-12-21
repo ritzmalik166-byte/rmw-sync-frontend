@@ -2,7 +2,7 @@
 
 import { useCallback, useState } from "react";
 import Link from "next/link";
-import { useParams, useRouter } from "next/navigation";
+import { useParams, usePathname, useRouter } from "next/navigation";
 import { LayoutGrid, LogOut } from "lucide-react";
 import HeaderFeatureSearch from "@/components/portal-dashboard/Layout/HeaderFeatureSearch";
 import HeaderNotificationsPanel from "@/components/portal-dashboard/Layout/HeaderNotificationsPanel";
@@ -23,8 +23,26 @@ function Header() {
   const params = useParams();
   const orgId = String(params?.org_id ?? "");
   const homeHref = orgId ? `/dashboard/${orgId}/home` : "/";
-  const { appsPanelOpen, toggleAppsPanel } = useManagementShell();
+  const { appsPanelOpen, toggleAppsPanel, navSections } = useManagementShell();
   const [showLogoutConfirm, setShowLogoutConfirm] = useState(false);
+  const pathname = usePathname() ?? "";
+
+  // Section of the current route (longest matching path) for the title and sub-page tabs.
+  let section: (typeof navSections)[number] | undefined;
+  let bestLen = -1;
+  for (const s of navSections) {
+    for (const p of [s.path, ...s.children.map((c) => c.path)]) {
+      if (p && pathname.startsWith(p) && p.length > bestLen) {
+        bestLen = p.length;
+        section = s;
+      }
+    }
+  }
+  const subLinks = section && section.children.length > 1 ? section.children : [];
+  let activeSubPath = "";
+  for (const c of subLinks) {
+    if (c.path && pathname.startsWith(c.path) && c.path.length > activeSubPath.length) activeSubPath = c.path;
+  }
 
   const confirmLogout = useCallback(() => {
     try {
@@ -40,7 +58,7 @@ function Header() {
     <>
       <header className="sticky top-0 z-[10010] w-full border-b border-slate-200/80 bg-white/90 shadow-[0_1px_3px_rgba(15,23,42,0.05)] backdrop-blur-lg">
         <div className="mx-auto flex h-14 min-h-14 w-full max-w-[min(100%,1880px)] min-w-0 items-center gap-2 px-3 sm:gap-3 sm:px-5 lg:px-6">
-          <div className="flex shrink-0 items-center gap-2">
+          <div className="flex shrink-0 items-center gap-2 lg:hidden">
             <button
               type="button"
               onClick={toggleAppsPanel}
@@ -64,6 +82,13 @@ function Header() {
             </Link>
           </div>
 
+          {section ? (
+            <div className="hidden min-w-0 shrink-0 lg:block">
+              <p className="text-[11px] font-medium uppercase tracking-wide text-slate-400">{section.group}</p>
+              <h1 className="truncate text-[15px] font-semibold leading-tight text-slate-900">{section.name}</h1>
+            </div>
+          ) : null}
+
           <div className="min-w-0 flex-1">
             <HeaderFeatureSearch />
           </div>
@@ -82,6 +107,20 @@ function Header() {
             </button>
           </div>
         </div>
+        {subLinks.length ? (
+          <nav className="mx-auto flex w-full max-w-[min(100%,1880px)] gap-1 overflow-x-auto px-3 [scrollbar-width:none] sm:px-5 lg:px-6" aria-label={`${section?.name} pages`}>
+            {subLinks.map((link) => {
+              const active = Boolean(link.path) && link.path === activeSubPath;
+              return (
+                <Link key={link.id} href={link.path ?? homeHref} aria-current={active ? "page" : undefined}
+                  className={`relative shrink-0 px-3 py-2.5 text-[13px] font-medium transition ${active ? "text-[#0077B6]" : "text-slate-500 hover:text-slate-800"}`}>
+                  {link.name}
+                  {active ? <span className="absolute inset-x-2 -bottom-px h-0.5 rounded-full bg-[#008CD3]" /> : null}
+                </Link>
+              );
+            })}
+          </nav>
+        ) : null}
       </header>
 
       {showLogoutConfirm ? (

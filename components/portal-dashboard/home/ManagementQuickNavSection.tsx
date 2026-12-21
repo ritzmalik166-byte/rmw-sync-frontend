@@ -12,7 +12,7 @@ type ManagementQuickNavSectionProps = {
 };
 
 const dashCardCls =
-  "dashboard-enter relative overflow-hidden rounded-lg border border-[#E4E7EC] bg-white shadow-sm";
+  "dashboard-enter relative overflow-hidden border border-[#E2E8F0] bg-white shadow-sm";
 const dashCardAccent =
   "pointer-events-none absolute inset-x-0 top-0 h-0.5 bg-gradient-to-r from-[#008CD3] via-[#0C123A] to-[#C99237]";
 const dashSectionHeadCls =
@@ -31,17 +31,17 @@ export default function ManagementQuickNavSection({
         <CalendarDays className="h-4 w-4 text-[#008CD3]" aria-hidden />
         <div className="min-w-0 flex-1">
           <h2 className="text-sm font-semibold text-[#0C123A]">Quick navigation</h2>
-          <p className="text-[11px] text-[#6B7280]">
+          <p className="text-[11px] text-[#64748B]">
             All management modules — same routes as the left sidebar
           </p>
         </div>
-        <span className="rounded-full bg-[#F5F7FA] px-2 py-0.5 text-[10px] font-semibold text-[#6B7280]">
+        <span className="rounded-full bg-[#F5F7FA] px-2 py-0.5 text-[10px] font-semibold text-[#64748B]">
           {tiles.length}
         </span>
       </div>
       <div className={dashSectionBodyCls}>
         {tiles.length === 0 ? (
-          <p className="rounded-lg border border-dashed border-[#E4E7EC] bg-[#F9FAFB] px-4 py-8 text-center text-sm text-[#6B7280]">
+          <p className=" border border-dashed border-[#E2E8F0] bg-[#F9FAFB] px-4 py-8 text-center text-sm text-[#64748B]">
             No modules available for your role yet.
           </p>
         ) : (
@@ -58,7 +58,7 @@ export default function ManagementQuickNavSection({
                 <li key={tile.id}>
                   <Link
                     href={tile.href}
-                    className={`group relative flex min-h-[88px] flex-col justify-between rounded-lg border p-3 transition hover:border-[#008CD3]/40 hover:shadow-sm ${
+                    className={`group relative flex min-h-[88px] flex-col justify-between border p-3 transition hover:border-[#008CD3]/40 hover:shadow-sm ${
                       active
                         ? "border-[#008CD3] bg-[#F0F7FC]"
                         : "border-[#E8EBF0] bg-[#FAFBFC]"
@@ -69,14 +69,14 @@ export default function ManagementQuickNavSection({
                         {badge}
                       </span>
                     ) : null}
-                    <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-[#008CD3] text-white transition group-hover:bg-[#0070AA]">
+                    <span className="flex h-9 w-9 items-center justify-center bg-[#008CD3] text-white transition group-hover:bg-[#0070AA]">
                       <Icon className="h-4 w-4" aria-hidden />
                     </span>
                     <div className="mt-2 min-w-0">
                       <p className="truncate text-sm font-semibold text-[#0C123A]">
                         {tile.label}
                       </p>
-                      <p className="mt-0.5 line-clamp-2 text-[10px] leading-snug text-[#6B7280]">
+                      <p className="mt-0.5 line-clamp-2 text-[10px] leading-snug text-[#64748B]">
                         {tile.description}
                       </p>
                     </div>

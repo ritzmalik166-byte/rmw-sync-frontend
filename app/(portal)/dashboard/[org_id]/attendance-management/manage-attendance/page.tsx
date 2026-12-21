@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useParams, useSearchParams } from "next/navigation";
 import { Suspense, useCallback, useEffect, useMemo, useState } from "react";
 import { createPortal } from "react-dom";
-import ManageAttendanceDetail from "./ManageAttendanceDetail";
+import EmployeeAttendanceProfile from "./EmployeeAttendanceProfile";
 import {
   Users,
   RefreshCw,
@@ -18,11 +18,12 @@ import {
   UserCheck,
   UserX,
   CalendarDays,
-  Filter,
   X,
   Download,
+  AlarmClock,
+  BookOpen,
+  LayoutDashboard,
 } from "lucide-react";
-import { MdOpenInNew } from "react-icons/md";
 import {
   fetchBiometricManageAttendance,
   type AllUsersAttendanceQuery,
@@ -32,7 +33,6 @@ import {
 import { useBiometricAttendanceFeed } from "@/hooks/useBiometricAttendanceFeed";
 import ExportAttendanceHistoryModal from "@/components/portal-dashboard/attendance/ExportAttendanceHistoryModal";
 import ExportAllEmployeesAttendanceModal from "@/components/portal-dashboard/attendance/ExportAllEmployeesAttendanceModal";
-import AttendanceRulesNotice from "@/components/portal-dashboard/attendance/AttendanceRulesNotice";
 
 /** Refresh today's attendance from the server every minute (not every few seconds). */
 const ATTENDANCE_POLL_MS = 60_000;
@@ -149,32 +149,12 @@ function formatStatusLabel(status: string | undefined): string {
 
 function statusBadgeClass(status: string | undefined): string {
   const value = String(status || "").trim().toLowerCase();
-  if (value === "present") return "bg-[#E6F4EA] text-[#0F9D58]";
-  if (value.includes("late")) return "bg-[#FEF3E6] text-[#E8710A]";
-  if (value.includes("leave")) return "bg-[#FCE8E6] text-[#D93025]";
-  if (value.includes("absent")) return "bg-[#F5F7FA] text-[#6B7280]";
-  if (value.includes("half")) return "bg-[#E8F4FB] text-[#008CD3]";
-  return "bg-[#F5F7FA] text-[#6B7280]";
-}
-
-function zohoSearchCls() {
-  return "w-full rounded-lg border border-[#E4E7EC] bg-white py-2 pl-9 pr-3 text-[14px] text-[#1F2937] outline-none transition placeholder:text-[#9CA3AF] focus:border-[#008CD3] focus:ring-2 focus:ring-[#008CD3]/15";
-}
-
-function zohoSelectCls() {
-  return "w-full rounded-lg border border-[#E4E7EC] bg-white px-3 py-2 text-[14px] text-[#1F2937] outline-none transition focus:border-[#008CD3] focus:ring-2 focus:ring-[#008CD3]/15";
-}
-
-function zohoPrimaryBtnCls(full = false) {
-  return `inline-flex min-h-[40px] items-center justify-center gap-1.5 rounded-lg bg-[#008CD3] px-4 py-2 text-[14px] font-medium text-white transition active:scale-[0.98] hover:bg-[#0070AA] disabled:pointer-events-none disabled:opacity-50 ${full ? "w-full" : ""}`;
-}
-
-function zohoSecondaryBtnCls() {
-  return "inline-flex min-h-[40px] items-center justify-center gap-1.5 rounded-lg border border-[#E4E7EC] bg-white px-3 py-2 text-[14px] font-medium text-[#374151] transition hover:bg-[#F9FAFB] disabled:pointer-events-none disabled:opacity-50";
-}
-
-function zohoPanelCls() {
-  return "overflow-hidden rounded-lg border border-[#E4E7EC] bg-white shadow-sm";
+  if (value === "present") return "bg-emerald-50 text-emerald-700 ring-emerald-200";
+  if (value.includes("late")) return "bg-amber-50 text-amber-700 ring-amber-200";
+  if (value.includes("leave")) return "bg-violet-50 text-violet-700 ring-violet-200";
+  if (value.includes("absent")) return "bg-rose-50 text-rose-700 ring-rose-200";
+  if (value.includes("half")) return "bg-sky-50 text-sky-700 ring-sky-200";
+  return "bg-slate-100 text-slate-600 ring-slate-200";
 }
 
 const USER_ICON_COLORS = [
@@ -203,14 +183,6 @@ function userInitials(name: string) {
 
 type EmployeeMembershipTab = "active" | "inactive";
 
-function membershipTabCls(active: boolean) {
-  return `inline-flex min-h-[36px] flex-1 items-center justify-center gap-1.5 rounded-md px-2 py-1.5 text-[12px] font-medium transition sm:text-[13px] ${
-    active
-      ? "bg-white text-[#008CD3] shadow-sm"
-      : "text-[#6B7280] hover:text-[#374151]"
-  }`;
-}
-
 const EMPTY_HEADER: AttendanceHeaderData = {
   total_company_employees: 0,
   inactive_company_employees: 0,
@@ -221,77 +193,28 @@ const EMPTY_HEADER: AttendanceHeaderData = {
   selected_date_on_leave_employees: 0,
 };
 
-type KpiCardProps = {
-  label: string;
-  value: number;
-  tone: "neutral" | "success" | "warning" | "danger" | "info";
-  icon: React.ReactNode;
-  active?: boolean;
-  onClick?: () => void;
-};
+const headerBtnCls =
+  "inline-flex h-10 items-center gap-2 border border-slate-300 bg-white px-3.5 text-[13px] font-medium text-slate-700 transition hover:border-slate-900 hover:text-slate-900 disabled:opacity-50";
 
-function KpiCard({ label, value, tone, icon, active = false, onClick }: KpiCardProps) {
-  const toneMap = {
-    neutral: "text-[#1F2937]",
-    success: "text-[#0F9D58]",
-    warning: "text-[#E8710A]",
-    danger: "text-[#D93025]",
-    info: "text-[#008CD3]",
-  };
-
-  const className = [
-    zohoPanelCls(),
-    "p-3 sm:p-4 text-left transition w-full",
-    onClick
-      ? "cursor-pointer hover:border-[#008CD3]/50 hover:shadow-md active:scale-[0.99]"
-      : "",
-    active ? "border-[#008CD3] bg-[#F8FCFF] ring-2 ring-[#008CD3]/15" : "",
-  ]
-    .filter(Boolean)
-    .join(" ");
-
-  const content = (
-    <div className="flex items-start justify-between gap-2">
-      <div>
-        <p className="text-[11px] font-semibold uppercase tracking-wide text-[#6B7280]">
-          {label}
-        </p>
-        <p className={`mt-1 text-2xl font-semibold tabular-nums ${toneMap[tone]}`}>
-          {value}
-        </p>
-      </div>
-      <span
-        className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-lg ${
-          active ? "bg-[#E8F4FB] text-[#008CD3]" : "bg-[#F5F7FA] text-[#6B7280]"
-        }`}
-      >
-        {icon}
-      </span>
-    </div>
-  );
-
-  if (onClick) {
-    return (
-      <button type="button" onClick={onClick} className={className} aria-pressed={active}>
-        {content}
-      </button>
-    );
-  }
-
-  return <div className={className}>{content}</div>;
-}
-
-type EmployeeRowProps = {
+function EmpAvatar({
+  employee,
+  size = "md",
+}: {
   employee: EmployeeAttendanceRow;
-  orgId: string;
-  selectedDate: string;
-  onExport?: (employee: EmployeeAttendanceRow) => void;
-};
-
-function formatPortalUserId(employee: EmployeeAttendanceRow): string {
-  const id = employee.user_id ?? employee.employee_id;
-  if (id == null || id === "" || Number(id) === 0) return "—";
-  return String(id);
+  size?: "sm" | "md" | "lg";
+}) {
+  const box =
+    size === "sm" ? "h-8 w-8 text-[10.5px]" : size === "lg" ? "h-11 w-11 text-[12px]" : "h-9 w-9 text-[11px]";
+  return employee.employee_profile_img ? (
+    // eslint-disable-next-line @next/next/no-img-element
+    <img src={employee.employee_profile_img} alt="" className={`${box} shrink-0 object-cover`} />
+  ) : (
+    <span
+      className={`flex ${box} shrink-0 items-center justify-center font-semibold ${userColorClass(employee.employee_name)}`}
+    >
+      {userInitials(employee.employee_name)}
+    </span>
+  );
 }
 
 function formatEmployeeId(employee: EmployeeAttendanceRow): string {
@@ -315,114 +238,6 @@ function employeeRowKey(employee: EmployeeAttendanceRow): string {
   return `emp-${employee.employee_name}`;
 }
 
-function MobileEmployeeRow({ employee, orgId, selectedDate, onExport }: EmployeeRowProps) {
-  const userId = employee.user_id ?? employee.employee_id;
-  const hasPortalUser = userId != null && Number(userId) > 0;
-  const href = hasPortalUser
-    ? `/dashboard/${orgId}/attendance-management/manage-attendance/0?employee_id=${encodeURIComponent(String(userId))}`
-    : "#";
-  const parts = ymdToParts(selectedDate);
-  const rowClass = "block px-3 py-3.5 sm:px-4";
-
-  const inner = (
-    <div className="flex items-start gap-3">
-      {employee.employee_profile_img ? (
-        // eslint-disable-next-line @next/next/no-img-element
-        <img
-          src={employee.employee_profile_img}
-          alt=""
-          className="h-10 w-10 shrink-0 rounded-lg object-cover"
-        />
-      ) : (
-        <span
-          className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-lg text-[11px] font-semibold ${userColorClass(employee.employee_name)}`}
-        >
-          {userInitials(employee.employee_name)}
-        </span>
-      )}
-      <div className="min-w-0 flex-1">
-        <div className="flex items-start justify-between gap-2">
-          <div className="min-w-0">
-            <p className="truncate text-[15px] font-medium text-[#1F2937]">
-              {employee.employee_name}
-            </p>
-            <p className="truncate text-[12px] text-[#6B7280]">
-              {employee.employee_designation}
-            </p>
-            <p className="truncate text-[11px] text-[#9CA3AF]">
-              Employee ID {formatEmployeeId(employee)}
-              {formatPortalUserId(employee) !== "—"
-                ? ` · Portal user ${formatPortalUserId(employee)}`
-                : ""}
-            </p>
-            {!hasPortalUser ? (
-              <p className="text-[11px] text-amber-600">Not linked to portal</p>
-            ) : null}
-          </div>
-          <span
-            className={`shrink-0 rounded-full px-2 py-0.5 text-[10px] font-semibold uppercase ${statusBadgeClass(employee.employee_attendance_status)}`}
-          >
-            {formatStatusLabel(employee.employee_attendance_status)}
-          </span>
-        </div>
-        {employee.is_active_employee === false ? (
-          <span className="mt-1 inline-flex rounded-full bg-[#FEF3E6] px-2 py-0.5 text-[10px] font-semibold uppercase text-[#E8710A]">
-            Inactive member
-          </span>
-        ) : null}
-        <div className="mt-2 grid grid-cols-2 gap-x-3 gap-y-1 text-[13px] text-[#6B7280]">
-          <p>
-            <span className="text-[#9CA3AF]">In </span>
-            {formatTime(employee.attendance_check_in_time)}
-          </p>
-          <p>
-            <span className="text-[#9CA3AF]">Out </span>
-            {formatTime(employee.attendance_check_out_time)}
-          </p>
-          <p>
-            <span className="text-[#9CA3AF]">Hours </span>
-            {formatWorkingHours(employee.employee_working_hours)}
-          </p>
-          <p>
-            <span className="text-[#9CA3AF]">Month P/L </span>
-            {employee.total_present_days}/{employee.total_check_in_late_days}
-          </p>
-        </div>
-        <p className="mt-1 text-[11px] text-[#9CA3AF]">
-          {parts.month}/{parts.year} · {employee.total_attendance_days} days logged
-        </p>
-      </div>
-      {hasPortalUser ? (
-        <ChevronRight className="mt-1 h-4 w-4 shrink-0 text-[#9CA3AF]" aria-hidden />
-      ) : null}
-    </div>
-  );
-
-  return (
-    <li className={rowClass}>
-      <div className="flex items-start gap-2">
-        {hasPortalUser ? (
-          <Link href={href} className="min-w-0 flex-1 active:opacity-80">
-            {inner}
-          </Link>
-        ) : (
-          <div className="min-w-0 flex-1">{inner}</div>
-        )}
-        {hasPortalUser && onExport ? (
-          <button
-            type="button"
-            onClick={() => onExport(employee)}
-            className="mt-1 inline-flex shrink-0 items-center gap-1 rounded-lg border border-[#E4E7EC] px-2 py-1.5 text-[11px] font-medium text-[#008CD3] transition hover:bg-[#E8F4FB]"
-            aria-label={`Export attendance for ${employee.employee_name}`}
-          >
-            <Download className="h-3.5 w-3.5" />
-          </button>
-        ) : null}
-      </div>
-    </li>
-  );
-}
-
 function ManageAttendanceListPage() {
   const params = useParams();
   const orgId = String(params?.org_id ?? "");
@@ -443,7 +258,7 @@ function ManageAttendanceListPage() {
   const [userSearchQuery, setUserSearchQuery] = useState("");
   const [employeeMembershipTab, setEmployeeMembershipTab] =
     useState<EmployeeMembershipTab>("active");
-  const [mobileMainTab, setMobileMainTab] = useState<"team" | "overview">("team");
+  const [view, setView] = useState<"overview" | "daily">("overview");
   const [dateToast, setDateToast] = useState<{ id: number; message: string } | null>(null);
   const [exportEmployee, setExportEmployee] =
     useState<EmployeeAttendanceRow | null>(null);
@@ -460,21 +275,6 @@ function ManageAttendanceListPage() {
     const timer = window.setTimeout(() => setDateToast(null), 6000);
     return () => window.clearTimeout(timer);
   }, [dateToast]);
-
-  const handleDateChange = useCallback(
-    (value: string) => {
-      if (!value) {
-        setSelectedDate(value);
-        return;
-      }
-      if (isFutureYmd(value)) {
-        showDateError();
-        return;
-      }
-      setSelectedDate(value);
-    },
-    [showDateError],
-  );
 
   const loadAttendance = useCallback(
     async (query: AllUsersAttendanceQuery, isManualRefresh = false) => {
@@ -549,17 +349,15 @@ function ManageAttendanceListPage() {
     return () => window.clearInterval(timer);
   }, [orgId, appliedQuery, selectedDate, loadAttendance]);
 
-  const applyFilters = () => {
-    if (!selectedDate || isFutureYmd(selectedDate)) {
+  const changeDate = (value: string) => {
+    if (!value) return;
+    if (isFutureYmd(value)) {
       showDateError();
       return;
     }
-    const parts = ymdToParts(selectedDate);
-    const query: AllUsersAttendanceQuery = {
-      date: selectedDate,
-      month: parts.month,
-      year: parts.year,
-    };
+    setSelectedDate(value);
+    const parts = ymdToParts(value);
+    const query: AllUsersAttendanceQuery = { date: value, month: parts.month, year: parts.year };
     setActiveKpiFilter("all");
     setStatusFilter("");
     setEmployeeMembershipTab("active");
@@ -582,7 +380,7 @@ function ManageAttendanceListPage() {
   const handleKpiFilterClick = useCallback((filter: AttendanceKpiFilter) => {
     setEmployeeMembershipTab("active");
     setActiveKpiFilter((prev) => (prev === filter ? "all" : filter));
-    setMobileMainTab("team");
+    setView("daily");
   }, []);
 
   const handleMembershipTabChange = useCallback((tab: EmployeeMembershipTab) => {
@@ -654,12 +452,9 @@ function ManageAttendanceListPage() {
     return Array.from(set).sort();
   }, [membershipTabEmployees]);
 
-  const mobileTabs = [
-    { id: "team" as const, label: "Attendance", count: filteredEmployees.length },
-    { id: "overview" as const, label: "Summary" },
-  ];
-
   const displayDateLabel = formatDisplayDate(appliedQuery.date || selectedDate);
+  const viewedDate = appliedQuery.date || selectedDate;
+  const viewingToday = viewedDate === getTodayYmd();
 
   const exportableEmployees = useMemo(
     () =>
@@ -698,701 +493,723 @@ function ManageAttendanceListPage() {
     filteredEmployees.length,
   ]);
 
+  /* ---------- Overview data ---------- */
+  const total = headerData.total_company_employees || activeEmployees.length;
+  const presentCount = headerData.selected_date_present_employees;
+  const attendanceRate = total > 0 ? Math.round((presentCount / total) * 100) : 0;
+  const lateList = useMemo(
+    () => activeEmployees.filter((e) => isLateStatus(e.employee_attendance_status)),
+    [activeEmployees],
+  );
+  const absentList = useMemo(
+    () =>
+      activeEmployees.filter(
+        (e) => isAbsentStatus(e.employee_attendance_status) && !e.attendance_check_in_time,
+      ),
+    [activeEmployees],
+  );
+  const workingNow = useMemo(
+    () =>
+      activeEmployees
+        .filter((e) => e.attendance_check_in_time && !e.attendance_check_out_time)
+        .sort((a, b) =>
+          String(b.attendance_check_in_time).localeCompare(String(a.attendance_check_in_time)),
+        ),
+    [activeEmployees],
+  );
+  const checkedOutCount = useMemo(
+    () =>
+      activeEmployees.filter((e) => e.attendance_check_in_time && e.attendance_check_out_time)
+        .length,
+    [activeEmployees],
+  );
+  const avgHours = useMemo(() => {
+    const hrs = activeEmployees
+      .map((e) => Number(e.employee_working_hours) || 0)
+      .filter((h) => h > 0);
+    return hrs.length ? hrs.reduce((a, b) => a + b, 0) / hrs.length : 0;
+  }, [activeEmployees]);
+
+  const breakdown: { key: AttendanceKpiFilter | null; label: string; value: number; bar: string }[] = [
+    { key: "on_time", label: "On time", value: headerData.check_in_on_time_employees, bar: "bg-emerald-500" },
+    { key: "late", label: "Late check-in", value: headerData.check_in_late_employees, bar: "bg-amber-400" },
+    { key: "absent", label: "Absent", value: headerData.selected_date_absent_employees, bar: "bg-rose-500" },
+    { key: null, label: "On leave", value: headerData.selected_date_on_leave_employees ?? 0, bar: "bg-violet-400" },
+  ];
+
+  const kpis: {
+    id: AttendanceKpiFilter;
+    label: string;
+    value: number;
+    hint: string;
+    icon: React.ReactNode;
+    tone: string;
+  }[] = [
+    { id: "all", label: "Total employees", value: headerData.total_company_employees, hint: `${inactiveEmployeeCount} inactive not counted`, icon: <Users className="h-5 w-5" />, tone: "bg-sky-50 text-sky-600" },
+    { id: "present", label: "Present", value: presentCount, hint: `${attendanceRate}% attendance`, icon: <UserCheck className="h-5 w-5" />, tone: "bg-emerald-50 text-emerald-600" },
+    { id: "on_time", label: "On time", value: headerData.check_in_on_time_employees, hint: "Checked in before 9:45 AM", icon: <Clock className="h-5 w-5" />, tone: "bg-teal-50 text-teal-600" },
+    { id: "late", label: "Late check-in", value: headerData.check_in_late_employees, hint: "On or after 9:45 AM", icon: <AlarmClock className="h-5 w-5" />, tone: "bg-amber-50 text-amber-600" },
+    { id: "absent", label: "Absent", value: headerData.selected_date_absent_employees, hint: "No attendance recorded", icon: <UserX className="h-5 w-5" />, tone: "bg-rose-50 text-rose-600" },
+  ];
+
+  const historyHref = (employee: EmployeeAttendanceRow) => {
+    const uid = employee.user_id ?? employee.employee_id;
+    return uid != null && Number(uid) > 0
+      ? `/dashboard/${orgId}/attendance-management/manage-attendance/0?employee_id=${encodeURIComponent(String(uid))}`
+      : null;
+  };
+
+  const openDaily = (filter: AttendanceKpiFilter) => {
+    setEmployeeMembershipTab("active");
+    setActiveKpiFilter(filter);
+    setView("daily");
+  };
+
+  const rulesHref = `/dashboard/${orgId}/attendance-management/manage-attendance/rules`;
+  const viewTabs: { id: "overview" | "daily"; label: string; icon: React.ReactNode; count?: number }[] = [
+    { id: "overview", label: "Overview", icon: <LayoutDashboard className="h-4 w-4" /> },
+    { id: "daily", label: "Daily attendance", icon: <ClipboardList className="h-4 w-4" />, count: filteredEmployees.length },
+  ];
+
+  const renderPeopleList = ({
+    title,
+    subtitle,
+    rows,
+    empty,
+    filter,
+    meta,
+  }: {
+    title: string;
+    subtitle: string;
+    rows: EmployeeAttendanceRow[];
+    empty: string;
+    filter?: AttendanceKpiFilter;
+    meta: (e: EmployeeAttendanceRow) => React.ReactNode;
+  }) => (
+    <section className="flex flex-col border border-slate-200/80 bg-white shadow-[0_1px_2px_rgba(15,23,42,0.04)]">
+      <header className="flex items-start justify-between gap-3 border-b border-slate-100 px-5 py-4">
+        <div className="min-w-0">
+          <h2 className="text-[15px] font-semibold text-slate-900">
+            {title} <span className="ml-1 text-[13px] font-medium text-slate-400">{rows.length}</span>
+          </h2>
+          <p className="mt-0.5 text-[12.5px] text-slate-500">{subtitle}</p>
+        </div>
+        {filter && rows.length ? (
+          <button
+            type="button"
+            onClick={() => openDaily(filter)}
+            className="shrink-0 text-[13px] font-semibold text-[#008CD3] hover:underline"
+          >
+            View all →
+          </button>
+        ) : null}
+      </header>
+      {rows.length ? (
+        <ul className="divide-y divide-slate-100">
+          {rows.slice(0, 6).map((e) => {
+            const href = historyHref(e);
+            const body = (
+              <>
+                <EmpAvatar employee={e} size="sm" />
+                <span className="min-w-0 flex-1">
+                  <span className="block truncate text-[13.5px] font-medium text-slate-900">
+                    {e.employee_name}
+                  </span>
+                  <span className="block truncate text-[11.5px] text-slate-500">
+                    {e.employee_designation || formatEmployeeId(e)}
+                  </span>
+                </span>
+                <span className="shrink-0 text-right text-[12.5px] tabular-nums text-slate-600">
+                  {meta(e)}
+                </span>
+              </>
+            );
+            return (
+              <li key={employeeRowKey(e)}>
+                {href ? (
+                  <Link href={href} className="flex items-center gap-3 px-5 py-2.5 transition hover:bg-sky-50/50">
+                    {body}
+                  </Link>
+                ) : (
+                  <div className="flex items-center gap-3 px-5 py-2.5">{body}</div>
+                )}
+              </li>
+            );
+          })}
+        </ul>
+      ) : (
+        <p className="m-5 border border-dashed border-slate-200 py-6 text-center text-[13px] text-slate-500">
+          {empty}
+        </p>
+      )}
+      {rows.length > 6 ? (
+        <p className="mt-auto border-t border-slate-100 px-5 py-2 text-[12px] text-slate-500">
+          +{rows.length - 6} more
+        </p>
+      ) : null}
+    </section>
+  );
+
+  const cardCls = "border border-slate-200/80 bg-white shadow-[0_1px_2px_rgba(15,23,42,0.04)]";
+
   return (
-    <div className="min-h-full bg-[#F5F7FA] lg:bg-transparent">
-      {/* Mobile & tablet */}
-      <div className="lg:hidden">
-        <div className="sticky top-0 z-20 border-b border-[#E4E7EC] bg-white shadow-sm">
-          <div className="flex items-center gap-2 px-3 py-2.5 sm:px-4">
-            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#E8F4FB] text-[#008CD3]">
-              <ClipboardList className="h-4 w-4" />
+    <div className="min-h-full space-y-6 pb-6">
+      {/* Header */}
+      <section className="border border-slate-200 bg-white">
+        <div className="flex flex-col gap-5 p-5 sm:p-6 xl:flex-row xl:items-center xl:justify-between">
+          <div className="flex min-w-0 items-center gap-4">
+            <span className="flex h-14 w-14 shrink-0 items-center justify-center bg-slate-900 text-white">
+              <ClipboardList className="h-6 w-6" />
             </span>
-            <div className="min-w-0 flex-1">
-              <h1 className="truncate text-[16px] font-semibold text-[#1F2937]">
-                Daily attendance
+            <div className="min-w-0">
+              <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-slate-400">
+                Attendance management
+              </p>
+              <h1 className="text-[22px] font-semibold tracking-tight text-slate-900">
+                Manage attendance
               </h1>
-              <p className="truncate text-[12px] text-[#6B7280]">
-                {loading ? "Loading…" : displayDateLabel}
+              <p className="mt-0.5 flex flex-wrap items-center gap-x-2 text-[13px] text-slate-500">
+                <span className="font-medium text-slate-700">{displayDateLabel}</span>
+                {viewingToday ? (
+                  <span className="inline-flex items-center gap-1.5 text-emerald-700">
+                    <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-emerald-500" /> Live ·
+                    biometric
+                  </span>
+                ) : (
+                  <span className="text-amber-700">Past date</span>
+                )}
               </p>
             </div>
+          </div>
+          <div className="flex flex-wrap items-center gap-2">
+            <label className="relative">
+              <span className="sr-only">Attendance date</span>
+              <CalendarDays className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+              <input
+                type="date"
+                value={selectedDate}
+                max={maxSelectableDate}
+                onChange={(e) => changeDate(e.target.value)}
+                disabled={loading || refreshing}
+                className="h-10 border border-slate-300 bg-white pl-9 pr-3 text-[13px] font-medium text-slate-800 outline-none transition focus:border-[#008CD3] focus:ring-2 focus:ring-[#008CD3]/15 disabled:opacity-60"
+              />
+            </label>
+            {!viewingToday ? (
+              <button type="button" onClick={resetToToday} className={headerBtnCls}>
+                Today
+              </button>
+            ) : null}
             <button
               type="button"
-              onClick={resetToToday}
+              onClick={() => void loadAttendance(appliedQuery, true)}
               disabled={loading || refreshing}
-              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-[#E4E7EC] text-[#008CD3] active:bg-[#F5F7FA] disabled:opacity-50"
+              className={headerBtnCls}
               aria-label="Refresh"
             >
               <RefreshCw className={`h-4 w-4 ${refreshing ? "animate-spin" : ""}`} />
+              <span className="hidden sm:inline">{refreshing ? "Refreshing…" : "Refresh"}</span>
             </button>
             <button
               type="button"
               onClick={() => setExportAllOpen(true)}
               disabled={loading || exportableEmployees.length === 0}
-              className="flex h-9 shrink-0 items-center justify-center gap-1 rounded-lg border border-[#008CD3]/30 bg-[#E8F4FB] px-2.5 text-[#008CD3] active:bg-[#D6EBF8] disabled:opacity-50"
-              aria-label="Export all employees"
+              className="inline-flex h-10 items-center gap-2 bg-[#008CD3] px-3.5 text-[13px] font-semibold text-white transition hover:bg-[#0077B6] disabled:opacity-50"
             >
               <Download className="h-4 w-4" />
-              <span className="hidden text-[12px] font-semibold sm:inline">Export all</span>
+              Export
             </button>
           </div>
+        </div>
+        {/* View tabs */}
+        <nav
+          className="flex overflow-x-auto border-t border-slate-200 px-2 [scrollbar-width:none] sm:px-4"
+          role="tablist"
+          aria-label="Attendance views"
+        >
+          {viewTabs.map((t) => {
+            const active = view === t.id;
+            return (
+              <button
+                key={t.id}
+                type="button"
+                role="tab"
+                aria-selected={active}
+                onClick={() => setView(t.id)}
+                className={`relative inline-flex shrink-0 items-center gap-2 px-4 py-3.5 text-[13.5px] font-semibold transition ${
+                  active ? "text-slate-900" : "text-slate-500 hover:text-slate-800"
+                }`}
+              >
+                <span className={active ? "text-[#008CD3]" : "text-slate-400"}>{t.icon}</span>
+                {t.label}
+                {t.count != null && !loading ? (
+                  <span
+                    className={`px-1.5 py-0.5 text-[11px] tabular-nums ${
+                      active ? "bg-[#008CD3] text-white" : "bg-slate-100 text-slate-600"
+                    }`}
+                  >
+                    {t.count}
+                  </span>
+                ) : null}
+                {active ? (
+                  <span className="absolute inset-x-3 -bottom-px h-[2px] bg-[#008CD3]" aria-hidden />
+                ) : null}
+              </button>
+            );
+          })}
+          <Link
+            href={rulesHref}
+            className="ml-auto inline-flex shrink-0 items-center gap-2 px-4 py-3.5 text-[13.5px] font-semibold text-slate-500 transition hover:text-[#0077B6]"
+          >
+            <BookOpen className="h-4 w-4 text-slate-400" />
+            Rules &amp; policy
+            <ChevronRight className="h-3.5 w-3.5" />
+          </Link>
+        </nav>
+      </section>
 
-          <div className="px-3 pb-2.5 sm:px-4">
-            <div className="flex rounded-lg bg-[#F5F7FA] p-0.5">
-              {mobileTabs.map((tab) => (
+      {error ? (
+        <div className="flex items-start gap-2 border border-rose-200 bg-rose-50 px-4 py-3 text-[13px] text-rose-800">
+          <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-rose-600" />
+          <span className="flex-1">{error}</span>
+          <button
+            type="button"
+            onClick={() => void loadAttendance(appliedQuery, true)}
+            className="font-semibold underline"
+          >
+            Retry
+          </button>
+        </div>
+      ) : null}
+
+      {/* KPI cards — click to open the filtered daily list */}
+        <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 xl:grid-cols-5">
+          {kpis.map((k, i) => {
+            const active =
+              view === "daily" && employeeMembershipTab === "active" && activeKpiFilter === k.id;
+            return (
+              <button
+                key={k.id}
+                type="button"
+                onClick={() => (view === "daily" ? handleKpiFilterClick(k.id) : openDaily(k.id))}
+                aria-pressed={active}
+                className={`relative flex items-start gap-3 border bg-white p-4 text-left shadow-[0_1px_2px_rgba(15,23,42,0.04)] transition ${
+                  i === 0 ? "col-span-2 sm:col-span-1" : ""
+                } ${
+                  active
+                    ? "border-[#008CD3]/50 ring-1 ring-[#008CD3]/20"
+                    : "border-slate-200/80 hover:border-[#008CD3]/30 hover:shadow-[0_4px_16px_rgba(15,23,42,0.06)]"
+                }`}
+              >
+                {active ? (
+                  <span className="absolute inset-x-0 top-0 h-[2px] bg-[#008CD3]" aria-hidden />
+                ) : null}
+                <span className={`flex h-10 w-10 shrink-0 items-center justify-center ${k.tone}`}>
+                  {k.icon}
+                </span>
+                <span className="min-w-0">
+                  <span className="block text-[12px] font-medium uppercase tracking-wide text-slate-500">
+                    {k.label}
+                  </span>
+                  <span className="mt-1 block text-2xl font-semibold tabular-nums text-slate-900">
+                    {loading ? "…" : k.value}
+                  </span>
+                  <span className="mt-0.5 block truncate text-[12px] text-slate-500">{k.hint}</span>
+                </span>
+              </button>
+            );
+          })}
+        </div>
+
+      {loading ? (
+        <div className={`${cardCls} flex flex-col items-center gap-2 py-16 text-slate-500`}>
+          <Loader2 className="h-8 w-8 animate-spin text-[#008CD3]" />
+          <p className="text-[14px]">Loading attendance…</p>
+        </div>
+      ) : null}
+
+      {/* ================= OVERVIEW ================= */}
+      {view === "overview" && !loading && !error ? (
+        <div className="space-y-6">
+          <div className="grid gap-6 xl:grid-cols-3">
+            <section className={`${cardCls} xl:col-span-2`}>
+              <header className="flex items-start justify-between gap-3 border-b border-slate-100 px-5 py-4">
+                <div>
+                  <h2 className="text-[15px] font-semibold text-slate-900">Attendance snapshot</h2>
+                  <p className="mt-0.5 text-[12.5px] text-slate-500">
+                    {displayDateLabel} · active employees only
+                  </p>
+                </div>
                 <button
-                  key={tab.id}
                   type="button"
-                  onClick={() => setMobileMainTab(tab.id)}
-                  className={`flex min-h-[36px] flex-1 items-center justify-center gap-1 rounded-md py-1.5 text-[12px] font-medium transition ${
-                    mobileMainTab === tab.id
-                      ? "bg-white text-[#008CD3] shadow-sm"
-                      : "text-[#6B7280]"
+                  onClick={() => openDaily("all")}
+                  className="shrink-0 text-[13px] font-semibold text-[#008CD3] hover:underline"
+                >
+                  Daily list →
+                </button>
+              </header>
+              <div className="grid gap-6 p-5 md:grid-cols-[220px_1fr]">
+                <div className="flex flex-col items-center justify-center border border-slate-100 bg-slate-50/60 p-5 text-center">
+                  <p className="text-[11px] font-semibold uppercase tracking-[0.1em] text-slate-400">
+                    Attendance rate
+                  </p>
+                  <p className="mt-2 text-[44px] font-semibold leading-none tabular-nums text-slate-900">
+                    {attendanceRate}%
+                  </p>
+                  <p className="mt-2 text-[12.5px] text-slate-500">
+                    {presentCount} of {total} present
+                  </p>
+                  <div className="mt-4 h-1.5 w-full overflow-hidden bg-slate-200">
+                    <div
+                      className="h-full bg-emerald-500"
+                      style={{ width: `${Math.min(100, attendanceRate)}%` }}
+                    />
+                  </div>
+                </div>
+                <div className="space-y-4">
+                  {breakdown.map((b) => {
+                    const pct = total > 0 ? Math.round((b.value / total) * 100) : 0;
+                    const row = (
+                      <>
+                        <div className="flex items-center justify-between text-[13px]">
+                          <span className="flex items-center gap-2 font-medium text-slate-800">
+                            <span className={`h-2.5 w-2.5 ${b.bar}`} />
+                            {b.label}
+                          </span>
+                          <span className="tabular-nums text-slate-600">
+                            <b className="text-slate-900">{b.value}</b> · {pct}%
+                          </span>
+                        </div>
+                        <div className="mt-1.5 h-2 overflow-hidden bg-slate-100">
+                          <div className={`h-full ${b.bar}`} style={{ width: `${pct}%` }} />
+                        </div>
+                      </>
+                    );
+                    const key = b.key;
+                    return key ? (
+                      <button
+                        key={b.label}
+                        type="button"
+                        onClick={() => openDaily(key)}
+                        className="block w-full text-left transition hover:opacity-80"
+                      >
+                        {row}
+                      </button>
+                    ) : (
+                      <div key={b.label}>{row}</div>
+                    );
+                  })}
+                  <dl className="grid grid-cols-3 border border-slate-200 text-center">
+                    {[
+                      { k: "Working now", v: workingNow.length },
+                      { k: "Checked out", v: checkedOutCount },
+                      { k: "Avg. hours", v: formatWorkingHours(avgHours) },
+                    ].map((x, idx) => (
+                      <div key={x.k} className={`px-2 py-3 ${idx ? "border-l border-slate-200" : ""}`}>
+                        <dt className="text-[10.5px] font-medium uppercase tracking-[0.08em] text-slate-400">
+                          {x.k}
+                        </dt>
+                        <dd className="mt-1 text-[16px] font-semibold tabular-nums text-slate-900">
+                          {x.v}
+                        </dd>
+                      </div>
+                    ))}
+                  </dl>
+                </div>
+              </div>
+            </section>
+
+            {renderPeopleList({
+              title: "Working now",
+              subtitle: "Checked in, not yet checked out",
+              rows: workingNow,
+              empty: viewingToday ? "Nobody is checked in right now." : "No open check-ins on this date.",
+              meta: (e) => <>In {formatTime(e.attendance_check_in_time)}</>,
+            })}
+          </div>
+
+          <div className="grid gap-6 lg:grid-cols-2">
+            {renderPeopleList({
+              title: "Late check-ins",
+              subtitle: "Arrived on or after 9:45 AM",
+              rows: lateList,
+              filter: "late",
+              empty: "No late check-ins on this date.",
+              meta: (e) => (
+                <span className="font-medium text-amber-700">{formatTime(e.attendance_check_in_time)}</span>
+              ),
+            })}
+            {renderPeopleList({
+              title: "Not checked in",
+              subtitle: "No attendance recorded for this date",
+              rows: absentList,
+              filter: "absent",
+              empty: "Everyone has checked in.",
+              meta: (e) => <span className="text-slate-500">{e.total_absent_days} absent this month</span>,
+            })}
+          </div>
+
+          <p className="flex flex-wrap items-center gap-1.5 text-[12px] text-slate-500">
+            <Info className="h-3.5 w-3.5 shrink-0" />
+            Counts come from the biometric machine and cover active employees. See
+            <Link href={rulesHref} className="font-semibold text-[#008CD3] hover:underline">
+              Rules &amp; policy
+            </Link>
+            for how late, half day and leave are calculated.
+          </p>
+        </div>
+      ) : null}
+
+      {/* ================= DAILY ================= */}
+      {view === "daily" && !loading && !error ? (
+        <section className={cardCls}>
+          <div className="flex flex-col gap-3 border-b border-slate-200 p-4 sm:px-5 lg:flex-row lg:items-center lg:justify-between">
+            <div className="inline-flex shrink-0 self-start border border-slate-200 p-0.5" role="group" aria-label="Membership">
+              {(["active", "inactive"] as const).map((m) => (
+                <button
+                  key={m}
+                  type="button"
+                  onClick={() => handleMembershipTabChange(m)}
+                  aria-pressed={employeeMembershipTab === m}
+                  className={`inline-flex h-8 items-center gap-1.5 px-3 text-[12.5px] font-semibold transition ${
+                    employeeMembershipTab === m ? "bg-slate-900 text-white" : "text-slate-600 hover:bg-slate-100"
                   }`}
                 >
-                  {tab.label}
-                  {"count" in tab && tab.count != null ? (
-                    <span
-                      className={`inline-flex h-5 min-w-5 items-center justify-center rounded-full px-1 text-[11px] ${
-                        mobileMainTab === tab.id
-                          ? "bg-[#E8F4FB] text-[#008CD3]"
-                          : "bg-[#E4E7EC] text-[#6B7280]"
-                      }`}
-                    >
-                      {tab.count > 99 ? "99+" : tab.count}
-                    </span>
-                  ) : null}
+                  {m === "active" ? "Active" : "Inactive"}
+                  <span className="tabular-nums opacity-70">
+                    {m === "active" ? activeEmployees.length : inactiveEmployeeCount}
+                  </span>
                 </button>
               ))}
             </div>
-          </div>
-
-          <div className="border-t border-[#E4E7EC] px-3 py-2 sm:px-4">
-            <div className="flex rounded-lg bg-[#F5F7FA] p-0.5">
-              <button
-                type="button"
-                onClick={() => handleMembershipTabChange("active")}
-                className={membershipTabCls(employeeMembershipTab === "active")}
+            <div className="grid gap-2 sm:grid-cols-[180px_1fr] lg:flex lg:items-center">
+              <select
+                value={statusFilter}
+                onChange={(e) => setStatusFilter(e.target.value)}
+                className="h-10 border border-slate-200 bg-white px-3 text-[13px] text-slate-800 outline-none focus:border-[#008CD3] focus:ring-2 focus:ring-[#008CD3]/15 lg:w-44"
+                aria-label="Filter by status"
               >
-                Active
-                <span
-                  className={`inline-flex h-5 min-w-5 items-center justify-center rounded-full px-1 text-[11px] ${
-                    employeeMembershipTab === "active"
-                      ? "bg-[#E8F4FB] text-[#008CD3]"
-                      : "bg-[#E4E7EC] text-[#6B7280]"
-                  }`}
-                >
-                  {activeEmployees.length}
-                </span>
-              </button>
-              <button
-                type="button"
-                onClick={() => handleMembershipTabChange("inactive")}
-                className={membershipTabCls(employeeMembershipTab === "inactive")}
-              >
-                Inactive
-                <span
-                  className={`inline-flex h-5 min-w-5 items-center justify-center rounded-full px-1 text-[11px] ${
-                    employeeMembershipTab === "inactive"
-                      ? "bg-[#FEF3E6] text-[#E8710A]"
-                      : "bg-[#E4E7EC] text-[#6B7280]"
-                  }`}
-                >
-                  {inactiveEmployeeCount}
-                </span>
-              </button>
-            </div>
-          </div>
-
-          {mobileMainTab === "team" ? (
-            <div className="space-y-2 border-t border-[#E4E7EC] px-3 py-2.5 sm:px-4">
-              <input
-                type="date"
-                value={selectedDate}
-                max={maxSelectableDate}
-                onChange={(e) => handleDateChange(e.target.value)}
-                className={zohoSelectCls()}
-                aria-label="Select date"
-              />
-              <div className="grid grid-cols-[1fr_auto] gap-2">
-                <select
-                  value={statusFilter}
-                  onChange={(e) => setStatusFilter(e.target.value)}
-                  className={zohoSelectCls()}
-                  aria-label="Filter by status"
-                >
-                  <option value="">All statuses</option>
-                  {statusOptions.map((s) => (
-                    <option key={s} value={s}>
-                      {formatStatusLabel(s)}
-                    </option>
-                  ))}
-                </select>
-                <button
-                  type="button"
-                  onClick={applyFilters}
-                  disabled={loading || refreshing}
-                  className={zohoPrimaryBtnCls()}
-                >
-                  Apply
-                </button>
-              </div>
-              <div className="relative">
-                <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#9CA3AF]" />
+                <option value="">All statuses</option>
+                {statusOptions.map((s) => (
+                  <option key={s} value={s}>
+                    {formatStatusLabel(s)}
+                  </option>
+                ))}
+              </select>
+              <div className="relative lg:w-80">
+                <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
                 <input
                   type="search"
                   value={userSearchQuery}
                   onChange={(e) => setUserSearchQuery(e.target.value)}
-                  placeholder="Search employees"
-                  className={zohoSearchCls()}
+                  placeholder="Search name, code, email, role…"
+                  className="h-10 w-full border border-slate-200 bg-slate-50/60 pl-9 pr-3 text-[13px] text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-[#008CD3] focus:bg-white focus:ring-2 focus:ring-[#008CD3]/15"
                 />
               </div>
-              {!loading && !error && employeeMembershipTab === "active" ? (
-                <div className="-mx-1 flex gap-1.5 overflow-x-auto px-1 pb-0.5">
-                  {(
-                    [
-                      ["all", "All", headerData.total_company_employees],
-                      ["present", "Present", headerData.selected_date_present_employees],
-                      ["absent", "Absent", headerData.selected_date_absent_employees],
-                      ["on_time", "On time", headerData.check_in_on_time_employees],
-                      ["late", "Late", headerData.check_in_late_employees],
-                    ] as const
-                  ).map(([id, label, count]) => (
-                    <button
-                      key={id}
-                      type="button"
-                      onClick={() => handleKpiFilterClick(id)}
-                      className={`inline-flex shrink-0 items-center gap-1 rounded-full border px-2.5 py-1 text-[11px] font-medium transition ${
-                        activeKpiFilter === id
-                          ? "border-[#008CD3] bg-[#E8F4FB] text-[#008CD3]"
-                          : "border-[#E4E7EC] bg-white text-[#6B7280]"
-                      }`}
-                    >
-                      {label}
-                      <span className="tabular-nums">{count}</span>
-                    </button>
-                  ))}
-                </div>
+            </div>
+          </div>
+
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 bg-slate-50/50 px-4 py-2.5 sm:px-5">
+            <p className="text-[12.5px] text-slate-500">
+              <span className="font-semibold text-slate-900">{filteredEmployees.length}</span> of{" "}
+              {membershipTabEmployees.length} {employeeMembershipTab} employees
+              {employeeMembershipTab === "active" && activeKpiFilter !== "all" ? (
+                <>
+                  {" "}· <span className="font-medium text-slate-800">{kpiFilterLabel(activeKpiFilter)}</span>
+                </>
               ) : null}
-            </div>
-          ) : null}
-        </div>
-
-        {error ? (
-          <div className="mx-3 mt-2 flex items-start gap-2 rounded-lg border border-[#F5C6C2] bg-[#FCE8E6] px-3 py-2.5 text-[13px] text-[#1F2937] sm:mx-4">
-            <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-[#D93025]" />
-            <span>{error}</span>
-          </div>
-        ) : null}
-
-        {loading ? (
-          <div className="flex flex-col items-center justify-center gap-2 py-20 text-[#6B7280]">
-            <Loader2 className="h-8 w-8 animate-spin text-[#008CD3]" />
-            <p className="text-[14px]">Loading attendance…</p>
-          </div>
-        ) : null}
-
-        {!loading && !error && mobileMainTab === "overview" ? (
-          <div className="space-y-2.5 p-3 sm:p-4">
-            <p className="text-[13px] font-medium text-[#6B7280]">{displayDateLabel}</p>
-            <AttendanceRulesNotice compact className="mb-1" />
-            <div className="grid grid-cols-2 gap-2">
-              <KpiCard
-                label="Total employees"
-                value={headerData.total_company_employees}
-                tone="neutral"
-                icon={<Users className="h-4 w-4" />}
-                active={activeKpiFilter === "all"}
-                onClick={() => handleKpiFilterClick("all")}
-              />
-              <KpiCard
-                label="Present"
-                value={headerData.selected_date_present_employees}
-                tone="success"
-                icon={<UserCheck className="h-4 w-4" />}
-                active={activeKpiFilter === "present"}
-                onClick={() => handleKpiFilterClick("present")}
-              />
-              <KpiCard
-                label="Absent"
-                value={headerData.selected_date_absent_employees}
-                tone="danger"
-                icon={<UserX className="h-4 w-4" />}
-                active={activeKpiFilter === "absent"}
-                onClick={() => handleKpiFilterClick("absent")}
-              />
-              <KpiCard
-                label="On time"
-                value={headerData.check_in_on_time_employees}
-                tone="success"
-                icon={<Clock className="h-4 w-4" />}
-                active={activeKpiFilter === "on_time"}
-                onClick={() => handleKpiFilterClick("on_time")}
-              />
-              <KpiCard
-                label="Late"
-                value={headerData.check_in_late_employees}
-                tone="warning"
-                icon={<Clock className="h-4 w-4" />}
-                active={activeKpiFilter === "late"}
-                onClick={() => handleKpiFilterClick("late")}
-              />
-            </div>
-            <div className="rounded-lg border border-[#E4E7EC] bg-[#E8F4FB] p-3">
-              <div className="flex gap-2.5">
-                <Info className="h-4 w-4 shrink-0 text-[#008CD3]" />
-                <p className="text-[13px] leading-relaxed text-[#4B5563]">
-                  Summary reflects all active employees for the selected date. Monthly stats on
-                  each row are based on the selected date&apos;s month.
-                </p>
-              </div>
-            </div>
-          </div>
-        ) : null}
-
-        {!loading && !error && mobileMainTab === "team" && employeeMembershipTab === "inactive" ? (
-          <div className="mx-3 mt-2 rounded-lg border border-[#FEF3E6] bg-[#FFFBF5] px-3 py-2 text-[12px] text-[#92400E] sm:mx-4">
-            Showing inactive org members only. Attendance KPI filters apply to active employees.
-          </div>
-        ) : null}
-
-        {!loading && !error && mobileMainTab === "team" && activeKpiFilter !== "all" ? (
-          <div className="mx-3 mt-2 flex items-center justify-between gap-2 rounded-lg border border-[#CFE8F7] bg-[#E8F4FB] px-3 py-2 text-[12px] sm:mx-4">
-            <span className="font-medium text-[#008CD3]">
-              Showing {kpiFilterLabel(activeKpiFilter)} · {filteredEmployees.length} employee
-              {filteredEmployees.length === 1 ? "" : "s"}
-            </span>
-            <button
-              type="button"
-              onClick={() => setActiveKpiFilter("all")}
-              className="shrink-0 font-semibold text-[#0070AA] underline-offset-2 hover:underline"
-            >
-              Clear
-            </button>
-          </div>
-        ) : null}
-
-        {!loading && !error && mobileMainTab === "team" && filteredEmployees.length === 0 ? (
-          <div className="mx-3 mt-3 rounded-lg border border-dashed border-[#E4E7EC] bg-white px-4 py-12 text-center sm:mx-4">
-            <Users className="mx-auto h-9 w-9 text-[#9CA3AF]" />
-            <p className="mt-3 text-[15px] font-semibold text-[#1F2937]">No records found</p>
-            <p className="mt-1.5 text-[13px] text-[#6B7280]">
-              Try a different date, clear the KPI filter, or adjust the status filter.
+              {statusFilter ? (
+                <>
+                  {" "}· status <span className="font-medium text-slate-800">{formatStatusLabel(statusFilter)}</span>
+                </>
+              ) : null}
+              {employeeMembershipTab === "inactive" ? " · KPI filters apply to active employees only" : null}
             </p>
-          </div>
-        ) : null}
-
-        {!loading && !error && mobileMainTab === "team" && filteredEmployees.length > 0 ? (
-          <ul className="mt-1 divide-y divide-[#E4E7EC] border-t border-[#E4E7EC] bg-white">
-            {filteredEmployees.map((employee) => (
-              <MobileEmployeeRow
-                key={employeeRowKey(employee)}
-                employee={employee}
-                orgId={orgId}
-                selectedDate={appliedQuery.date || selectedDate}
-                onExport={setExportEmployee}
-              />
-            ))}
-          </ul>
-        ) : null}
-      </div>
-
-      {/* Desktop */}
-      <section className="hidden lg:block">
-        <div className="mx-auto max-w-7xl space-y-4 px-6 py-6">
-          <header className={`${zohoPanelCls()} p-4`}>
-            <div className="flex flex-wrap items-start justify-between gap-3">
-              <div className="flex min-w-0 items-start gap-3">
-                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-[#E8F4FB] text-[#008CD3]">
-                  <ClipboardList className="h-5 w-5" />
-                </span>
-                <div className="min-w-0">
-                  <p className="text-[11px] font-semibold uppercase tracking-wide text-[#6B7280]">
-                    Attendance management
-                  </p>
-                  <h1 className="text-[20px] font-semibold text-[#1F2937]">Daily attendance</h1>
-                  <p className="mt-0.5 text-[13px] text-[#6B7280]">{displayDateLabel}</p>
-                </div>
-              </div>
-              <div className="flex flex-wrap gap-2">
-                <button
-                  type="button"
-                  onClick={() => setExportAllOpen(true)}
-                  disabled={loading || exportableEmployees.length === 0}
-                  className={zohoSecondaryBtnCls()}
-                >
-                  <Download className="h-4 w-4" />
-                  Export all employees
-                </button>
-                <button type="button" onClick={resetToToday} className={zohoSecondaryBtnCls()}>
-                  <CalendarDays className="h-4 w-4" />
-                  Today
-                </button>
-                <button
-                  type="button"
-                  onClick={() => void loadAttendance(appliedQuery, true)}
-                  disabled={loading || refreshing}
-                  className={zohoSecondaryBtnCls()}
-                >
-                  <RefreshCw className={`h-4 w-4 ${refreshing ? "animate-spin" : ""}`} />
-                  {refreshing ? "Refreshing…" : "Refresh"}
-                </button>
-              </div>
-            </div>
-          </header>
-
-          {!loading && !error && employeeMembershipTab === "active" ? (
-            <div className="grid grid-cols-2 gap-3 xl:grid-cols-5">
-              <KpiCard
-                label="Total employees"
-                value={headerData.total_company_employees}
-                tone="neutral"
-                icon={<Users className="h-4 w-4" />}
-                active={activeKpiFilter === "all"}
-                onClick={() => handleKpiFilterClick("all")}
-              />
-              <KpiCard
-                label="Present"
-                value={headerData.selected_date_present_employees}
-                tone="success"
-                icon={<UserCheck className="h-4 w-4" />}
-                active={activeKpiFilter === "present"}
-                onClick={() => handleKpiFilterClick("present")}
-              />
-              <KpiCard
-                label="Absent"
-                value={headerData.selected_date_absent_employees}
-                tone="danger"
-                icon={<UserX className="h-4 w-4" />}
-                active={activeKpiFilter === "absent"}
-                onClick={() => handleKpiFilterClick("absent")}
-              />
-              <KpiCard
-                label="On time"
-                value={headerData.check_in_on_time_employees}
-                tone="success"
-                icon={<Clock className="h-4 w-4" />}
-                active={activeKpiFilter === "on_time"}
-                onClick={() => handleKpiFilterClick("on_time")}
-              />
-              <KpiCard
-                label="Late check-in"
-                value={headerData.check_in_late_employees}
-                tone="warning"
-                icon={<Clock className="h-4 w-4" />}
-                active={activeKpiFilter === "late"}
-                onClick={() => handleKpiFilterClick("late")}
-              />
-            </div>
-          ) : null}
-
-          {!loading && !error ? (
-            <AttendanceRulesNotice className="mb-4" />
-          ) : null}
-
-          <div className={`${zohoPanelCls()} p-1.5`}>
-            <div className="flex rounded-lg bg-[#F5F7FA] p-0.5">
+            {activeKpiFilter !== "all" || statusFilter || userSearchQuery.trim() ? (
               <button
                 type="button"
-                onClick={() => handleMembershipTabChange("active")}
-                className={membershipTabCls(employeeMembershipTab === "active")}
+                onClick={() => {
+                  setActiveKpiFilter("all");
+                  setStatusFilter("");
+                  setUserSearchQuery("");
+                }}
+                className="inline-flex items-center gap-1 text-[12.5px] font-semibold text-[#008CD3] hover:underline"
               >
-                Active employees
-                <span
-                  className={`inline-flex h-5 min-w-5 items-center justify-center rounded-full px-1.5 text-[11px] ${
-                    employeeMembershipTab === "active"
-                      ? "bg-[#E8F4FB] text-[#008CD3]"
-                      : "bg-[#E4E7EC] text-[#6B7280]"
-                  }`}
-                >
-                  {activeEmployees.length}
-                </span>
+                <X className="h-3.5 w-3.5" /> Clear filters
               </button>
-              <button
-                type="button"
-                onClick={() => handleMembershipTabChange("inactive")}
-                className={membershipTabCls(employeeMembershipTab === "inactive")}
-              >
-                Inactive employees
-                <span
-                  className={`inline-flex h-5 min-w-5 items-center justify-center rounded-full px-1.5 text-[11px] ${
-                    employeeMembershipTab === "inactive"
-                      ? "bg-[#FEF3E6] text-[#E8710A]"
-                      : "bg-[#E4E7EC] text-[#6B7280]"
-                  }`}
-                >
-                  {inactiveEmployeeCount}
-                </span>
-              </button>
-            </div>
+            ) : null}
           </div>
 
-          {employeeMembershipTab === "inactive" ? (
-            <div className="rounded-lg border border-[#FEF3E6] bg-[#FFFBF5] px-4 py-2.5 text-[13px] text-[#92400E]">
-              Inactive org members are listed separately. Attendance summary KPIs reflect active
-              employees only.
-            </div>
-          ) : null}
-
-          <div className={`${zohoPanelCls()} p-4`}>
-            <div className="mb-3 flex items-center gap-2 text-[13px] font-medium text-[#374151]">
-              <Filter className="h-4 w-4 text-[#6B7280]" />
-              Filters
-            </div>
-            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4 lg:items-end">
-              <div>
-                <label htmlFor="date-filter" className="mb-1 block text-[12px] font-medium text-[#374151]">
-                  Date
-                </label>
-                <input
-                  id="date-filter"
-                  type="date"
-                  value={selectedDate}
-                  max={maxSelectableDate}
-                  onChange={(e) => handleDateChange(e.target.value)}
-                  className={zohoSelectCls()}
-                />
-              </div>
-              <div>
-                <label htmlFor="status-filter" className="mb-1 block text-[12px] font-medium text-[#374151]">
-                  Status
-                </label>
-                <select
-                  id="status-filter"
-                  value={statusFilter}
-                  onChange={(e) => setStatusFilter(e.target.value)}
-                  className={zohoSelectCls()}
-                >
-                  <option value="">All statuses</option>
-                  {statusOptions.map((s) => (
-                    <option key={s} value={s}>
-                      {formatStatusLabel(s)}
-                    </option>
-                  ))}
-                </select>
-              </div>
-              <div className="sm:col-span-2">
-                <label htmlFor="user-search" className="mb-1 block text-[12px] font-medium text-[#374151]">
-                  Search
-                </label>
-                <div className="relative">
-                  <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#9CA3AF]" />
-                  <input
-                    id="user-search"
-                    type="search"
-                    value={userSearchQuery}
-                    onChange={(e) => setUserSearchQuery(e.target.value)}
-                    placeholder="Name, email, role, or phone"
-                    className={zohoSearchCls()}
-                  />
-                </div>
-              </div>
-              <div>
-                <button
-                  type="button"
-                  onClick={applyFilters}
-                  disabled={loading || refreshing}
-                  className={`${zohoPrimaryBtnCls(true)} mt-[22px]`}
-                >
-                  Apply filters
-                </button>
-              </div>
-            </div>
-            <p className="mt-3 text-[12px] text-[#6B7280]">
-              Date is sent as <code className="rounded bg-[#F5F7FA] px-1">YYYY-MM-DD</code> (e.g.{" "}
-              {appliedQuery.date || "2026-06-04"}).
-            </p>
-          </div>
-
-          {loading ? (
-            <div className={`${zohoPanelCls()} flex flex-col items-center gap-2 py-12 text-[#6B7280]`}>
-              <Loader2 className="h-8 w-8 animate-spin text-[#008CD3]" />
-              <p className="text-[14px]">Loading attendance…</p>
-            </div>
-          ) : null}
-
-          {error ? (
-            <div className="flex items-start gap-2 rounded-lg border border-[#F5C6C2] bg-[#FCE8E6] px-3 py-2.5 text-[13px] text-[#1F2937]">
-              <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-[#D93025]" />
-              <span>{error}</span>
-            </div>
-          ) : null}
-
-          {!loading && !error && employeeMembershipTab === "active" && activeKpiFilter !== "all" ? (
-            <div className="flex items-center justify-between gap-3 rounded-lg border border-[#CFE8F7] bg-[#E8F4FB] px-4 py-2.5 text-[13px]">
-              <span className="font-medium text-[#008CD3]">
-                Showing {kpiFilterLabel(activeKpiFilter)} · {filteredEmployees.length} of{" "}
-                {membershipTabEmployees.length} active employees
+          {filteredEmployees.length === 0 ? (
+            <div className="m-5 border border-dashed border-slate-200 px-6 py-12 text-center">
+              <span className="mx-auto mb-3 flex h-12 w-12 items-center justify-center bg-slate-100 text-slate-400">
+                <Users className="h-6 w-6" />
               </span>
-              <button
-                type="button"
-                onClick={() => setActiveKpiFilter("all")}
-                className="shrink-0 font-semibold text-[#0070AA] hover:underline"
-              >
-                Clear filter
-              </button>
+              <p className="text-[15px] font-semibold text-slate-800">No records found</p>
+              <p className="mt-1 text-[13px] text-slate-500">Try a different date, or clear the filters.</p>
             </div>
-          ) : null}
-
-          {!loading && !error && filteredEmployees.length === 0 ? (
-            <div className="rounded-lg border border-dashed border-[#E4E7EC] bg-white px-6 py-12 text-center">
-              <Users className="mx-auto h-9 w-9 text-[#9CA3AF]" />
-              <p className="mt-3 text-[15px] font-semibold text-[#1F2937]">No records found</p>
-              <p className="mt-1 text-[13px] text-[#6B7280]">
-                Try a different date, clear the KPI filter, or adjust the status filter.
-              </p>
-            </div>
-          ) : null}
-
-          {!loading && !error && filteredEmployees.length > 0 ? (
-            <div className={`${zohoPanelCls()} overflow-x-auto`}>
-              <table className="min-w-full text-left text-[13px]">
-                <thead className="border-b border-[#E4E7EC] bg-[#F9FAFB]">
-                  <tr>
-                    <th className="px-4 py-3 text-[11px] font-semibold uppercase tracking-wide text-[#6B7280]">
-                      Employee
-                    </th>
-                    <th className="px-4 py-3 text-[11px] font-semibold uppercase tracking-wide text-[#6B7280]">
-                      Employee ID
-                    </th>
-                    <th className="px-4 py-3 text-[11px] font-semibold uppercase tracking-wide text-[#6B7280]">
-                      Portal user ID
-                    </th>
-                    <th className="px-4 py-3 text-[11px] font-semibold uppercase tracking-wide text-[#6B7280]">
-                      Check in
-                    </th>
-                    <th className="px-4 py-3 text-[11px] font-semibold uppercase tracking-wide text-[#6B7280]">
-                      Check out
-                    </th>
-                    <th className="px-4 py-3 text-[11px] font-semibold uppercase tracking-wide text-[#6B7280]">
-                      Hours worked
-                    </th>
-                    <th className="px-4 py-3 text-[11px] font-semibold uppercase tracking-wide text-[#6B7280]">
-                      Status
-                    </th>
-                    <th className="px-4 py-3 text-[11px] font-semibold uppercase tracking-wide text-[#6B7280]">
-                      Month stats
-                    </th>
-                    <th className="px-4 py-3 text-[11px] font-semibold uppercase tracking-wide text-[#6B7280]">
-                      Action
-                    </th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-[#E4E7EC]">
-                  {filteredEmployees.map((employee) => {
-                    const rowKey = employeeRowKey(employee);
-                    const portalUserId = employee.user_id ?? employee.employee_id;
-                    const hasPortalUser =
-                      portalUserId != null && Number(portalUserId) > 0;
-
-                    return (
-                    <tr key={rowKey} className="hover:bg-[#F9FAFB]/80">
-                      <td className="px-4 py-3">
-                        <div className="flex items-center gap-2.5">
-                          {employee.employee_profile_img ? (
-                            // eslint-disable-next-line @next/next/no-img-element
-                            <img
-                              src={employee.employee_profile_img}
-                              alt=""
-                              className="h-9 w-9 rounded-lg object-cover"
-                            />
-                          ) : (
-                            <span
-                              className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-[11px] font-semibold ${userColorClass(employee.employee_name)}`}
-                            >
-                              {userInitials(employee.employee_name)}
-                            </span>
-                          )}
-                          <div className="min-w-0">
-                            <p className="truncate font-medium text-[#1F2937]">
-                              {employee.employee_name}
-                            </p>
-                            <p className="truncate text-[12px] text-[#6B7280]">
-                              {employee.employee_email}
-                            </p>
-                            <p className="text-[11px] uppercase tracking-wide text-[#9CA3AF]">
-                              {employee.employee_designation}
-                            </p>
-                            {employee.is_active_employee === false ? (
-                              <span className="mt-1 inline-flex rounded-full bg-[#FEF3E6] px-2 py-0.5 text-[10px] font-semibold uppercase text-[#E8710A]">
-                                Inactive member
-                              </span>
-                            ) : null}
-                          </div>
-                        </div>
-                      </td>
-                      <td className="px-4 py-3 text-[12px] font-medium text-[#1F2937]">
-                        {formatEmployeeId(employee)}
-                      </td>
-                      <td className="px-4 py-3 tabular-nums text-[12px] text-[#6B7280]">
-                        {formatPortalUserId(employee)}
-                      </td>
-                      <td className="px-4 py-3 tabular-nums text-[#374151]">
-                        {formatTime(employee.attendance_check_in_time)}
-                      </td>
-                      <td className="px-4 py-3 tabular-nums text-[#374151]">
-                        {formatTime(employee.attendance_check_out_time)}
-                      </td>
-                      <td className="px-4 py-3 font-medium tabular-nums text-[#008CD3]">
-                        {formatWorkingHours(employee.employee_working_hours)}
-                      </td>
-                      <td className="px-4 py-3">
-                        <span
-                          className={`inline-flex rounded-full px-2.5 py-1 text-[10px] font-semibold uppercase ${statusBadgeClass(employee.employee_attendance_status)}`}
-                        >
-                          {formatStatusLabel(employee.employee_attendance_status)}
-                        </span>
-                      </td>
-                      <td className="px-4 py-3 text-[12px] text-[#6B7280]">
-                        <div className="space-y-0.5">
-                          <p>
-                            Present <span className="font-medium text-[#0F9D58]">{employee.total_present_days}</span>
-                            {" · "}
-                            Late <span className="font-medium text-[#E8710A]">{employee.total_check_in_late_days}</span>
-                          </p>
-                          <p>
-                            Absent {employee.total_absent_days} · Leave {employee.total_on_leave_days}
-                          </p>
-                          <p className="text-[11px] text-[#9CA3AF]">
-                            {employee.total_attendance_days} days logged
-                          </p>
-                        </div>
-                      </td>
-                      <td className="px-4 py-3">
-                        {hasPortalUser ? (
-                          <div className="flex flex-wrap items-center gap-2">
-                            <button
-                              type="button"
-                              onClick={() => setExportEmployee(employee)}
-                              className="inline-flex items-center gap-1 rounded-lg border border-[#E4E7EC] px-2.5 py-1.5 text-[12px] font-medium text-[#374151] transition hover:bg-[#F9FAFB]"
-                            >
-                              <Download className="text-[14px]" />
-                              Export
-                            </button>
-                            <Link
-                              href={`/dashboard/${orgId}/attendance-management/manage-attendance/0?employee_id=${encodeURIComponent(String(portalUserId))}`}
-                              className="inline-flex items-center gap-1 rounded-lg border border-[#E4E7EC] px-2.5 py-1.5 text-[12px] font-medium text-[#008CD3] transition hover:bg-[#E8F4FB]"
-                            >
-                              <MdOpenInNew className="text-[14px]" />
-                              History
-                            </Link>
-                          </div>
-                        ) : (
-                          <span className="text-[11px] text-[#9CA3AF]">Unmapped</span>
-                        )}
-                      </td>
+          ) : (
+            <>
+              {/* Table (lg+) */}
+              <div className="hidden overflow-x-auto lg:block">
+                <table className="w-full min-w-[960px] text-left text-[13px]">
+                  <thead className="bg-slate-50 text-[11px] font-semibold uppercase tracking-[0.08em] text-slate-500">
+                    <tr>
+                      <th className="px-5 py-3">Employee</th>
+                      <th className="px-4 py-3">Check in</th>
+                      <th className="px-4 py-3">Check out</th>
+                      <th className="px-4 py-3">Hours</th>
+                      <th className="px-4 py-3">Status</th>
+                      <th className="px-4 py-3">This month</th>
+                      <th className="px-5 py-3 text-right">Actions</th>
                     </tr>
-                    );
-                  })}
-                </tbody>
-              </table>
-              <div className="border-t border-[#E4E7EC] bg-[#F9FAFB] px-4 py-2.5 text-[12px] text-[#6B7280]">
-                Showing {filteredEmployees.length} of {membershipTabEmployees.length}{" "}
-                {employeeMembershipTab === "active" ? "active" : "inactive"} employees · Biometric DB
+                  </thead>
+                  <tbody className="divide-y divide-slate-100">
+                    {filteredEmployees.map((employee) => {
+                      const href = historyHref(employee);
+                      return (
+                        <tr key={employeeRowKey(employee)} className="transition hover:bg-sky-50/40">
+                          <td className="px-5 py-3">
+                            <div className="flex min-w-0 items-center gap-3">
+                              <EmpAvatar employee={employee} />
+                              <div className="min-w-0">
+                                {href ? (
+                                  <Link href={href} className="block truncate font-semibold text-slate-900 hover:text-[#0077B6]">
+                                    {employee.employee_name}
+                                  </Link>
+                                ) : (
+                                  <p className="truncate font-semibold text-slate-900">{employee.employee_name}</p>
+                                )}
+                                <p className="truncate text-[11.5px] text-slate-500">
+                                  <span className="font-mono">{formatEmployeeId(employee)}</span>
+                                  {employee.employee_designation ? ` · ${employee.employee_designation}` : ""}
+                                </p>
+                                {!href ? (
+                                  <p className="text-[11px] font-medium text-amber-600">Not linked to portal</p>
+                                ) : null}
+                              </div>
+                            </div>
+                          </td>
+                          <td className="px-4 py-3 tabular-nums text-slate-700">
+                            {formatTime(employee.attendance_check_in_time)}
+                          </td>
+                          <td className="px-4 py-3 tabular-nums text-slate-700">
+                            {formatTime(employee.attendance_check_out_time)}
+                          </td>
+                          <td className="px-4 py-3 font-semibold tabular-nums text-slate-900">
+                            {formatWorkingHours(employee.employee_working_hours)}
+                          </td>
+                          <td className="px-4 py-3">
+                            <span
+                              className={`inline-flex px-2 py-0.5 text-[11px] font-semibold capitalize ring-1 ring-inset ${statusBadgeClass(employee.employee_attendance_status)}`}
+                            >
+                              {formatStatusLabel(employee.employee_attendance_status)}
+                            </span>
+                          </td>
+                          <td className="px-4 py-3 text-[12px] text-slate-500">
+                            <span className="font-semibold text-emerald-700">{employee.total_present_days}</span> P ·{" "}
+                            <span className="font-semibold text-amber-700">{employee.total_check_in_late_days}</span> L ·{" "}
+                            <span className="font-semibold text-rose-700">{employee.total_absent_days}</span> A ·{" "}
+                            <span className="font-semibold text-violet-700">{employee.total_on_leave_days}</span> Lv
+                          </td>
+                          <td className="px-5 py-3">
+                            {href ? (
+                              <div className="flex items-center justify-end gap-1.5">
+                                <button
+                                  type="button"
+                                  onClick={() => setExportEmployee(employee)}
+                                  className="inline-flex h-8 items-center gap-1.5 border border-slate-200 px-2.5 text-[12px] font-medium text-slate-700 transition hover:border-slate-400"
+                                >
+                                  <Download className="h-3.5 w-3.5" /> Export
+                                </button>
+                                <Link
+                                  href={href}
+                                  className="inline-flex h-8 items-center gap-1.5 bg-sky-50 px-2.5 text-[12px] font-semibold text-[#0077B6] transition hover:bg-sky-100"
+                                >
+                                  History <ChevronRight className="h-3.5 w-3.5" />
+                                </Link>
+                              </div>
+                            ) : (
+                              <span className="block text-right text-[11.5px] text-slate-400">Unmapped</span>
+                            )}
+                          </td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
               </div>
-            </div>
-          ) : null}
-        </div>
-      </section>
+
+              {/* Cards (< lg) */}
+              <ul className="grid gap-3 p-4 sm:grid-cols-2 sm:p-5 lg:hidden">
+                {filteredEmployees.map((employee) => {
+                  const href = historyHref(employee);
+                  return (
+                    <li key={employeeRowKey(employee)} className="flex flex-col border border-slate-200 bg-white">
+                      <div className="flex items-start gap-3 p-3.5">
+                        <EmpAvatar employee={employee} size="lg" />
+                        <div className="min-w-0 flex-1">
+                          <p className="truncate text-[14.5px] font-semibold text-slate-900">{employee.employee_name}</p>
+                          <p className="truncate text-[11.5px] text-slate-500">
+                            <span className="font-mono">{formatEmployeeId(employee)}</span>
+                            {employee.employee_designation ? ` · ${employee.employee_designation}` : ""}
+                          </p>
+                          <span
+                            className={`mt-1.5 inline-flex px-2 py-0.5 text-[11px] font-semibold capitalize ring-1 ring-inset ${statusBadgeClass(employee.employee_attendance_status)}`}
+                          >
+                            {formatStatusLabel(employee.employee_attendance_status)}
+                          </span>
+                        </div>
+                      </div>
+                      <dl className="grid grid-cols-3 border-t border-slate-100 text-center">
+                        {[
+                          { k: "In", v: formatTime(employee.attendance_check_in_time) },
+                          { k: "Out", v: formatTime(employee.attendance_check_out_time) },
+                          { k: "Hours", v: formatWorkingHours(employee.employee_working_hours) },
+                        ].map((x, idx) => (
+                          <div key={x.k} className={`px-2 py-2.5 ${idx ? "border-l border-slate-100" : ""}`}>
+                            <dt className="text-[10.5px] font-medium uppercase tracking-[0.08em] text-slate-400">{x.k}</dt>
+                            <dd className="mt-0.5 text-[13px] font-semibold tabular-nums text-slate-900">{x.v}</dd>
+                          </div>
+                        ))}
+                      </dl>
+                      <p className="border-t border-slate-100 px-3.5 py-2 text-[11.5px] text-slate-500">
+                        This month: {employee.total_present_days} present · {employee.total_check_in_late_days} late ·{" "}
+                        {employee.total_absent_days} absent
+                      </p>
+                      {href ? (
+                        <div className="mt-auto grid grid-cols-2 divide-x divide-slate-200 border-t border-slate-200 text-[12.5px] font-medium">
+                          <button
+                            type="button"
+                            onClick={() => setExportEmployee(employee)}
+                            className="flex items-center justify-center gap-1.5 py-2.5 text-slate-600 transition hover:bg-slate-50"
+                          >
+                            <Download className="h-4 w-4" /> Export
+                          </button>
+                          <Link
+                            href={href}
+                            className="flex items-center justify-center gap-1.5 py-2.5 text-[#0077B6] transition hover:bg-sky-50"
+                          >
+                            History <ChevronRight className="h-4 w-4" />
+                          </Link>
+                        </div>
+                      ) : (
+                        <p className="mt-auto border-t border-slate-200 px-3.5 py-2 text-[11.5px] font-medium text-amber-600">
+                          Not linked to a portal user
+                        </p>
+                      )}
+                    </li>
+                  );
+                })}
+              </ul>
+              <div className="border-t border-slate-200 bg-slate-50/50 px-5 py-2.5 text-[12px] text-slate-500">
+                Showing {filteredEmployees.length} of {membershipTabEmployees.length} {employeeMembershipTab} employees ·
+                Source: biometric machine
+              </div>
+            </>
+          )}
+        </section>
+      ) : null}
+
 
       {dateToast && typeof document !== "undefined"
         ? createPortal(
@@ -1401,8 +1218,8 @@ function ManageAttendanceListPage() {
               role="alert"
               aria-live="assertive"
             >
-              <div className="pointer-events-auto flex max-w-md items-start gap-2.5 rounded-lg border border-[#F5C6C2] bg-white px-3 py-2.5 text-[#1F2937] shadow-lg sm:min-w-[320px]">
-                <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#FCE8E6] text-[#D93025]">
+              <div className="pointer-events-auto flex max-w-md items-start gap-2.5 border border-[#F5C6C2] bg-white px-3 py-2.5 text-[#1F2937] shadow-lg sm:min-w-[320px]">
+                <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center bg-[#FCE8E6] text-[#D93025]">
                   <AlertCircle className="h-5 w-5" strokeWidth={2} />
                 </span>
                 <div className="min-w-0 flex-1 pt-0.5">
@@ -1414,7 +1231,7 @@ function ManageAttendanceListPage() {
                 <button
                   type="button"
                   onClick={() => setDateToast(null)}
-                  className="shrink-0 rounded-lg p-1 text-[#9CA3AF] transition hover:bg-[#F3F4F6] hover:text-[#374151]"
+                  className="shrink-0 p-1 text-[#9CA3AF] transition hover:bg-[#F3F4F6] hover:text-[#374151]"
                   aria-label="Dismiss"
                 >
                   <X className="h-4 w-4" />
@@ -1450,7 +1267,7 @@ function ManageAttendancePageContent() {
   const employeeId = searchParams.get("employee_id");
 
   if (employeeId) {
-    return <ManageAttendanceDetail employeeId={employeeId} />;
+    return <EmployeeAttendanceProfile employeeId={employeeId} />;
   }
 
   return <ManageAttendanceListPage />;

@@ -10,6 +10,7 @@ import {
   CheckCircle2,
   Crown,
   Loader2,
+  Network,
   Search,
   UserPlus,
   Users,
@@ -17,15 +18,11 @@ import {
 } from "lucide-react";
 import { getAllOrgUsers, orgUserListKey, type OrgUserRow } from "@/services/adminUser";
 import { createOrgTeam } from "@/services/orgTeams";
+import TeamHierarchyTree from "@/components/portal-dashboard/employees/TeamHierarchyTree";
 import {
   avatarCls,
-  btnBrandCls,
-  btnGhostCls,
   dashCardCls,
   dashPageCls,
-  dashSectionMetaCls,
-  iconBadgeCls,
-  statBoxCls,
   userInitials,
 } from "@/components/portal-dashboard/home/dashboardTokens";
 
@@ -33,16 +30,8 @@ function formatPickerName(row: OrgUserRow) {
   return String(row.user_name ?? "Unknown");
 }
 
-function fieldCls() {
-  return "w-full rounded-xl border border-slate-200/90 bg-white px-3 py-2.5 text-[13px] text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-[#008CD3] focus:ring-2 focus:ring-[#008CD3]/15";
-}
-
-function searchFieldCls() {
-  return "w-full rounded-xl border border-slate-200/90 bg-white py-2.5 pl-10 pr-3 text-[13px] text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-[#008CD3] focus:ring-2 focus:ring-[#008CD3]/15 disabled:opacity-60";
-}
-
 function Shimmer({ className = "" }: { className?: string }) {
-  return <div className={`skeleton-shimmer rounded-xl ${className}`} />;
+  return <div className={`skeleton-shimmer ${className}`} />;
 }
 
 function PersonListSkeleton({ count = 6 }: { count?: number }) {
@@ -51,7 +40,7 @@ function PersonListSkeleton({ count = 6 }: { count?: number }) {
       {Array.from({ length: count }).map((_, i) => (
         <li
           key={i}
-          className="flex items-center gap-3 rounded-xl border border-slate-100 bg-slate-50/60 px-3 py-2.5"
+          className="flex items-center gap-3 border border-slate-100 bg-slate-50/60 px-3 py-2.5"
         >
           <Shimmer className="h-9 w-9 shrink-0 rounded-full" />
           <div className="min-w-0 flex-1 space-y-2">
@@ -71,12 +60,12 @@ function CreateTeamPageSkeleton() {
       <div className={`${dashCardCls} overflow-hidden lg:hidden`}>
         <div className="space-y-3 p-4">
           <div className="flex items-center gap-3">
-            <Shimmer className="h-9 w-9 rounded-xl" />
+            <Shimmer className="h-9 w-9" />
             <div className="min-w-0 flex-1 space-y-2">
               <Shimmer className="h-4 w-28" />
               <Shimmer className="h-3 w-40" />
             </div>
-            <Shimmer className="h-9 w-16 rounded-xl" />
+            <Shimmer className="h-9 w-16" />
           </div>
           <div className="flex gap-2">
             <Shimmer className="h-9 flex-1" />
@@ -92,7 +81,7 @@ function CreateTeamPageSkeleton() {
         <div className="border-b border-slate-100 bg-gradient-to-r from-[#F8FAFC] via-white to-[#F0F9FF]/40 px-6 py-5">
           <div className="flex flex-wrap items-start justify-between gap-4">
             <div className="flex items-center gap-4">
-              <Shimmer className="h-11 w-11 rounded-xl" />
+              <Shimmer className="h-11 w-11" />
               <div className="space-y-2">
                 <Shimmer className="h-3 w-28" />
                 <Shimmer className="h-6 w-44" />
@@ -135,7 +124,7 @@ function UserAvatar({
     <span
       className={`${avatarCls("sm")} ${
         selected
-          ? "!bg-[#008CD3] !from-[#008CD3] !to-[#0070AA] text-white"
+          ? "!bg-[#008CD3] !from-[#008CD3] !to-[#008CD3] text-white"
           : ""
       }`}
       aria-hidden
@@ -177,9 +166,7 @@ export default function CreateTeamPage() {
   const [selectedMemberIds, setSelectedMemberIds] = useState<Set<string>>(
     () => new Set(),
   );
-  const [mobileTab, setMobileTab] = useState<"details" | "admin" | "members">(
-    "details",
-  );
+  const [pageTab, setPageTab] = useState<"create" | "hierarchy">("create");
 
   const loadUsers = useCallback(async () => {
     setLoadingUsers(true);
@@ -303,649 +290,259 @@ export default function CreateTeamPage() {
   const canSubmit =
     Boolean(teamName.trim()) && Boolean(adminId) && !submitting && !loadingUsers;
 
-  const mobileTabCls = (active: boolean) =>
-    `relative flex flex-1 items-center justify-center gap-1.5 rounded-lg px-2 py-2 text-[12px] font-semibold transition ${
-      active
-        ? "bg-white text-[#008CD3] shadow-sm"
-        : "text-slate-500 hover:text-slate-700"
-    }`;
+  const roleOf = (u: OrgUserRow) => String(u.role_name || u.user_role_name || "employee").toLowerCase();
+  const selectedMembers = users.filter((u) => selectedMemberIds.has(String(u.id)));
+  const allVisibleSelected =
+    filteredMembers.length > 0 && filteredMembers.every((u) => selectedMemberIds.has(String(u.id)));
 
-  const personRowCls = (active: boolean) =>
-    `flex w-full min-w-0 items-center gap-3 rounded-xl border px-3 py-2.5 text-left transition ${
-      active
-        ? "border-[#008CD3]/35 bg-[#E8F4FB]"
-        : "border-slate-100 bg-white hover:bg-slate-50"
-    }`;
+  function toggleAllVisible() {
+    setSelectedMemberIds((prev) => {
+      const next = new Set(prev);
+      if (allVisibleSelected) filteredMembers.forEach((u) => next.delete(String(u.id)));
+      else filteredMembers.forEach((u) => next.add(String(u.id)));
+      return next;
+    });
+  }
+
+  const inputCls =
+    "h-11 w-full border border-slate-300 bg-white px-3 text-[14px] text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-[#008CD3] focus:ring-2 focus:ring-[#008CD3]/15";
+  const searchCls =
+    "h-10 w-full border border-slate-200 bg-slate-50/60 pl-9 pr-3 text-[13px] text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-[#008CD3] focus:bg-white focus:ring-2 focus:ring-[#008CD3]/15";
+  const cardCls = "border border-slate-200/80 bg-white shadow-[0_1px_2px_rgba(15,23,42,0.04)]";
+
+  const stepHeader = (n: number, title: string, hint: string, done: boolean, extra?: React.ReactNode) => (
+    <header className="flex items-start justify-between gap-3 border-b border-slate-100 px-5 py-4">
+      <div className="flex min-w-0 items-start gap-3">
+        <span className={`flex h-7 w-7 shrink-0 items-center justify-center text-[12px] font-bold ${done ? "bg-emerald-500 text-white" : "bg-slate-900 text-white"}`}>
+          {done ? <Check className="h-4 w-4" strokeWidth={3} /> : n}
+        </span>
+        <div className="min-w-0">
+          <h2 className="text-[15px] font-semibold text-slate-900">{title}</h2>
+          <p className="mt-0.5 text-[12.5px] text-slate-500">{hint}</p>
+        </div>
+      </div>
+      {extra}
+    </header>
+  );
+
+  const personButton = (u: OrgUserRow, active: boolean, onClick: () => void, kind: "radio" | "check") => {
+    const name = formatPickerName(u);
+    const role = roleOf(u);
+    return (
+      <button
+        key={orgUserListKey(u, kind)}
+        type="button"
+        onClick={onClick}
+        aria-pressed={active}
+        className={`flex w-full min-w-0 items-center gap-3 border px-3 py-2.5 text-left transition ${
+          active ? "border-[#008CD3]/50 bg-sky-50/70" : "border-slate-200 bg-white hover:border-slate-300 hover:bg-slate-50"
+        }`}
+      >
+        <span className={`flex h-5 w-5 shrink-0 items-center justify-center border ${kind === "radio" ? "rounded-full" : ""} ${
+          active ? "border-[#008CD3] bg-[#008CD3] text-white" : "border-slate-300 bg-white"
+        }`}>
+          {active ? <Check className="h-3 w-3" strokeWidth={3} /> : null}
+        </span>
+        <UserAvatar name={name} selected={active} />
+        <span className="min-w-0 flex-1">
+          <span className="block truncate text-[13.5px] font-medium text-slate-900">{name}</span>
+          <span className="block truncate text-[11.5px] text-slate-500">{u.user_email || "—"}</span>
+        </span>
+        <span className={`shrink-0 px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide ${
+          role === "admin" ? "bg-slate-900 text-white" : role === "hr" ? "bg-violet-50 text-violet-700" : role === "manager" ? "bg-amber-50 text-amber-700" : "bg-slate-100 text-slate-600"
+        }`}>
+          {role}
+        </span>
+      </button>
+    );
+  };
 
   return (
-    <div className={`${dashPageCls} pb-[calc(5.5rem+env(safe-area-inset-bottom))] lg:pb-8`}>
-      {/* Mobile sticky header */}
-      <div className="sticky top-0 z-20 -mx-3 border-b border-slate-200/80 bg-white/95 px-3 pb-3 pt-3 shadow-[0_1px_3px_rgba(15,23,42,0.06)] backdrop-blur-md sm:-mx-5 sm:px-4 lg:hidden">
-        <div className="flex items-start justify-between gap-3">
-          <div className="flex min-w-0 items-start gap-3">
-            <button
-              type="button"
-              onClick={() => router.push(backHref)}
-              className={`${btnGhostCls()} !min-h-[36px] !w-9 !px-0`}
-              aria-label="Back to team management"
-            >
+    <div className={`${dashPageCls} space-y-6 pb-[calc(5.5rem+env(safe-area-inset-bottom))] lg:pb-8`}>
+      {/* Header + page tabs */}
+      <section className="border border-slate-200 bg-white">
+        <div className="flex flex-col gap-4 p-5 sm:flex-row sm:items-center sm:justify-between sm:p-6">
+          <div className="flex min-w-0 items-center gap-4">
+            <button type="button" onClick={() => router.push(backHref)}
+              className="flex h-10 w-10 shrink-0 items-center justify-center border border-slate-300 text-slate-600 transition hover:border-slate-900 hover:text-slate-900"
+              aria-label="Back to team management">
               <ArrowLeft className="h-4 w-4" />
             </button>
+            <span className="hidden h-14 w-14 shrink-0 items-center justify-center bg-slate-900 text-white sm:flex">
+              <Users className="h-6 w-6" />
+            </span>
             <div className="min-w-0">
-              <h1 className="text-[17px] font-semibold tracking-tight text-slate-900">
-                New team
+              <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-slate-400">Organization · Teams</p>
+              <h1 className="text-[22px] font-semibold tracking-tight text-slate-900">
+                {pageTab === "create" ? "Create team" : "Team hierarchy"}
               </h1>
-              <p className={`mt-0.5 ${dashSectionMetaCls}`}>
-                {adminId
-                  ? `${rosterTotal} participant${rosterTotal === 1 ? "" : "s"} ready`
-                  : "Details, admin & members"}
+              <p className="mt-0.5 text-[13px] text-slate-500">
+                {pageTab === "create"
+                  ? "Name the team, pick its manager and add members."
+                  : "See how the organization is structured, from leadership down to every team member."}
               </p>
             </div>
           </div>
-          <button
-            type="submit"
-            form="create-team-form"
-            disabled={!canSubmit}
-            className={`${btnBrandCls()} !min-h-[36px] !px-3 !text-[12px]`}
-            aria-label="Create team"
-          >
-            {submitting ? (
-              <Loader2 className="h-4 w-4 animate-spin" />
-            ) : (
-              <>
-                <Check className="h-3.5 w-3.5" strokeWidth={2.5} />
-                Save
-              </>
-            )}
+          <button type="button" onClick={() => router.push(backHref)}
+            className="inline-flex h-10 shrink-0 items-center gap-2 self-start border border-slate-300 bg-white px-3.5 text-[13px] font-medium text-slate-700 transition hover:border-slate-900 hover:text-slate-900 sm:self-auto">
+            <Users className="h-4 w-4" /> Manage teams
           </button>
         </div>
-
-        <div className="mt-3 flex gap-1 rounded-xl bg-slate-100/80 p-1">
-          {(
-            [
-              { id: "details" as const, label: "Details" },
-              { id: "admin" as const, label: "Admin" },
-              { id: "members" as const, label: "Members" },
-            ] as const
-          ).map((tab) => (
-            <button
-              key={tab.id}
-              type="button"
-              onClick={() => setMobileTab(tab.id)}
-              className={mobileTabCls(mobileTab === tab.id)}
-            >
-              {tab.label}
-              {tab.id === "members" && selectedMemberIds.size > 0 ? (
-                <span className="inline-flex h-4 min-w-4 items-center justify-center rounded-full bg-[#E8F4FB] px-1 text-[10px] font-bold text-[#008CD3]">
-                  {selectedMemberIds.size}
-                </span>
-              ) : null}
-              {tab.id === "admin" && adminId ? (
-                <span className="inline-flex h-4 w-4 items-center justify-center rounded-full bg-amber-100 text-amber-700">
-                  <Check className="h-2.5 w-2.5" strokeWidth={3} />
-                </span>
-              ) : null}
-            </button>
-          ))}
-        </div>
-      </div>
-
-      {/* Desktop header */}
-      <header className={`${dashCardCls} hidden overflow-hidden lg:block`}>
-        <div className="border-b border-slate-100 bg-gradient-to-r from-[#F8FAFC] via-white to-[#F0F9FF]/40 px-6 py-5">
-          <div className="flex flex-wrap items-start justify-between gap-4">
-            <div className="flex items-start gap-4">
-              <button
-                type="button"
-                onClick={() => router.push(backHref)}
-                className={`${btnGhostCls()} !min-h-[40px] !w-10 !px-0`}
-                aria-label="Back"
-              >
-                <ArrowLeft className="h-4 w-4" />
+        <nav className="flex overflow-x-auto border-t border-slate-200 px-2 [scrollbar-width:none] sm:px-4" role="tablist" aria-label="Team views">
+          {([
+            { id: "create" as const, label: "Create team", icon: <UserPlus className="h-4 w-4" /> },
+            { id: "hierarchy" as const, label: "Team hierarchy", icon: <Network className="h-4 w-4" /> },
+          ]).map((t) => {
+            const active = pageTab === t.id;
+            return (
+              <button key={t.id} type="button" role="tab" aria-selected={active} onClick={() => setPageTab(t.id)}
+                className={`relative inline-flex shrink-0 items-center gap-2 px-4 py-3.5 text-[13.5px] font-semibold transition ${active ? "text-slate-900" : "text-slate-500 hover:text-slate-800"}`}>
+                <span className={active ? "text-[#008CD3]" : "text-slate-400"}>{t.icon}</span>
+                {t.label}
+                {active ? <span className="absolute inset-x-3 -bottom-px h-[2px] bg-[#008CD3]" aria-hidden /> : null}
               </button>
-              <span className={iconBadgeCls("blue")}>
-                <Users className="h-5 w-5" aria-hidden />
-              </span>
-              <div>
-                <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-slate-400">
-                  Organization · Teams
-                </p>
-                <h1 className="text-[22px] font-semibold tracking-tight text-slate-900">
-                  Create team
-                </h1>
-                <p className={`mt-1 max-w-xl ${dashSectionMetaCls}`}>
-                  Name the team, assign an admin, and add day-one members.
-                </p>
-              </div>
-            </div>
-            <div className="flex flex-wrap items-center gap-2">
-              <div className={`${statBoxCls("sky")} min-w-[88px] text-center`}>
-                <p className="text-lg font-semibold tabular-nums text-[#008CD3]">
-                  {loadingUsers ? "—" : users.length}
-                </p>
-                <p className="text-[10px] font-semibold uppercase tracking-wide text-slate-500">
-                  Roster
-                </p>
-              </div>
-              <div className={`${statBoxCls("emerald")} min-w-[88px] text-center`}>
-                <p className="text-lg font-semibold tabular-nums text-emerald-700">
-                  {adminId ? rosterTotal : "—"}
-                </p>
-                <p className="text-[10px] font-semibold uppercase tracking-wide text-emerald-600/80">
-                  Draft
-                </p>
-              </div>
-            </div>
-          </div>
-        </div>
-      </header>
+            );
+          })}
+        </nav>
+      </section>
 
-      {loadingUsers && users.length === 0 ? (
-        <CreateTeamPageSkeleton />
-      ) : (
-        <form
-          id="create-team-form"
-          onSubmit={handleSubmit}
-          className={`${dashCardCls} overflow-hidden`}
-        >
-          {/* Mobile tab panels */}
-          <div className="lg:hidden">
-            {mobileTab === "details" ? (
-              <div className="p-4">
-                <div className="space-y-4">
-                  <div>
-                    <label
-                      htmlFor="team_name_mobile"
-                      className="mb-1.5 block text-[11px] font-semibold uppercase tracking-wide text-slate-500"
-                    >
-                      Team name
-                    </label>
-                    <input
-                      id="team_name_mobile"
-                      className={fieldCls()}
-                      placeholder="e.g. Field Operations"
-                      value={teamName}
-                      onChange={(e) => setTeamName(e.target.value)}
-                      autoComplete="off"
-                    />
-                  </div>
-                  <div>
-                    <label
-                      htmlFor="team_info_mobile"
-                      className="mb-1.5 block text-[11px] font-semibold uppercase tracking-wide text-slate-500"
-                    >
-                      Description{" "}
-                      <span className="font-normal normal-case tracking-normal text-slate-400">
-                        (optional)
-                      </span>
-                    </label>
-                    <textarea
-                      id="team_info_mobile"
-                      className={`min-h-[80px] resize-none ${fieldCls()}`}
-                      placeholder="Purpose or scope of this team"
-                      value={teamInfo}
-                      onChange={(e) => setTeamInfo(e.target.value)}
-                    />
-                  </div>
+      {pageTab === "hierarchy" ? <TeamHierarchyTree orgId={orgId} /> : null}
+
+      {pageTab === "create" ? (
+        loadingUsers ? (
+          <CreateTeamPageSkeleton />
+        ) : (
+          <form id="create-team-form" onSubmit={handleSubmit} className="grid items-start gap-6 xl:grid-cols-[1fr_340px]">
+            <div className="min-w-0 space-y-6">
+              {/* Step 1 */}
+              <section className={cardCls}>
+                {stepHeader(1, "Team details", "A clear name helps people find the team in chat and reports.", Boolean(teamName.trim()))}
+                <div className="grid gap-4 p-5 md:grid-cols-2">
+                  <label className="block">
+                    <span className="mb-1.5 block text-[12px] font-semibold uppercase tracking-wide text-slate-500">Team name *</span>
+                    <input value={teamName} onChange={(e) => setTeamName(e.target.value)} maxLength={150} placeholder="e.g. Digital team" className={inputCls} autoComplete="off" />
+                  </label>
+                  <label className="block">
+                    <span className="mb-1.5 block text-[12px] font-semibold uppercase tracking-wide text-slate-500">Description</span>
+                    <input value={teamInfo} onChange={(e) => setTeamInfo(e.target.value)} maxLength={350} placeholder="What does this team work on?" className={inputCls} />
+                  </label>
                 </div>
+              </section>
 
-                <div className="mt-5 rounded-xl border border-slate-100 bg-slate-50/80 p-4">
-                  <p className="text-[11px] font-semibold uppercase tracking-wide text-slate-400">
-                    Summary
-                  </p>
-                  <div className="mt-3 space-y-2.5 text-[13px]">
-                    <div className="flex items-center justify-between gap-3">
-                      <span className="text-slate-500">Admin</span>
-                      <span className="min-w-0 truncate text-right font-medium text-slate-900">
-                        {selectedAdmin
-                          ? formatPickerName(selectedAdmin)
-                          : "Not selected"}
-                      </span>
-                    </div>
-                    <div className="flex items-center justify-between gap-3">
-                      <span className="text-slate-500">Members</span>
-                      <span className="font-medium tabular-nums text-slate-900">
-                        {adminId ? `${rosterTotal} total` : "—"}
-                      </span>
-                    </div>
-                    <div className="flex items-center justify-between gap-3">
-                      <span className="text-slate-500">Org roster</span>
-                      <span className="font-medium tabular-nums text-slate-900">
-                        {users.length} people
-                      </span>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            ) : null}
-
-            {mobileTab === "admin" ? (
-              <div className="p-4">
-                <div className="relative">
-                  <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
-                  <input
-                    type="search"
-                    className={searchFieldCls()}
-                    placeholder="Search name or email"
-                    value={adminSearch}
-                    onChange={(e) => setAdminSearch(e.target.value)}
-                    disabled={loadingUsers}
-                  />
-                </div>
-                <p className={`mt-3 mb-2 ${dashSectionMetaCls}`}>
-                  Choose one team admin
-                </p>
-                {loadingUsers ? (
-                  <PersonListSkeleton />
-                ) : (
-                  <ul className="max-h-[calc(100dvh-14rem-env(safe-area-inset-bottom))] space-y-2 overflow-y-auto overscroll-contain">
-                    {filteredAdmins.length === 0 ? (
-                      <li className="rounded-xl border border-dashed border-slate-200 px-3 py-10 text-center text-sm text-slate-500">
-                        No people match your search.
-                      </li>
-                    ) : (
-                      filteredAdmins.map((u) => {
-                        const id = String(u.id ?? "");
-                        const picked = adminId === id;
-                        const name = formatPickerName(u);
-                        return (
-                          <li key={orgUserListKey(u, "adm")}>
-                            <button
-                              type="button"
-                              onClick={() => selectAdmin(id)}
-                              className={personRowCls(picked)}
-                            >
-                              <UserAvatar name={name} selected={picked} />
-                              <div className="min-w-0 flex-1">
-                                <p className="truncate text-[14px] font-medium text-slate-900">
-                                  {name}
-                                </p>
-                                <p className="truncate text-[12px] text-slate-500">
-                                  {u.user_email}
-                                </p>
-                              </div>
-                              <span
-                                className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full border-2 ${
-                                  picked
-                                    ? "border-[#008CD3] bg-[#008CD3] text-white"
-                                    : "border-slate-300 bg-white"
-                                }`}
-                                aria-hidden
-                              >
-                                {picked ? (
-                                  <Check className="h-3 w-3" strokeWidth={3} />
-                                ) : null}
-                              </span>
-                            </button>
-                          </li>
-                        );
-                      })
-                    )}
-                  </ul>
-                )}
-              </div>
-            ) : null}
-
-            {mobileTab === "members" ? (
-              <div className="p-4">
-                <div className="relative">
-                  <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
-                  <input
-                    type="search"
-                    className={searchFieldCls()}
-                    placeholder="Search name or email"
-                    value={memberSearch}
-                    onChange={(e) => setMemberSearch(e.target.value)}
-                    disabled={loadingUsers}
-                  />
-                </div>
-                <p className={`mt-3 mb-2 ${dashSectionMetaCls}`}>
-                  Add members
-                  {selectedMemberIds.size > 0
-                    ? ` · ${selectedMemberIds.size} selected`
-                    : ""}
-                </p>
-                {loadingUsers ? (
-                  <PersonListSkeleton />
-                ) : (
-                  <ul className="max-h-[calc(100dvh-14rem-env(safe-area-inset-bottom))] space-y-2 overflow-y-auto overscroll-contain">
-                    {filteredMembers.length === 0 ? (
-                      <li className="rounded-xl border border-dashed border-slate-200 px-3 py-10 text-center text-sm text-slate-500">
-                        {users.length === 0
-                          ? "No employees in this organization."
-                          : "No one left to add, or nothing matches your search."}
-                      </li>
-                    ) : (
-                      filteredMembers.map((u) => {
-                        const id = String(u.id ?? "");
-                        const on = selectedMemberIds.has(id);
-                        const name = formatPickerName(u);
-                        return (
-                          <li key={orgUserListKey(u, "m")}>
-                            <label className={`${personRowCls(on)} cursor-pointer`}>
-                              <UserAvatar name={name} selected={on} />
-                              <div className="min-w-0 flex-1">
-                                <p className="truncate text-[14px] font-medium text-slate-900">
-                                  {name}
-                                </p>
-                                <p className="truncate text-[12px] text-slate-500">
-                                  {u.user_email}
-                                </p>
-                              </div>
-                              <span
-                                className={`flex h-5 w-5 shrink-0 items-center justify-center rounded border-2 ${
-                                  on
-                                    ? "border-[#008CD3] bg-[#008CD3] text-white"
-                                    : "border-slate-300 bg-white"
-                                }`}
-                              >
-                                {on ? (
-                                  <Check className="h-3 w-3" strokeWidth={3} />
-                                ) : null}
-                              </span>
-                              <input
-                                type="checkbox"
-                                className="sr-only"
-                                checked={on}
-                                onChange={() => toggleMember(id)}
-                              />
-                            </label>
-                          </li>
-                        );
-                      })
-                    )}
-                  </ul>
-                )}
-              </div>
-            ) : null}
-          </div>
-
-          {/* Desktop two-column form */}
-          <div className="hidden lg:block">
-            <div className="grid divide-y divide-slate-100 xl:grid-cols-12 xl:divide-x xl:divide-y-0">
-              <div className="space-y-5 p-6 xl:col-span-5">
-                <div className="flex items-start gap-3">
-                  <span className={iconBadgeCls("blue")}>
-                    <Users className="h-4 w-4" />
-                  </span>
-                  <div>
-                    <h2 className="text-[15px] font-semibold tracking-tight text-slate-900">
-                      Team details
-                    </h2>
-                    <p className={dashSectionMetaCls}>
-                      Shown in dashboards and member directory.
-                    </p>
-                  </div>
-                </div>
-
-                <div className="space-y-4">
-                  <div>
-                    <label
-                      className="mb-1.5 block text-[11px] font-semibold uppercase tracking-wide text-slate-500"
-                      htmlFor="team_name"
-                    >
-                      Team name
-                    </label>
-                    <input
-                      id="team_name"
-                      className={fieldCls()}
-                      placeholder="e.g. Revenue Operations"
-                      value={teamName}
-                      onChange={(e) => setTeamName(e.target.value)}
-                      autoComplete="off"
-                    />
-                  </div>
-                  <div>
-                    <label
-                      className="mb-1.5 block text-[11px] font-semibold uppercase tracking-wide text-slate-500"
-                      htmlFor="team_info"
-                    >
-                      Description{" "}
-                      <span className="font-normal normal-case tracking-normal text-slate-400">
-                        (optional)
-                      </span>
-                    </label>
-                    <textarea
-                      id="team_info"
-                      className={`min-h-[96px] resize-y ${fieldCls()}`}
-                      placeholder="Purpose, scope, or how this team works with others"
-                      value={teamInfo}
-                      onChange={(e) => setTeamInfo(e.target.value)}
-                    />
-                  </div>
-                </div>
-
-                <div className="rounded-xl border border-slate-100 bg-slate-50/80 p-4">
-                  <p className="text-[11px] font-semibold uppercase tracking-wide text-slate-400">
-                    Summary
-                  </p>
-                  <div className="mt-3 space-y-2.5 text-[13px]">
-                    <div className="flex justify-between gap-3 border-b border-slate-100 pb-2.5">
-                      <span className="text-slate-500">Team</span>
-                      <span className="truncate text-right font-medium text-slate-900">
-                        {teamName.trim() || "—"}
-                      </span>
-                    </div>
-                    <div className="flex justify-between gap-3 border-b border-slate-100 pb-2.5">
-                      <span className="text-slate-500">Admin</span>
-                      <span className="truncate text-right font-medium text-slate-900">
-                        {selectedAdmin
-                          ? formatPickerName(selectedAdmin)
-                          : "Not selected"}
-                      </span>
-                    </div>
-                    <div className="flex justify-between gap-3">
-                      <span className="text-slate-500">Starting roster</span>
-                      <span className="font-medium tabular-nums text-slate-900">
-                        {adminId ? `${rosterTotal} people` : "—"}
-                      </span>
-                    </div>
-                  </div>
-                </div>
-              </div>
-
-              <div className="space-y-6 p-6 xl:col-span-7">
-                <section>
-                  <div className="flex items-center gap-3">
-                    <span className={iconBadgeCls("amber")}>
-                      <Crown className="h-4 w-4" />
+              {/* Step 2 */}
+              <section className={cardCls}>
+                {stepHeader(2, "Team manager", "The manager leads the team and approves its requests.", Boolean(adminId),
+                  selectedAdmin ? (
+                    <span className="hidden shrink-0 items-center gap-1.5 bg-amber-50 px-2 py-1 text-[12px] font-semibold text-amber-700 sm:inline-flex">
+                      <Crown className="h-3.5 w-3.5" /> {formatPickerName(selectedAdmin)}
                     </span>
-                    <div>
-                      <h2 className="text-[15px] font-semibold tracking-tight text-slate-900">
-                        Team admin
-                      </h2>
-                      <p className={dashSectionMetaCls}>
-                        One owner for approvals and visibility.
-                      </p>
-                    </div>
-                  </div>
-
-                  <div className="relative mt-3">
+                  ) : null)}
+                <div className="p-5">
+                  <div className="relative mb-3">
                     <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
-                    <input
-                      type="search"
-                      className={searchFieldCls()}
-                      placeholder="Search by name or email"
-                      value={adminSearch}
-                      onChange={(e) => setAdminSearch(e.target.value)}
-                      disabled={loadingUsers}
-                    />
+                    <input type="search" value={adminSearch} onChange={(e) => setAdminSearch(e.target.value)} placeholder="Search by name or email…" className={searchCls} />
                   </div>
-
-                  {loadingUsers ? (
-                    <div className="mt-3">
-                      <PersonListSkeleton count={4} />
-                    </div>
-                  ) : (
-                    <ul className="mt-3 max-h-[min(260px,38vh)] space-y-2 overflow-y-auto overscroll-contain pr-1 [scrollbar-width:thin]">
-                      {filteredAdmins.length === 0 ? (
-                        <li className="rounded-xl border border-dashed border-slate-200 py-8 text-center text-sm text-slate-500">
-                          No people match your search.
-                        </li>
-                      ) : (
-                        filteredAdmins.map((u) => {
-                          const id = String(u.id ?? "");
-                          const picked = adminId === id;
-                          const name = formatPickerName(u);
-                          return (
-                            <li key={orgUserListKey(u, "adm")}>
-                              <button
-                                type="button"
-                                onClick={() => selectAdmin(id)}
-                                className={personRowCls(picked)}
-                              >
-                                <UserAvatar name={name} selected={picked} />
-                                <div className="min-w-0 flex-1">
-                                  <p className="truncate text-[13px] font-medium text-slate-900">
-                                    {name}
-                                  </p>
-                                  <p className="truncate text-[12px] text-slate-500">
-                                    {u.user_email}
-                                  </p>
-                                </div>
-                                <span
-                                  className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full border-2 ${
-                                    picked
-                                      ? "border-[#008CD3] bg-[#008CD3] text-white"
-                                      : "border-slate-300 bg-white"
-                                  }`}
-                                  aria-hidden
-                                >
-                                  {picked ? (
-                                    <Check className="h-3.5 w-3.5" strokeWidth={3} />
-                                  ) : null}
-                                </span>
-                              </button>
-                            </li>
-                          );
-                        })
-                      )}
-                    </ul>
-                  )}
-                </section>
-
-                <section>
-                  <div className="flex items-center gap-3">
-                    <span className={iconBadgeCls("slate")}>
-                      <UserPlus className="h-4 w-4" />
-                    </span>
-                    <div>
-                      <h2 className="text-[15px] font-semibold tracking-tight text-slate-900">
-                        Additional members
-                      </h2>
-                      <p className={dashSectionMetaCls}>
-                        Admin is included automatically. Add others as needed.
-                      </p>
-                    </div>
+                  <div className="grid max-h-[300px] gap-2 overflow-y-auto pr-1 md:grid-cols-2">
+                    {filteredAdmins.length ? filteredAdmins.map((u) => personButton(u, String(u.id) === adminId, () => selectAdmin(String(u.id)), "radio"))
+                      : <p className="col-span-full py-6 text-center text-[13px] text-slate-500">No one matches “{adminSearch}”.</p>}
                   </div>
+                </div>
+              </section>
 
-                  <div className="relative mt-3">
-                    <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
-                    <input
-                      type="search"
-                      className={searchFieldCls()}
-                      placeholder="Filter roster"
-                      value={memberSearch}
-                      onChange={(e) => setMemberSearch(e.target.value)}
-                      disabled={loadingUsers}
-                    />
-                  </div>
-
-                  {loadingUsers ? (
-                    <div className="mt-3">
-                      <PersonListSkeleton count={4} />
+              {/* Step 3 */}
+              <section className={cardCls}>
+                {stepHeader(3, "Members", "Add the people who belong to this team. You can change this later.", selectedMemberIds.size > 0,
+                  <span className="shrink-0 bg-slate-100 px-2 py-1 text-[12px] font-semibold tabular-nums text-slate-700">{selectedMemberIds.size} selected</span>)}
+                <div className="p-5">
+                  <div className="mb-3 flex flex-col gap-2 sm:flex-row">
+                    <div className="relative flex-1">
+                      <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+                      <input type="search" value={memberSearch} onChange={(e) => setMemberSearch(e.target.value)} placeholder="Search by name or email…" className={searchCls} />
                     </div>
-                  ) : (
-                    <ul className="mt-3 max-h-[min(260px,38vh)] space-y-2 overflow-y-auto overscroll-contain pr-1 [scrollbar-width:thin]">
-                      {filteredMembers.length === 0 ? (
-                        <li className="rounded-xl border border-dashed border-slate-200 py-8 text-center text-sm text-slate-500">
-                          {users.length === 0
-                            ? "No employees in this organization."
-                            : "No one left to add, or nothing matches your search."}
-                        </li>
-                      ) : (
-                        filteredMembers.map((u) => {
-                          const id = String(u.id ?? "");
-                          const on = selectedMemberIds.has(id);
-                          const name = formatPickerName(u);
-                          return (
-                            <li key={orgUserListKey(u, "m")}>
-                              <label className={`${personRowCls(on)} cursor-pointer`}>
-                                <UserAvatar name={name} selected={on} />
-                                <div className="min-w-0 flex-1">
-                                  <p className="truncate text-[13px] font-medium text-slate-900">
-                                    {name}
-                                  </p>
-                                  <p className="truncate text-[12px] text-slate-500">
-                                    {u.user_email}
-                                  </p>
-                                </div>
-                                <input
-                                  type="checkbox"
-                                  className="h-4 w-4 shrink-0 cursor-pointer rounded border-slate-300 text-[#008CD3] focus:ring-[#008CD3]/20"
-                                  checked={on}
-                                  onChange={() => toggleMember(id)}
-                                />
-                              </label>
-                            </li>
-                          );
-                        })
-                      )}
-                    </ul>
-                  )}
-
-                  {!loadingUsers && selectedMemberIds.size > 0 ? (
-                    <p className="mt-3 flex items-center gap-1.5 text-[12px] text-slate-500">
-                      <Users className="h-3.5 w-3.5 text-[#008CD3]" />
-                      <span>
-                        <strong className="font-semibold text-slate-700">
-                          {selectedMemberIds.size}
-                        </strong>{" "}
-                        selected for day-one roster
-                      </span>
-                    </p>
-                  ) : null}
-                </section>
-              </div>
+                    <button type="button" onClick={toggleAllVisible} disabled={!filteredMembers.length}
+                      className="inline-flex h-10 shrink-0 items-center justify-center gap-2 border border-slate-300 bg-white px-3 text-[13px] font-medium text-slate-700 transition hover:border-slate-900 disabled:opacity-50">
+                      {allVisibleSelected ? "Clear shown" : `Select all shown (${filteredMembers.length})`}
+                    </button>
+                  </div>
+                  <div className="grid max-h-[420px] gap-2 overflow-y-auto pr-1 md:grid-cols-2 2xl:grid-cols-3">
+                    {filteredMembers.length ? filteredMembers.map((u) => personButton(u, selectedMemberIds.has(String(u.id)), () => toggleMember(String(u.id)), "check"))
+                      : <p className="col-span-full py-6 text-center text-[13px] text-slate-500">No one matches “{memberSearch}”.</p>}
+                  </div>
+                </div>
+              </section>
             </div>
-          </div>
 
-          {/* Mobile bottom bar */}
-          <div className="fixed inset-x-0 bottom-0 z-30 border-t border-slate-200/80 bg-white/95 px-3 py-2.5 pb-[calc(0.625rem+env(safe-area-inset-bottom))] backdrop-blur-md lg:hidden">
-            <button
-              type="submit"
-              disabled={!canSubmit}
-              className={btnBrandCls(true)}
-            >
-              {submitting ? (
-                <Loader2 className="h-4 w-4 animate-spin" />
-              ) : (
-                <Check className="h-4 w-4" strokeWidth={2.5} />
-              )}
-              Create team
-            </button>
-          </div>
+            {/* Summary */}
+            <aside className={`${cardCls} xl:sticky xl:top-20`}>
+              <header className="border-b border-slate-100 px-5 py-4">
+                <h2 className="text-[15px] font-semibold text-slate-900">Summary</h2>
+                <p className="mt-0.5 text-[12.5px] text-slate-500">Check everything before creating the team.</p>
+              </header>
+              <div className="space-y-4 p-5">
+                <div>
+                  <p className="text-[10.5px] font-semibold uppercase tracking-[0.1em] text-slate-400">Team</p>
+                  <p className="mt-1 truncate text-[16px] font-semibold text-slate-900">{teamName.trim() || <span className="text-slate-400">Untitled team</span>}</p>
+                  {teamInfo.trim() ? <p className="mt-0.5 line-clamp-2 text-[12.5px] text-slate-500">{teamInfo}</p> : null}
+                </div>
+                <div>
+                  <p className="text-[10.5px] font-semibold uppercase tracking-[0.1em] text-slate-400">Manager</p>
+                  {selectedAdmin ? (
+                    <div className="mt-1.5 flex items-center gap-2.5">
+                      <UserAvatar name={formatPickerName(selectedAdmin)} selected />
+                      <span className="min-w-0">
+                        <span className="block truncate text-[13.5px] font-medium text-slate-900">{formatPickerName(selectedAdmin)}</span>
+                        <span className="block truncate text-[11.5px] text-slate-500">{selectedAdmin.user_email}</span>
+                      </span>
+                    </div>
+                  ) : <p className="mt-1 text-[13px] text-slate-400">Not selected yet</p>}
+                </div>
+                <div>
+                  <p className="text-[10.5px] font-semibold uppercase tracking-[0.1em] text-slate-400">Members · {selectedMembers.length}</p>
+                  {selectedMembers.length ? (
+                    <div className="mt-2 flex max-h-40 flex-wrap gap-1.5 overflow-y-auto">
+                      {selectedMembers.map((u) => (
+                        <span key={orgUserListKey(u, "chip")} className="inline-flex items-center gap-1 bg-slate-100 py-1 pl-2 pr-1 text-[12px] text-slate-700">
+                          {formatPickerName(u)}
+                          <button type="button" onClick={() => toggleMember(String(u.id))} className="p-0.5 text-slate-400 hover:text-slate-700" aria-label={`Remove ${formatPickerName(u)}`}>
+                            <X className="h-3 w-3" />
+                          </button>
+                        </span>
+                      ))}
+                    </div>
+                  ) : <p className="mt-1 text-[13px] text-slate-400">No members added</p>}
+                </div>
+                <div className="flex items-center justify-between border-t border-slate-100 pt-4 text-[13px]">
+                  <span className="text-slate-500">Team size</span>
+                  <span className="font-semibold tabular-nums text-slate-900">{adminId ? rosterTotal : selectedMembers.length} people</span>
+                </div>
+                <div className="hidden gap-2 xl:grid">
+                  <button type="submit" disabled={!canSubmit}
+                    className="inline-flex h-11 items-center justify-center gap-2 bg-[#008CD3] px-4 text-[14px] font-semibold text-white transition hover:bg-[#0077B6] disabled:opacity-50">
+                    {submitting ? <Loader2 className="h-4 w-4 animate-spin" /> : <Check className="h-4 w-4" strokeWidth={2.5} />}
+                    Create team
+                  </button>
+                  <button type="button" onClick={() => router.push(backHref)}
+                    className="inline-flex h-10 items-center justify-center border border-slate-300 bg-white px-4 text-[13px] font-medium text-slate-700 transition hover:border-slate-900">
+                    Cancel
+                  </button>
+                </div>
+              </div>
+            </aside>
 
-          {/* Desktop footer */}
-          <div className="hidden items-center justify-between gap-3 border-t border-slate-100 bg-slate-50/70 px-6 py-4 lg:flex">
-            <button
-              type="button"
-              onClick={() => router.push(backHref)}
-              className={btnGhostCls()}
-            >
-              Cancel
-            </button>
-            <button
-              type="submit"
-              disabled={!canSubmit}
-              className={btnBrandCls()}
-            >
-              {submitting ? <Loader2 className="h-4 w-4 animate-spin" /> : null}
-              Create team
-            </button>
-          </div>
-        </form>
-      )}
+            {/* Mobile / tablet action bar */}
+            <div className="fixed inset-x-0 bottom-[calc(3.75rem+env(safe-area-inset-bottom))] z-30 flex items-center justify-between gap-3 border-t border-slate-200 bg-white px-4 py-3 shadow-[0_-4px_16px_rgba(15,23,42,0.06)] lg:bottom-0 lg:left-[252px] xl:hidden">
+              <p className="min-w-0 truncate text-[12.5px] text-slate-500">
+                <b className="text-slate-900">{teamName.trim() || "Untitled team"}</b> · {adminId ? rosterTotal : selectedMembers.length} people
+              </p>
+              <button type="submit" disabled={!canSubmit}
+                className="inline-flex h-10 shrink-0 items-center gap-2 bg-[#008CD3] px-4 text-[13px] font-semibold text-white transition hover:bg-[#0077B6] disabled:opacity-50">
+                {submitting ? <Loader2 className="h-4 w-4 animate-spin" /> : <Check className="h-4 w-4" strokeWidth={2.5} />}
+                Create
+              </button>
+            </div>
+          </form>
+        )
+      ) : null}
 
       {toast && typeof document !== "undefined"
         ? createPortal(
@@ -955,14 +552,14 @@ export default function CreateTeamPage() {
               aria-live="polite"
             >
               <div
-                className={`pointer-events-auto flex max-w-md items-start gap-2.5 rounded-2xl border bg-white px-3 py-2.5 shadow-xl sm:min-w-[320px] ${
+                className={`pointer-events-auto flex max-w-md items-start gap-2.5 border bg-white px-3 py-2.5 shadow-xl sm:min-w-[320px] ${
                   toast.type === "success"
                     ? "border-emerald-200"
                     : "border-rose-200"
                 }`}
               >
                 <span
-                  className={`mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-xl ${
+                  className={`mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center ${
                     toast.type === "success"
                       ? "bg-emerald-50 text-emerald-600"
                       : "bg-rose-50 text-rose-600"
@@ -985,7 +582,7 @@ export default function CreateTeamPage() {
                 <button
                   type="button"
                   onClick={() => setToast(null)}
-                  className="shrink-0 rounded-lg p-1 text-slate-400 transition hover:bg-slate-50 hover:text-slate-600"
+                  className="shrink-0 p-1 text-slate-400 transition hover:bg-slate-50 hover:text-slate-600"
                   aria-label="Dismiss notification"
                 >
                   <X className="h-4 w-4" />

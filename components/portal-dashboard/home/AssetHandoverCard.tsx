@@ -52,7 +52,7 @@ export default function AssetHandoverCard({
         </div>
 
         <div className={`${dashSectionBodyCls} !px-0 !pb-0 !pt-4`}>
-          <div className="flex items-end justify-between rounded-xl bg-amber-50/60 px-4 py-3">
+          <div className="flex items-end justify-between bg-amber-50/60 px-4 py-3">
             <div>
               <p className="text-[11px] font-medium uppercase tracking-wide text-amber-700/80">
                 Pending

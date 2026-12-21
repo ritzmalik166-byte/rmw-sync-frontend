@@ -55,7 +55,7 @@ const EMPTY_HEADER: AttendanceHeaderData = {
 };
 
 function Shimmer({ className = "" }: { className?: string }) {
-  return <div className={`skeleton-shimmer rounded-xl ${className}`} />;
+  return <div className={`skeleton-shimmer ${className}`} />;
 }
 
 function MonitorSkeleton() {
@@ -259,7 +259,7 @@ export default function HomeTodayAttendanceMonitor({ orgId }: HomeTodayAttendanc
       </div>
 
       {error ? (
-        <div className="flex items-start gap-2 rounded-2xl border border-rose-200/80 bg-rose-50 px-4 py-3 text-[13px] text-rose-800">
+        <div className="flex items-start gap-2 border border-rose-200/80 bg-rose-50 px-4 py-3 text-[13px] text-rose-800">
           <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden />
           <span>{error}</span>
         </div>
@@ -308,7 +308,7 @@ export default function HomeTodayAttendanceMonitor({ orgId }: HomeTodayAttendanc
               key={opt.id}
               type="button"
               onClick={() => setActiveFilter(opt.id)}
-              className={`rounded-xl px-3 py-1.5 text-[12px] font-semibold transition ${
+              className={` px-3 py-1.5 text-[12px] font-semibold transition ${
                 activeFilter === opt.id
                   ? "bg-[#008CD3] text-white shadow-sm"
                   : "bg-slate-100 text-slate-600 hover:bg-slate-200/80"
@@ -326,7 +326,7 @@ export default function HomeTodayAttendanceMonitor({ orgId }: HomeTodayAttendanc
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Search employee…"
-            className="w-full rounded-xl border border-slate-200/90 bg-white py-2.5 pl-10 pr-3 text-[14px] text-slate-900 outline-none placeholder:text-slate-400 focus:border-[#008CD3] focus:ring-2 focus:ring-[#008CD3]/15"
+            className="w-full border border-slate-200/80 bg-white py-2.5 pl-10 pr-3 text-[14px] text-slate-900 outline-none placeholder:text-slate-400 focus:border-[#008CD3] focus:ring-2 focus:ring-[#008CD3]/15"
           />
         </div>
       </div>

@@ -11,7 +11,7 @@ import { isCurrentUserOrgAdmin, readRoleNameFromToken } from "@/lib/orgAdminAcce
 import { useManagementDashboardContext } from "@/components/portal-dashboard/Layout/ManagementDashboardContext";
 import { useManagementShellOptional } from "@/components/portal-dashboard/Layout/ManagementShellContext";
 import { useRouter, useParams, usePathname } from "next/navigation";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { createPortal } from "react-dom";
 import { BiSolidUserPlus, BiTask } from "react-icons/bi";
 import {
@@ -191,10 +191,42 @@ const ADMIN_BOTTOM_TAB_IDS: string[] = [
 /** Nav slots on the bottom bar before the Menu button (< lg). */
 const MAX_MOBILE_BOTTOM_NAV_SLOTS = 3;
 
+/** Desktop sidebar sections (ids not listed here fall into "More"). */
+const MANAGEMENT_SIDEBAR_GROUPS: { title: string; ids: string[] }[] = [
+  { title: "Overview", ids: ["home", "manage-organization-information"] },
+  { title: "People", ids: ["employee-management", "employees-roles-management", "task-management"] },
+  {
+    title: "Time & Attendance",
+    ids: [
+      "company-attendance-management",
+      "company-leave-management",
+      "company-shift-management",
+      "company-holiday-management",
+    ],
+  },
+  { title: "Payroll", ids: ["payroll-management"] },
+  {
+    title: "Administration",
+    ids: ["employees-features-management", "dashboard-management", "company-ip-addresses-management"],
+  },
+];
+
+function readEmailFromToken(): string | null {
+  if (typeof window === "undefined") return null;
+  try {
+    const part = localStorage.getItem("token")?.split(".")[1];
+    if (!part) return null;
+    const payload = JSON.parse(atob(part.replace(/-/g, "+").replace(/_/g, "/"))) as { user_email?: string };
+    return payload.user_email ?? null;
+  } catch {
+    return null;
+  }
+}
+
 const MOBILE_BOTTOM_LIGHT =
-  "border-t border-slate-200 bg-[#FAFAF8] text-slate-700 shadow-[0_-1px_0_0_rgba(15,23,42,0.06)]";
+  "border-t border-slate-200/90 bg-white/95 text-slate-700 shadow-[0_-1px_0_0_rgba(15,23,42,0.06)] backdrop-blur-md";
 const MOBILE_DRAWER_PANEL =
-  "border-l border-slate-200 bg-[#FAFAF8] text-slate-800";
+  "border-l border-slate-200/90 bg-white text-slate-800 shadow-2xl";
 
 function shortBottomLabel(item: NavItem): string {
   const short: Record<string, string> = {
@@ -637,49 +669,6 @@ function LeftSideBar({
   const [activeSub, setActiveSub] = useState("employee");
   const [mobileFullMenuOpen, setMobileFullMenuOpen] = useState(false);
   const [mobileSubParent, setMobileSubParent] = useState<NavItem | null>(null);
-  const [hoveredNavId, setHoveredNavId] = useState<string | null>(null);
-  const hoverCloseTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-
-  const clearHoverCloseTimer = useCallback(() => {
-    if (hoverCloseTimerRef.current != null) {
-      clearTimeout(hoverCloseTimerRef.current);
-      hoverCloseTimerRef.current = null;
-    }
-  }, []);
-
-  const openHoverPanel = useCallback(
-    (itemId: string) => {
-      clearHoverCloseTimer();
-      setHoveredNavId(itemId);
-    },
-    [clearHoverCloseTimer],
-  );
-
-  const scheduleHoverPanelClose = useCallback(() => {
-    clearHoverCloseTimer();
-    hoverCloseTimerRef.current = setTimeout(() => {
-      setHoveredNavId(null);
-      hoverCloseTimerRef.current = null;
-    }, 180);
-  }, [clearHoverCloseTimer]);
-
-  useEffect(() => {
-    return () => {
-      clearHoverCloseTimer();
-    };
-  }, [clearHoverCloseTimer]);
-
-  useEffect(() => {
-    if (!appsPanelOpen) {
-      setHoveredNavId(null);
-      clearHoverCloseTimer();
-      return;
-    }
-    const active = visibleNavItems.find((item) => item.id === activeMain);
-    if (active && active.children.length > 0) {
-      setHoveredNavId(active.id);
-    }
-  }, [appsPanelOpen, activeMain, visibleNavItems, clearHoverCloseTimer]);
 
   type BottomSlot = { kind: "nav"; item: NavItem } | { kind: "my-attendance" };
 
@@ -796,24 +785,6 @@ function LeftSideBar({
     return () => window.clearTimeout(t);
   }, [visibleNavItems, activeMain, activeSub]);
 
-  const hoveredItem = hoveredNavId
-    ? visibleNavItems.find((item) => item.id === hoveredNavId)
-    : null;
-  const flyoutSubItems = hoveredItem?.children ?? [];
-
-  const handleMainClick = (item: NavItem) => {
-    setActiveMain(item.id);
-    if (item.children.length > 0) {
-      setActiveSub(item.children[0].id);
-      openHoverPanel(item.id);
-      return;
-    }
-    if (item.path) {
-      router.push(item.path);
-      closeAppsPanel?.();
-    }
-  };
-
   const handleSubClick = (sub: NavSubItem) => {
     setActiveSub(sub.id);
     if (sub.path) {
@@ -858,6 +829,54 @@ function LeftSideBar({
     },
     [pathname, myHistoryActive],
   );
+
+  const isSubItemActive = useCallback(
+    (sub: NavSubItem) => Boolean(sub.path && pathname?.startsWith(sub.path)),
+    [pathname],
+  );
+
+  const isNavItemActive = useCallback(
+    (item: NavItem) => {
+      if (!pathname) return false;
+      if (item.path && pathname.startsWith(item.path)) return true;
+      return item.children.some((c) => c.path && pathname.startsWith(c.path));
+    },
+    [pathname],
+  );
+
+  const sidebarGroups = useMemo(() => {
+    const used = new Set<string>();
+    const groups = MANAGEMENT_SIDEBAR_GROUPS.map((group) => {
+      const items = group.ids
+        .map((id) => visibleNavItems.find((i) => i.id === id))
+        .filter((i): i is NavItem => Boolean(i));
+      items.forEach((i) => used.add(i.id));
+      return { title: group.title, items };
+    });
+    const rest = visibleNavItems.filter((i) => !used.has(i.id));
+    if (rest.length) groups.push({ title: "More", items: rest });
+    return groups.filter((g) => g.items.length > 0);
+  }, [visibleNavItems]);
+
+  const footerName =
+    dashboardCtx?.user?.user_name || dashboardCtx?.user?.user_email || readEmailFromToken() || "";
+
+  // Publish the visible sections so the header can show the page title and sub-page tabs.
+  const setNavSections = managementShell?.setNavSections;
+  useEffect(() => {
+    if (!setNavSections) return;
+    setNavSections(
+      sidebarGroups.flatMap((group) =>
+        group.items.map((item) => ({
+          id: item.id,
+          name: item.name,
+          group: group.title,
+          path: item.path,
+          children: item.children.map((c) => ({ id: c.id, name: c.name, path: c.path })),
+        })),
+      ),
+    );
+  }, [sidebarGroups, setNavSections]);
 
   function confirmLogout() {
     try {
@@ -910,205 +929,118 @@ function LeftSideBar({
 
   return (
     <>
-      {/* Desktop (lg+): floating "Your Apps" panel — toggled from header menu */}
-      <div className="pointer-events-none hidden lg:block" aria-hidden={!appsPanelOpen}>
-        <div
-          className={`fixed inset-0 z-[10015] bg-[#1F2937]/25 backdrop-blur-[3px] transition-opacity duration-300 ${
-            appsPanelOpen
-              ? "pointer-events-auto opacity-100"
-              : "pointer-events-none opacity-0"
-          }`}
-          onClick={() => closeAppsPanel?.()}
-          aria-hidden={!appsPanelOpen}
-        />
-        <div
-          className={`fixed left-4 top-[calc(3.75rem+0.75rem)] z-[10020] flex items-start gap-2 transition-all duration-300 ease-[cubic-bezier(0.32,0.72,0,1)] ${
-            appsPanelOpen
-              ? "pointer-events-auto translate-x-0 opacity-100"
-              : "pointer-events-none -translate-x-4 opacity-0"
-          }`}
-          onMouseLeave={scheduleHoverPanelClose}
-        >
-          <aside
-            className={`flex max-h-[min(78vh,720px)] w-[min(19rem,88vw)] flex-col overflow-hidden rounded-2xl border border-slate-200/90 bg-white shadow-[0_24px_64px_rgba(15,23,42,0.14)] ${
-              appsPanelOpen ? "apps-panel-enter" : ""
-            }`}
-            role="dialog"
-            aria-modal={appsPanelOpen}
-            aria-label="Your apps"
-            aria-hidden={!appsPanelOpen}
-          >
-            <div className="border-b border-slate-100 bg-gradient-to-r from-[#F8FAFC] via-white to-[#F0F9FF]/40 px-4 py-3.5">
-              <p className="text-[11px] font-semibold uppercase tracking-[0.1em] text-slate-400">
-                Your Apps
-              </p>
-              <p className="mt-0.5 text-[13px] font-medium text-slate-600">
-                Hover a feature to see sub-pages
-              </p>
-            </div>
-            <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-2 py-2 [scrollbar-width:thin]">
-              {visibleNavItems.length === 0 ? (
-                <p className="px-3 py-6 text-sm text-slate-500">
-                  No features available for your role.
-                </p>
-              ) : (
-                visibleNavItems.map((item) => {
-                  const itemActive =
-                    activeMain === item.id ||
-                    Boolean(item.path && pathname?.startsWith(item.path)) ||
-                    item.children.some(
-                      (c) => c.path && pathname?.startsWith(c.path),
-                    );
-                  const isHovered = hoveredNavId === item.id;
-                  const hasChildren = item.children.length > 0;
-                  return (
+      {/* Desktop (lg+): permanent left sidebar — same look as the user dashboard */}
+      <aside
+        className="sticky top-0 z-[10012] hidden h-dvh w-[252px] shrink-0 flex-col border-r border-slate-200 bg-white text-slate-600 lg:flex"
+        aria-label="Main navigation"
+      >
+        <div className="flex h-14 shrink-0 items-center gap-2.5 border-b border-slate-200 px-5">
+          <button type="button" onClick={() => router.push(`${base}/home`)} aria-label="Go to dashboard">
+            <img src="/portal/layout/logo.png" alt="Company" className="h-7 w-auto max-w-[150px] object-contain object-left" />
+          </button>
+        </div>
+
+        <nav className="min-h-0 flex-1 overflow-y-auto overscroll-contain py-4 [scrollbar-color:#E2E8F0_transparent] [scrollbar-width:thin]">
+          {featuresLoaded && visibleNavItems.length === 0 ? (
+            <p className="px-5 py-6 text-sm text-slate-500">No features available for your role.</p>
+          ) : null}
+          {sidebarGroups.map((group) => (
+            <div key={group.title} className="mb-5">
+              <p className="mb-1 px-5 text-[11px] font-semibold uppercase tracking-[0.14em] text-slate-400">{group.title}</p>
+              {group.items.map((item) => {
+                const isActive = isNavItemActive(item);
+                return (
+                  <div key={item.id}>
                     <button
-                      key={item.id}
                       type="button"
-                      onClick={() => handleMainClick(item)}
-                      onMouseEnter={() => {
-                        if (hasChildren) openHoverPanel(item.id);
-                        else {
-                          clearHoverCloseTimer();
-                          setHoveredNavId(null);
-                        }
+                      onClick={() => {
+                        setActiveMain(item.id);
+                        const target = item.path ?? item.children[0]?.path;
+                        if (target) router.push(target);
                       }}
-                      onFocus={() => {
-                        if (hasChildren) openHoverPanel(item.id);
-                      }}
-                      className={`group relative mb-0.5 flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-[14px] font-medium transition-all duration-200 ${
-                        itemActive || isHovered
-                          ? "bg-[#E8F4FB]/90 text-[#0077B6] shadow-[inset_3px_0_0_0_#008CD3]"
-                          : "text-slate-700 hover:bg-slate-50 hover:text-[#008CD3]"
+                      aria-current={isActive ? "page" : undefined}
+                      className={`relative flex h-10 w-full items-center gap-3 px-5 text-left text-[14px] font-medium tracking-[0.01em] transition-colors duration-150 ${
+                        isActive ? "bg-sky-50 font-semibold text-slate-900" : "text-slate-600 hover:bg-slate-50 hover:text-slate-900"
                       }`}
                     >
-                      <span className={navIconBadgeCls(item.id, itemActive || isHovered)}>
+                      {isActive ? <span className="absolute inset-y-0 left-0 w-[2px] bg-[#008CD3]" aria-hidden /> : null}
+                      <span className={`shrink-0 text-[18px] leading-none ${isActive ? "text-[#008CD3]" : "text-slate-400"}`}>
                         {desktopNavIcon(item.id, item.icon)}
                       </span>
-                      <span className="min-w-0 flex-1 leading-snug">{item.name}</span>
-                      {hasChildren ? (
-                        <MdChevronRight
-                          className={`shrink-0 text-lg transition-all duration-200 ${
-                            isHovered
-                              ? "translate-x-0.5 text-[#008CD3]"
-                              : "text-slate-400 group-hover:text-[#008CD3]"
-                          }`}
-                          aria-hidden
-                        />
-                      ) : null}
+                      <span className="min-w-0 flex-1 truncate">{item.name}</span>
                     </button>
-                  );
-                })
-              )}
+                    {isActive && item.children.length > 1 ? (
+                      <div className="pb-1">
+                        {item.children.map((sub) => {
+                          const subActive = isSubItemActive(sub);
+                          return (
+                            <button
+                              key={sub.id}
+                              type="button"
+                              onClick={() => handleSubClick(sub)}
+                              className={`flex h-9 w-full items-center gap-2.5 pl-[50px] pr-5 text-left text-[13px] transition-colors ${
+                                subActive ? "font-semibold text-[#0077B6]" : "text-slate-500 hover:text-slate-900"
+                              }`}
+                            >
+                              <span className={`h-1 w-1 shrink-0 ${subActive ? "bg-[#008CD3]" : "bg-slate-300"}`} aria-hidden />
+                              <span className="truncate">{sub.name}</span>
+                            </button>
+                          );
+                        })}
+                      </div>
+                    ) : null}
+                  </div>
+                );
+              })}
+            </div>
+          ))}
 
-              <div className="my-2 border-t border-slate-100" />
-
-              {!isAdmin ? (
-                <button
-                  type="button"
-                  onClick={() => {
-                    router.push(`${base}/my-attendance-history`);
-                    closeAppsPanel?.();
-                  }}
-                  onMouseEnter={() => {
-                    clearHoverCloseTimer();
-                    setHoveredNavId(null);
-                  }}
-                  className={`group mb-0.5 flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-[14px] font-medium transition-all duration-200 ${
-                    myHistoryActive
-                      ? "bg-[#E8F4FB]/90 text-[#0077B6] shadow-[inset_3px_0_0_0_#008CD3]"
-                      : "text-slate-700 hover:bg-slate-50"
-                  }`}
-                >
-                  <span className={navIconBadgeCls("company-attendance-management", myHistoryActive)}>
-                    <MdHistory className={LG_ICON} aria-hidden />
-                  </span>
-                  My attendance
-                </button>
-              ) : null}
-
+          <div className="mb-5">
+            <p className="mb-1 px-5 text-[11px] font-semibold uppercase tracking-[0.14em] text-slate-400">Workspace</p>
+            {!isAdmin ? (
               <button
                 type="button"
-                onClick={() => {
-                  router.push(`${base}/sync-connection`);
-                  closeAppsPanel?.();
-                }}
-                onMouseEnter={() => {
-                  clearHoverCloseTimer();
-                  setHoveredNavId(null);
-                }}
-                className={`group flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-[14px] font-medium transition-all duration-200 ${
-                  chatActive
-                    ? "bg-[#E8F4FB]/90 text-[#0077B6] shadow-[inset_3px_0_0_0_#008CD3]"
-                    : "text-slate-700 hover:bg-slate-50"
+                onClick={() => router.push(`${base}/my-attendance-history`)}
+                aria-current={myHistoryActive ? "page" : undefined}
+                className={`relative flex h-10 w-full items-center gap-3 px-5 text-left text-[14px] font-medium tracking-[0.01em] transition-colors duration-150 ${
+                  myHistoryActive ? "bg-sky-50 font-semibold text-slate-900" : "text-slate-600 hover:bg-slate-50 hover:text-slate-900"
                 }`}
               >
-                <span className={navIconBadgeCls("dashboard-management", chatActive)}>
-                  <MdOutlineChat className={LG_ICON} aria-hidden />
-                </span>
-                Team chat
+                {myHistoryActive ? <span className="absolute inset-y-0 left-0 w-[2px] bg-[#008CD3]" aria-hidden /> : null}
+                <MdHistory className={`shrink-0 text-[18px] ${myHistoryActive ? "text-[#008CD3]" : "text-slate-400"}`} aria-hidden />
+                <span className="min-w-0 flex-1 truncate">My attendance</span>
               </button>
-            </div>
-          </aside>
-
-          {flyoutSubItems.length > 0 && hoveredItem ? (
-            <aside
-              className="apps-subpanel-enter flex max-h-[min(78vh,720px)] w-[min(17rem,72vw)] flex-col overflow-hidden rounded-2xl border border-slate-200/90 bg-white shadow-[0_20px_56px_rgba(15,23,42,0.12)]"
-              role="navigation"
-              aria-label={`${hoveredItem.name} sub-pages`}
-              onMouseEnter={() => openHoverPanel(hoveredItem.id)}
-              onMouseLeave={scheduleHoverPanelClose}
+            ) : null}
+            <button
+              type="button"
+              onClick={() => router.push(`${base}/sync-connection`)}
+              aria-current={chatActive ? "page" : undefined}
+              className={`relative flex h-10 w-full items-center gap-3 px-5 text-left text-[14px] font-medium tracking-[0.01em] transition-colors duration-150 ${
+                chatActive ? "bg-sky-50 font-semibold text-slate-900" : "text-slate-600 hover:bg-slate-50 hover:text-slate-900"
+              }`}
             >
-              <div
-                className={`border-b border-slate-100 px-4 py-3.5 ${navIconTheme(hoveredItem.id).bg}`}
-              >
-                <div className="flex items-center gap-2.5">
-                  <span className={navIconBadgeCls(hoveredItem.id, true)}>
-                    {desktopNavIcon(hoveredItem.id, hoveredItem.icon)}
-                  </span>
-                  <div className="min-w-0">
-                    <p className="truncate text-[13px] font-semibold text-slate-900">
-                      {hoveredItem.name}
-                    </p>
-                    <p className="text-[11px] text-slate-500">
-                      {flyoutSubItems.length} sub-page
-                      {flyoutSubItems.length === 1 ? "" : "s"}
-                    </p>
-                  </div>
-                </div>
-              </div>
-              <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain p-2 [scrollbar-width:thin]">
-                {flyoutSubItems.map((sub, index) => {
-                  const isSubActive = Boolean(
-                    sub.path && pathname?.startsWith(sub.path),
-                  );
-                  return (
-                    <button
-                      key={sub.id}
-                      type="button"
-                      onClick={() => handleSubClick(sub)}
-                      className={`apps-subitem-enter mb-0.5 flex w-full items-center gap-2.5 rounded-xl px-3 py-2.5 text-left text-[13px] font-medium transition-all duration-200 ${
-                        isSubActive
-                          ? "bg-[#E8F4FB] text-[#0077B6] shadow-sm"
-                          : "text-slate-700 hover:bg-slate-50 hover:pl-4 hover:text-[#008CD3]"
-                      }`}
-                      style={{ animationDelay: `${index * 35}ms` }}
-                    >
-                      <span
-                        className={`h-1.5 w-1.5 shrink-0 rounded-full transition-colors ${
-                          isSubActive ? "bg-[#008CD3]" : "bg-slate-300"
-                        }`}
-                        aria-hidden
-                      />
-                      <span className="min-w-0 leading-snug">{sub.name}</span>
-                    </button>
-                  );
-                })}
-              </div>
-            </aside>
-          ) : null}
+              {chatActive ? <span className="absolute inset-y-0 left-0 w-[2px] bg-[#008CD3]" aria-hidden /> : null}
+              <MdOutlineChat className={`shrink-0 text-[18px] ${chatActive ? "text-[#008CD3]" : "text-slate-400"}`} aria-hidden />
+              <span className="min-w-0 flex-1 truncate">Team chat</span>
+            </button>
+          </div>
+        </nav>
+
+        <div className="shrink-0 border-t border-slate-200">
+          <div className="flex items-center gap-3 bg-slate-50/60 px-5 py-3">
+            <span className="flex h-9 w-9 shrink-0 items-center justify-center bg-[#008CD3] text-[13px] font-bold uppercase text-white">
+              {(footerName || "?")[0]}
+            </span>
+            <div className="min-w-0 flex-1 leading-tight">
+              <p className="truncate text-[13px] font-medium text-slate-800">{footerName || "Signed in"}</p>
+              <p className="truncate text-[11.5px] uppercase tracking-[0.1em] text-slate-400">{effectiveRoleName ?? "management"}</p>
+            </div>
+            <button type="button" onClick={() => setShowLogoutConfirm(true)} className="p-1 text-slate-400 transition-colors hover:text-rose-600" aria-label="Sign out" title="Sign out">
+              <MdLogout className="text-[18px]" aria-hidden />
+            </button>
+          </div>
         </div>
-      </div>
+      </aside>
 
       {/* Bottom tab bar (< lg): quick tabs + Menu */}
       <nav
@@ -1131,7 +1063,7 @@ function LeftSideBar({
                     closeMobileDrawers();
                   }}
                   className={`flex min-w-0 flex-1 flex-col items-center justify-center gap-0.5 border-r border-slate-200 px-1 py-2 transition-colors duration-200 ${
-                    isActive ? "text-amber-800" : "text-slate-600"
+                    isActive ? "text-[#008CD3]" : "text-slate-600"
                   }`}
                 >
                   <span className="text-[22px] leading-none text-slate-700">
@@ -1150,7 +1082,7 @@ function LeftSideBar({
                 type="button"
                 onClick={() => selectMobileNavItem(item)}
                 className={`flex min-w-0 flex-1 flex-col items-center justify-center gap-0.5 border-r border-slate-200 px-1 py-2 transition-colors duration-200 ${
-                  isActive ? "text-amber-800" : "text-slate-600"
+                  isActive ? "text-[#008CD3]" : "text-slate-600"
                 }`}
               >
                 <span className="text-[22px] leading-none text-slate-700">
@@ -1167,7 +1099,7 @@ function LeftSideBar({
             onClick={toggleMobileMenu}
             className={`flex min-w-0 flex-1 flex-col items-center justify-center gap-0.5 px-1 py-2 transition-colors duration-200 ${
               mobileFullMenuOpen
-                ? "bg-amber-50/90 text-amber-900"
+                ? "text-[#008CD3]"
                 : "text-slate-600"
             }`}
             aria-label={mobileFullMenuOpen ? "Close menu" : "Open all features"}
@@ -1176,7 +1108,7 @@ function LeftSideBar({
             <span
               className={`text-[22px] leading-none transition-transform duration-300 ${
                 mobileFullMenuOpen
-                  ? "rotate-90 text-amber-800"
+                  ? "rotate-90 text-[#008CD3]"
                   : "text-slate-700"
               }`}
             >
@@ -1195,7 +1127,7 @@ function LeftSideBar({
         aria-hidden={!mobileFullMenuOpen && !mobileSubParent}
       >
         <div
-          className={`fixed inset-0 z-[10045] bg-slate-900/30 transition-opacity duration-300 ease-out ${
+          className={`fixed inset-0 z-[10045] bg-slate-900/30 backdrop-blur-[2px] transition-opacity duration-300 ease-out ${
             mobileFullMenuOpen
               ? "pointer-events-auto opacity-100"
               : "pointer-events-none opacity-0"
@@ -1204,7 +1136,7 @@ function LeftSideBar({
           aria-hidden={!mobileFullMenuOpen}
         />
         <div
-          className={`fixed left-0 top-0 z-[10046] flex h-full w-[min(20rem,88vw)] flex-col border-r border-slate-200 bg-[#FAFAF8] shadow-xl transition-transform duration-300 ease-[cubic-bezier(0.32,0.72,0,1)] will-change-transform lg:hidden ${
+          className={`fixed left-0 top-0 z-[10046] flex h-full w-[min(20rem,88vw)] flex-col border-r border-slate-200 bg-white shadow-2xl transition-transform duration-300 ease-[cubic-bezier(0.32,0.72,0,1)] will-change-transform lg:hidden ${
             mobileFullMenuOpen
               ? "pointer-events-auto translate-x-0"
               : "pointer-events-none -translate-x-full"
@@ -1278,7 +1210,7 @@ function LeftSideBar({
               }}
               className={`flex w-full items-center gap-3 border-b border-slate-200 px-4 py-3 text-left text-sm font-medium transition-colors duration-150 active:bg-slate-100 ${
                 chatActive
-                  ? "bg-amber-50/80 text-amber-900"
+                  ? "bg-sky-50/80 text-[#0077B6]"
                   : "text-slate-800"
               }`}
             >
@@ -1305,7 +1237,7 @@ function LeftSideBar({
 
         {/* Right sheet: submenu when a section has children (animated) */}
         <div
-          className={`fixed inset-0 z-[10047] bg-slate-900/30 transition-opacity duration-300 ease-out ${
+          className={`fixed inset-0 z-[10047] bg-slate-900/30 backdrop-blur-[2px] transition-opacity duration-300 ease-out ${
             mobileSubParent && mobileSubParent.children.length > 0
               ? "pointer-events-auto opacity-100"
               : "pointer-events-none opacity-0"

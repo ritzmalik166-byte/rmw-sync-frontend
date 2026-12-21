@@ -6,7 +6,7 @@ import {
 } from "@/components/portal-dashboard/home/dashboardTokens";
 
 function Shimmer({ className = "" }: { className?: string }) {
-  return <div className={`skeleton-shimmer rounded-lg ${className}`} />;
+  return <div className={`skeleton-shimmer ${className}`} />;
 }
 
 export function HomeHeaderSkeleton() {
@@ -19,7 +19,7 @@ export function HomeHeaderSkeleton() {
           <Shimmer className="h-7 w-48 max-w-full" />
           <Shimmer className="h-4 w-36" />
         </div>
-        <Shimmer className="hidden h-10 w-10 rounded-lg sm:block" />
+        <Shimmer className="hidden h-10 w-10 sm:block" />
       </div>
     </header>
   );
@@ -33,7 +33,7 @@ export function FeaturesSliderSkeleton() {
   return (
     <div className="w-full space-y-5">
       <div className="flex items-center gap-4">
-        <Shimmer className="h-12 w-12 rounded-2xl" />
+        <Shimmer className="h-12 w-12" />
         <div className="space-y-2">
           <Shimmer className="h-6 w-48" />
           <Shimmer className="h-4 w-72" />
@@ -41,14 +41,14 @@ export function FeaturesSliderSkeleton() {
       </div>
       <div className="flex gap-3 overflow-hidden">
         {Array.from({ length: 6 }).map((_, i) => (
-          <Shimmer key={i} className="h-[52px] w-[160px] shrink-0 rounded-2xl" />
+          <Shimmer key={i} className="h-[52px] w-[160px] shrink-0" />
         ))}
       </div>
-      <div className="rounded-2xl border border-[#E4E7EC] p-6">
+      <div className=" border border-[#E2E8F0] p-6">
         <Shimmer className="mb-5 h-5 w-32" />
         <div className="flex gap-4 overflow-hidden">
           {Array.from({ length: 5 }).map((_, i) => (
-            <Shimmer key={i} className="h-[156px] w-[212px] shrink-0 rounded-2xl" />
+            <Shimmer key={i} className="h-[156px] w-[212px] shrink-0" />
           ))}
         </div>
       </div>
@@ -59,14 +59,14 @@ export function FeaturesSliderSkeleton() {
 export function AllToolsPanelSkeleton({ className = "" }: { className?: string }) {
   return (
     <div className={`${dashCardCls} overflow-hidden ${className}`}>
-      <div className="border-b border-[#EEF2F6] px-4 py-4">
+      <div className="border-b border-[#F1F5F9] px-4 py-4">
         <Shimmer className="h-4 w-24" />
         <Shimmer className="mt-2 h-3 w-40" />
-        <Shimmer className="mt-3 h-10 w-full rounded-xl" />
+        <Shimmer className="mt-3 h-10 w-full" />
       </div>
       <div className="space-y-2 p-3">
         {Array.from({ length: 5 }).map((_, i) => (
-          <Shimmer key={i} className="h-16 w-full rounded-xl" />
+          <Shimmer key={i} className="h-16 w-full" />
         ))}
       </div>
     </div>
@@ -79,7 +79,7 @@ export function AttendanceCardSkeleton() {
       <div className="border-b border-slate-100 px-5 py-4">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <Shimmer className="h-10 w-10 rounded-xl" />
+            <Shimmer className="h-10 w-10" />
             <div className="space-y-2">
               <Shimmer className="h-4 w-36" />
               <Shimmer className="h-3 w-24" />
@@ -91,13 +91,13 @@ export function AttendanceCardSkeleton() {
       <div className={dashSectionBodyCls}>
         <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-5">
           {Array.from({ length: 5 }).map((_, i) => (
-            <Shimmer key={i} className="h-16 rounded-xl" />
+            <Shimmer key={i} className="h-16" />
           ))}
         </div>
         <div className="mt-4 flex gap-2 border-t border-slate-100 pt-4">
-          <Shimmer className="h-10 w-24 rounded-lg" />
-          <Shimmer className="h-10 w-24 rounded-lg" />
-          <Shimmer className="h-10 w-20 rounded-lg" />
+          <Shimmer className="h-10 w-24" />
+          <Shimmer className="h-10 w-24" />
+          <Shimmer className="h-10 w-20" />
         </div>
       </div>
     </section>
@@ -126,7 +126,7 @@ export function LivePanelShellSkeleton({ title }: { title: string }) {
       <div className="border-b border-slate-100 px-4 py-3">
         <Shimmer className="h-3 w-24" />
         <Shimmer className="mt-2 h-4 w-40" />
-        <Shimmer className="mt-3 h-9 w-full rounded-lg" />
+        <Shimmer className="mt-3 h-9 w-full" />
       </div>
       <LivePanelListSkeleton />
     </aside>
@@ -138,13 +138,13 @@ export function AssetHandoverCardSkeleton() {
     <section className={dashCardCls}>
       <div className="px-5 py-5">
         <div className="flex items-center gap-3">
-          <Shimmer className="h-9 w-9 rounded-xl" />
+          <Shimmer className="h-9 w-9" />
           <div className="flex-1 space-y-2">
             <Shimmer className="h-4 w-32" />
             <Shimmer className="h-3 w-24" />
           </div>
         </div>
-        <Shimmer className="mt-4 h-20 w-full rounded-xl" />
+        <Shimmer className="mt-4 h-20 w-full" />
       </div>
     </section>
   );
@@ -154,7 +154,7 @@ export function MyTeamsSkeleton() {
   return (
     <section className={dashCardCls}>
       <div className={dashSectionHeadCls}>
-        <Shimmer className="h-9 w-9 rounded-xl" />
+        <Shimmer className="h-9 w-9" />
         <div className="space-y-2">
           <Shimmer className="h-4 w-24" />
           <Shimmer className="h-3 w-20" />
@@ -163,7 +163,7 @@ export function MyTeamsSkeleton() {
       <div className={dashSectionBodyCls}>
         <div className="grid gap-2.5 sm:grid-cols-2">
           {Array.from({ length: 2 }).map((_, i) => (
-            <Shimmer key={i} className="h-28 rounded-xl" />
+            <Shimmer key={i} className="h-28" />
           ))}
         </div>
       </div>
@@ -175,7 +175,7 @@ export function ProfileSummarySkeleton() {
   return (
     <section className={`${dashCardCls} min-w-0`}>
       <div className={dashSectionHeadCls}>
-        <Shimmer className="h-9 w-9 rounded-xl" />
+        <Shimmer className="h-9 w-9" />
         <div className="min-w-0 flex-1 space-y-2">
           <Shimmer className="h-4 w-36" />
           <Shimmer className="h-3 w-44" />
@@ -183,7 +183,7 @@ export function ProfileSummarySkeleton() {
       </div>
       <div className={`${dashSectionBodyCls} flex flex-col gap-4`}>
         {Array.from({ length: 3 }).map((_, i) => (
-          <Shimmer key={i} className="h-32 w-full rounded-xl" />
+          <Shimmer key={i} className="h-32 w-full" />
         ))}
       </div>
     </section>
@@ -194,7 +194,7 @@ export function AddressesSkeleton() {
   return (
     <section className={dashCardCls}>
       <div className={dashSectionHeadCls}>
-        <Shimmer className="h-9 w-9 rounded-xl" />
+        <Shimmer className="h-9 w-9" />
         <div className="space-y-2">
           <Shimmer className="h-4 w-28" />
           <Shimmer className="h-3 w-24" />
@@ -203,7 +203,7 @@ export function AddressesSkeleton() {
       <div className={dashSectionBodyCls}>
         <div className="grid gap-2.5 sm:grid-cols-2">
           {Array.from({ length: 2 }).map((_, i) => (
-            <Shimmer key={i} className="h-24 rounded-xl" />
+            <Shimmer key={i} className="h-24" />
           ))}
         </div>
       </div>
@@ -218,7 +218,7 @@ export function HomePageLoadingSkeleton({
 }) {
   return (
     <div className="mx-auto flex w-full max-w-[min(100%,1880px)] flex-col gap-6 px-3 sm:px-5 xl:px-6">
-      <Shimmer className="h-[52px] rounded-2xl" />
+      <Shimmer className="h-[52px]" />
       <HomeHeaderSkeleton />
       <FeaturesSliderSkeleton />
       <AssetHandoverCardSkeleton />

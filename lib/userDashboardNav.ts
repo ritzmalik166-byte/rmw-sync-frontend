@@ -7,6 +7,7 @@ import {
   MdInventory2,
   MdOutlineChat,
   MdPerson,
+  MdPayments,
 } from "react-icons/md";
 import { BiTask } from "react-icons/bi";
 import { LuFileSpreadsheet } from "react-icons/lu";
@@ -88,6 +89,14 @@ export const USER_DASHBOARD_NAV_ITEMS: UserDashboardNavItem[] = [
     keywords: ["profile", "me", "account", "details", "employee code"],
   },
   {
+    id: "my-salary",
+    label: "My salary",
+    icon: MdPayments,
+    href: "/user-dashboard/[org_id]/my-salary",
+    description: "Salary structure, PF & payslips",
+    keywords: ["salary", "payslip", "pf", "provident fund", "pay", "ctc"],
+  },
+  {
     id: "exit-process",
     label: "Exit process",
     icon: MdExitToApp,
@@ -102,7 +111,7 @@ export const USER_SIDEBAR_GROUPS: { title: string; ids: string[] }[] = [
   { title: "Overview", ids: ["dashboard"] },
   { title: "Attendance", ids: ["attendance-history", "my-leaves"] },
   { title: "Work", ids: ["tasks-management", "my-team", "asset-handover", "chat"] },
-  { title: "Account", ids: ["my-info", "exit-process"] },
+  { title: "Account", ids: ["my-info", "my-salary", "exit-process"] },
 ];
 
 /** Child links shown under a sidebar item and in the header while inside its route. */
@@ -186,6 +195,12 @@ export const USER_NAV_ICON_THEMES: Record<string, NavIconTheme> = {
     text: "text-sky-600",
     activeBg: "bg-sky-100",
     activeRing: "ring-sky-200/80",
+  },
+  "my-salary": {
+    bg: "bg-emerald-50",
+    text: "text-emerald-600",
+    activeBg: "bg-emerald-100",
+    activeRing: "ring-emerald-200/80",
   },
   "exit-process": {
     bg: "bg-rose-50",

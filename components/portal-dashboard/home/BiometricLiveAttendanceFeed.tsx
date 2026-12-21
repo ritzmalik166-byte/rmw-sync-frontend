@@ -33,7 +33,7 @@ export default function BiometricLiveAttendanceFeed({
   const visibleEvents = events.filter((e) => e.punch_date === today);
 
   const shellClass = compact
-    ? `rounded-xl border border-slate-200 bg-white ${className}`
+    ? ` border border-slate-200 bg-white ${className}`
     : embedded
       ? `flex h-full min-h-0 flex-col overflow-hidden bg-slate-50/50 ${className}`
       : `${dashPanelCls} ${className}`;

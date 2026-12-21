@@ -23,6 +23,14 @@ import {
   FileText,
   Package,
   Upload,
+  UserCheck,
+  UserX,
+  UserPlus,
+  UsersRound,
+  RefreshCw,
+  LayoutGrid,
+  List,
+  ChevronRight,
 } from "lucide-react";
 import { useManagementDashboardContext } from "@/components/portal-dashboard/Layout/ManagementDashboardContext";
 import AssignEmployeeAssetsModal from "@/components/portal-dashboard/employees/AssignEmployeeAssetsModal";
@@ -50,13 +58,7 @@ import { getSyncConnectionBase } from "@/lib/syncConnectionPaths";
 import {
   btnBrandCls,
   btnGhostCls,
-  dashCardCls,
   dashLabelCls,
-  dashPageCls,
-  dashSectionMetaCls,
-  dashSectionTitleCls,
-  iconBadgeCls,
-  statBoxCls,
 } from "@/components/portal-dashboard/home/dashboardTokens";
 import { ManageEmployeesGridSkeleton } from "@/components/portal-dashboard/employees/ManageEmployeesSkeleton";
 
@@ -88,8 +90,6 @@ function hasExitProcessRecord(row: OrgUserRow): boolean {
   );
 }
 
-const ACCENT = "#008CD3";
-const ACCENT_SOFT = "#E8F4FB";
 const PASSWORD_MIN = 8;
 
 function profileImageUrlFromRow(userImage: unknown): string | null {
@@ -128,11 +128,6 @@ function avatarColorClass(seed: string): string {
 function getEmployeeAttendanceHref(orgId: string, employeeUserId: string): string {
   return `/dashboard/${orgId}/attendance-management/manage-attendance/0?employee_id=${encodeURIComponent(employeeUserId)}`;
 }
-
-const mobileLabelCls =
-  "text-[10px] font-semibold uppercase tracking-wide text-[#9CA3AF]";
-const mobileCaptionCls = "text-[11px] leading-snug text-[#6B7280]";
-const mobileValueCls = "text-[13px] font-semibold text-[#1F2937]";
 
 function ProfilePhotoZoomModal({
   open,
@@ -182,7 +177,7 @@ function ProfilePhotoZoomModal({
         <img
           src={imageUrl}
           alt={alt}
-          className="max-h-[min(78vh,560px)] w-full rounded-xl bg-white object-contain shadow-2xl ring-1 ring-[#E4E7EC]"
+          className="max-h-[min(78vh,560px)] w-full bg-white object-contain shadow-2xl ring-1 ring-[#E4E7EC]"
         />
         <p
           id="employee-photo-zoom-title"
@@ -214,7 +209,7 @@ function EmployeeAvatar({
 
   const box =
     size === "xl" ? "h-[4.5rem] w-[4.5rem]" : size === "lg" ? "h-14 w-14" : "h-11 w-11";
-  const rounded = shape === "circle" || size === "xl" ? "rounded-full" : "rounded-md";
+  const rounded = shape === "circle" ? "rounded-full" : "";
   const border = size === "xl" ? "border-2" : "border";
   const textSize =
     size === "xl" ? "text-lg" : size === "lg" ? "text-sm" : "text-xs";
@@ -312,7 +307,7 @@ function MobileEmployeeMenuSheet({
         onClick={onClose}
         aria-label="Close menu"
       />
-      <div className="relative flex max-h-[min(88vh,560px)] flex-col overflow-hidden rounded-t-2xl bg-white shadow-[0_-8px_32px_rgba(15,23,42,0.18)] apps-panel-enter">
+      <div className="relative flex max-h-[min(88vh,560px)] flex-col overflow-hidden bg-white shadow-[0_-8px_32px_rgba(15,23,42,0.18)] apps-panel-enter">
         <div className="flex shrink-0 items-center justify-between border-b border-slate-100 px-4 py-3">
           <div className="min-w-0 pr-3">
             <p id="employee-actions-sheet-title" className="truncate text-[15px] font-semibold text-slate-900">
@@ -543,39 +538,19 @@ function labelCls() {
 }
 
 function inputCls() {
-  return "w-full rounded-xl border border-slate-200/90 bg-white px-3 py-2.5 text-[14px] text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-[#008CD3] focus:ring-2 focus:ring-[#008CD3]/15";
-}
-
-function listCardCls() {
-  return "card-fade-in overflow-hidden rounded-2xl border border-slate-200/90 bg-white shadow-[0_1px_3px_rgba(15,23,42,0.04)] transition hover:border-[#008CD3]/20 hover:shadow-[0_4px_20px_rgba(15,23,42,0.08)]";
-}
-
-function mainTabCls(active: boolean) {
-  return `relative pb-2.5 pt-1 text-[13px] font-semibold transition-colors ${
-    active
-      ? "text-[#008CD3] after:absolute after:inset-x-0 after:bottom-0 after:h-0.5 after:rounded-full after:bg-[#008CD3]"
-      : "text-slate-500 hover:text-slate-800"
-  }`;
-}
-
-function mobileTabCls(active: boolean) {
-  return `min-w-[4.75rem] shrink-0 rounded-xl px-2.5 py-2 text-[12px] font-semibold transition-all duration-200 ${
-    active
-      ? "bg-white text-[#008CD3] shadow-sm ring-1 ring-[#008CD3]/15"
-      : "text-slate-500 hover:text-slate-700"
-  }`;
+  return "w-full border border-slate-200/90 bg-white px-3 py-2.5 text-[14px] text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-[#008CD3] focus:ring-2 focus:ring-[#008CD3]/15";
 }
 
 function zohoModalShellCls(wide = false) {
-  return `relative z-10 max-h-[90vh] w-full overflow-y-auto rounded-2xl border border-slate-200/90 bg-white p-5 shadow-2xl ${wide ? "max-w-3xl" : "max-w-md"}`;
+  return `relative z-10 max-h-[90vh] w-full overflow-y-auto border border-slate-200/90 bg-white p-5 shadow-2xl ${wide ? "max-w-3xl" : "max-w-md"}`;
 }
 
 function successBannerCls() {
-  return "mb-3 flex items-start gap-2 rounded-2xl border border-emerald-200/80 bg-emerald-50 px-4 py-3 text-[13px] text-emerald-800 lg:mb-4";
+  return "mb-3 flex items-start gap-2 border border-emerald-200/80 bg-emerald-50 px-4 py-3 text-[13px] text-emerald-800 lg:mb-4";
 }
 
 function errorBannerCls() {
-  return "mb-3 flex items-start gap-2 rounded-2xl border border-rose-200/80 bg-rose-50 px-4 py-3 text-[13px] text-rose-900 lg:mb-4";
+  return "mb-3 flex items-start gap-2 border border-rose-200/80 bg-rose-50 px-4 py-3 text-[13px] text-rose-900 lg:mb-4";
 }
 
 /** Same field names as employee onboarding / `uploadEmployeeDocuments` API. */
@@ -618,7 +593,7 @@ const EMPLOYEE_DOC_FIELDS: {
 ];
 
 function docFileInputCls() {
-  return "block w-full cursor-pointer rounded-lg border border-dashed border-[#E4E7EC] bg-[#F9FAFB] px-3 py-2 text-[13px] text-[#1F2937] outline-none transition file:mr-2 file:cursor-pointer file:rounded-md file:border-0 file:bg-[#E8F4FB] file:px-2.5 file:py-1 file:text-[12px] file:font-medium file:text-[#008CD3] hover:border-[#008CD3]/40 focus:border-[#008CD3] focus:ring-2 focus:ring-[#008CD3]/15";
+  return "block w-full cursor-pointer border border-dashed border-[#E4E7EC] bg-[#F9FAFB] px-3 py-2 text-[13px] text-[#1F2937] outline-none transition file:mr-2 file:cursor-pointer file:border-0 file:bg-[#E8F4FB] file:px-2.5 file:py-1 file:text-[12px] file:font-medium file:text-[#008CD3] hover:border-[#008CD3]/40 focus:border-[#008CD3] focus:ring-2 focus:ring-[#008CD3]/15";
 }
 
 function docLabelCls() {
@@ -631,48 +606,6 @@ function normalizeBool(value: unknown): boolean {
     value === 1 ||
     String(value).toLowerCase() === "true" ||
     String(value) === "1"
-  );
-}
-
-function ContactEmailTag({ email }: { email: string }) {
-  if (!email || email === "—") {
-    return (
-      <span className="inline-flex max-w-full items-center gap-1 rounded-md border border-[#E4E7EC] bg-[#F5F7FA] px-2 py-0.5 text-[11px] text-[#9CA3AF]">
-        <AtSign className="h-3 w-3 shrink-0" aria-hidden />
-        —
-      </span>
-    );
-  }
-  return (
-    <a
-      href={`mailto:${email}`}
-      className="inline-flex max-w-full items-center gap-1 rounded-md border border-[#C5E4F3] bg-[#E8F4FB] px-2 py-0.5 text-[11px] font-medium text-[#0070AA] transition hover:border-[#008CD3]/40 hover:bg-[#D6EDF9]"
-    >
-      <AtSign className="h-3 w-3 shrink-0" aria-hidden />
-      <span className="truncate">{email}</span>
-    </a>
-  );
-}
-
-function ContactPhoneTag({ phone }: { phone: string }) {
-  const digits = phone.replace(/[^\d+]/g, "");
-  const callable = phone && phone !== "—" && digits.length >= 6;
-  if (!callable) {
-    return (
-      <span className="inline-flex max-w-full items-center gap-1 rounded-md border border-[#E4E7EC] bg-[#F5F7FA] px-2 py-0.5 text-[11px] text-[#9CA3AF]">
-        <Phone className="h-3 w-3 shrink-0" aria-hidden />
-        {phone || "—"}
-      </span>
-    );
-  }
-  return (
-    <a
-      href={`tel:${digits}`}
-      className="inline-flex max-w-full items-center gap-1 rounded-md border border-[#CEEAD6] bg-[#E6F4EA] px-2 py-0.5 text-[11px] font-medium text-[#0F9D58] transition hover:border-[#0F9D58]/30 hover:bg-[#D4EDDA]"
-    >
-      <Phone className="h-3 w-3 shrink-0" aria-hidden />
-      <span className="truncate">{phone}</span>
-    </a>
   );
 }
 
@@ -695,7 +628,6 @@ export default function ManageEmployeesPage() {
   });
   const [tab, setTab] = useState<EmployeeTier>("employees");
   const [search, setSearch] = useState("");
-  const [favorites, setFavorites] = useState<Set<string>>(() => new Set());
   const [photoZoom, setPhotoZoom] = useState<{
     imageUrl: string;
     alt: string;
@@ -711,6 +643,29 @@ export default function ManageEmployeesPage() {
   const [listError, setListError] = useState<string | null>(null);
 
   const [menuUserId, setMenuUserId] = useState<string | null>(null);
+  const [view, setView] = useState<"grid" | "table">("grid");
+
+  useEffect(() => {
+    const t = window.setTimeout(() => {
+      try {
+        const stored = localStorage.getItem("manage-employees-view");
+        if (stored === "grid" || stored === "table") setView(stored);
+      } catch {
+        /* ignore */
+      }
+    }, 0);
+    return () => window.clearTimeout(t);
+  }, []);
+
+  const changeView = useCallback((next: "grid" | "table") => {
+    setView(next);
+    setMenuUserId(null);
+    try {
+      localStorage.setItem("manage-employees-view", next);
+    } catch {
+      /* ignore */
+    }
+  }, []);
 
   const [editRow, setEditRow] = useState<OrgUserRow | null>(null);
   const [editName, setEditName] = useState("");
@@ -919,15 +874,6 @@ export default function ManageEmployeesPage() {
 
   const activeFilterLabel = search.trim() || null;
 
-  function toggleFavorite(id: string) {
-    setFavorites((prev) => {
-      const next = new Set(prev);
-      if (next.has(id)) next.delete(id);
-      else next.add(id);
-      return next;
-    });
-  }
-
   function openEditModal(row: OrgUserRow) {
     setEditError(null);
     setEditRow(row);
@@ -1133,560 +1079,492 @@ export default function ManageEmployeesPage() {
     setMenuUserId(null);
   }, []);
 
-  return (
-    <div className={`${dashPageCls} relative min-h-full pb-6`}>
+  function renderCard(emp: EmployeeCard) {
+    const row = findRow(userRows, emp.id);
+    const menuOpen = menuUserId === emp.id;
+    const exitDetailLine =
+      emp.exitActionLabel || emp.exitStatusLabel
+        ? [emp.exitActionLabel, emp.exitStatusLabel].filter(Boolean).join(" · ")
+        : null;
+    const key = row?.org_member_id != null ? `member-${String(row.org_member_id)}` : `user-${emp.id}`;
+    return (
+      <article
+        key={key}
+        className={`group relative flex flex-col border bg-white shadow-[0_1px_2px_rgba(15,23,42,0.04)] transition ${
+          menuOpen ? "z-[100] border-[#008CD3]/40" : "border-slate-200 hover:border-[#008CD3]/30 hover:shadow-[0_8px_24px_rgba(15,23,42,0.08)]"
+        }`}
+      >
+        <span className={`absolute inset-x-0 top-0 h-[2px] ${emp.isActive ? (tab === "exit_process" ? "bg-amber-400" : "bg-[#008CD3]") : "bg-rose-400"} opacity-0 transition group-hover:opacity-100`} aria-hidden />
+        <div className="flex items-start gap-3 p-4">
+          <EmployeeAvatar emp={emp} size="lg" onZoom={openPhotoZoom} />
+          <div className="min-w-0 flex-1">
+            <Link href={profileHref(emp.id)} className="block truncate text-[15px] font-semibold text-slate-900 hover:text-[#0077B6]">
+              {emp.name}
+            </Link>
+            <p className="truncate font-mono text-[11.5px] text-slate-500">{emp.empCode}</p>
+            <div className="mt-2 flex flex-wrap items-center gap-1.5">
+              {roleChip(emp)}
+              {statusPill(emp)}
+            </div>
+          </div>
+          {menuButton(emp, row, "right")}
+        </div>
+
+        <dl className="mx-4 space-y-2 border-t border-slate-100 py-3 text-[12.5px]">
+          <div className="flex min-w-0 items-center gap-2">
+            <dt className="sr-only">Email</dt>
+            <AtSign className="h-3.5 w-3.5 shrink-0 text-slate-400" aria-hidden />
+            <dd className="min-w-0 truncate">
+              {hasEmail(emp) ? (
+                <a href={`mailto:${emp.email}`} className="text-slate-700 hover:text-[#0077B6] hover:underline">{emp.email}</a>
+              ) : <span className="text-slate-400">No email</span>}
+            </dd>
+          </div>
+          <div className="flex items-center gap-2">
+            <dt className="sr-only">Phone</dt>
+            <Phone className="h-3.5 w-3.5 shrink-0 text-slate-400" aria-hidden />
+            <dd className="truncate">
+              {hasPhone(emp) ? (
+                <a href={`tel:${telDigits(emp)}`} className="text-slate-700 hover:text-emerald-700 hover:underline">{emp.phone}</a>
+              ) : <span className="text-slate-400">No phone</span>}
+            </dd>
+          </div>
+          <div className="flex items-center gap-2">
+            <dt className="sr-only">Member since</dt>
+            <CalendarDays className="h-3.5 w-3.5 shrink-0 text-slate-400" aria-hidden />
+            <dd className="text-slate-500">Joined <span className="font-medium text-slate-700">{emp.memberSince}</span></dd>
+          </div>
+          {isReadOnlyRosterTab && exitDetailLine ? (
+            <div className="flex items-center gap-2">
+              <dt className="sr-only">Exit</dt>
+              <AlertCircle className="h-3.5 w-3.5 shrink-0 text-rose-400" aria-hidden />
+              <dd className="truncate text-slate-600">Exit: {exitDetailLine}</dd>
+            </div>
+          ) : null}
+        </dl>
+
+        <div className="mt-auto grid grid-cols-3 divide-x divide-slate-200 border-t border-slate-200 text-[12.5px] font-medium">
+          <Link href={profileHref(emp.id)} className="flex items-center justify-center gap-1.5 py-2.5 text-slate-600 transition hover:bg-sky-50 hover:text-[#0077B6]">
+            <Eye className="h-4 w-4" aria-hidden /> Profile
+          </Link>
+          <Link href={getEmployeeAttendanceHref(String(orgIdParam ?? ""), emp.id)} className="flex items-center justify-center gap-1.5 py-2.5 text-slate-600 transition hover:bg-emerald-50 hover:text-emerald-700">
+            <CalendarCheck className="h-4 w-4" aria-hidden /> Attendance
+          </Link>
+          <button type="button" onClick={() => navigateToSyncConnection(emp.id)} className="flex items-center justify-center gap-1.5 py-2.5 text-slate-600 transition hover:bg-sky-50 hover:text-[#0077B6]">
+            <MessageCircle className="h-4 w-4" aria-hidden /> Message
+          </button>
+        </div>
+      </article>
+    );
+  }
+
+  const banners: { key: string; message: string | null; clear: () => void }[] = [
+    { key: "leave", message: scheduleLeaveSuccess, clear: () => setScheduleLeaveSuccess(null) },
+    { key: "assets", message: assetsSuccess, clear: () => setAssetsSuccess(null) },
+    { key: "assign-reg", message: assignRegTokensSuccess, clear: () => setAssignRegTokensSuccess(null) },
+    { key: "update-reg", message: updateRegTokensSuccess, clear: () => setUpdateRegTokensSuccess(null) },
+  ];
+
+  const tabCount = (id: EmployeeTier) =>
+    id === "employees"
+      ? rosterStats.employeeCount
+      : id === "management"
+        ? rosterStats.managementCount
+        : rosterStats.inactiveCount;
+
+  const switchTab = (id: EmployeeTier) => {
+    setTab(id);
+    setSearch("");
+    setMenuUserId(null);
+  };
+
+  const regTokensDisabled = listLoading || !!listError || activeEmployeesForRegTokens.length === 0;
+  const orgBase = `/dashboard/${String(orgIdParam ?? "")}`;
+  const profileHref = (id: string) =>
+    `${orgBase}/organization-employees/manage-employees/get-employee?user_id=${encodeURIComponent(id)}`;
+
+  const kpis: { id: EmployeeTier | null; label: string; value: number; hint: string; icon: ReactNode; tone: string }[] = [
+    { id: null, label: "Total members", value: allCards.length, hint: "Everyone in the organization", icon: <Users className="h-5 w-5" aria-hidden />, tone: "bg-sky-50 text-sky-600" },
+    { id: "employees", label: "Employees", value: rosterStats.employeeCount, hint: "Active staff roster", icon: <UserCheck className="h-5 w-5" aria-hidden />, tone: "bg-emerald-50 text-emerald-600" },
+    { id: "management", label: "Management", value: rosterStats.managementCount, hint: "Admins, HR, managers & leads", icon: <Shield className="h-5 w-5" aria-hidden />, tone: "bg-violet-50 text-violet-600" },
+    { id: "inactive", label: "Inactive", value: rosterStats.inactiveCount, hint: "Left or deactivated members", icon: <UserX className="h-5 w-5" aria-hidden />, tone: "bg-rose-50 text-rose-600" },
+  ];
+
+  const relatedLinks = [
+    { href: `${orgBase}/organization-employees/employee-onboarding`, label: "New hires", icon: <UserPlus className="h-4 w-4" aria-hidden /> },
+    { href: `${orgBase}/organization-employees/manage-employee-leaves`, label: "Employee leaves", icon: <CalendarDays className="h-4 w-4" aria-hidden /> },
+    { href: `${orgBase}/organization-employees/manage-teams`, label: "Teams", icon: <UsersRound className="h-4 w-4" aria-hidden /> },
+    { href: `${orgBase}/attendance-management/manage-attendance`, label: "Attendance", icon: <CalendarCheck className="h-4 w-4" aria-hidden /> },
+  ];
+
+  const isReadOnlyRosterTab = tab === "inactive" || tab === "exit_process";
+
+  const renderMenu = (emp: EmployeeCard, row: OrgUserRow | undefined, align: "right" | "table") =>
+    menuUserId === emp.id && row ? (
       <div
-        className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-[360px] bg-gradient-to-b from-[#FDE8F3]/30 via-[#F4F6F9] to-transparent"
-        aria-hidden
-      />
-      <div className="flex flex-col gap-4 lg:gap-6">
-        {scheduleLeaveSuccess ? (
-          <div className={successBannerCls()}>
+        role="menu"
+        className={`absolute right-0 z-[10001] hidden min-w-[13rem] border border-slate-200 bg-white py-1 shadow-[0_12px_32px_rgba(15,23,42,0.14)] lg:block ${align === "table" ? "top-full mt-1" : "top-full mt-1"}`}
+      >
+        <EmployeeActionsMenuList
+          orgIdParam={orgIdParam}
+          emp={emp}
+          row={row}
+          isReadOnlyRosterTab={isReadOnlyRosterTab}
+          variant="dropdown"
+          onClose={closeEmployeeMenu}
+          onEdit={openEditModal}
+          onRole={openRoleModal}
+          onDocuments={openDocumentsModal}
+          onScheduleLeave={openScheduleLeaveModal}
+          onAssignAssets={openAssignAssetsModal}
+        />
+      </div>
+    ) : null;
+
+  const menuButton = (emp: EmployeeCard, row: OrgUserRow | undefined, align: "right" | "table") => (
+    <div className="relative" data-employee-menu>
+      <button
+        type="button"
+        onClick={() => setMenuUserId(menuUserId === emp.id ? null : emp.id)}
+        className={`flex h-8 w-8 items-center justify-center border transition ${
+          menuUserId === emp.id
+            ? "border-[#008CD3]/40 bg-sky-50 text-[#008CD3]"
+            : "border-transparent text-slate-400 hover:border-slate-200 hover:bg-slate-50 hover:text-slate-700"
+        }`}
+        aria-expanded={menuUserId === emp.id}
+        aria-haspopup="menu"
+        aria-label={`More actions for ${emp.name}`}
+      >
+        <MoreHorizontal className="h-4 w-4" aria-hidden />
+      </button>
+      {renderMenu(emp, row, align)}
+    </div>
+  );
+
+  const statusPill = (emp: EmployeeCard) =>
+    tab === "exit_process" ? (
+      <span className="inline-flex items-center gap-1.5 bg-amber-50 px-2 py-0.5 text-[11px] font-semibold text-amber-700 ring-1 ring-inset ring-amber-200">
+        <span className="h-1.5 w-1.5 rounded-full bg-amber-500" />Exit process
+      </span>
+    ) : emp.isActive ? (
+      <span className="inline-flex items-center gap-1.5 bg-emerald-50 px-2 py-0.5 text-[11px] font-semibold text-emerald-700 ring-1 ring-inset ring-emerald-200">
+        <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />Active
+      </span>
+    ) : (
+      <span className="inline-flex items-center gap-1.5 bg-rose-50 px-2 py-0.5 text-[11px] font-semibold text-rose-700 ring-1 ring-inset ring-rose-200">
+        <span className="h-1.5 w-1.5 rounded-full bg-rose-500" />Inactive
+      </span>
+    );
+
+  const roleChip = (emp: EmployeeCard) => (
+    <span className="inline-flex items-center bg-sky-50 px-2 py-0.5 text-[11px] font-semibold uppercase tracking-[0.06em] text-[#0077B6] ring-1 ring-inset ring-sky-200">
+      {emp.roleLabel}
+    </span>
+  );
+
+  const hasEmail = (emp: EmployeeCard) => Boolean(emp.email && emp.email !== "—");
+  const telDigits = (emp: EmployeeCard) => emp.phone.replace(/[^\d+]/g, "");
+  const hasPhone = (emp: EmployeeCard) => emp.phone !== "—" && telDigits(emp).length >= 6;
+
+  return (
+    <div className="relative min-h-full space-y-6 pb-6">
+      {banners.map((b) =>
+        b.message ? (
+          <div key={b.key} className={successBannerCls()}>
             <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0" aria-hidden />
-            <span className="flex-1">{scheduleLeaveSuccess}</span>
-            <button
-              type="button"
-              onClick={() => setScheduleLeaveSuccess(null)}
-              className="shrink-0 rounded-lg p-1 text-[#0F9D58] hover:bg-[#E6F4EA]/80"
-              aria-label="Dismiss"
-            >
+            <span className="flex-1">{b.message}</span>
+            <button type="button" onClick={b.clear} className="shrink-0 p-1 text-emerald-700 hover:bg-emerald-100" aria-label="Dismiss">
               <X className="h-4 w-4" />
             </button>
           </div>
-        ) : null}
+        ) : null,
+      )}
 
-        {assetsSuccess ? (
-          <div className={successBannerCls()}>
-            <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0" aria-hidden />
-            <span className="flex-1">{assetsSuccess}</span>
+      {listError ? (
+        <div className={errorBannerCls()}>
+          <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-rose-600" aria-hidden />
+          <div className="flex flex-1 flex-wrap items-center justify-between gap-2">
+            <span>{listError}</span>
             <button
               type="button"
-              onClick={() => setAssetsSuccess(null)}
-              className="shrink-0 rounded-lg p-1 text-[#0F9D58] hover:bg-[#E6F4EA]/80"
-              aria-label="Dismiss"
+              onClick={() => void loadUsers({ force: true })}
+              className="border border-rose-200 bg-white px-2.5 py-1 text-[12px] font-semibold text-rose-700 hover:bg-rose-50"
             >
-              <X className="h-4 w-4" />
+              Retry
             </button>
-          </div>
-        ) : null}
-
-        {assignRegTokensSuccess ? (
-          <div className={successBannerCls()}>
-            <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0" aria-hidden />
-            <span className="flex-1">{assignRegTokensSuccess}</span>
-            <button
-              type="button"
-              onClick={() => setAssignRegTokensSuccess(null)}
-              className="shrink-0 rounded-lg p-1 text-[#0F9D58] hover:bg-[#E6F4EA]/80"
-              aria-label="Dismiss"
-            >
-              <X className="h-4 w-4" />
-            </button>
-          </div>
-        ) : null}
-
-        {updateRegTokensSuccess ? (
-          <div className={successBannerCls()}>
-            <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0" aria-hidden />
-            <span className="flex-1">{updateRegTokensSuccess}</span>
-            <button
-              type="button"
-              onClick={() => setUpdateRegTokensSuccess(null)}
-              className="shrink-0 rounded-lg p-1 text-[#0F9D58] hover:bg-[#E6F4EA]/80"
-              aria-label="Dismiss"
-            >
-              <X className="h-4 w-4" />
-            </button>
-          </div>
-        ) : null}
-
-        {listError && (
-          <div className={errorBannerCls()}>
-            <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-[#D93025]" aria-hidden />
-            <div className="flex flex-1 flex-wrap items-center justify-between gap-2">
-              <span>{listError}</span>
-              <button
-                type="button"
-                onClick={() => void loadUsers({ force: true })}
-                className="rounded-lg border border-[#F5C6C2] bg-white px-2.5 py-1 text-[12px] font-medium text-[#D93025] active:scale-[0.98] hover:bg-[#FCE8E6]"
-              >
-                Retry
-              </button>
-            </div>
-          </div>
-        )}
-        
-        {/* Mobile & tablet: sticky header */}
-        <div className="sticky top-0 z-20 -mx-3 border-b border-slate-200/80 bg-white/95 px-3 pb-3 pt-3 shadow-[0_1px_3px_rgba(15,23,42,0.06)] backdrop-blur-md sm:-mx-5 sm:px-4 lg:hidden">
-          <div className="flex items-start justify-between gap-3">
-            <div className="flex min-w-0 items-start gap-3">
-              <span className={iconBadgeCls("violet")}>
-                <Users className="h-4 w-4" aria-hidden />
-              </span>
-              <div className="min-w-0">
-                <h1 className="text-[17px] font-semibold tracking-tight text-slate-900">
-                  Team members
-                </h1>
-                <p className={`mt-0.5 ${dashSectionMetaCls}`}>{tabSubtitle}</p>
-              </div>
-            </div>
-            <div className="flex shrink-0 items-center gap-1.5">
-              <button
-                type="button"
-                onClick={() => setUpdateRegTokensOpen(true)}
-                disabled={listLoading || !!listError || activeEmployeesForRegTokens.length === 0}
-                className={`${btnGhostCls()} !min-h-[36px] !px-2.5 !text-[11px]`}
-              >
-                <Pencil className="h-3.5 w-3.5" aria-hidden />
-                Update
-              </button>
-              <button
-                type="button"
-                onClick={() => setAssignRegTokensOpen(true)}
-                disabled={listLoading || !!listError || activeEmployeesForRegTokens.length === 0}
-                className={`${btnBrandCls()} !min-h-[36px] !px-2.5 !text-[11px]`}
-              >
-                <CalendarClock className="h-3.5 w-3.5" aria-hidden />
-                Assign
-              </button>
-            </div>
-          </div>
-          <div className="mt-3 flex gap-1 overflow-x-auto rounded-2xl bg-slate-100/80 p-1 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-            {tabOptions.map((t) => (
-              <button
-                key={t.id}
-                type="button"
-                onClick={() => {
-                  setTab(t.id);
-                  setSearch("");
-                }}
-                className={mobileTabCls(tab === t.id)}
-              >
-                {t.label}
-              </button>
-            ))}
-          </div>
-          <div className="relative mt-3">
-            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
-            <input
-              type="search"
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              placeholder="Search name, email, role…"
-              disabled={listLoading || !!listError}
-              className="w-full rounded-xl border border-slate-200/90 bg-white py-2.5 pl-10 pr-3 text-[13px] text-slate-900 outline-none placeholder:text-slate-400 focus:border-[#008CD3] focus:ring-2 focus:ring-[#008CD3]/15 disabled:opacity-60"
-            />
-          </div>
-          <div className="mt-2.5 flex flex-wrap items-center gap-2">
-            <p className={dashSectionMetaCls}>
-              <span className="font-semibold text-slate-900">
-                {listLoading ? "…" : filtered.length}
-              </span>{" "}
-              member{filtered.length === 1 ? "" : "s"}
-            </p>
-            {!listLoading && allCards.length > 0 ? (
-              <>
-                <span className="inline-flex rounded-full bg-emerald-50 px-2.5 py-0.5 text-[10px] font-semibold text-emerald-700 ring-1 ring-emerald-200/60">
-                  {rosterStats.activeCount} active
-                </span>
-                <span className="inline-flex rounded-full bg-rose-50 px-2.5 py-0.5 text-[10px] font-semibold text-rose-700 ring-1 ring-rose-200/60">
-                  {rosterStats.inactiveCount} inactive
-                </span>
-              </>
-            ) : null}
-            {activeFilterLabel ? (
-              <span className="inline-flex items-center gap-1 rounded-full bg-[#E8F4FB] px-2 py-0.5 text-[10px] font-medium text-[#008CD3]">
-                {activeFilterLabel}
-                <button
-                  type="button"
-                  onClick={() => setSearch("")}
-                  className="rounded-full p-0.5 active:bg-[#008CD3]/10"
-                  aria-label="Clear search"
-                >
-                  <X className="h-3 w-3" />
-                </button>
-              </span>
-            ) : null}
           </div>
         </div>
+      ) : null}
 
-        {/* Desktop: page header */}
-        <div className="hidden lg:block">
-          <header className={`${dashCardCls} overflow-hidden`}>
-            <div className="border-b border-slate-100 bg-gradient-to-r from-[#F8FAFC] via-white to-[#F0F9FF]/40 px-6 py-5">
-              <div className="flex flex-wrap items-start justify-between gap-4">
-                <div className="flex items-start gap-4">
-                  <span className={iconBadgeCls("violet")}>
-                    <Users className="h-5 w-5" aria-hidden />
-                  </span>
-                  <div>
-                    <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-slate-400">
-                      Organization · Employees
-                    </p>
-                    <h1 className="text-[22px] font-semibold tracking-tight text-slate-900">
-                      Team members
-                    </h1>
-                    <p className={`mt-1 ${dashSectionMetaCls}`}>{tabSubtitle}</p>
-                  </div>
-                </div>
-                {!listLoading && !listError ? (
-                  <div className="flex flex-wrap items-center gap-2">
-                    <button
-                      type="button"
-                      onClick={() => setAssignRegTokensOpen(true)}
-                      disabled={activeEmployeesForRegTokens.length === 0}
-                      className={btnBrandCls()}
-                    >
-                      <CalendarClock className="h-4 w-4" aria-hidden />
-                      Assign regularization tokens
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setUpdateRegTokensOpen(true)}
-                      disabled={activeEmployeesForRegTokens.length === 0}
-                      className={btnGhostCls()}
-                    >
-                      <Pencil className="h-4 w-4" aria-hidden />
-                      Update regularization
-                    </button>
-                    <div className={`${statBoxCls("emerald")} min-w-[88px] text-center`}>
-                      <p className="text-lg font-semibold tabular-nums text-emerald-700">
-                        {rosterStats.activeCount}
-                      </p>
-                      <p className="text-[10px] font-semibold uppercase tracking-wide text-emerald-600/80">
-                        Active
-                      </p>
-                    </div>
-                    <div className={`${statBoxCls("default")} min-w-[88px] text-center`}>
-                      <p className="text-lg font-semibold tabular-nums text-rose-700">
-                        {rosterStats.inactiveCount}
-                      </p>
-                      <p className="text-[10px] font-semibold uppercase tracking-wide text-slate-500">
-                        Inactive
-                      </p>
-                    </div>
-                  </div>
-                ) : null}
-              </div>
+      {/* Page header */}
+      <section className="border border-slate-200 bg-white">
+        <div className="flex flex-col gap-5 p-5 sm:p-6 lg:flex-row lg:items-center lg:justify-between">
+          <div className="flex min-w-0 items-center gap-4">
+            <span className="flex h-14 w-14 shrink-0 items-center justify-center bg-slate-900 text-white">
+              <Users className="h-6 w-6" aria-hidden />
+            </span>
+            <div className="min-w-0">
+              <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-slate-400">Employee management</p>
+              <h1 className="text-[22px] font-semibold tracking-tight text-slate-900">Team members</h1>
+              <p className="mt-0.5 text-[13px] text-slate-500">
+                View, contact and manage everyone in your organization — profiles, roles, documents, leave and assets.
+              </p>
             </div>
-            <div className="flex gap-6 border-b border-slate-100 px-6">
-              {tabOptions.map((t) => (
-                <button
-                  key={t.id}
-                  type="button"
-                  onClick={() => {
-                    setTab(t.id);
-                    setSearch("");
-                  }}
-                  className={mainTabCls(tab === t.id)}
-                >
-                  {t.label}
-                  <span className="ml-1 text-[11px] opacity-70">
-                    (
-                    {t.id === "employees"
-                      ? rosterStats.employeeCount
-                      : t.id === "management"
-                        ? rosterStats.managementCount
-                        : rosterStats.inactiveCount}
-                    )
-                  </span>
-                </button>
-              ))}
-            </div>
-          </header>
-        </div>
-
-        <div className={`${dashCardCls} hidden flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between lg:flex`}>
+          </div>
           <div className="flex flex-wrap items-center gap-2">
-            <p className={dashSectionMetaCls}>
-              Found{" "}
-              <span className="font-semibold text-slate-900">
-                {listLoading ? "…" : filtered.length}
-              </span>{" "}
-              matching member{filtered.length === 1 ? "" : "s"}
-              {filtered.some((e) => e.profileImageUrl) ? " · tap photo to enlarge" : ""}
-            </p>
-            {activeFilterLabel ? (
-              <span className="inline-flex items-center gap-1 rounded-lg bg-[#E8F4FB] px-2 py-0.5 text-[12px] font-medium text-[#008CD3]">
-                {activeFilterLabel}
-                <button
-                  type="button"
-                  onClick={() => setSearch("")}
-                  className="rounded-full p-0.5 hover:bg-[#008CD3]/10"
-                  aria-label="Clear search"
-                >
-                  <X className="h-3 w-3" />
-                </button>
-              </span>
-            ) : null}
-          </div>
-
-          <div className="relative w-full sm:max-w-sm">
-            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" aria-hidden />
-            <input
-              type="search"
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              placeholder="Search name, email, role…"
-              disabled={listLoading || !!listError}
-              className="w-full rounded-xl border border-slate-200/90 bg-white py-2.5 pl-10 pr-3 text-[14px] text-slate-900 outline-none placeholder:text-slate-400 focus:border-[#008CD3] focus:ring-2 focus:ring-[#008CD3]/15 disabled:opacity-60"
-            />
+            <button
+              type="button"
+              onClick={() => void loadUsers({ force: true })}
+              disabled={listLoading}
+              className="inline-flex h-10 items-center gap-2 border border-slate-300 bg-white px-3.5 text-[13px] font-medium text-slate-700 transition hover:border-slate-900 hover:text-slate-900 disabled:opacity-50"
+            >
+              <RefreshCw className={`h-4 w-4 ${listLoading ? "animate-spin" : ""}`} aria-hidden />
+              Refresh
+            </button>
+            <button
+              type="button"
+              onClick={() => setUpdateRegTokensOpen(true)}
+              disabled={regTokensDisabled}
+              className="inline-flex h-10 items-center gap-2 border border-slate-300 bg-white px-3.5 text-[13px] font-medium text-slate-700 transition hover:border-slate-900 hover:text-slate-900 disabled:opacity-50"
+            >
+              <Pencil className="h-4 w-4" aria-hidden />
+              <span className="hidden sm:inline">Update regularization</span>
+              <span className="sm:hidden">Update tokens</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setAssignRegTokensOpen(true)}
+              disabled={regTokensDisabled}
+              className="inline-flex h-10 items-center gap-2 bg-[#008CD3] px-3.5 text-[13px] font-semibold text-white transition hover:bg-[#0077B6] disabled:opacity-50"
+            >
+              <CalendarClock className="h-4 w-4" aria-hidden />
+              <span className="hidden sm:inline">Assign regularization tokens</span>
+              <span className="sm:hidden">Assign tokens</span>
+            </button>
           </div>
         </div>
+        {/* Related pages */}
+        <nav className="flex gap-0 overflow-x-auto border-t border-slate-200 [scrollbar-width:none]" aria-label="Related pages">
+          <span className="hidden shrink-0 items-center px-5 text-[11px] font-semibold uppercase tracking-[0.12em] text-slate-400 sm:flex">
+            Jump to
+          </span>
+          {relatedLinks.map((l) => (
+            <Link
+              key={l.href}
+              href={l.href}
+              className="group inline-flex shrink-0 items-center gap-2 border-l border-slate-200 px-4 py-3 text-[13px] font-medium text-slate-600 transition first:border-l-0 hover:bg-sky-50/60 hover:text-[#0077B6] sm:first:border-l"
+            >
+              <span className="text-slate-400 group-hover:text-[#008CD3]">{l.icon}</span>
+              {l.label}
+              <ChevronRight className="h-3.5 w-3.5 text-slate-300 group-hover:text-[#008CD3]" aria-hidden />
+            </Link>
+          ))}
+        </nav>
+      </section>
 
-        {listLoading ? (
-          <ManageEmployeesGridSkeleton />
-        ) : (
-          <>
-            <div className="grid grid-cols-1 gap-3 lg:grid-cols-2 lg:gap-5 xl:grid-cols-3">
-              {filtered.map((emp, index) => {
-                const fav = favorites.has(emp.id);
-                const row = findRow(userRows, emp.id);
-                const menuOpen = menuUserId === emp.id;
-                const isInactiveTab = tab === "inactive";
-                const isExitProcessTab = tab === "exit_process";
-                const isReadOnlyRosterTab = isInactiveTab || isExitProcessTab;
-                const menuPanel = menuOpen && row && (
-                  <div
-                    role="menu"
-                    className="absolute right-0 top-full z-[10001] mt-1 hidden min-w-[12.5rem] rounded-xl border border-slate-200/90 bg-white py-1 shadow-xl lg:block"
-                  >
-                    <EmployeeActionsMenuList
-                      orgIdParam={orgIdParam}
-                      emp={emp}
-                      row={row}
-                      isReadOnlyRosterTab={isReadOnlyRosterTab}
-                      variant="dropdown"
-                      onClose={closeEmployeeMenu}
-                      onEdit={openEditModal}
-                      onRole={openRoleModal}
-                      onDocuments={openDocumentsModal}
-                      onScheduleLeave={openScheduleLeaveModal}
-                      onAssignAssets={openAssignAssetsModal}
-                    />
-                  </div>
-                );
+      {/* KPI cards — click to open that roster */}
+      <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
+        {kpis.map((k) => {
+          const active = k.id != null && tab === k.id;
+          const Comp = k.id ? "button" : "div";
+          return (
+            <Comp
+              key={k.label}
+              {...(k.id ? { type: "button" as const, onClick: () => switchTab(k.id as EmployeeTier) } : {})}
+              className={`relative flex items-start gap-3 border bg-white p-4 text-left shadow-[0_1px_2px_rgba(15,23,42,0.04)] transition ${
+                active
+                  ? "border-[#008CD3]/50 ring-1 ring-[#008CD3]/20"
+                  : k.id
+                    ? "border-slate-200/80 hover:border-[#008CD3]/30 hover:shadow-[0_4px_16px_rgba(15,23,42,0.06)]"
+                    : "border-slate-200/80"
+              }`}
+            >
+              {active ? <span className="absolute inset-x-0 top-0 h-[2px] bg-[#008CD3]" aria-hidden /> : null}
+              <span className={`flex h-10 w-10 shrink-0 items-center justify-center ${k.tone}`}>{k.icon}</span>
+              <span className="min-w-0">
+                <span className="block text-[12px] font-medium uppercase tracking-wide text-slate-500">{k.label}</span>
+                <span className="mt-1 block text-2xl font-semibold tabular-nums text-slate-900">{listLoading ? "…" : k.value}</span>
+                <span className="mt-0.5 block truncate text-[12px] text-slate-500">{k.hint}</span>
+              </span>
+            </Comp>
+          );
+        })}
+      </div>
 
-                const exitDetailLine =
-                  emp.exitActionLabel || emp.exitStatusLabel
-                    ? [emp.exitActionLabel, emp.exitStatusLabel].filter(Boolean).join(" · ")
-                    : null;
-
-                const listKey =
-                  row?.org_member_id != null
-                    ? `member-${String(row.org_member_id)}`
-                    : `user-${emp.id}`;
-
+      {/* Roster */}
+      <section className="border border-slate-200/80 bg-white shadow-[0_1px_2px_rgba(15,23,42,0.04)]">
+        {/* Toolbar: tabs + search + view */}
+        <div className="border-b border-slate-200 bg-white">
+          <div className="flex flex-col gap-3 px-4 pt-3 sm:px-5 lg:flex-row lg:items-end lg:justify-between lg:pt-0">
+            <div className="-mx-4 flex overflow-x-auto px-4 [scrollbar-width:none] sm:-mx-5 sm:px-5 lg:mx-0 lg:px-0" role="tablist" aria-label="Roster">
+              {tabOptions.map((t) => {
+                const active = tab === t.id;
                 return (
-                  <article
-                    key={listKey}
-                    className={`${listCardCls()}${menuOpen ? " lg:relative lg:z-[100]" : ""}`}
-                    style={{ animationDelay: `${Math.min(index, 8) * 40}ms` }}
+                  <button
+                    key={t.id}
+                    type="button"
+                    role="tab"
+                    aria-selected={active}
+                    onClick={() => switchTab(t.id)}
+                    className={`relative inline-flex shrink-0 items-center gap-2 px-4 py-3 text-[13.5px] font-semibold transition lg:py-4 ${
+                      active ? "text-slate-900" : "text-slate-500 hover:text-slate-800"
+                    }`}
                   >
-                    {/* Mobile & tablet: Zoho-style list card */}
-                    <div className="relative flex gap-2.5 p-2.5 lg:hidden">
-                      <EmployeeAvatar
-                        emp={emp}
-                        size="lg"
-                        onZoom={openPhotoZoom}
-                      />
-                      <div className="min-w-0 flex-1">
-                        <div className="flex items-start justify-between gap-1.5">
-                          <div className="min-w-0">
-                            <p className={`truncate ${mobileValueCls}`}>{emp.name}</p>
-                            <p className={mobileCaptionCls}>{emp.empCode}</p>
-                          </div>
-                          <div className="flex shrink-0 items-center gap-0">
-                            <Link
-                              href={`/dashboard/${orgIdParam}/organization-employees/manage-employees/get-employee?user_id=${encodeURIComponent(emp.id)}`}
-                              className="rounded-md p-1.5 text-[#008CD3] active:bg-[#F5F7FA]"
-                              aria-label="View employee profile"
-                            >
-                              <Eye className="h-3.5 w-3.5" />
-                            </Link>
-                            <Link
-                              href={getEmployeeAttendanceHref(String(orgIdParam ?? ""), emp.id)}
-                              className="rounded-md p-1.5 text-[#0F9D58] active:bg-[#E6F4EA]"
-                              aria-label={`View ${emp.name} full attendance history`}
-                            >
-                              <CalendarCheck className="h-3.5 w-3.5" />
-                            </Link>
-                            <button
-                              type="button"
-                              onClick={() => navigateToSyncConnection(emp.id)}
-                              className="rounded-md p-1.5 text-[#008CD3] active:bg-[#E8F4FB]"
-                              aria-label={`Message ${emp.name}`}
-                            >
-                              <MessageCircle className="h-3.5 w-3.5" />
-                            </button>
-                            <div className="relative" data-employee-menu>
-                              <button
-                                type="button"
-                                onClick={() => setMenuUserId(menuOpen ? null : emp.id)}
-                                className="rounded-md p-1.5 text-[#6B7280] active:bg-[#F5F7FA]"
-                                aria-expanded={menuOpen}
-                                aria-haspopup="menu"
-                                aria-label="More options"
-                              >
-                                <MoreHorizontal className="h-4 w-4" />
-                              </button>
-                            </div>
-                          </div>
-                        </div>
-                        <div className="mt-1 flex flex-wrap items-center gap-1">
-                          <span className="inline-flex rounded-full bg-[#E8F4FB] px-1.5 py-0.5 text-[10px] font-semibold text-[#008CD3]">
-                            {emp.roleLabel}
-                          </span>
-                          {isInactiveTab ? (
-                            <span className="inline-flex rounded-full bg-[#FCE8E6] px-1.5 py-0.5 text-[10px] font-semibold text-[#D93025]">
-                              Inactive
-                            </span>
-                          ) : null}
-                          {isExitProcessTab ? (
-                            <span className="inline-flex rounded-full bg-[#FFF8E1] px-1.5 py-0.5 text-[10px] font-semibold text-[#F9A825]">
-                              Exit process
-                            </span>
-                          ) : null}
-                        </div>
-                        {(isInactiveTab || isExitProcessTab) && exitDetailLine ? (
-                          <p className={`mt-1 ${mobileCaptionCls}`}>{exitDetailLine}</p>
-                        ) : null}
-                        <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
-                          <ContactEmailTag email={emp.email} />
-                          <ContactPhoneTag phone={emp.phone} />
-                        </div>
-                        <p className={`mt-1 flex items-center gap-1 ${mobileCaptionCls}`}>
-                          <CalendarDays className="h-3 w-3 shrink-0" aria-hidden />
-                          Since {emp.memberSince}
-                        </p>
-                      </div>
-                    </div>
-
-                    {/* Desktop: profile card */}
-                    <div className="hidden lg:block">
-                    <div className="relative px-3 pb-2 pt-2.5">
-                      <div className="flex items-start justify-between">
-                        <div className="flex gap-0.5">
-                          <Link
-                            href={`/dashboard/${orgIdParam}/organization-employees/manage-employees/get-employee?user_id=${encodeURIComponent(emp.id)}`}
-                            className="rounded-md p-1.5 text-[#008CD3] transition hover:bg-[#E8F4FB]"
-                            aria-label="View employee profile"
-                          >
-                            <Eye className="h-3.5 w-3.5" aria-hidden />
-                          </Link>
-                          <Link
-                            href={getEmployeeAttendanceHref(String(orgIdParam ?? ""), emp.id)}
-                            className="rounded-md p-1.5 text-[#0F9D58] transition hover:bg-[#E6F4EA]"
-                            aria-label={`View ${emp.name} full attendance history`}
-                          >
-                            <CalendarCheck className="h-3.5 w-3.5" aria-hidden />
-                          </Link>
-                          <button
-                            type="button"
-                            onClick={() => navigateToSyncConnection(emp.id)}
-                            className="rounded-md p-1.5 text-[#008CD3] transition hover:bg-[#E8F4FB]"
-                            aria-label={`Message ${emp.name}`}
-                          >
-                            <MessageCircle className="h-3.5 w-3.5" aria-hidden />
-                          </button>
-                        </div>
-                        <div className="relative" data-employee-menu>
-                          <button
-                            type="button"
-                            onClick={() => setMenuUserId(menuOpen ? null : emp.id)}
-                            className="rounded-md p-1.5 text-[#6B7280] hover:bg-[#F5F7FA]"
-                            aria-expanded={menuOpen}
-                            aria-haspopup="menu"
-                            aria-label="More options"
-                          >
-                            <MoreHorizontal className="h-4 w-4" aria-hidden />
-                          </button>
-                          {menuPanel}
-                        </div>
-                      </div>
-
-                      <div className="mt-2 flex flex-col items-center">
-                        <EmployeeAvatar
-                          emp={emp}
-                          size="xl"
-                          shape="circle"
-                          onZoom={openPhotoZoom}
-                        />
-                        <div className="mt-2 flex w-full items-start justify-center gap-2 px-1">
-                          <p className="text-center text-[12px] text-[#6B7280]">
-                            {emp.empCode} –{" "}
-                            <span className="font-semibold text-[#1F2937]">{emp.name}</span>
-                          </p>
-                          <span
-                            className={`shrink-0 text-[11px] font-semibold ${
-                              emp.status === "in" ? "text-[#0F9D58]" : "text-[#D93025]"
-                            }`}
-                          >
-                            {emp.status === "in" ? "In" : "Out"}
-                          </span>
-                        </div>
-                      </div>
-                    </div>
-
-                    <div className="space-y-2 rounded-b-lg border-t border-[#E4E7EC] bg-[#F9FAFB] px-3 py-2.5">
-                      <div className="flex flex-wrap items-center gap-1.5 text-[12px]">
-                        <Users className="h-3.5 w-3.5 shrink-0 text-[#9CA3AF]" aria-hidden />
-                        <span className="min-w-0 font-medium text-[#008CD3]">
-                          {emp.roleLabel}
-                        </span>
-                        {isInactiveTab ? (
-                          <span className="rounded-md bg-[#FCE8E6] px-1.5 py-0.5 text-[10px] font-semibold text-[#D93025]">
-                            Inactive
-                          </span>
-                        ) : null}
-                        {isExitProcessTab ? (
-                          <span className="rounded-md bg-[#FFF8E1] px-1.5 py-0.5 text-[10px] font-semibold text-[#F9A825]">
-                            Exit process
-                          </span>
-                        ) : null}
-                      </div>
-                      {(isInactiveTab || isExitProcessTab) && exitDetailLine ? (
-                        <p className="text-[12px] text-[#6B7280]">
-                          <span className="font-medium text-[#374151]">Exit: </span>
-                          {exitDetailLine}
-                        </p>
-                      ) : null}
-                      <div className="flex items-center gap-1.5 text-[12px] text-[#6B7280]">
-                        <CalendarDays className="h-3.5 w-3.5 shrink-0 text-[#9CA3AF]" aria-hidden />
-                        <span>
-                          Member since{" "}
-                          <span className="font-medium text-[#374151]">{emp.memberSince}</span>
-                        </span>
-                      </div>
-                      <div className="flex flex-wrap items-center gap-1.5">
-                        <ContactEmailTag email={emp.email} />
-                        <ContactPhoneTag phone={emp.phone} />
-                      </div>
-                    </div>
-                    </div>
-                  </article>
+                    {t.label}
+                    <span
+                      className={`inline-flex min-w-[1.5rem] items-center justify-center px-1.5 py-0.5 text-[11px] font-semibold tabular-nums ${
+                        active ? "bg-[#008CD3] text-white" : "bg-slate-100 text-slate-600"
+                      }`}
+                    >
+                      {listLoading ? "…" : tabCount(t.id)}
+                    </span>
+                    {active ? <span className="absolute inset-x-3 -bottom-px h-[2px] bg-[#008CD3]" aria-hidden /> : null}
+                  </button>
                 );
               })}
             </div>
 
-            {!listError && filtered.length === 0 && (
-              <div className="rounded-2xl border border-dashed border-slate-200 bg-slate-50/80 px-6 py-14 text-center">
-                <Users className="mx-auto mb-3 h-10 w-10 text-slate-300" aria-hidden />
+            <div className="flex items-center gap-2 pb-3 lg:py-2.5">
+              <div className="relative min-w-0 flex-1 lg:w-80 lg:flex-none">
+                <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" aria-hidden />
+                <input
+                  type="search"
+                  value={search}
+                  onChange={(e) => setSearch(e.target.value)}
+                  placeholder="Search name, code, email, role…"
+                  disabled={listLoading || !!listError}
+                  className="h-10 w-full border border-slate-200 bg-slate-50/60 pl-9 pr-3 text-[13.5px] text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-[#008CD3] focus:bg-white focus:ring-2 focus:ring-[#008CD3]/15 disabled:opacity-60"
+                />
+              </div>
+              <div className="hidden shrink-0 border border-slate-200 p-0.5 lg:flex" role="group" aria-label="Layout">
+                {(["grid", "table"] as const).map((v) => (
+                  <button
+                    key={v}
+                    type="button"
+                    onClick={() => changeView(v)}
+                    aria-pressed={view === v}
+                    title={v === "grid" ? "Card view" : "Table view"}
+                    className={`flex h-8 w-8 items-center justify-center transition ${
+                      view === v ? "bg-slate-900 text-white" : "text-slate-500 hover:bg-slate-100 hover:text-slate-800"
+                    }`}
+                  >
+                    {v === "grid" ? <LayoutGrid className="h-4 w-4" aria-hidden /> : <List className="h-4 w-4" aria-hidden />}
+                  </button>
+                ))}
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* Result summary */}
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 bg-slate-50/50 px-4 py-2.5 sm:px-5">
+          <p className="text-[12.5px] text-slate-500">
+            <span className="font-semibold text-slate-900">{listLoading ? "…" : filtered.length}</span>{" "}
+            {tabSubtitle.toLowerCase()} member{filtered.length === 1 ? "" : "s"}
+            {activeFilterLabel ? <> matching <span className="font-medium text-slate-800">“{activeFilterLabel}”</span></> : null}
+          </p>
+          {activeFilterLabel ? (
+            <button type="button" onClick={() => setSearch("")} className="inline-flex items-center gap-1 text-[12.5px] font-semibold text-[#008CD3] hover:underline">
+              <X className="h-3.5 w-3.5" aria-hidden /> Clear search
+            </button>
+          ) : null}
+        </div>
+
+        <div className="p-4 sm:p-5">
+          {listLoading ? (
+            <ManageEmployeesGridSkeleton />
+          ) : filtered.length === 0 ? (
+            !listError ? (
+              <div className="border border-dashed border-slate-200 px-6 py-14 text-center">
+                <span className="mx-auto mb-3 flex h-12 w-12 items-center justify-center bg-slate-100 text-slate-400">
+                  <Users className="h-6 w-6" aria-hidden />
+                </span>
                 <p className="text-[15px] font-semibold text-slate-800">
                   {tab === "inactive"
                     ? `No inactive members${search.trim() ? " match your search" : ""}.`
-                    : tab === "exit_process"
-                      ? `No members in exit process${search.trim() ? " match your search" : ""}.`
-                      : `No members in this tab${search.trim() ? " match your search" : ""}.`}
+                    : `No members in this tab${search.trim() ? " match your search" : ""}.`}
                 </p>
-                <p className={`mt-1 ${dashSectionMetaCls}`}>
-                  Try another tab or clear your search filters.
-                </p>
+                <p className="mt-1 text-[13px] text-slate-500">Try another tab or clear your search.</p>
+                {search.trim() ? (
+                  <button type="button" onClick={() => setSearch("")} className="mt-4 inline-flex h-9 items-center gap-2 border border-slate-300 px-3.5 text-[13px] font-medium text-slate-700 hover:border-slate-900">
+                    Clear search
+                  </button>
+                ) : null}
               </div>
-            )}
-          </>
-        )}
-      </div>
+            ) : null
+          ) : view === "table" ? (
+            <>
+              {/* Table view (desktop) */}
+              <div className="hidden border border-slate-200 lg:block">
+                <table className="w-full table-fixed text-left text-[13px]">
+                  <thead className="bg-slate-50 text-[11px] font-semibold uppercase tracking-[0.08em] text-slate-500">
+                    <tr>
+                      <th className="w-[30%] px-4 py-3">Member</th>
+                      <th className="w-[13%] px-4 py-3">Role</th>
+                      <th className="w-[27%] px-4 py-3">Contact</th>
+                      <th className="w-[12%] px-4 py-3">Joined</th>
+                      <th className="w-[10%] px-4 py-3">Status</th>
+                      <th className="w-[8%] px-4 py-3 text-right">Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-slate-100">
+                    {filtered.map((emp) => {
+                      const row = findRow(userRows, emp.id);
+                      return (
+                        <tr key={row?.org_member_id != null ? `m-${row.org_member_id}` : `u-${emp.id}`} className={`transition hover:bg-sky-50/40 ${menuUserId === emp.id ? "bg-sky-50/40" : ""}`}>
+                          <td className="px-4 py-3">
+                            <div className="flex min-w-0 items-center gap-3">
+                              <EmployeeAvatar emp={emp} size="md" onZoom={openPhotoZoom} />
+                              <div className="min-w-0">
+                                <Link href={profileHref(emp.id)} className="block truncate font-semibold text-slate-900 hover:text-[#0077B6]">{emp.name}</Link>
+                                <p className="truncate font-mono text-[11.5px] text-slate-500">{emp.empCode}</p>
+                              </div>
+                            </div>
+                          </td>
+                          <td className="px-4 py-3">{roleChip(emp)}</td>
+                          <td className="px-4 py-3">
+                            {hasEmail(emp) ? (
+                              <a href={`mailto:${emp.email}`} className="flex items-center gap-1.5 truncate text-slate-700 hover:text-[#0077B6]">
+                                <AtSign className="h-3.5 w-3.5 shrink-0 text-slate-400" aria-hidden /><span className="truncate">{emp.email}</span>
+                              </a>
+                            ) : <span className="text-slate-400">No email</span>}
+                            {hasPhone(emp) ? (
+                              <a href={`tel:${telDigits(emp)}`} className="mt-0.5 flex items-center gap-1.5 text-[12px] text-slate-500 hover:text-emerald-700">
+                                <Phone className="h-3.5 w-3.5 shrink-0 text-slate-400" aria-hidden />{emp.phone}
+                              </a>
+                            ) : null}
+                          </td>
+                          <td className="px-4 py-3 text-slate-600">{emp.memberSince}</td>
+                          <td className="px-4 py-3">{statusPill(emp)}</td>
+                          <td className="px-4 py-3">
+                            <div className="flex items-center justify-end gap-0.5">
+                              <Link href={getEmployeeAttendanceHref(String(orgIdParam ?? ""), emp.id)} className="flex h-8 w-8 items-center justify-center text-slate-400 transition hover:bg-emerald-50 hover:text-emerald-600" title="Attendance" aria-label={`${emp.name} attendance`}>
+                                <CalendarCheck className="h-4 w-4" aria-hidden />
+                              </Link>
+                              <button type="button" onClick={() => navigateToSyncConnection(emp.id)} className="flex h-8 w-8 items-center justify-center text-slate-400 transition hover:bg-sky-50 hover:text-[#008CD3]" title="Message" aria-label={`Message ${emp.name}`}>
+                                <MessageCircle className="h-4 w-4" aria-hidden />
+                              </button>
+                              {menuButton(emp, row, "table")}
+                            </div>
+                          </td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </div>
+              {/* Below lg the table falls back to cards */}
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:hidden">
+                {filtered.map((emp) => renderCard(emp))}
+              </div>
+            </>
+          ) : (
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
+              {filtered.map((emp) => renderCard(emp))}
+            </div>
+          )}
+        </div>
+      </section>
 
       {/* Edit user modal */}
       {editRow && (
@@ -1711,14 +1589,14 @@ export default function ManageEmployeesPage() {
                 type="button"
                 disabled={editSaving}
                 onClick={() => setEditRow(null)}
-                className="rounded-lg p-1.5 text-[#6B7280] hover:bg-[#F3F4F6]"
+                className=" p-1.5 text-[#6B7280] hover:bg-[#F3F4F6]"
                 aria-label="Close"
               >
                 <X className="h-5 w-5" />
               </button>
             </div>
             {editError && (
-              <div className="mb-3 rounded-lg border border-[#F5C6C2] bg-[#FCE8E6] px-3 py-2 text-[13px] text-[#1F2937]">
+              <div className="mb-3 border border-[#F5C6C2] bg-[#FCE8E6] px-3 py-2 text-[13px] text-[#1F2937]">
                 {editError}
               </div>
             )}
@@ -1824,7 +1702,7 @@ export default function ManageEmployeesPage() {
                 type="button"
                 disabled={roleSaving}
                 onClick={() => setRoleRow(null)}
-                className="rounded-lg p-1.5 text-[#6B7280] hover:bg-[#F3F4F6]"
+                className=" p-1.5 text-[#6B7280] hover:bg-[#F3F4F6]"
               >
                 <X className="h-5 w-5" />
               </button>
@@ -1834,7 +1712,7 @@ export default function ManageEmployeesPage() {
               {formatRoleLabel(roleRow.role_name ?? roleRow.user_role_name)}
             </p>
             {roleError && (
-              <div className="mb-3 rounded-lg border border-[#F5C6C2] bg-[#FCE8E6] px-3 py-2 text-[13px] text-[#1F2937]">
+              <div className="mb-3 border border-[#F5C6C2] bg-[#FCE8E6] px-3 py-2 text-[13px] text-[#1F2937]">
                 {roleError}
               </div>
             )}
@@ -1919,7 +1797,7 @@ export default function ManageEmployeesPage() {
                 type="button"
                 disabled={documentsSaving}
                 onClick={() => setDocumentsRow(null)}
-                className="rounded-lg p-1.5 text-[#6B7280] hover:bg-[#F3F4F6] disabled:opacity-50"
+                className=" p-1.5 text-[#6B7280] hover:bg-[#F3F4F6] disabled:opacity-50"
                 aria-label="Close"
               >
                 <X className="h-5 w-5" />
@@ -1927,13 +1805,13 @@ export default function ManageEmployeesPage() {
             </div>
 
             {documentsError ? (
-              <div className="mb-3 flex items-start gap-2 rounded-lg border border-[#F5C6C2] bg-[#FCE8E6] px-3 py-2 text-[13px] text-[#1F2937]">
+              <div className="mb-3 flex items-start gap-2 border border-[#F5C6C2] bg-[#FCE8E6] px-3 py-2 text-[13px] text-[#1F2937]">
                 <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden />
                 <span>{documentsError}</span>
               </div>
             ) : null}
             {documentsSuccess ? (
-              <div className="mb-3 flex items-start gap-2 rounded-lg border border-[#A8DAB5] bg-[#E6F4EA] px-3 py-2 text-[13px] text-[#1F2937]">
+              <div className="mb-3 flex items-start gap-2 border border-[#A8DAB5] bg-[#E6F4EA] px-3 py-2 text-[13px] text-[#1F2937]">
                 <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0" aria-hidden />
                 <span>{documentsSuccess}</span>
               </div>

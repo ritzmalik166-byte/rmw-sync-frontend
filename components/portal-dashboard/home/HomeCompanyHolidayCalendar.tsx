@@ -42,7 +42,7 @@ function formatHolidayDate(ymd: string): string {
 }
 
 function Shimmer({ className = "" }: { className?: string }) {
-  return <div className={`skeleton-shimmer rounded-lg ${className}`} />;
+  return <div className={`skeleton-shimmer ${className}`} />;
 }
 
 export default function HomeCompanyHolidayCalendar({
@@ -137,14 +137,14 @@ export default function HomeCompanyHolidayCalendar({
               type="button"
               onClick={() => void loadHolidays(true)}
               disabled={refreshing}
-              className="flex h-8 w-8 items-center justify-center rounded-lg border border-slate-200 text-slate-500 transition hover:bg-white hover:text-slate-700 disabled:opacity-50"
+              className="flex h-8 w-8 items-center justify-center border border-slate-200 text-slate-500 transition hover:bg-white hover:text-slate-700 disabled:opacity-50"
               aria-label="Refresh holidays"
             >
               <RefreshCw className={`h-3.5 w-3.5 ${refreshing ? "animate-spin" : ""}`} />
             </button>
             <Link
               href={manageHref}
-              className="flex h-8 w-8 items-center justify-center rounded-lg border border-slate-200 text-[#008CD3] transition hover:bg-white"
+              className="flex h-8 w-8 items-center justify-center border border-slate-200 text-[#008CD3] transition hover:bg-white"
               aria-label="Manage holidays"
             >
               <CalendarDays className="h-3.5 w-3.5" />
@@ -187,7 +187,7 @@ export default function HomeCompanyHolidayCalendar({
                     onClick={() =>
                       setSelectedMonth((prev) => (prev === 0 ? 11 : prev - 1))
                     }
-                    className="flex h-7 w-7 items-center justify-center rounded-md border border-slate-200 text-slate-500 hover:bg-white"
+                    className="flex h-7 w-7 items-center justify-center border border-slate-200 text-slate-500 hover:bg-white"
                     aria-label="Previous month"
                   >
                     <ChevronLeft className="h-3.5 w-3.5" />
@@ -197,7 +197,7 @@ export default function HomeCompanyHolidayCalendar({
                     onClick={() =>
                       setSelectedMonth((prev) => (prev === 11 ? 0 : prev + 1))
                     }
-                    className="flex h-7 w-7 items-center justify-center rounded-md border border-slate-200 text-slate-500 hover:bg-white"
+                    className="flex h-7 w-7 items-center justify-center border border-slate-200 text-slate-500 hover:bg-white"
                     aria-label="Next month"
                   >
                     <ChevronRight className="h-3.5 w-3.5" />

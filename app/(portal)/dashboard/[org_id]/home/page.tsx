@@ -12,10 +12,8 @@ import Link from "next/link";
 import {
   Building2,
   ChevronRight,
-  LayoutDashboard,
   MapPin,
   Plus,
-  Sparkles,
   UsersRound,
 } from "lucide-react";
 import {
@@ -32,7 +30,6 @@ import {
   formatAttendanceLogLocal,
   formatAttendanceTimeLocal,
   formatWorkingTimeDisplay,
-  getAttendanceDayVisual,
   getTodayLocalYmd,
   localYmdFromAttendanceValue,
   parseAttendanceNaiveLocal,
@@ -44,14 +41,24 @@ import {
   shouldRefreshEmployeeDashboardHomeCache,
   writeEmployeeDashboardHomeCache,
 } from "@/lib/employeeDashboardHomeCache";
+import { Card, StatCard } from "@/components/portal-dashboard/employee-portal/ui";
+import {
+  MdAccessTime,
+  MdBusiness,
+  MdEventNote,
+  MdFreeBreakfast,
+  MdGroups,
+  MdLogin,
+  MdLogout,
+  MdPlace,
+  MdRefresh,
+  MdSchedule,
+  MdTimer,
+} from "react-icons/md";
 import OrgLiveUsersPanel from "@/components/portal-dashboard/home/OrgLiveUsersPanel";
 import HomeCompanyHolidayCalendar from "@/components/portal-dashboard/home/HomeCompanyHolidayCalendar";
-import HomeDashboardHeader from "@/components/portal-dashboard/home/HomeDashboardHeader";
-import HomeDashboardTab from "@/components/portal-dashboard/home/HomeDashboardTab";
 import HomeTodayAttendanceMonitor from "@/components/portal-dashboard/home/HomeTodayAttendanceMonitor";
-import HomeFeaturesSlider from "@/components/portal-dashboard/home/HomeFeaturesSlider";
 import HomeAllToolsPanel from "@/components/portal-dashboard/home/HomeAllToolsPanel";
-import HomeAttendanceCard from "@/components/portal-dashboard/home/HomeAttendanceCard";
 import AssetHandoverCard from "@/components/portal-dashboard/home/AssetHandoverCard";
 import HomeLeaveQuickActions from "@/components/portal-dashboard/home/HomeLeaveQuickActions";
 import {
@@ -59,12 +66,10 @@ import {
   btnGhostCls,
   dashCardCls,
   dashLabelCls,
-  dashPageCls,
   dashSectionBodyCls,
   dashSectionHeadCls,
   dashSectionMetaCls,
   dashSectionTitleCls,
-  homePageTabCls,
   iconBadgeCls,
   mobileCaptionCls,
 } from "@/components/portal-dashboard/home/dashboardTokens";
@@ -165,57 +170,6 @@ function activeTeamAssignments(
   );
 }
 
-type HomePageTab = "welcome" | "dashboard";
-
-function homeTabStorageKey(orgId: number) {
-  return `portal-home-tab-${orgId}`;
-}
-
-function HomePageTabBar({
-  activeTab,
-  onTabChange,
-  leavePendingCount,
-}: {
-  activeTab: HomePageTab;
-  onTabChange: (tab: HomePageTab) => void;
-  leavePendingCount: number;
-}) {
-  return (
-    <nav
-      className="card-fade-in sticky top-[3.25rem] z-20 overflow-hidden rounded-2xl border border-[#E4E7EC] bg-white/95 shadow-[0_4px_20px_rgba(15,23,42,0.06)] backdrop-blur-md"
-      aria-label="Home sections"
-    >
-      <div className="flex border-b border-[#EEF2F6]" role="tablist">
-        <button
-          type="button"
-          role="tab"
-          aria-selected={activeTab === "welcome"}
-          onClick={() => onTabChange("welcome")}
-          className={homePageTabCls(activeTab === "welcome")}
-        >
-          <Sparkles className="h-4 w-4 shrink-0" aria-hidden />
-          Welcome
-        </button>
-        <button
-          type="button"
-          role="tab"
-          aria-selected={activeTab === "dashboard"}
-          onClick={() => onTabChange("dashboard")}
-          className={homePageTabCls(activeTab === "dashboard")}
-        >
-          <LayoutDashboard className="h-4 w-4 shrink-0" aria-hidden />
-          Dashboard
-          {leavePendingCount > 0 ? (
-            <span className="inline-flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-[#FFF4E5] px-1.5 text-[10px] font-bold text-[#E8710A]">
-              {leavePendingCount > 99 ? "99+" : leavePendingCount}
-            </span>
-          ) : null}
-        </button>
-      </div>
-    </nav>
-  );
-}
-
 function greetingForHour(): string {
   const h = new Date().getHours();
   if (h < 12) return "Good Morning";
@@ -295,7 +249,7 @@ function MyTeamsSection({
 
       <div className={dashSectionBodyCls}>
         {activeTeams.length === 0 ? (
-          <div className="rounded-xl border border-dashed border-slate-200 bg-slate-50/50 px-4 py-8 text-center">
+          <div className=" border border-dashed border-slate-200 bg-slate-50/50 px-4 py-8 text-center">
             <UsersRound className="mx-auto h-8 w-8 text-slate-300" aria-hidden />
             <p className="mt-2 text-[14px] font-medium text-slate-800">No team assigned</p>
             <p className={`mt-1 ${mobileCaptionCls}`}>
@@ -318,7 +272,7 @@ function MyTeamsSection({
               return (
                 <li
                   key={String(team.id ?? teamId)}
-                  className="rounded-xl border border-slate-200 bg-slate-50/40 p-4 transition-colors hover:border-slate-300 hover:bg-white"
+                  className=" border border-slate-200 bg-slate-50/40 p-4 transition-colors hover:border-slate-300 hover:bg-white"
                 >
                   <div className="flex items-start justify-between gap-2">
                     <div className="min-w-0 flex-1">
@@ -383,8 +337,8 @@ function ProfileInfoBlock({
 }) {
   const boxCls =
     variant === "owner"
-      ? "rounded-xl border border-amber-100 bg-amber-50/30 p-4"
-      : "rounded-xl border border-slate-100 bg-slate-50/40 p-4";
+      ? " border border-amber-100 bg-amber-50/30 p-4"
+      : " border border-slate-100 bg-slate-50/40 p-4";
   const titleCls =
     variant === "owner"
       ? "mb-1 text-[11px] font-semibold uppercase tracking-wide text-amber-600/80"
@@ -511,7 +465,7 @@ function OrganizationAddressesSection({
 
       <div className={dashSectionBodyCls}>
         {!hasAddresses ? (
-          <div className="rounded-xl border border-dashed border-slate-200 bg-slate-50/50 px-4 py-10 text-center">
+          <div className=" border border-dashed border-slate-200 bg-slate-50/50 px-4 py-10 text-center">
             <MapPin className="mx-auto h-8 w-8 text-slate-300" aria-hidden />
             <p className="mt-2 text-[14px] font-medium text-slate-800">No address added yet</p>
             <p className={`mt-1 ${mobileCaptionCls}`}>
@@ -527,7 +481,7 @@ function OrganizationAddressesSection({
             {addresses.map((addr, index) => (
               <li
                 key={String(addr.id ?? index)}
-                className="rounded-xl border border-slate-200 bg-slate-50/40 p-4"
+                className=" border border-slate-200 bg-slate-50/40 p-4"
               >
                 <p className={dashLabelCls}>{addressLocationLabel(addr, index)}</p>
                 <p className="mt-2 whitespace-pre-line text-[13px] leading-relaxed text-slate-700">
@@ -613,7 +567,6 @@ function HomeOverview({
   const [navTiles, setNavTiles] = useState<ManagementNavTile[]>([]);
   const [navTilesLoading, setNavTilesLoading] = useState(true);
   const [leavePendingCount, setLeavePendingCount] = useState(0);
-  const [activeHomeTab, setActiveHomeTab] = useState<HomePageTab>("welcome");
   const pathname = usePathname();
 
   const handoverHref =
@@ -707,31 +660,6 @@ function HomeOverview({
   useEffect(() => {
     void loadHomeOverviewData();
   }, [loadHomeOverviewData]);
-
-  useEffect(() => {
-    if (!orgId || Number.isNaN(orgId)) return;
-    try {
-      const stored = sessionStorage.getItem(homeTabStorageKey(orgId));
-      if (stored === "welcome" || stored === "dashboard") {
-        setActiveHomeTab(stored);
-      }
-    } catch {
-      /* ignore */
-    }
-  }, [orgId]);
-
-  const handleHomeTabChange = useCallback(
-    (tab: HomePageTab) => {
-      setActiveHomeTab(tab);
-      if (!orgId || Number.isNaN(orgId)) return;
-      try {
-        sessionStorage.setItem(homeTabStorageKey(orgId), tab);
-      } catch {
-        /* ignore */
-      }
-    },
-    [orgId],
-  );
 
   useEffect(() => {
     if (!orgId || Number.isNaN(orgId)) return;
@@ -865,15 +793,6 @@ function HomeOverview({
   }, [deviceAttendance, todayRecord, todayYmd]);
   const hasCheckedInToday = Boolean(effectiveTodayRecord?.check_in);
   const hasCheckedOutToday = Boolean(effectiveTodayRecord?.check_out);
-  const latestMachinePunch = deviceAttendance?.latest_punch_at ?? null;
-  const machinePunchCount = deviceAttendance?.punch_count ?? 0;
-  const showLatestMachinePunch = Boolean(
-    hasCheckedInToday &&
-      !hasCheckedOutToday &&
-      machinePunchCount > 1 &&
-      latestMachinePunch &&
-      latestMachinePunch !== effectiveTodayRecord?.check_out,
-  );
   const checkInInstant = parseAttendanceNaiveLocal(effectiveTodayRecord?.check_in);
   const checkInValid =
     checkInInstant && !Number.isNaN(checkInInstant.getTime());
@@ -898,12 +817,6 @@ function HomeOverview({
   const workingHoursDisplay = showLiveTimer
     ? formatElapsedDuration(liveElapsedMs)
     : formatWorkingTimeDisplay(effectiveTodayRecord?.working_time);
-  const attendanceEmployee =
-    attendanceData?.employee ?? attendanceData?.employees;
-  const lateAfter = attendanceEmployee?.mark_attendance_late_after
-    ? String(attendanceEmployee.mark_attendance_late_after).slice(0, 5)
-    : "—";
-
   async function markCheckIn() {
     if (!orgId || Number.isNaN(orgId)) return;
     const token = localStorage.getItem("token");
@@ -1033,16 +946,6 @@ function HomeOverview({
   const statusLabel = effectiveTodayRecord?.attendance_status
     ? String(effectiveTodayRecord.attendance_status).replace(/_/g, " ")
     : "No status";
-  const statusTone = String(effectiveTodayRecord?.attendance_status || "")
-    .toLowerCase()
-    .includes("late")
-    ? "bg-amber-100 text-amber-800"
-    : String(effectiveTodayRecord?.attendance_status || "")
-          .toLowerCase()
-          .includes("full_day")
-      ? "bg-emerald-100 text-emerald-800"
-      : "bg-slate-100 text-slate-700";
-  const dayVisual = getAttendanceDayVisual(effectiveTodayRecord?.attendance_status);
   const overviewDataLoading = showAttendance && attendanceLoading;
   const checkInDisplay = effectiveTodayRecord?.check_in
     ? formatAttendanceLogLocal(effectiveTodayRecord.check_in)
@@ -1056,44 +959,210 @@ function HomeOverview({
       : undefined;
   const activeTeamCount = activeTeamAssignments(attendanceData?.teams ?? []).length;
 
+  const workedToday = String(workingHoursDisplay);
+  const todayLabel = new Date().toLocaleDateString("en-IN", {
+    weekday: "short",
+    day: "2-digit",
+    month: "short",
+  });
+  const heroStrip = showAttendance
+    ? [
+        { k: "Organization", v: orgTitle },
+        { k: "Today", v: todayLabel },
+        { k: "Checked in", v: hasCheckedInToday ? checkInDisplay : "Not yet" },
+        { k: "Status", v: statusLabel },
+      ]
+    : [
+        { k: "Organization", v: orgTitle },
+        { k: "Today", v: todayLabel },
+        { k: "Locations", v: String(organizationAddresses.length) },
+        { k: "Pending leaves", v: String(leavePendingCount) },
+      ];
+
   return (
-    <div className={`${dashPageCls} relative`}>
-      <div
-        className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-[420px] bg-gradient-to-b from-[#FDE8F3]/35 via-[#F4F6F9] to-transparent"
-        aria-hidden
-      />
+    <div className="space-y-6">
+      {/* Welcome + today */}
+      <div className="grid gap-4 xl:grid-cols-3">
+        <section className="border border-slate-200 bg-white xl:col-span-2">
+          <div className="flex flex-col gap-5 p-6 sm:flex-row sm:items-center sm:justify-between">
+            <div className="flex min-w-0 items-center gap-4">
+              <div className="relative shrink-0">
+                <div className="flex h-16 w-16 items-center justify-center bg-slate-900 text-2xl font-semibold text-white">
+                  {displayName?.[0]?.toUpperCase() ?? "?"}
+                </div>
+                <span
+                  className={`absolute -bottom-1 -right-1 h-3.5 w-3.5 border-2 border-white ${hasCheckedInToday && !hasCheckedOutToday ? "bg-emerald-500" : "bg-slate-300"}`}
+                  title={hasCheckedInToday && !hasCheckedOutToday ? "Checked in" : "Not checked in"}
+                />
+              </div>
+              <div className="min-w-0">
+                <p className="text-[12.5px] text-slate-500">{greetingForHour()}</p>
+                <h1 className="truncate text-[22px] font-semibold tracking-tight text-slate-900">{displayName}</h1>
+                <p className="mt-0.5 flex flex-wrap items-center gap-x-2 text-[13px] text-slate-500">
+                  <span className="font-medium text-slate-700">{roleBadgeLabel}</span>
+                  <span className="text-slate-300">|</span>
+                  <span>{orgTitle}</span>
+                  {user.user_email ? (
+                    <>
+                      <span className="text-slate-300">|</span>
+                      <span className="truncate">{user.user_email}</span>
+                    </>
+                  ) : null}
+                </p>
+              </div>
+            </div>
+            <div className="flex shrink-0 flex-wrap gap-2">
+              <button
+                type="button"
+                onClick={() => void loadHomeOverviewData(true)}
+                className="inline-flex h-9 items-center gap-2 border border-slate-300 px-3.5 text-[13px] font-medium text-slate-700 transition hover:border-slate-900 hover:text-slate-900"
+              >
+                <MdRefresh className={`text-base ${attendanceLoading ? "animate-spin" : ""}`} /> Refresh
+              </button>
+              <Link
+                href={`/dashboard/${orgId}/organization-settings/manage-organization-information`}
+                className="inline-flex h-9 items-center gap-2 border border-slate-300 px-3.5 text-[13px] font-medium text-slate-700 transition hover:border-slate-900 hover:text-slate-900"
+              >
+                <MdBusiness className="text-base" /> Organization info
+              </Link>
+            </div>
+          </div>
+          <dl className="grid grid-cols-2 border-t border-slate-200 sm:grid-cols-4">
+            {heroStrip.map((x, idx) => (
+              <div
+                key={x.k}
+                className={`min-w-0 px-6 py-4 ${idx % 2 ? "border-l border-slate-200" : ""} ${idx === 2 ? "border-t border-slate-200 sm:border-l sm:border-t-0" : ""} ${idx === 3 ? "border-t border-slate-200 sm:border-t-0" : ""}`}
+              >
+                <dt className="text-[11px] font-medium uppercase tracking-[0.08em] text-slate-400">{x.k}</dt>
+                <dd className="mt-1 truncate text-[15px] font-semibold capitalize tabular-nums text-slate-900">{x.v}</dd>
+              </div>
+            ))}
+          </dl>
+        </section>
 
-      <HomePageTabBar
-        activeTab={activeHomeTab}
-        onTabChange={handleHomeTabChange}
-        leavePendingCount={leavePendingCount}
-      />
+        {showAttendance ? (
+          <Card
+            title="Today's attendance"
+            subtitle={hasCheckedInToday ? (showLiveTimer ? "Timer running" : "Recorded for today") : "No check-in recorded yet today"}
+          >
+            <div className="grid grid-cols-3 gap-3 text-center">
+              <div className="bg-emerald-50 p-3">
+                <MdLogin className="mx-auto text-xl text-emerald-600" />
+                <p className="mt-1 text-[11px] uppercase text-slate-500">Check-in</p>
+                <p className="truncate text-[15px] font-semibold text-slate-900">{checkInDisplay}</p>
+              </div>
+              <div className="bg-rose-50 p-3">
+                <MdAccessTime className="mx-auto text-xl text-rose-600" />
+                <p className="mt-1 text-[11px] uppercase text-slate-500">Check-out</p>
+                <p className="truncate text-[15px] font-semibold text-slate-900">{checkOutDisplay}</p>
+              </div>
+              <div className="bg-sky-50 p-3">
+                <MdTimer className="mx-auto text-xl text-sky-600" />
+                <p className="mt-1 text-[11px] uppercase text-slate-500">Worked</p>
+                <p className="truncate text-[15px] font-semibold tabular-nums text-slate-900">{workedToday}</p>
+              </div>
+            </div>
+            <div className="mt-4 flex flex-wrap items-center gap-2">
+              {!hasCheckedInToday ? (
+                <button
+                  type="button"
+                  disabled={checkInSubmitting}
+                  onClick={() => void markCheckIn()}
+                  className="inline-flex h-9 items-center gap-2 bg-[#008CD3] px-3.5 text-[13px] font-semibold text-white transition hover:bg-[#0077B6] disabled:opacity-50"
+                >
+                  <MdLogin className="text-base" /> {checkInSubmitting ? "Checking in…" : "Check in"}
+                </button>
+              ) : !hasCheckedOutToday ? (
+                <>
+                  <button
+                    type="button"
+                    disabled={checkOutSubmitting}
+                    onClick={() => void markCheckOut()}
+                    className="inline-flex h-9 items-center gap-2 bg-rose-600 px-3.5 text-[13px] font-semibold text-white transition hover:bg-rose-700 disabled:opacity-50"
+                  >
+                    <MdLogout className="text-base" /> {checkOutSubmitting ? "Checking out…" : "Check out"}
+                  </button>
+                  {todayRecord?.id != null && todayRecord?.id !== "" ? (
+                    <button
+                      type="button"
+                      disabled={logSubmitting}
+                      onClick={() => void markAttendanceLog()}
+                      className="inline-flex h-9 items-center gap-2 border border-slate-300 px-3.5 text-[13px] font-medium text-slate-700 transition hover:border-slate-900 hover:text-slate-900 disabled:opacity-50"
+                    >
+                      <MdFreeBreakfast className="text-base" /> {logSubmitting ? "Saving…" : "Break log"}
+                    </button>
+                  ) : null}
+                </>
+              ) : (
+                <span className="text-[13px] font-medium text-emerald-700">Day completed</span>
+              )}
+              {attendanceHistoryHref ? (
+                <Link href={attendanceHistoryHref} className="ml-auto text-[13px] font-semibold text-[#008CD3] hover:underline">
+                  History →
+                </Link>
+              ) : null}
+            </div>
+            {attendanceActionError || attendanceError ? (
+              <p className="mt-3 border border-rose-200 bg-rose-50 px-3 py-2 text-[12.5px] text-rose-700">
+                {attendanceActionError || attendanceError}
+              </p>
+            ) : null}
+            {logSuccessMessage ? (
+              <p className="mt-3 border border-emerald-200 bg-emerald-50 px-3 py-2 text-[12.5px] text-emerald-700">
+                {logSuccessMessage}
+              </p>
+            ) : null}
+          </Card>
+        ) : (
+          <Card title="Organization" subtitle="Company contact details">
+            <dl className="divide-y divide-slate-100 text-[13px]">
+              {[
+                { k: "Name", v: organization.org_name },
+                { k: "Email", v: organization.org_email },
+                { k: "Phone", v: organization.org_phone },
+              ].map((x) => (
+                <div key={x.k} className="flex items-center justify-between gap-3 py-2.5">
+                  <dt className="text-slate-500">{x.k}</dt>
+                  <dd className="truncate font-medium text-slate-900">{x.v || "—"}</dd>
+                </div>
+              ))}
+            </dl>
+          </Card>
+        )}
+      </div>
 
-      {activeHomeTab === "welcome" ? (
-        <div role="tabpanel" aria-label="Welcome" className="space-y-6">
-          <HomeDashboardHeader
-            greeting={greetingForHour()}
-            displayName={displayName}
-            orgTitle={orgTitle}
-            roleBadgeLabel={roleBadgeLabel}
-            roleKey={roleKey}
-            refreshing={attendanceLoading}
-            onRefresh={() => void loadHomeOverviewData(true)}
-            showAttendanceStrip={showAttendance && !attendanceLoading}
-            checkInLabel={checkInDisplay}
-            checkOutLabel={checkOutDisplay}
-            workingHoursDisplay={String(workingHoursDisplay)}
-            showLiveTimer={showLiveTimer}
-            statusLabel={statusLabel}
-            attendanceHistoryHref={attendanceHistoryHref}
-          />
+      {/* KPIs */}
+      <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
+        {showAttendance ? (
+          <StatCard tone="sky" icon={<MdSchedule />} label="Working hours" value={workedToday} hint={showLiveTimer ? `Timer running · ${statusLabel}` : statusLabel} />
+        ) : (
+          <StatCard tone="sky" icon={<MdBusiness />} label="Your role" value={roleBadgeLabel} hint="Organization overview" />
+        )}
+        <StatCard tone="amber" icon={<MdEventNote />} label="Leave requests" value={leavePendingCount} hint={leavePendingCount > 0 ? `${leavePendingCount} pending approval` : "No pending requests"} />
+        <StatCard tone="emerald" icon={<MdGroups />} label="My teams" value={activeTeamCount} hint={activeTeamCount > 0 ? `${activeTeamCount} active team${activeTeamCount === 1 ? "" : "s"}` : "No team assignments yet"} />
+        <StatCard tone="violet" icon={<MdPlace />} label="Office locations" value={organizationAddresses.length} hint={organizationAddresses.length > 0 ? "Registered addresses" : "Add your first location"} />
+      </div>
 
-          <HomeFeaturesSlider
-            tiles={navTiles}
-            pathname={pathname}
-            handoverPendingCount={handoverPendingCount}
-            loading={navTilesLoading}
-          />
+      <div className="grid items-start gap-6 xl:grid-cols-3">
+        <div className="space-y-6 xl:col-span-2">
+          <Card title="Today's attendance monitor" subtitle="Present, absent and late punch-ins across your organization">
+            <HomeTodayAttendanceMonitor orgId={String(orgId)} />
+          </Card>
+
+          <div className="grid gap-6 lg:grid-cols-2">
+            <section className="h-[420px] overflow-hidden border border-slate-200/80 bg-white shadow-[0_1px_2px_rgba(15,23,42,0.04)]">
+              <OrgLiveUsersPanel orgId={String(orgId)} className="h-full !bg-white" embedded />
+            </section>
+            <section className="h-[420px] overflow-hidden border border-slate-200/80 bg-white shadow-[0_1px_2px_rgba(15,23,42,0.04)]">
+              <HomeCompanyHolidayCalendar orgId={String(orgId)} className="h-full !bg-white" embedded />
+            </section>
+          </div>
+
+          <OrganizationAddressesSection addresses={organizationAddresses} orgId={orgId} delayMs={60} />
+        </div>
+
+        <div className="space-y-6">
+          <HomeLeaveQuickActions orgId={orgId} pendingCount={leavePendingCount} delayMs={20} variant="dashboard" />
 
           <AssetHandoverCard
             handoverHref={handoverHref}
@@ -1101,125 +1170,36 @@ function HomeOverview({
             loading={attendanceLoading && !cachedHome}
             delayMs={100}
           />
+
+          <ProfileSummaryCard
+            organization={organization}
+            user={user}
+            ownerName={ownerName}
+            ownerEmail={ownerEmail}
+            ownerPhone={ownerPhone}
+            ownerMatchesUser={ownerMatchesUser}
+            delayMs={40}
+          />
+
+          {roleKey !== "admin" ? (
+            <MyTeamsSection
+              teams={attendanceData?.teams ?? []}
+              orgId={orgId}
+              currentUserName={user.user_name?.trim() || displayName}
+              delayMs={50}
+              loading={overviewDataLoading}
+            />
+          ) : null}
+
+          <HomeAllToolsPanel
+            tiles={navTiles}
+            pathname={pathname}
+            handoverPendingCount={handoverPendingCount}
+            loading={navTilesLoading}
+            variant="dashboard"
+          />
         </div>
-      ) : (
-        <HomeDashboardTab
-          orgTitle={orgTitle}
-          displayName={displayName}
-          roleBadgeLabel={roleBadgeLabel}
-          roleKey={roleKey}
-          refreshing={attendanceLoading}
-          onRefresh={() => void loadHomeOverviewData(true)}
-          showAttendance={showAttendance}
-          workingHoursDisplay={String(workingHoursDisplay)}
-          statusLabel={statusLabel}
-          showLiveTimer={showLiveTimer}
-          leavePendingCount={leavePendingCount}
-          activeTeamCount={activeTeamCount}
-          addressCount={organizationAddresses.length}
-          todayPanel={
-            showAttendance ? (
-              <HomeAttendanceCard
-                loading={attendanceLoading}
-                workingHoursDisplay={String(workingHoursDisplay)}
-                showLiveTimer={showLiveTimer}
-                statusLabel={statusLabel}
-                statusTone={statusTone}
-                attendanceError={attendanceError}
-                hasCheckedInToday={hasCheckedInToday}
-                hasCheckedOutToday={hasCheckedOutToday}
-                effectiveCheckIn={effectiveTodayRecord?.check_in}
-                effectiveCheckOut={effectiveTodayRecord?.check_out}
-                showLatestMachinePunch={showLatestMachinePunch}
-                latestMachinePunch={latestMachinePunch}
-                formatCheckIn={formatAttendanceLogLocal}
-                formatCheckOut={formatAttendanceTimeLocal}
-                lateAfter={lateAfter}
-                dayVisual={dayVisual}
-                checkInSubmitting={checkInSubmitting}
-                checkOutSubmitting={checkOutSubmitting}
-                logSubmitting={logSubmitting}
-                canLog={
-                  hasCheckedInToday &&
-                  !hasCheckedOutToday &&
-                  todayRecord?.id != null &&
-                  todayRecord?.id !== ""
-                }
-                logSuccessMessage={logSuccessMessage}
-                attendanceActionError={attendanceActionError}
-                onCheckIn={() => void markCheckIn()}
-                onCheckOut={() => void markCheckOut()}
-                onLog={() => void markAttendanceLog()}
-                onDismissSuccess={() => setLogSuccessMessage(null)}
-                delayMs={30}
-              />
-            ) : null
-          }
-          leavePanel={
-            <HomeLeaveQuickActions
-              orgId={orgId}
-              pendingCount={leavePendingCount}
-              delayMs={20}
-              variant="dashboard"
-            />
-          }
-          attendanceMonitorPanel={
-            <HomeTodayAttendanceMonitor orgId={String(orgId)} />
-          }
-          livePresencePanel={
-            <OrgLiveUsersPanel
-              orgId={String(orgId)}
-              className="h-full"
-              embedded
-            />
-          }
-          holidayCalendarPanel={
-            <HomeCompanyHolidayCalendar
-              orgId={String(orgId)}
-              className="h-full"
-              embedded
-            />
-          }
-          profilePanel={
-            <ProfileSummaryCard
-              organization={organization}
-              user={user}
-              ownerName={ownerName}
-              ownerEmail={ownerEmail}
-              ownerPhone={ownerPhone}
-              ownerMatchesUser={ownerMatchesUser}
-              delayMs={40}
-            />
-          }
-          teamsPanel={
-            roleKey !== "admin" ? (
-              <MyTeamsSection
-                teams={attendanceData?.teams ?? []}
-                orgId={orgId}
-                currentUserName={user.user_name?.trim() || displayName}
-                delayMs={50}
-                loading={overviewDataLoading}
-              />
-            ) : undefined
-          }
-          locationsPanel={
-            <OrganizationAddressesSection
-              addresses={organizationAddresses}
-              orgId={orgId}
-              delayMs={60}
-            />
-          }
-          allToolsPanel={
-            <HomeAllToolsPanel
-              tiles={navTiles}
-              pathname={pathname}
-              handoverPendingCount={handoverPendingCount}
-              loading={navTilesLoading}
-              variant="dashboard"
-            />
-          }
-        />
-      )}
+      </div>
     </div>
   );
 }
@@ -1231,7 +1211,7 @@ export default function HomePage() {
  
   if (!ctx) {
     return (
-      <div className="rounded-2xl border border-slate-200 bg-white p-8 shadow-sm">
+      <div className=" border border-slate-200 bg-white p-8 shadow-sm">
         <p className="text-[#0C123A]">Home</p>
       </div>
     );

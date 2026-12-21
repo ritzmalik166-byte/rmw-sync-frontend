@@ -38,25 +38,25 @@ function ManagementDashboardLayout({
     <ManagementDashboardProvider value={{ organization, user, organizationAddresses, loading }}>
       <ManagementShellProvider>
         <main
-          className={`relative w-full ${containScroll ? "flex h-dvh max-h-dvh overflow-hidden" : ""}`}
+          className={`relative flex w-full bg-slate-50 ${
+            containScroll
+              ? "h-dvh max-h-dvh min-h-0 overflow-hidden"
+              : "min-h-screen overflow-x-clip"
+          }`}
         >
-          <div
-            className={`relative z-5 flex w-full ${containScroll ? "min-h-0 flex-1 overflow-hidden" : ""}`}
+          <LeftSideBar accessableFeatures={accessableFeatures} />
+          <section
+            className={
+              containScroll
+                ? "flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden pb-[calc(4.5rem+env(safe-area-inset-bottom,0px))] lg:pb-0"
+                : "flex min-w-0 flex-1 flex-col pb-[calc(4.5rem+env(safe-area-inset-bottom))] lg:pb-0"
+            }
           >
-            <LeftSideBar accessableFeatures={accessableFeatures} />
-            <section
-              className={
-                containScroll
-                  ? "flex min-h-0 w-full flex-1 flex-col overflow-hidden pb-[calc(4.5rem+env(safe-area-inset-bottom,0px))] lg:pb-0"
-                  : "w-full pb-[calc(4.5rem+env(safe-area-inset-bottom))] lg:pb-0"
-              }
-            >
-              <Header />
-              <div className={containScroll ? "min-h-0 flex-1 overflow-hidden" : "flex-1"}>
-                <RightMainSide containScroll={containScroll}>{children}</RightMainSide>
-              </div>
-            </section>
-          </div>
+            <Header />
+            <div className={containScroll ? "min-h-0 flex-1 overflow-hidden" : "flex-1"}>
+              <RightMainSide containScroll={containScroll}>{children}</RightMainSide>
+            </div>
+          </section>
         </main>
       </ManagementShellProvider>
     </ManagementDashboardProvider>

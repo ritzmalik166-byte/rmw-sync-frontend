@@ -1,10 +1,10 @@
 "use client";
 
-import { Suspense, useMemo } from "react";
+import { Suspense } from "react";
 import { useParams, useSearchParams } from "next/navigation";
 import { Loader2 } from "lucide-react";
 
-import ManageAttendanceDetail from "../ManageAttendanceDetail";
+import EmployeeAttendanceProfile from "../EmployeeAttendanceProfile";
 
 function EmployeeAttendancePageContent() {
   const params = useParams();
@@ -15,29 +15,6 @@ function EmployeeAttendancePageContent() {
       ? String(params?.employee_id ?? "")
       : "");
 
-  const initialQuery = useMemo(() => {
-    const monthParam = searchParams.get("month");
-    const yearParam = searchParams.get("year");
-    const dateParam = searchParams.get("date");
-    const scopeParam = searchParams.get("scope");
-
-    const month = monthParam ? Number(monthParam) : undefined;
-    const year = yearParam ? Number(yearParam) : undefined;
-    const date = dateParam ? Number(dateParam) : undefined;
-    const scope: "month" | "day" | undefined =
-      scopeParam === "day" ? "day" : scopeParam === "month" ? "month" : undefined;
-
-    if (!month && !year && !date && !scope) {
-      return undefined;
-    }
-
-    return {
-      ...(month ? { month } : {}),
-      ...(year ? { year } : {}),
-      ...(date ? { date } : {}),
-      ...(scope ? { scope } : {}),
-    };
-  }, [searchParams]);
 
   if (!employeeId) {
     return (
@@ -48,7 +25,7 @@ function EmployeeAttendancePageContent() {
   }
 
   return (
-    <ManageAttendanceDetail employeeId={employeeId} initialQuery={initialQuery} />
+    <EmployeeAttendanceProfile employeeId={employeeId} />
   );
 }
 

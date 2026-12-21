@@ -81,10 +81,10 @@ export default function HomeAttendanceCard({
 
   return (
     <section className={dashCardCls} style={{ animationDelay: `${delayMs}ms` }}>
-      <div className={`${dashSectionHeadCls} border-0 bg-gradient-to-br from-sky-50/80 via-white to-white`}>
+      <div className={`${dashSectionHeadCls} border-0 bg-white`}>
         <div className="flex min-w-0 flex-1 items-center justify-between gap-4">
           <div className="flex items-center gap-3">
-            <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-white text-sky-600 shadow-sm ring-1 ring-sky-100">
+            <span className="flex h-10 w-10 items-center justify-center bg-white text-sky-600 shadow-sm ring-1 ring-sky-100">
               <Clock className="h-5 w-5" aria-hidden />
             </span>
             <div>
@@ -116,7 +116,7 @@ export default function HomeAttendanceCard({
 
       <div className={dashSectionBodyCls}>
         {attendanceError ? (
-          <p className="mb-3 rounded-lg bg-red-50 px-3 py-2 text-[13px] text-red-700">
+          <p className="mb-3 bg-red-50 px-3 py-2 text-[13px] text-red-700">
             {attendanceError}
           </p>
         ) : null}
@@ -151,7 +151,7 @@ export default function HomeAttendanceCard({
           <div className={statBoxCls()}>
             <p className={dashLabelCls}>Day status</p>
             <span
-              className={`mt-1 inline-block rounded-md px-2 py-0.5 text-[11px] font-semibold ${dayVisual.boxClass}`}
+              className={`mt-1 inline-block px-2 py-0.5 text-[11px] font-semibold ${dayVisual.boxClass}`}
             >
               {dayVisual.meaning}
             </span>

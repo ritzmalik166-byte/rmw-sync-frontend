@@ -9,7 +9,18 @@ import {
   type ReactNode,
 } from "react";
 
+/** A sidebar section the header can use for its title and sub-page tabs. */
+export type ShellNavSection = {
+  id: string;
+  name: string;
+  group?: string;
+  path?: string;
+  children: { id: string; name: string; path?: string }[];
+};
+
 type ManagementShellContextValue = {
+  navSections: ShellNavSection[];
+  setNavSections: (sections: ShellNavSection[]) => void;
   appsPanelOpen: boolean;
   setAppsPanelOpen: (open: boolean) => void;
   toggleAppsPanel: () => void;
@@ -22,6 +33,7 @@ const ManagementShellContext = createContext<ManagementShellContextValue | null>
 
 export function ManagementShellProvider({ children }: { children: ReactNode }) {
   const [appsPanelOpen, setAppsPanelOpen] = useState(false);
+  const [navSections, setNavSections] = useState<ShellNavSection[]>([]);
 
   const toggleAppsPanel = useCallback(() => {
     setAppsPanelOpen((open) => !open);
@@ -33,12 +45,14 @@ export function ManagementShellProvider({ children }: { children: ReactNode }) {
 
   const value = useMemo(
     () => ({
+      navSections,
+      setNavSections,
       appsPanelOpen,
       setAppsPanelOpen,
       toggleAppsPanel,
       closeAppsPanel,
     }),
-    [appsPanelOpen, toggleAppsPanel, closeAppsPanel],
+    [navSections, appsPanelOpen, toggleAppsPanel, closeAppsPanel],
   );
 
   return (

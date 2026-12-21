@@ -145,11 +145,11 @@ export default function OrgLiveUsersPanel({
           </div>
         </div>
 
-        <div className="mt-3 flex gap-1 rounded-lg bg-slate-100/80 p-1">
+        <div className="mt-3 flex gap-1 bg-slate-100/80 p-1">
           <button
             type="button"
             onClick={() => setTab("live")}
-            className={`flex flex-1 items-center justify-center gap-1 rounded-md border-0 py-1.5 text-[12px] font-medium outline-none transition-colors ${
+            className={`flex flex-1 items-center justify-center gap-1 border-0 py-1.5 text-[12px] font-medium outline-none transition-colors ${
               tab === "live"
                 ? "bg-white text-emerald-700 shadow-sm"
                 : "text-slate-500 hover:text-slate-700"
@@ -161,7 +161,7 @@ export default function OrgLiveUsersPanel({
           <button
             type="button"
             onClick={() => setTab("offline")}
-            className={`flex flex-1 items-center justify-center gap-1 rounded-md border-0 py-1.5 text-[12px] font-medium outline-none transition-colors ${
+            className={`flex flex-1 items-center justify-center gap-1 border-0 py-1.5 text-[12px] font-medium outline-none transition-colors ${
               tab === "offline"
                 ? "bg-white text-slate-800 shadow-sm"
                 : "text-slate-500 hover:text-slate-700"
@@ -180,7 +180,7 @@ export default function OrgLiveUsersPanel({
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Search people…"
-            className="w-full rounded-lg border border-slate-200 bg-slate-50 py-2 pl-9 pr-3 text-[12px] text-slate-900 outline-none placeholder:text-slate-400 focus:border-sky-300 focus:bg-white focus:ring-2 focus:ring-sky-100"
+            className="w-full border border-slate-200 bg-slate-50 py-2 pl-9 pr-3 text-[12px] text-slate-900 outline-none placeholder:text-slate-400 focus:border-sky-300 focus:bg-white focus:ring-2 focus:ring-sky-100"
           />
         </label>
       </div>
@@ -191,7 +191,7 @@ export default function OrgLiveUsersPanel({
         ) : error ? (
           <p className="px-3 py-6 text-center text-[11px] text-red-600">{error}</p>
         ) : filteredList.length === 0 ? (
-          <p className="px-3 py-6 text-center text-[11px] text-[#9CA3AF]">
+          <p className="px-3 py-6 text-center text-[11px] text-[#94A3B8]">
             {searchQuery.trim() ? "No matches" : tab === "live" ? "No one online" : "All online"}
           </p>
         ) : (
@@ -233,7 +233,7 @@ export default function OrgLiveUsersPanel({
                     </p>
                     <p className="truncate text-[11px] text-slate-500">{email}</p>
                     {tab === "offline" ? (
-                      <p className="truncate text-[9px] text-[#9CA3AF]">
+                      <p className="truncate text-[9px] text-[#94A3B8]">
                         {formatLastActiveLabel(status.lastActiveTime, false)}
                       </p>
                     ) : null}

@@ -1,7 +1,7 @@
 import { dashCardCls } from "@/components/portal-dashboard/home/dashboardTokens";
 
 function Shimmer({ className = "" }: { className?: string }) {
-  return <div className={`skeleton-shimmer rounded-xl ${className}`} />;
+  return <div className={`skeleton-shimmer ${className}`} />;
 }
 
 export function ManageEmployeesHeaderSkeleton() {
@@ -10,7 +10,7 @@ export function ManageEmployeesHeaderSkeleton() {
       <div className="border-b border-slate-100 bg-gradient-to-r from-[#F8FAFC] via-white to-[#F0F9FF]/40 px-5 py-5">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div className="flex items-center gap-3">
-            <Shimmer className="h-11 w-11 shrink-0 rounded-xl" />
+            <Shimmer className="h-11 w-11 shrink-0" />
             <div className="space-y-2">
               <Shimmer className="h-3 w-24" />
               <Shimmer className="h-6 w-40" />
@@ -30,7 +30,7 @@ export function ManageEmployeesHeaderSkeleton() {
       </div>
       <div className="flex flex-col gap-3 px-4 py-4 sm:flex-row sm:items-center sm:justify-between">
         <Shimmer className="h-4 w-40" />
-        <Shimmer className="h-10 w-full max-w-xs rounded-xl" />
+        <Shimmer className="h-10 w-full max-w-xs" />
       </div>
     </div>
   );
@@ -57,9 +57,9 @@ function EmployeeCardSkeleton({ variant = "grid" }: { variant?: "grid" | "list" 
   return (
     <div className={`${dashCardCls} hidden overflow-hidden lg:block`}>
       <div className="flex justify-end gap-1 p-3">
-        <Shimmer className="h-8 w-8 rounded-lg" />
-        <Shimmer className="h-8 w-8 rounded-lg" />
-        <Shimmer className="h-8 w-8 rounded-lg" />
+        <Shimmer className="h-8 w-8" />
+        <Shimmer className="h-8 w-8" />
+        <Shimmer className="h-8 w-8" />
       </div>
       <div className="flex flex-col items-center px-4 pb-4">
         <Shimmer className="h-[4.5rem] w-[4.5rem] rounded-full" />

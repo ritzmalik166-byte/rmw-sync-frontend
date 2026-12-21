@@ -95,6 +95,11 @@ export type RulesData = {
   weekly_off_days: string[];
 };
 
+export type LeaveRequest = {
+  id: number | string; leave_type: string; start_date: string; end_date: string; leave_days: number | null;
+  leave_duration: string | null; reason: string | null; status: string | null; applied_at: string | null; source: "portal" | "legacy";
+};
+
 type Result<T> = { key: string; data: T | null; error: string | null };
 
 /** Fetch an /api/employee-portal endpoint for the current org; refetches when `query` changes. */

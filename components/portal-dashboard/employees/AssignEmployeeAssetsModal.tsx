@@ -52,7 +52,7 @@ function assetRowIsEmpty(row: AssetDraftRow) {
 }
 
 function inputCls() {
-  return "mt-1.5 w-full rounded-lg border border-[#E4E7EC] bg-white px-3 py-2.5 text-[14px] text-[#1F2937] outline-none focus:border-[#008CD3] focus:ring-2 focus:ring-[#008CD3]/15";
+  return "mt-1.5 w-full border border-[#E4E7EC] bg-white px-3 py-2.5 text-[14px] text-[#1F2937] outline-none focus:border-[#008CD3] focus:ring-2 focus:ring-[#008CD3]/15";
 }
 
 function labelCls() {
@@ -199,10 +199,10 @@ export default function AssignEmployeeAssetsModal({
         aria-label="Close"
         onClick={() => !busy && onClose()}
       />
-      <div className="relative z-10 flex max-h-[min(92dvh,100%)] w-full max-w-3xl flex-col overflow-hidden rounded-t-2xl border border-[#E4E7EC] bg-white shadow-2xl sm:max-h-[90vh] sm:rounded-2xl">
+      <div className="relative z-10 flex max-h-[min(92dvh,100%)] w-full max-w-3xl flex-col overflow-hidden border border-[#E4E7EC] bg-white shadow-2xl sm:max-h-[90vh]">
         <div className="flex shrink-0 items-start justify-between gap-3 border-b border-[#E4E7EC] bg-gradient-to-r from-[#008CD3] to-[#0070AA] px-4 py-3.5 text-white sm:bg-white sm:px-6 sm:py-4 sm:[border-top:3px_solid_#0d9488]">
           <div className="flex min-w-0 flex-1 items-start gap-3">
-            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white/15 sm:bg-[#008CD3]/10">
+            <span className="flex h-10 w-10 shrink-0 items-center justify-center bg-white/15 sm:bg-[#008CD3]/10">
               <Package className="h-5 w-5 text-white sm:text-[#008CD3]" aria-hidden />
             </span>
             <div className="min-w-0">
@@ -223,7 +223,7 @@ export default function AssignEmployeeAssetsModal({
             type="button"
             disabled={busy}
             onClick={onClose}
-            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-white/25 bg-white/10 text-white active:bg-white/20 disabled:opacity-50 sm:border-slate-200 sm:bg-white sm:text-slate-600"
+            className="flex h-9 w-9 shrink-0 items-center justify-center border border-white/25 bg-white/10 text-white active:bg-white/20 disabled:opacity-50 sm:border-slate-200 sm:bg-white sm:text-slate-600"
             aria-label="Close"
           >
             <X className="h-5 w-5" />
@@ -233,7 +233,7 @@ export default function AssignEmployeeAssetsModal({
         <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 py-4 sm:px-6">
           {error ? (
             <div
-              className="mb-4 flex items-start gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2.5 text-[13px] text-red-800"
+              className="mb-4 flex items-start gap-2 border border-red-200 bg-red-50 px-3 py-2.5 text-[13px] text-red-800"
               role="alert"
             >
               <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden />
@@ -241,7 +241,7 @@ export default function AssignEmployeeAssetsModal({
             </div>
           ) : null}
           {success ? (
-            <div className="mb-4 flex items-start gap-2 rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2.5 text-[13px] text-emerald-800">
+            <div className="mb-4 flex items-start gap-2 border border-emerald-200 bg-emerald-50 px-3 py-2.5 text-[13px] text-emerald-800">
               <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0" aria-hidden />
               <span>{success}</span>
             </div>
@@ -251,7 +251,7 @@ export default function AssignEmployeeAssetsModal({
             {assetDraftRows.map((row, idx) => (
               <div
                 key={row.key}
-                className="rounded-xl border border-slate-200 bg-slate-50/60 p-4"
+                className=" border border-slate-200 bg-slate-50/60 p-4"
               >
                 <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
                   <span className="text-sm font-bold text-[#0C123A]">
@@ -424,7 +424,7 @@ export default function AssignEmployeeAssetsModal({
               onClick={() =>
                 setAssetDraftRows((prev) => [...prev, createEmptyAssetDraft()])
               }
-              className="inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-lg border border-dashed border-[#008CD3]/50 bg-[#008CD3]/5 px-4 py-2.5 text-sm font-semibold text-[#008CD3] active:scale-[0.98] disabled:opacity-60"
+              className="inline-flex min-h-[44px] w-full items-center justify-center gap-2 border border-dashed border-[#008CD3]/50 bg-[#008CD3]/5 px-4 py-2.5 text-sm font-semibold text-[#008CD3] active:scale-[0.98] disabled:opacity-60"
             >
               <PlusCircle className="h-4 w-4" aria-hidden />
               Add another asset
@@ -443,7 +443,7 @@ export default function AssignEmployeeAssetsModal({
               setAssetDraftRows([createEmptyAssetDraft()]);
               setError(null);
             }}
-            className="inline-flex min-h-[44px] w-full items-center justify-center rounded-lg border border-[#E4E7EC] bg-white px-4 py-2.5 text-[14px] font-medium text-[#1F2937] disabled:opacity-50 sm:w-auto"
+            className="inline-flex min-h-[44px] w-full items-center justify-center border border-[#E4E7EC] bg-white px-4 py-2.5 text-[14px] font-medium text-[#1F2937] disabled:opacity-50 sm:w-auto"
           >
             Clear rows
           </button>
@@ -451,7 +451,7 @@ export default function AssignEmployeeAssetsModal({
             type="button"
             disabled={busy}
             onClick={onClose}
-            className="inline-flex min-h-[44px] w-full items-center justify-center rounded-lg border border-[#E4E7EC] bg-white px-4 py-2.5 text-[14px] font-medium text-[#1F2937] disabled:opacity-50 sm:w-auto"
+            className="inline-flex min-h-[44px] w-full items-center justify-center border border-[#E4E7EC] bg-white px-4 py-2.5 text-[14px] font-medium text-[#1F2937] disabled:opacity-50 sm:w-auto"
           >
             {success ? "Close" : "Cancel"}
           </button>
@@ -460,7 +460,7 @@ export default function AssignEmployeeAssetsModal({
               type="submit"
               form="assign-assets-form"
               disabled={busy}
-              className="inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-lg bg-[#008CD3] px-4 py-2.5 text-[14px] font-semibold text-white shadow-sm active:scale-[0.98] disabled:opacity-50 sm:w-auto"
+              className="inline-flex min-h-[44px] w-full items-center justify-center gap-2 bg-[#008CD3] px-4 py-2.5 text-[14px] font-semibold text-white shadow-sm active:scale-[0.98] disabled:opacity-50 sm:w-auto"
             >
               {busy ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden /> : null}
               Assign assets
