@@ -85,7 +85,7 @@ export type Payslip = {
   } | null;
   attendance: {
     join_date: string | null; payroll_exception: boolean; has_records: boolean; short_leave_days: number;
-    offs_unpaid?: number; days?: PayslipDay[];
+    offs_unpaid?: number; late_leave_days?: number; days?: PayslipDay[];
   } | null;
   calc: {
     structure: { basic: number; hra: number; conveyance: number; medical: number; special_allowance: number; pf_wage_mode: string; effective_from: string };
@@ -94,6 +94,9 @@ export type Payslip = {
     rates: Record<string, number | string | null>;
   } | null;
 };
+
+/** One completed month in the salary history (no day-by-day log). */
+export type SalaryMonth = Omit<Payslip, "id" | "generated_at" | "finalized_at">;
 
 export type PayrollEmployeeRow = {
   user_id: number; user_name: string; user_email: string; user_image: string | null; emp_code: string | null;
@@ -110,6 +113,9 @@ export type PayrollEmployeesData = {
   totals: { employees: number; with_structure: number; monthly_gross: number; net_take_home: number; employee_pf: number; employer_pf: number; monthly_ctc: number };
   current_month: SalaryOverview["current_month"];
   last_completed: { year: number; month: number };
+  /** Completed months that can have payslips, newest first. */
+  months: { year: number; month: number; label: string }[];
+  can_edit: boolean;
 };
 
 export type PayrollRun = {
@@ -124,8 +130,9 @@ export type RunSummary = {
 };
 
 export type EmployeeSalaryData = SalaryOverview & {
-  employee: { user_id: number; user_name: string };
+  employee: { user_id: number; user_name: string; user_image: string | null; emp_code: string | null };
   history: SalaryStructure[];
+  can_edit: boolean;
 };
 
 export type PayrollSettings = {
@@ -139,12 +146,14 @@ export type PayrollSettings = {
   half_day_lop: number; short_leave_lop: number; late_exempt_emp_codes: string[];
 };
 
+export type Period = { year: number; month: number };
+
 export type StructureInput = {
   user_id?: number;
   split_mode: "auto" | "custom";
   monthly_gross?: number;
   basic?: number; hra?: number; conveyance?: number; medical?: number; special_allowance?: number;
-  pf_enabled: number; pf_wage_mode: "ceiling" | "actual"; esi_enabled: number; pt_enabled: number; tds_enabled: number;
+  pf_enabled: number; /** Left out: the company default. */ pf_wage_mode?: "ceiling" | "actual"; esi_enabled: number; pt_enabled: number; tds_enabled: number;
   effective_from?: string; remarks?: string;
 };
 
@@ -154,12 +163,12 @@ function token() {
   return t;
 }
 
-async function call<T>(method: string, path: string, orgId: string | number, params: Record<string, unknown> = {}): Promise<T> {
+async function call<T>(method: string, path: string, orgId: string | number, params: Record<string, unknown> = {}, salaryKey?: string): Promise<T> {
   const isGet = method === "GET" || method === "DELETE";
   const qs = new URLSearchParams({ org_id: String(orgId), ...(isGet ? Object.fromEntries(Object.entries(params).map(([k, v]) => [k, String(v)])) : {}) });
   const res = await fetch(`${API_URL}/api/payroll/${path}?${qs}`, {
     method,
-    headers: { Authorization: `Bearer ${token()}`, ...(isGet ? {} : { "Content-Type": "application/json" }) },
+    headers: { Authorization: `Bearer ${token()}`, ...(isGet ? {} : { "Content-Type": "application/json" }), ...(salaryKey ? { "X-Salary-Key": salaryKey } : {}) },
     body: isGet ? undefined : JSON.stringify({ org_id: orgId, ...params }),
   });
   const json = await res.json().catch(() => ({}));
@@ -172,10 +181,16 @@ async function call<T>(method: string, path: string, orgId: string | number, par
 }
 
 export const payrollApi = {
-  mySalary: (orgId: string) => call<SalaryOverview>("GET", "me/salary", orgId),
-  myPayslip: (orgId: string, year: number, month: number) => call<Payslip>("GET", "me/payslip", orgId, { year, month }),
+  /** The employee's own salary is locked: this trades their login password for a key the calls below need. */
+  unlock: (orgId: string, password: string) => call<{ key: string; seconds: number }>("POST", "me/unlock", orgId, { password }),
+  mySalary: (orgId: string, key: string) => call<SalaryOverview>("GET", "me/salary", orgId, {}, key),
+  myHistory: (orgId: string, key: string) => call<SalaryMonth[]>("GET", "me/history", orgId, {}, key),
+  myPayslip: (orgId: string, year: number, month: number, key: string) => call<Payslip>("GET", "me/payslip", orgId, { year, month }, key),
   employees: (orgId: string) => call<PayrollEmployeesData>("GET", "manage/employees", orgId),
   employeeSalary: (orgId: string, userId: number | string) => call<EmployeeSalaryData>("GET", "manage/salary", orgId, { user_id: userId }),
+  employeeHistory: (orgId: string, userId: number | string) => call<SalaryMonth[]>("GET", "manage/history", orgId, { user_id: userId }),
+  /** Payslips of several people and months, without the day-by-day log. */
+  payslips: (orgId: string, userIds: number[], months: Period[]) => call<Payslip[]>("POST", "manage/payslips", orgId, { user_ids: userIds, months }),
   preview: (orgId: string, input: StructureInput) => call<{ structure: SalaryStructure; breakup: SalaryBreakup }>("POST", "manage/structure/preview", orgId, input),
   saveStructure: (orgId: string, input: StructureInput) => call<{ structure: SalaryStructure; breakup: SalaryBreakup }>("PUT", "manage/structure", orgId, input),
   deleteStructure: (orgId: string, id: number) => call<unknown>("DELETE", "manage/structure", orgId, { id }),
@@ -189,18 +204,34 @@ export const payrollApi = {
   saveSettings: (orgId: string, patch: Partial<PayrollSettings>) => call<PayrollSettings>("PUT", "manage/settings", orgId, patch),
 };
 
-/** Download a payslip PDF. Pass userId for HR downloads; omit it for the signed-in employee's own payslip. */
-export async function downloadPayslipPdf(orgId: string, year: number, month: number, userId?: number | string) {
+/** Download a payslip PDF. Pass userId for HR downloads; pass salaryKey for the signed-in employee's own payslip. */
+export async function downloadPayslipPdf(orgId: string, year: number, month: number, userId?: number | string, salaryKey?: string) {
   const qs = new URLSearchParams({ org_id: orgId, year: String(year), month: String(month), ...(userId ? { user_id: String(userId) } : {}) });
   const path = userId ? "manage/payslip/pdf" : "me/payslip/pdf";
-  const res = await fetch(`${API_URL}/api/payroll/${path}?${qs}`, { headers: { Authorization: `Bearer ${token()}` } });
+  const res = await fetch(`${API_URL}/api/payroll/${path}?${qs}`, { headers: { Authorization: `Bearer ${token()}`, ...(salaryKey ? { "X-Salary-Key": salaryKey } : {}) } });
+  await saveResponse(res, `Payslip_${year}-${String(month).padStart(2, "0")}.pdf`);
+}
+
+/** HR: one PDF per person and month, together in a ZIP file. */
+export async function downloadPayslipsZip(orgId: string, userIds: number[], months: Period[]) {
+  const res = await fetch(`${API_URL}/api/payroll/manage/payslips/zip?org_id=${encodeURIComponent(orgId)}`, {
+    method: "POST",
+    headers: { Authorization: `Bearer ${token()}`, "Content-Type": "application/json" },
+    body: JSON.stringify({ org_id: orgId, user_ids: userIds, months: months.map(({ year, month }) => ({ year, month })) }),
+  });
+  await saveResponse(res, "Payslips.zip");
+}
+
+async function saveResponse(res: Response, fallbackName: string) {
   if (!res.ok) {
     const json = await res.json().catch(() => ({}));
-    throw new Error(json?.message || `Download failed (${res.status})`);
+    throw Object.assign(new Error(json?.message || `Download failed (${res.status})`), { status: res.status });
   }
-  const blob = await res.blob();
-  const disposition = res.headers.get("Content-Disposition") || "";
-  const name = disposition.match(/filename="([^"]+)"/)?.[1] || `Payslip_${year}-${String(month).padStart(2, "0")}.pdf`;
+  const name = res.headers.get("Content-Disposition")?.match(/filename="([^"]+)"/)?.[1];
+  saveBlob(await res.blob(), name || fallbackName);
+}
+
+export function saveBlob(blob: Blob, name: string) {
   const url = URL.createObjectURL(blob);
   const a = document.createElement("a");
   a.href = url;

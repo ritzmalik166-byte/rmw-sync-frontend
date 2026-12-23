@@ -1,0 +1,144 @@
+"use client";
+
+import Link from "next/link";
+import { useMemo, useState, useSyncExternalStore } from "react";
+import { FaBell, FaCheck, FaCube, FaSitemap, FaTriangleExclamation, FaUserPen, FaXmark } from "react-icons/fa6";
+import { type LeaveRequest, type PortalNotification, fmtDate, postAttendancePolicy, useEmployeePortal } from "@/lib/employeePortal";
+
+const SEEN_EVENT = "employee-notifications-seen";
+
+function subscribeSeen(onChange: () => void) {
+  window.addEventListener(SEEN_EVENT, onChange);
+  window.addEventListener("storage", onChange);
+  return () => {
+    window.removeEventListener(SEEN_EVENT, onChange);
+    window.removeEventListener("storage", onChange);
+  };
+}
+
+/** Where a notification leads. */
+function noteHref(orgId: string, type: string) {
+  const base = `/user-dashboard/${orgId}`;
+  // people on the management dashboard have their assets there
+  if (type.startsWith("asset") && localStorage.getItem("dashboard_type") === "management") return `/dashboard/${orgId}/asset-management${type === "asset" ? "?view=mine" : ""}`;
+  if (type.startsWith("asset")) return `${base}/assets${type === "asset_manage" ? "?view=manage" : ""}`;
+  if (type.startsWith("profile")) return `${base}/${type === "profile_mine" ? "my-info" : "my-team"}`;
+  if (type.startsWith("leave")) return `${base}/my-leaves`;
+  if (type === "task_manage") return `/dashboard/${orgId}/tasks-management/manage-employees-tasks`;
+  if (type === "task") return `${base}/tasks-management`;
+  if (type === "structure") return `${base}/my-team/map`;
+  return `${base}/attendance-history`;
+}
+
+/** Bell with month-end alerts and approved/rejected decisions on the employee's own leave requests. */
+export default function UserHeaderNotifications({ orgId }: { orgId: string }) {
+  const [open, setOpen] = useState(false);
+  const { data, error } = useEmployeePortal<LeaveRequest[]>(orgId, "leave-requests");
+  const alerts = useEmployeePortal<PortalNotification[]>(orgId, "notifications");
+  const notes = alerts.data ?? [];
+  const [notesSeen, setNotesSeen] = useState(false);
+  const leavesHref = `/user-dashboard/${orgId}/my-leaves`;
+  const seenKey = `employee-notifications-seen:${orgId}`;
+  const seenRaw = useSyncExternalStore(subscribeSeen, () => localStorage.getItem(seenKey) ?? "", () => "");
+
+  const items = useMemo(
+    () =>
+      (data ?? [])
+        .filter((r) => r.status === "approved" || r.status === "rejected")
+        .slice(0, 8)
+        .map((r) => ({ ...r, key: `${r.source}-${r.id}-${r.status}` })),
+    [data],
+  );
+  const seen = new Set(seenRaw.split(","));
+  const unreadNotes = notesSeen ? 0 : notes.filter((n) => !n.is_read).length;
+  const unreadLeaves = items.filter((i) => !seen.has(i.key)).length;
+  const unread = unreadLeaves + unreadNotes;
+  const total = items.length + notes.length;
+
+  function toggle() {
+    if (!open && unreadNotes) {
+      setNotesSeen(true);
+      postAttendancePolicy(orgId, "notifications/read").catch(() => setNotesSeen(false));
+    }
+    if (!open && unreadLeaves) {
+      localStorage.setItem(seenKey, items.map((i) => i.key).join(","));
+      window.dispatchEvent(new Event(SEEN_EVENT));
+    }
+    setOpen(!open);
+  }
+
+  return (
+    <div className="relative">
+      <button
+        type="button"
+        onClick={toggle}
+        aria-expanded={open}
+        aria-label={unread ? `Notifications, ${unread} new` : "Notifications"}
+        className="relative flex h-10 w-10 items-center justify-center rounded-full border border-[#e4deea] bg-[#fbf5f5] text-[19px] text-[#171a55] shadow-[0_2px_6px_rgba(60,45,120,0.1)] transition hover:text-[#5a34cb] active:scale-95 lg:h-11 lg:w-11"
+      >
+        <FaBell aria-hidden />
+        {unread ? (
+          <span className="absolute -right-0.5 -top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-[#fb2347] px-1 text-[10.5px] font-semibold leading-none text-white" aria-hidden>{unread}</span>
+        ) : null}
+      </button>
+      {open ? (
+        <>
+          <div className="fixed inset-0 z-10" onClick={() => setOpen(false)} aria-hidden />
+          <div className="hrms-popup notifications-panel-enter fixed inset-x-3 top-[68px] z-20 sm:absolute sm:inset-x-auto sm:right-0 sm:top-[calc(100%+12px)] sm:w-[360px]">
+            <div className="hrms-popup-header flex items-center gap-3 px-4 py-3.5">
+              <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-white/15 text-[16px]" aria-hidden><FaBell /></span>
+              <span className="flex-1 text-[16px] font-bold tracking-[-0.02em]">Notifications</span>
+              {total ? <span className="rounded-full bg-white/15 px-2.5 py-0.5 text-[12px] font-semibold">{total}</span> : null}
+            </div>
+            {total ? (
+              <ul className="max-h-[340px] space-y-1.5 overflow-y-auto p-2.5">
+                {notes.map((n) => (
+                  <li key={n.id}>
+                    <Link href={noteHref(orgId, n.type)} onClick={() => setOpen(false)}
+                      className={`flex items-start gap-3 rounded-2xl px-3 py-2.5 transition hover:brightness-[0.97] ${n.type === "late_settlement" ? "bg-[#fff1de]" : "bg-[#f1ecff]"}`}>
+                      <span className={`mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-[15px] text-white ${n.type === "late_settlement" ? "bg-[#fb8c1a]" : "bg-[#5a34cb]"}`} aria-hidden>
+                        {n.type === "late_settlement" ? <FaTriangleExclamation /> : n.type.startsWith("asset") ? <FaCube /> : n.type.startsWith("profile") ? <FaUserPen /> : n.type === "structure" ? <FaSitemap /> : <FaCheck />}
+                      </span>
+                      <span className="min-w-0 text-[13.5px] leading-5 text-[#0b0b4f]">
+                        <b className="font-semibold">{n.title}</b>
+                        <span className="block text-[12.5px] leading-[18px] text-[#4a4d78]">{n.body}</span>
+                      </span>
+                    </Link>
+                  </li>
+                ))}
+                {items.map((i) => {
+                  const approved = i.status === "approved";
+                  return (
+                    <li key={i.key}>
+                      <Link href={leavesHref} onClick={() => setOpen(false)}
+                        className={`flex items-center gap-3 rounded-2xl px-3 py-2.5 transition hover:brightness-[0.97] ${approved ? "bg-[#e4f5e6]" : "bg-[#fde6e9]"}`}>
+                        <span className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-[15px] text-white ${approved ? "bg-[#0b9a55]" : "bg-[#f3184a]"}`} aria-hidden>
+                          {approved ? <FaCheck /> : <FaXmark />}
+                        </span>
+                        <span className="min-w-0 text-[13.5px] leading-5 text-[#0b0b4f]">
+                          <b className="font-semibold">{i.leave_type}</b> {i.status}
+                          <span className="block text-[12.5px] text-[#4a4d78]">
+                            {fmtDate(i.start_date)}{i.end_date !== i.start_date ? ` – ${fmtDate(i.end_date)}` : ""}
+                          </span>
+                        </span>
+                      </Link>
+                    </li>
+                  );
+                })}
+              </ul>
+            ) : (
+              <div className="px-4 py-9 text-center text-[#4a4d78]">
+                <span className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-2xl bg-[#ece5ff] text-[20px] text-[#5a34cb]" aria-hidden><FaBell /></span>
+                <p className="text-[13.5px]">{error || alerts.error ? "Could not load notifications." : "No notifications yet."}</p>
+              </div>
+            )}
+            <Link href={leavesHref} onClick={() => setOpen(false)}
+              className="block border-t border-[#e9e0ee] py-3 text-center text-[13.5px] font-semibold text-[#5a34cb] transition hover:bg-[#f1ecff]">
+              View all my leaves →
+            </Link>
+          </div>
+        </>
+      ) : null}
+    </div>
+  );
+}

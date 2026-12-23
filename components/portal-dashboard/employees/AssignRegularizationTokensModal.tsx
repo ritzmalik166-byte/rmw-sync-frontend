@@ -60,8 +60,9 @@ function formatYmdLabel(ymd: string): string {
 function defaultValidityPeriod() {
   const today = new Date();
   const validFrom = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, "0")}-${String(today.getDate()).padStart(2, "0")}`;
-  const nextMonth = new Date(today.getFullYear(), today.getMonth() + 1, today.getDate());
-  const validTo = `${nextMonth.getFullYear()}-${String(nextMonth.getMonth() + 1).padStart(2, "0")}-${String(nextMonth.getDate()).padStart(2, "0")}`;
+  // six calendar months, counting this one
+  const last = new Date(today.getFullYear(), today.getMonth() + 6, 0);
+  const validTo = `${last.getFullYear()}-${String(last.getMonth() + 1).padStart(2, "0")}-${String(last.getDate()).padStart(2, "0")}`;
   return { validFrom, validTo };
 }
 
@@ -83,7 +84,7 @@ export default function AssignRegularizationTokensModal({
   const [step, setStep] = useState<WizardStep>("select");
   const [search, setSearch] = useState("");
   const [selectedIds, setSelectedIds] = useState<Set<string>>(() => new Set());
-  const [balance, setBalance] = useState("3");
+  const [balance, setBalance] = useState("6");
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState<string | null>(null);
@@ -95,7 +96,7 @@ export default function AssignRegularizationTokensModal({
     setStep("select");
     setSearch("");
     setSelectedIds(new Set());
-    setBalance("3");
+    setBalance("6");
     setError(null);
     setSuccess(null);
     setSubmitting(false);

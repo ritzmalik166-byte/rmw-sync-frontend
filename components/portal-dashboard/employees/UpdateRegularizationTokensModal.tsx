@@ -56,15 +56,12 @@ function currentCalendarMonthBounds() {
   return { start, end: endYmd };
 }
 
-function nextCalendarMonthBounds(validFromYmd: string) {
-  const parts = validFromYmd.split("-").map(Number);
-  if (parts.length !== 3 || parts.some((n) => Number.isNaN(n))) return null;
-  const [year, month] = parts;
-  const startDate = new Date(year, month, 1);
-  const endDate = new Date(year, month + 1, 0);
-  const start = `${startDate.getFullYear()}-${String(startDate.getMonth() + 1).padStart(2, "0")}-${String(startDate.getDate()).padStart(2, "0")}`;
-  const end = `${endDate.getFullYear()}-${String(endDate.getMonth() + 1).padStart(2, "0")}-${String(endDate.getDate()).padStart(2, "0")}`;
-  return { start, end };
+/** Tickets can be valid for up to 12 months; six months (counting the first) is the usual period. */
+function validityBounds(validFromYmd: string) {
+  const [year, month, day] = validFromYmd.split("-").map(Number);
+  if (!year || !month || !day) return null;
+  const fmt = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+  return { start: validFromYmd, end: fmt(new Date(year, month + 5, 0)), max: fmt(new Date(year, month + 11, 0)) };
 }
 
 type UpdateRegularizationTokensModalProps = {
@@ -94,9 +91,8 @@ export default function UpdateRegularizationTokensModal({
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState<string | null>(null);
 
-  const currentMonth = useMemo(() => currentCalendarMonthBounds(), [open, step]);
-  const nextMonth = useMemo(
-    () => (validFrom ? nextCalendarMonthBounds(validFrom) : null),
+  const period = useMemo(
+    () => (validFrom ? validityBounds(validFrom) : null),
     [validFrom],
   );
 
@@ -166,7 +162,7 @@ export default function UpdateRegularizationTokensModal({
       setBalance(String(record.balance ?? 0));
       setUsedTokens(Number(record.used ?? 0));
       setValidFrom(record.valid_from ?? currentCalendarMonthBounds().start);
-      setValidTo(record.valid_to ?? nextCalendarMonthBounds(record.valid_from ?? currentCalendarMonthBounds().start)?.end ?? "");
+      setValidTo(record.valid_to ?? validityBounds(record.valid_from ?? currentCalendarMonthBounds().start)?.end ?? "");
       setStep("edit");
     } catch (err) {
       setError(
@@ -335,7 +331,7 @@ export default function UpdateRegularizationTokensModal({
                   <Sparkles className="mt-0.5 h-4 w-4 shrink-0 text-[#E8710A]" aria-hidden />
                   <p className="text-[12px] leading-relaxed text-[#6B7280]">
                     Pick one active employee who already has a regularization token record.
-                    You can adjust balance, valid from (current month), and valid to (next month).
+                    You can adjust the balance and the period the tickets are valid for (up to 12 months).
                   </p>
                 </div>
               </div>
@@ -479,13 +475,11 @@ export default function UpdateRegularizationTokensModal({
                     id="update-reg-valid-from"
                     type="date"
                     value={validFrom}
-                    min={currentMonth.start}
-                    max={currentMonth.end}
                     onChange={(e) => {
                       const nextFrom = e.target.value;
                       setValidFrom(nextFrom);
-                      const nextBounds = nextCalendarMonthBounds(nextFrom);
-                      if (nextBounds && (!validTo || validTo < nextBounds.start || validTo > nextBounds.end)) {
+                      const nextBounds = validityBounds(nextFrom);
+                      if (nextBounds && (!validTo || validTo < nextBounds.start || validTo > nextBounds.max)) {
                         setValidTo(nextBounds.end);
                       }
                     }}
@@ -493,10 +487,6 @@ export default function UpdateRegularizationTokensModal({
                     disabled={submitting}
                     required
                   />
-                  <p className="mt-1 text-[11px] text-[#6B7280]">
-                    Current month: {formatYmdLabel(currentMonth.start)} –{" "}
-                    {formatYmdLabel(currentMonth.end)}
-                  </p>
                 </div>
                 <div>
                   <label htmlFor="update-reg-valid-to" className={labelCls()}>
@@ -506,16 +496,16 @@ export default function UpdateRegularizationTokensModal({
                     id="update-reg-valid-to"
                     type="date"
                     value={validTo}
-                    min={nextMonth?.start}
-                    max={nextMonth?.end}
+                    min={period?.start}
+                    max={period?.max}
                     onChange={(e) => setValidTo(e.target.value)}
                     className={inputCls()}
                     disabled={submitting || !validFrom}
                     required
                   />
                   <p className="mt-1 text-[11px] text-[#6B7280]">
-                    {nextMonth
-                      ? `Next month: ${formatYmdLabel(nextMonth.start)} – ${formatYmdLabel(nextMonth.end)}`
+                    {period
+                      ? `Up to ${formatYmdLabel(period.max)}`
                       : "Select valid from first"}
                   </p>
                 </div>

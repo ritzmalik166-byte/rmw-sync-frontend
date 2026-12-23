@@ -1173,14 +1173,14 @@ function ManageAttendanceDetail({
                       accent="#008CD3"
                       share={sharePct(kpi.halfDay)}
                     />
-                    <KpiStatCard
+                    {kpi.shortLeave ? <KpiStatCard
                       label="Short leave"
                       value={kpi.shortLeave}
                       color="text-[#F9A825]"
                       bg="bg-[#FFF8E1]/50"
                       accent="#F9A825"
                       share={sharePct(kpi.shortLeave)}
-                    />
+                    /> : null}
                   </div>
                 </>
               )}
@@ -1577,14 +1577,14 @@ function ManageAttendanceDetail({
                     accent="#008CD3"
                     share={sharePct(kpi.halfDay)}
                   />
-                  <KpiStatCard
+                  {kpi.shortLeave ? <KpiStatCard
                     label="Short leave"
                     value={kpi.shortLeave}
                     color="text-yellow-700"
                     bg="bg-yellow-50/80"
                     accent="#F9A825"
                     share={sharePct(kpi.shortLeave)}
-                  />
+                  /> : null}
                 </div>
               </>
             )}
@@ -1676,9 +1676,6 @@ function ManageAttendanceDetail({
               </span>
               <span className="flex items-center gap-1.5">
                 <span className="h-3 w-3 rounded-sm bg-[#008CD3]" /> Half day
-              </span>
-              <span className="flex items-center gap-1.5">
-                <span className="h-3 w-3 rounded-sm bg-[#F9A825]" /> Short leave
               </span>
               <span className="flex items-center gap-1.5">
                 <span className="h-3 w-3 rounded-sm bg-[#E5E7EB]" /> Sunday

@@ -37,6 +37,8 @@ export type HandoverAssignedCustomTaskRow = {
 export type HandoverAssignedToMeData = {
   assets: HandoverAssignedAssetRow[];
   custom_tasks: HandoverAssignedCustomTaskRow[];
+  /** Repair tickets and handed-over assets waiting for this person on the Assets page. */
+  asset_requests?: number;
 };
 
 export type HandoverStatusTab =
@@ -87,7 +89,8 @@ export function countPendingHandoverItems(data: HandoverAssignedToMeData): numbe
     normalizeHandoverStatus(status) === "pending";
   return (
     data.assets.filter((a) => pending(a.handover_status)).length +
-    data.custom_tasks.filter((t) => pending(t.handover_status)).length
+    data.custom_tasks.filter((t) => pending(t.handover_status)).length +
+    (data.asset_requests ?? 0)
   );
 }
 
@@ -125,6 +128,7 @@ export async function fetchHandoverAssignedToMe(
   return {
     assets: Array.isArray(data?.assets) ? data.assets : [],
     custom_tasks: Array.isArray(data?.custom_tasks) ? data.custom_tasks : [],
+    asset_requests: Number(data?.asset_requests) || 0,
   };
 }
 

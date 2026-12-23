@@ -2,6 +2,8 @@ import { assertExportableMonth } from "@/lib/attendanceExportPeriod";
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:3000";
 
+import type { AttendancePolicy } from "@/lib/attendancePolicy";
+
 export type AttendanceHistoryRow = {
   user_id?: number | string;
   attendance_id?: number | string;
@@ -15,6 +17,10 @@ export type AttendanceHistoryRow = {
   check_in?: string;
   check_out?: string;
   attendance_status?: string;
+  /** Final status when the organization has its own attendance policy. */
+  policy_status?: string | null;
+  policy_note?: string | null;
+  is_late?: boolean;
   working_time?: string | number;
   joining_date?: string;
 };
@@ -42,6 +48,8 @@ export type AttendanceSheetReport = {
   full_days: number;
   half_days: number;
   short_leaves: number;
+  late_leaves_used?: number;
+  holidays?: number;
   paid_leaves: number;
   unpaid_leaves: number;
   half_day_leaves: number;
@@ -88,6 +96,7 @@ export type AttendanceExportResponse = {
     total_working_minutes: number;
     total_working_hours: number;
   };
+  policy?: AttendancePolicy | null;
   attendance_rules?: {
     on_time_until?: string;
     late_from?: string;
@@ -102,6 +111,8 @@ export type AttendanceExportResponse = {
     lates_per_derived_leave?: number;
   };
   calendar_days?: Array<{
+    policy_status?: string | null;
+    policy_note?: string | null;
     date: string;
     day_name: string;
     day_short: string;
@@ -162,6 +173,7 @@ export type EmployeeAttendanceRow = {
   employee_working_hours: number;
   employee_attendance_status: string;
   attendance_date: string;
+  is_late?: boolean;
   is_active_employee: boolean;
   total_attendance_days: number;
   total_present_days: number;

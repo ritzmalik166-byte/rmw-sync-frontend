@@ -40,7 +40,7 @@ export default function AssetHandoverCard({
               <Package className="h-4 w-4" aria-hidden />
             </span>
             <div>
-              <h2 className={dashSectionTitleCls}>Asset handover</h2>
+              <h2 className={dashSectionTitleCls}>Assets</h2>
               <p className={`mt-0.5 ${dashSectionMetaCls}`}>
                 {handoverPendingCount > 0
                   ? `${handoverPendingCount} pending for you`

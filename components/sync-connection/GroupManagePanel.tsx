@@ -1,7 +1,6 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { createPortal } from "react-dom";
 import {
   MdArrowBack,
   MdCheck,
@@ -11,7 +10,6 @@ import {
   MdPersonAdd,
   MdPersonRemove,
   MdEdit,
-  MdInfoOutline,
   MdBlock,
 } from "react-icons/md";
 import {
@@ -28,7 +26,7 @@ import {
 } from "@/services/chatApplication";
 import ChatAvatar from "./ChatAvatar";
 
-export type GroupManageView = "menu" | "info" | "add" | "remove" | "edit";
+type GroupManageView = "menu" | "add" | "remove" | "edit";
 
 type GroupManagePanelProps = {
   open: boolean;
@@ -43,8 +41,7 @@ type GroupManagePanelProps = {
 };
 
 const VIEW_TITLES: Record<GroupManageView, string> = {
-  menu: "Group options",
-  info: "Group info",
+  menu: "Group info",
   add: "Add members",
   remove: "Remove members",
   edit: "Edit group",
@@ -58,7 +55,6 @@ export default function GroupManagePanel({
   initialView = "menu",
   onGroupUpdated,
 }: GroupManagePanelProps) {
-  const [mounted, setMounted] = useState(false);
   const [view, setView] = useState<GroupManageView>(initialView);
   const [loading, setLoading] = useState(false);
   const [submitting, setSubmitting] = useState(false);
@@ -80,10 +76,6 @@ export default function GroupManagePanel({
     if (typeof window === "undefined") return null;
     return jwtUserId(localStorage.getItem("token"));
   }, [open]);
-
-  useEffect(() => {
-    setMounted(true);
-  }, []);
 
   const loadGroupMembers = useCallback(async () => {
     if (!orgId || !groupId) return;
@@ -224,7 +216,7 @@ export default function GroupManagePanel({
       });
       setSelectedAddIds(new Set());
       await loadGroupMembers();
-      setView("info");
+      setView("menu");
     } catch (err) {
       setError(err instanceof Error ? err.message : "Failed to add members");
     } finally {
@@ -250,7 +242,7 @@ export default function GroupManagePanel({
       });
       setSelectedRemoveIds(new Set());
       await loadGroupMembers();
-      setView("info");
+      setView("menu");
     } catch (err) {
       setError(err instanceof Error ? err.message : "Failed to remove members");
     } finally {
@@ -271,7 +263,7 @@ export default function GroupManagePanel({
       });
       onGroupUpdated?.({ group_name: editName.trim() });
       await loadGroupMembers();
-      setView("info");
+      setView("menu");
     } catch (err) {
       setError(err instanceof Error ? err.message : "Failed to update group");
     } finally {
@@ -280,13 +272,6 @@ export default function GroupManagePanel({
   };
 
   const handleDeactivate = async () => {
-    if (
-      !window.confirm(
-        "Deactivate this group? Members will no longer be able to send messages.",
-      )
-    ) {
-      return;
-    }
     setSubmitting(true);
     setError(null);
     try {
@@ -304,17 +289,17 @@ export default function GroupManagePanel({
     }
   };
 
-  if (!mounted || !open) return null;
+  if (!open) return null;
 
-  return createPortal(
-    <div className="fixed inset-0 z-[10060] flex justify-end bg-black/40">
+  return (
+    <div className="absolute inset-0 z-40 flex justify-end bg-[#140d40]/35" onMouseDown={(e) => e.target === e.currentTarget && handleClose()} onKeyDown={(e) => e.key === "Escape" && handleClose()}>
       <div
-        className="flex h-full w-full max-w-md flex-col overflow-hidden bg-white shadow-2xl"
+        className="flex h-full w-full max-w-[400px] flex-col overflow-hidden bg-[#fffbfa] shadow-2xl"
         role="dialog"
         aria-modal="true"
         aria-labelledby="group-manage-title"
       >
-        <header className="flex shrink-0 items-center gap-2 border-b border-[#E4E7EC] bg-[#008CD3] px-3 py-3 text-white">
+        <header className="flex shrink-0 items-center gap-2 hrms-popup-header px-3 pb-3 pt-[calc(0.75rem+env(safe-area-inset-top))]">
           <button
             type="button"
             onClick={handleBack}
@@ -342,7 +327,7 @@ export default function GroupManagePanel({
               type="button"
               disabled={submitting}
               onClick={() => void handleAddMembers()}
-              className="flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-full border-0 bg-white text-[#008CD3] outline-none transition enabled:hover:bg-white/90 disabled:cursor-not-allowed disabled:opacity-40"
+              className="flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-full border-0 bg-white text-[#5a34cb] outline-none transition enabled:hover:bg-white/90 disabled:cursor-not-allowed disabled:opacity-40"
               aria-label="Add selected members"
             >
               <MdCheck className="text-xl" />
@@ -353,7 +338,7 @@ export default function GroupManagePanel({
               type="button"
               disabled={submitting}
               onClick={() => void handleRemoveMembers()}
-              className="rounded-lg border-0 bg-white px-3 py-1.5 text-sm font-medium text-[#DC2626] outline-none transition enabled:hover:bg-white/90 disabled:cursor-not-allowed disabled:opacity-40"
+              className="rounded-lg border-0 bg-white px-3 py-1.5 text-sm font-medium text-[#b80f36] outline-none transition enabled:hover:bg-white/90 disabled:cursor-not-allowed disabled:opacity-40"
             >
               {submitting ? "Removing…" : `Remove (${selectedRemoveIds.size})`}
             </button>
@@ -361,24 +346,24 @@ export default function GroupManagePanel({
         </header>
 
         {error ? (
-          <p className="shrink-0 bg-[#FEF2F2] px-4 py-2 text-center text-xs text-[#DC2626]">
+          <p className="shrink-0 bg-[#fdeaed] px-4 py-2 text-center text-xs text-[#b80f36]">
             {error}
           </p>
         ) : null}
 
         {loading && !groupData ? (
-          <p className="flex flex-1 items-center justify-center text-sm text-[#6B7280]">
+          <p className="flex flex-1 items-center justify-center text-sm text-[#4a4d78]">
             Loading group…
           </p>
         ) : view === "menu" ? (
-          <MenuView
-            isAdmin={isAdmin}
-            onSelectView={setView}
-            onDeactivate={() => void handleDeactivate()}
-            submitting={submitting}
-          />
-        ) : view === "info" ? (
-          <InfoView groupData={groupData} />
+          <InfoView groupData={groupData}>
+            <MenuView
+              isAdmin={isAdmin}
+              onSelectView={setView}
+              onDeactivate={() => void handleDeactivate()}
+              submitting={submitting}
+            />
+          </InfoView>
         ) : view === "add" ? (
           <AddMembersView
             loading={loadingOrgUsers}
@@ -406,120 +391,81 @@ export default function GroupManagePanel({
           />
         )}
       </div>
-    </div>,
-    document.body,
+    </div>
   );
 }
 
-function MenuView({
-  isAdmin,
-  onSelectView,
-  onDeactivate,
-  submitting,
-}: {
-  isAdmin: boolean;
-  onSelectView: (view: GroupManageView) => void;
-  onDeactivate: () => void;
-  submitting: boolean;
+function MenuView({ isAdmin, onSelectView, onDeactivate, submitting }: {
+  isAdmin: boolean; onSelectView: (view: GroupManageView) => void; onDeactivate: () => void; submitting: boolean;
 }) {
-  const items: {
-    view: GroupManageView;
-    label: string;
-    icon: React.ReactNode;
-    adminOnly?: boolean;
-    danger?: boolean;
-  }[] = [
-    {
-      view: "info",
-      label: "View group info",
-      icon: <MdInfoOutline className="text-lg text-[#008CD3]" />,
-    },
-    {
-      view: "add",
-      label: "Add members",
-      icon: <MdPersonAdd className="text-lg text-[#008CD3]" />,
-      adminOnly: true,
-    },
-    {
-      view: "remove",
-      label: "Remove members",
-      icon: <MdPersonRemove className="text-lg text-[#008CD3]" />,
-      adminOnly: true,
-    },
-    {
-      view: "edit",
-      label: "Edit group",
-      icon: <MdEdit className="text-lg text-[#008CD3]" />,
-      adminOnly: true,
-    },
+  const [confirming, setConfirming] = useState(false);
+  if (!isAdmin) return null; // only group admins can change a group
+  const items: { view: GroupManageView; label: string; icon: React.ReactNode }[] = [
+    { view: "add", label: "Add", icon: <MdPersonAdd /> },
+    { view: "remove", label: "Remove", icon: <MdPersonRemove /> },
+    { view: "edit", label: "Edit", icon: <MdEdit /> },
   ];
-
   return (
-    <div className="min-h-0 flex-1 overflow-y-auto py-2">
-      {items.map((item) => {
-        if (item.adminOnly && !isAdmin) return null;
-        return (
-          <button
-            key={item.view}
-            type="button"
-            onClick={() => onSelectView(item.view)}
-            className="flex w-full cursor-pointer items-center gap-3 border-0 bg-white px-4 py-3.5 text-left outline-none transition hover:bg-[#F9FAFB]"
-          >
-            {item.icon}
-            <span className="text-[15px] text-[#111827]">{item.label}</span>
+    <div className="mt-4 w-full">
+      <div className="grid grid-cols-4 gap-2">
+        {items.map((item) => (
+          <button key={item.view} type="button" onClick={() => onSelectView(item.view)} className="flex flex-col items-center gap-1 rounded-xl border border-[#ddd3e8] bg-white py-2.5 text-[12.5px] font-semibold transition hover:bg-[#f1ecff]">
+            <span className="text-[20px] text-[#5a34cb]" aria-hidden>{item.icon}</span>{item.label}
           </button>
-        );
-      })}
-      {isAdmin ? (
-        <button
-          type="button"
-          disabled={submitting}
-          onClick={onDeactivate}
-          className="flex w-full cursor-pointer items-center gap-3 border-0 border-t border-[#F3F4F6] bg-white px-4 py-3.5 text-left outline-none transition hover:bg-[#FEF2F2] disabled:cursor-not-allowed disabled:opacity-50"
-        >
-          <MdBlock className="text-lg text-[#DC2626]" />
-          <span className="text-[15px] text-[#DC2626]">Deactivate group</span>
+        ))}
+        <button type="button" aria-expanded={confirming} onClick={() => setConfirming(!confirming)} className="flex flex-col items-center gap-1 rounded-xl border border-[#f6cdd4] bg-white py-2.5 text-[12.5px] font-semibold text-[#b80f36] transition hover:bg-[#fdeaed]">
+          <span className="text-[20px]" aria-hidden><MdBlock /></span>Close
         </button>
+      </div>
+      {confirming ? (
+        <div className="mt-2.5 rounded-xl bg-[#fdeaed] p-3 text-[13.5px] leading-5">
+          <p><b className="font-semibold">Close this group?</b> Nobody will be able to send messages in it.</p>
+          <div className="mt-2.5 grid grid-cols-2 gap-2">
+            <button type="button" onClick={() => setConfirming(false)} className="h-10 rounded-xl border border-[#ddd3e8] bg-white font-semibold">Keep it</button>
+            <button type="button" disabled={submitting} onClick={onDeactivate} className="h-10 rounded-xl bg-[#d8123f] font-semibold text-white disabled:opacity-50">{submitting ? "Closing…" : "Close group"}</button>
+          </div>
+        </div>
       ) : null}
     </div>
   );
 }
 
-function InfoView({ groupData }: { groupData: GroupMembersData | null }) {
+function InfoView({ groupData, children }: { groupData: GroupMembersData | null; children: React.ReactNode }) {
   if (!groupData) return null;
 
   const { group, members } = groupData;
 
   return (
     <div className="min-h-0 flex-1 overflow-y-auto">
-      <div className="flex flex-col items-center border-b border-[#E4E7EC] bg-[#F9FAFB] px-4 py-6">
-        <div className="mb-3 flex h-20 w-20 items-center justify-center rounded-full bg-[#008CD3]/10 text-[#008CD3]">
+      <div className="flex flex-col items-center border-b border-[#e9e0ee] bg-[#faf7ff] px-4 py-6">
+        <div className="mb-3 flex h-20 w-20 items-center justify-center overflow-hidden rounded-3xl bg-gradient-to-br from-[#8b5cf6] to-[#4a2fae] text-white">
           {group.group_image ? (
             // eslint-disable-next-line @next/next/no-img-element
             <img
               src={group.group_image}
               alt=""
-              className="h-full w-full rounded-full object-cover"
+              className="h-full w-full object-cover"
             />
           ) : (
             <MdGroups className="text-4xl" />
           )}
         </div>
-        <h3 className="text-center text-lg font-semibold text-[#111827]">
+        <h3 className="text-center text-lg font-semibold text-[#0b0b4f]">
           {group.group_name}
         </h3>
         {group.group_description ? (
-          <p className="mt-1 max-w-sm text-center text-sm text-[#6B7280]">
+          <p className="mt-1 max-w-sm text-center text-sm text-[#4a4d78]">
             {group.group_description}
           </p>
         ) : null}
-        <p className="mt-2 text-xs text-[#9CA3AF]">
+        <p className="mt-2 text-[13px] text-[#4a4d78]">
           {group.member_count} members
         </p>
+        {children}
       </div>
 
       <div className="px-4 py-3">
-        <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-[#9CA3AF]">
+        <p className="mb-1 text-[14.5px] font-bold">
           Members
         </p>
         {members.map((member) => (
@@ -532,23 +478,23 @@ function InfoView({ groupData }: { groupData: GroupMembersData | null }) {
 
 function MemberRow({ member }: { member: GroupMemberRecord }) {
   return (
-    <div className="flex items-center gap-3 border-b border-[#F3F4F6] py-3 last:border-0">
+    <div className="flex items-center gap-3 border-b border-[#f1ecff] py-3 last:border-0">
       <ChatAvatar
         name={member.name}
         imageUrl={member.profile_picture}
         size="sm"
       />
       <div className="min-w-0 flex-1">
-        <p className="truncate text-[15px] font-medium text-[#111827]">
+        <p className="truncate text-[15px] font-medium text-[#0b0b4f]">
           {member.name}
           {member.is_you ? (
-            <span className="ml-1 text-xs font-normal text-[#6B7280]">(You)</span>
+            <span className="ml-1 text-xs font-normal text-[#4a4d78]">(You)</span>
           ) : null}
         </p>
-        <p className="truncate text-[13px] text-[#6B7280]">{member.email}</p>
+        <p className="truncate text-[13px] text-[#4a4d78]">{member.email}</p>
       </div>
       {member.is_admin ? (
-        <span className="shrink-0 rounded-full bg-[#E0F2FE] px-2 py-0.5 text-[10px] font-medium text-[#008CD3]">
+        <span className="shrink-0 rounded-full bg-[#ece5ff] px-2 py-0.5 text-[10px] font-medium text-[#5a34cb]">
           Admin
         </span>
       ) : null}
@@ -573,11 +519,11 @@ function AddMembersView({
 }) {
   return (
     <>
-      <div className="shrink-0 border-b border-[#E4E7EC] px-3 py-2.5">
+      <div className="shrink-0 border-b border-[#e9e0ee] px-3 py-2.5">
         <label className="relative block">
           <span className="sr-only">Search members</span>
           <MdOutlineSearch
-            className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-lg text-[#9CA3AF]"
+            className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-lg text-[#5d6086]"
             aria-hidden
           />
           <input
@@ -585,17 +531,17 @@ function AddMembersView({
             value={userSearch}
             onChange={(e) => onSearchChange(e.target.value)}
             placeholder="Search name or email"
-            className="w-full rounded-lg border border-[#E4E7EC] bg-[#F9FAFB] py-2 pl-9 pr-3 text-sm outline-none focus:border-[#008CD3] focus:bg-white focus:ring-2 focus:ring-[#008CD3]/15"
+            className="w-full rounded-lg border border-[#e9e0ee] bg-[#faf7ff] py-2 pl-9 pr-3 text-sm outline-none focus:border-[#5a34cb] focus:bg-white focus:ring-2 focus:ring-[#5a34cb]/15"
           />
         </label>
       </div>
       <div className="min-h-0 flex-1 overflow-y-auto">
         {loading ? (
-          <p className="px-4 py-8 text-center text-sm text-[#6B7280]">
+          <p className="px-4 py-8 text-center text-sm text-[#4a4d78]">
             Loading team members…
           </p>
         ) : users.length === 0 ? (
-          <p className="px-4 py-8 text-center text-sm text-[#6B7280]">
+          <p className="px-4 py-8 text-center text-sm text-[#4a4d78]">
             No members available to add
           </p>
         ) : (
@@ -607,7 +553,7 @@ function AddMembersView({
                 key={user.user_id}
                 type="button"
                 onClick={() => onToggle(id)}
-                className="flex w-full cursor-pointer items-center gap-3 border-0 border-b border-[#F3F4F6] bg-white px-4 py-3 text-left outline-none transition hover:bg-[#F9FAFB]"
+                className="flex w-full cursor-pointer items-center gap-3 border-0 border-b border-[#f1ecff] bg-white px-4 py-3 text-left outline-none transition hover:bg-[#faf7ff]"
               >
                 <ChatAvatar
                   name={user.user_name}
@@ -616,18 +562,18 @@ function AddMembersView({
                   interactive={false}
                 />
                 <div className="min-w-0 flex-1">
-                  <p className="truncate text-[15px] font-medium text-[#111827]">
+                  <p className="truncate text-[15px] font-medium text-[#0b0b4f]">
                     {user.user_name}
                   </p>
-                  <p className="truncate text-[13px] text-[#6B7280]">
+                  <p className="truncate text-[13px] text-[#4a4d78]">
                     {user.user_email}
                   </p>
                 </div>
                 <span
                   className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full border-2 transition ${
                     checked
-                      ? "border-[#008CD3] bg-[#008CD3] text-white"
-                      : "border-[#D1D5DB] bg-white"
+                      ? "border-[#5a34cb] bg-[#5a34cb] text-white"
+                      : "border-[#cdbff5] bg-white"
                   }`}
                 >
                   {checked ? <MdCheck className="text-sm" /> : null}
@@ -654,7 +600,7 @@ function RemoveMembersView({
 }) {
   if (!isAdmin) {
     return (
-      <p className="px-4 py-8 text-center text-sm text-[#6B7280]">
+      <p className="px-4 py-8 text-center text-sm text-[#4a4d78]">
         Only group admins can remove members.
       </p>
     );
@@ -662,7 +608,7 @@ function RemoveMembersView({
 
   if (members.length === 0) {
     return (
-      <p className="px-4 py-8 text-center text-sm text-[#6B7280]">
+      <p className="px-4 py-8 text-center text-sm text-[#4a4d78]">
         No removable members. Admins and yourself cannot be removed here.
       </p>
     );
@@ -670,7 +616,7 @@ function RemoveMembersView({
 
   return (
     <div className="min-h-0 flex-1 overflow-y-auto">
-      <p className="border-b border-[#E4E7EC] bg-[#F9FAFB] px-4 py-2 text-xs text-[#6B7280]">
+      <p className="border-b border-[#e9e0ee] bg-[#faf7ff] px-4 py-2 text-xs text-[#4a4d78]">
         Select members to remove from the group
       </p>
       {members.map((member) => {
@@ -680,7 +626,7 @@ function RemoveMembersView({
             key={member.id}
             type="button"
             onClick={() => onToggle(member.id)}
-            className="flex w-full cursor-pointer items-center gap-3 border-0 border-b border-[#F3F4F6] bg-white px-4 py-3 text-left outline-none transition hover:bg-[#F9FAFB]"
+            className="flex w-full cursor-pointer items-center gap-3 border-0 border-b border-[#f1ecff] bg-white px-4 py-3 text-left outline-none transition hover:bg-[#faf7ff]"
           >
             <ChatAvatar
               name={member.name}
@@ -689,18 +635,18 @@ function RemoveMembersView({
               interactive={false}
             />
             <div className="min-w-0 flex-1">
-              <p className="truncate text-[15px] font-medium text-[#111827]">
+              <p className="truncate text-[15px] font-medium text-[#0b0b4f]">
                 {member.name}
               </p>
-              <p className="truncate text-[13px] text-[#6B7280]">
+              <p className="truncate text-[13px] text-[#4a4d78]">
                 {member.email}
               </p>
             </div>
             <span
               className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full border-2 transition ${
                 checked
-                  ? "border-[#DC2626] bg-[#DC2626] text-white"
-                  : "border-[#D1D5DB] bg-white"
+                  ? "border-[#b80f36] bg-[#b80f36] text-white"
+                  : "border-[#cdbff5] bg-white"
               }`}
             >
               {checked ? <MdCheck className="text-sm" /> : null}
@@ -730,26 +676,26 @@ function EditGroupView({
   return (
     <div className="flex min-h-0 flex-1 flex-col overflow-y-auto px-4 py-4">
       <label className="mb-4 block">
-        <span className="mb-1 block text-sm font-medium text-[#374151]">
+        <span className="mb-1 block text-sm font-medium text-[#23265a]">
           Group name
         </span>
         <input
           type="text"
           value={name}
           onChange={(e) => onNameChange(e.target.value)}
-          className="w-full rounded-lg border border-[#E4E7EC] bg-white px-3 py-2.5 text-sm outline-none focus:border-[#008CD3] focus:ring-2 focus:ring-[#008CD3]/15"
+          className="w-full rounded-lg border border-[#e9e0ee] bg-white px-3 py-2.5 text-sm outline-none focus:border-[#5a34cb] focus:ring-2 focus:ring-[#5a34cb]/15"
           placeholder="Group name"
         />
       </label>
       <label className="mb-6 block">
-        <span className="mb-1 block text-sm font-medium text-[#374151]">
+        <span className="mb-1 block text-sm font-medium text-[#23265a]">
           Description
         </span>
         <textarea
           value={description}
           onChange={(e) => onDescriptionChange(e.target.value)}
           rows={4}
-          className="w-full resize-none rounded-lg border border-[#E4E7EC] bg-white px-3 py-2.5 text-sm outline-none focus:border-[#008CD3] focus:ring-2 focus:ring-[#008CD3]/15"
+          className="w-full resize-none rounded-lg border border-[#e9e0ee] bg-white px-3 py-2.5 text-sm outline-none focus:border-[#5a34cb] focus:ring-2 focus:ring-[#5a34cb]/15"
           placeholder="What's this group about?"
         />
       </label>
@@ -757,7 +703,7 @@ function EditGroupView({
         type="button"
         disabled={!name.trim() || submitting}
         onClick={onSave}
-        className="cursor-pointer rounded-lg border-0 bg-[#008CD3] px-4 py-2.5 text-sm font-medium text-white outline-none transition hover:bg-[#007AB8] disabled:cursor-not-allowed disabled:opacity-50"
+        className="cursor-pointer rounded-xl border-0 bg-[#5a34cb] px-4 py-2.5 text-sm font-medium text-white outline-none transition hover:bg-[#4a29b0] disabled:cursor-not-allowed disabled:opacity-50"
       >
         {submitting ? "Saving…" : "Save changes"}
       </button>

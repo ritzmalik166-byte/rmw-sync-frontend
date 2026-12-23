@@ -59,12 +59,7 @@ export default function AttendanceSheetOverview({
       color: "text-[#008CD3]",
       accent: "#008CD3",
     },
-    {
-      label: "Short leave",
-      value: sheetReport.short_leaves,
-      color: "text-[#F9A825]",
-      accent: "#F9A825",
-    },
+    ...(sheetReport.short_leaves ? [{ label: "Short leave", value: sheetReport.short_leaves, color: "text-[#F9A825]", accent: "#F9A825" }] : []),
     {
       label: "Paid leaves",
       value: sheetReport.paid_leaves,

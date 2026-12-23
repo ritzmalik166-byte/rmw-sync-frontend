@@ -28,6 +28,8 @@ type AssetDraftRow = {
   asset_type: string;
   asset_summary: string;
   handover_date_time: string;
+  serial_number: string;
+  asset_condition: string;
   file: File | null;
 };
 
@@ -38,6 +40,8 @@ function createEmptyAssetDraft(): AssetDraftRow {
     asset_type: "other",
     asset_summary: "",
     handover_date_time: "",
+    serial_number: "",
+    asset_condition: "",
     file: null,
   };
 }
@@ -47,6 +51,7 @@ function assetRowIsEmpty(row: AssetDraftRow) {
     row.asset_name.trim() === "" &&
     row.asset_summary.trim() === "" &&
     row.handover_date_time.trim() === "" &&
+    row.serial_number.trim() === "" &&
     row.file === null
   );
 }
@@ -166,6 +171,8 @@ export default function AssignEmployeeAssetsModal({
           row.handover_date_time.trim() !== ""
             ? row.handover_date_time.trim()
             : null,
+        serial_number: row.serial_number.trim() || null,
+        asset_condition: row.asset_condition || null,
         image_field: `asset_image_${index}`,
         file: row.file,
       }));
@@ -327,7 +334,7 @@ export default function AssignEmployeeAssetsModal({
                       className={labelCls()}
                       htmlFor={`assign-asset-handover-${row.key}`}
                     >
-                      Handover date/time{" "}
+                      Given on (date and time){" "}
                       <span className="font-normal text-slate-400">(optional)</span>
                     </label>
                     <input
@@ -346,6 +353,40 @@ export default function AssignEmployeeAssetsModal({
                       }
                       disabled={busy}
                     />
+                  </div>
+                  <div>
+                    <label className={labelCls()} htmlFor={`assign-asset-serial-${row.key}`}>
+                      Serial number <span className="font-normal text-slate-400">(optional)</span>
+                    </label>
+                    <input
+                      id={`assign-asset-serial-${row.key}`}
+                      className={inputCls()}
+                      value={row.serial_number}
+                      maxLength={120}
+                      disabled={busy}
+                      onChange={(e) =>
+                        setAssetDraftRows((prev) => prev.map((r) => (r.key === row.key ? { ...r, serial_number: e.target.value } : r)))
+                      }
+                    />
+                  </div>
+                  <div>
+                    <label className={labelCls()} htmlFor={`assign-asset-condition-${row.key}`}>
+                      Condition <span className="font-normal text-slate-400">(optional)</span>
+                    </label>
+                    <select
+                      id={`assign-asset-condition-${row.key}`}
+                      className={inputCls()}
+                      value={row.asset_condition}
+                      disabled={busy}
+                      onChange={(e) =>
+                        setAssetDraftRows((prev) => prev.map((r) => (r.key === row.key ? { ...r, asset_condition: e.target.value } : r)))
+                      }
+                    >
+                      <option value="">Not set</option>
+                      <option value="new">New</option>
+                      <option value="good">Good</option>
+                      <option value="fair">Fair</option>
+                    </select>
                   </div>
                   <div className="sm:col-span-2">
                     <label
@@ -368,7 +409,7 @@ export default function AssignEmployeeAssetsModal({
                           ),
                         )
                       }
-                      placeholder="Serial, condition, vendor…"
+                      placeholder="Colour, vendor, what comes with it…"
                       maxLength={600}
                       disabled={busy}
                     />

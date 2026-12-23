@@ -693,15 +693,8 @@ export async function updateEmployeeBackgroundVerificationStatus(
 
 /** Matches server `employee_assets.asset_type`. */
 export const EMPLOYEE_ASSET_TYPES = [
-  "laptop",
-  "mobile",
-  "software",
-  "email",
-  "sim",
-  "id_card",
-  "monitor",
-  "access_card",
-  "other",
+  "laptop", "desktop", "monitor", "mouse", "keyboard", "headset", "charger", "mobile", "tablet", "sim", "printer", "camera", "storage",
+  "software", "email", "id_card", "access_card", "furniture", "vehicle", "other",
 ] as const;
 
 export type EmployeeAssetTypeSlug = (typeof EMPLOYEE_ASSET_TYPES)[number];
@@ -836,6 +829,8 @@ export async function addEmployeeReference(
 }
 
 export type UploadEmployeeAssetsItemPayload = {
+  serial_number?: string | null;
+  asset_condition?: string | null;
   employee_id: number | string;
   asset_name: string;
   asset_type: string;
@@ -880,6 +875,8 @@ export async function uploadEmployeeAssetsBatch(
         String(item.handover_date_time).trim() !== ""
           ? String(item.handover_date_time).trim()
           : null,
+      serial_number: item.serial_number?.trim() || null,
+      asset_condition: item.asset_condition || null,
       image_field,
     };
   });

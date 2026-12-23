@@ -84,55 +84,6 @@ export async function fetchAllOrgTeams(
   };
 }
 
-export type CreateOrgTeamPayload = {
-  admin_id: number | string;
-  team_name: string;
-  team_info?: string | null;
-  team_members?: (number | string)[];
-};
-
-export type CreateOrgTeamData = {
-  team_id: number;
-  org_id: number;
-  admin_id: number;
-  created_by: number;
-  team_name: string;
-  team_info: string | null;
-  total_members: number;
-  members: number[];
-};
-
-export async function createOrgTeam(
-  token: string,
-  payload: CreateOrgTeamPayload,
-): Promise<{ message?: string; data?: CreateOrgTeamData }> {
-  const res = await fetch(`${API_URL}/api/org-teams/create-team`, {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-      Authorization: `Bearer ${token}`,
-    },
-    body: JSON.stringify({
-      admin_id: payload.admin_id,
-      team_name: payload.team_name,
-      team_info: payload.team_info ?? null,
-      team_members: payload.team_members ?? [],
-    }),
-  });
-  const json = await parseJson(res);
-  if (!res.ok) {
-    const err = new Error(
-      (json.message as string) || "Failed to create team",
-    ) as ApiError;
-    err.status = res.status;
-    throw err;
-  }
-  return {
-    message: json.message as string | undefined,
-    data: json.data as CreateOrgTeamData | undefined,
-  };
-}
-
 export async function addMemberToOrgTeam(
   token: string,
   teamId: number | string,
@@ -515,46 +466,4 @@ export async function updateOrgTeam(
     throw err;
   }
   return { message: json.message as string | undefined };
-}
-
-/** One person in the org chart (`GET /api/org-teams/hierarchy`). */
-export type HierarchyPerson = {
-  user_id: number;
-  user_name: string;
-  user_email?: string | null;
-  user_image?: string | null;
-  emp_code?: string | null;
-  is_active?: number | null;
-  role_name: string;
-  designation_name?: string | null;
-  is_owner?: boolean;
-  joined_date?: string | null;
-};
-
-export type HierarchyTeam = {
-  team_id: number;
-  team_name: string;
-  team_info: string | null;
-  admin_id: number;
-  created_at: string;
-  manager: HierarchyPerson | null;
-  members: HierarchyPerson[];
-};
-
-export type OrgTeamHierarchy = {
-  organization: { org_id: number; org_name: string; owner: HierarchyPerson | null };
-  leadership: HierarchyPerson[];
-  teams: HierarchyTeam[];
-  unassigned: HierarchyPerson[];
-  totals: { people: number; teams: number; in_teams: number; unassigned: number };
-};
-
-/** Org chart: organization → leadership → teams (manager) → members. */
-export async function fetchOrgTeamHierarchy(token: string, orgId: string | number): Promise<OrgTeamHierarchy> {
-  const res = await fetch(`${API_URL}/api/org-teams/hierarchy?org_id=${encodeURIComponent(String(orgId))}`, {
-    headers: { Authorization: `Bearer ${token}` },
-  });
-  const json = await parseJson(res);
-  if (!res.ok) throw new Error((json.message as string) || "Failed to load team hierarchy");
-  return json.data as OrgTeamHierarchy;
 }

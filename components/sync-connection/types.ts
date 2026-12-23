@@ -64,6 +64,8 @@ export type ChatMessage = {
   message_id: string;
   text: string;
   timestamp: string;
+  /** ISO time, for the day dividers and grouping */
+  sent_at?: string;
   is_outgoing: boolean;
   user_profile?: string | null;
   status?: "sent" | "delivered" | "read";

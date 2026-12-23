@@ -1,20 +1,12 @@
 "use client";
 
 import Link from "next/link";
-import { useParams, usePathname } from "next/navigation";
+import { useParams, usePathname, useRouter } from "next/navigation";
 import { useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
-import {
-  MdAdd,
-  MdArrowBack,
-  MdCall,
-  MdGroups,
-  MdOutlineSearch,
-  MdPerson,
-  MdRadioButtonChecked,
-} from "react-icons/md";
+import { FaArrowLeft, FaComments, FaMagnifyingGlass, FaPenToSquare, FaPhone, FaUserPlus, FaUsers, FaXmark } from "react-icons/fa6";
 import { getSyncConnectionBase } from "@/lib/syncConnectionPaths";
 import ChatListItem from "./ChatListItem";
-import CreateGroupModal from "./CreateGroupModal";
+import CreateGroupPanel from "./CreateGroupPanel";
 import { useChatContext } from "./ChatContext";
 import type { ChatParticipant, ChatTab } from "./types";
 import ChatAvatar from "./ChatAvatar";
@@ -46,37 +38,7 @@ function useIsLgScreen() {
   return isLg;
 }
 
-const TABS: {
-  id: ChatTab;
-  label: string;
-  path: string;
-  icon: React.ReactNode;
-}[] = [
-  {
-    id: "individual",
-    label: "Chats",
-    path: "",
-    icon: <MdPerson className="text-[18px]" aria-hidden />,
-  },
-  {
-    id: "groups",
-    label: "Groups",
-    path: "/groups",
-    icon: <MdGroups className="text-[18px]" aria-hidden />,
-  },
-  {
-    id: "calls",
-    label: "Calls",
-    path: "/calls",
-    icon: <MdCall className="text-[18px]" aria-hidden />,
-  },
-  {
-    id: "status",
-    label: "Status",
-    path: "/status",
-    icon: <MdRadioButtonChecked className="text-[18px]" aria-hidden />,
-  },
-];
+const TABS: { id: ChatTab; label: string; path: string }[] = [{ id: "individual", label: "Chats", path: "" }, { id: "groups", label: "Groups", path: "/groups" }];
 
 function tabFromPathname(pathname: string | null, base: string): ChatTab {
   if (pathname?.startsWith(`${base}/groups`)) return "groups";
@@ -105,8 +67,11 @@ export default function LeftChatSidebar() {
     mobileShowChat,
     selectChat,
     setIndividualChats,
+    newChatOpen: showNewChatPicker,
+    setNewChatOpen: setShowNewChatPicker,
   } = useChatContext();
-  const { socket, isConnected } = useContext(SocketContext);
+  const { socket, isConnected, getUserActiveStatus } = useContext(SocketContext);
+  const router = useRouter();
   const isLgScreen = useIsLgScreen();
 
   const typingClearTimeoutsRef = useRef<
@@ -114,7 +79,6 @@ export default function LeftChatSidebar() {
   >(new Map());
 
   const [showCreateGroup, setShowCreateGroup] = useState(false);
-  const [showNewChatPicker, setShowNewChatPicker] = useState(false);
   const [orgUsers, setOrgUsers] = useState<ChatOrgUser[]>([]);
   const [loadingOrgUsers, setLoadingOrgUsers] = useState(false);
   const [loadingChats, setLoadingChats] = useState(false);
@@ -279,16 +243,21 @@ export default function LeftChatSidebar() {
     }
   }, [orgId]);
 
+  // needed for the "Online now" row as well as for a new chat
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- loads from the API
+    if (orgId) void loadOrgUsers();
+  }, [orgId, loadOrgUsers]);
+
   const openNewChatPicker = useCallback(() => {
     setShowNewChatPicker(true);
     setSearchQuery("");
-    void loadOrgUsers();
-  }, [loadOrgUsers, setSearchQuery]);
+  }, [setSearchQuery, setShowNewChatPicker]);
 
   const closeNewChatPicker = useCallback(() => {
     setShowNewChatPicker(false);
     setSearchQuery("");
-  }, [setSearchQuery]);
+  }, [setSearchQuery, setShowNewChatPicker]);
 
   useEffect(() => {
     if (activeTab !== "individual") {
@@ -297,7 +266,7 @@ export default function LeftChatSidebar() {
     if (activeTab === "calls" || activeTab === "status") {
       setSearchQuery("");
     }
-  }, [activeTab, setSearchQuery]);
+  }, [activeTab, setSearchQuery, setShowNewChatPicker]);
 
   const filteredIndividuals = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
@@ -331,290 +300,105 @@ export default function LeftChatSidebar() {
     );
   }, [orgUsers, searchQuery]);
 
-  const searchPlaceholder =
-    activeTab === "individual" && showNewChatPicker
-      ? "Search users"
-      : activeTab === "individual"
-        ? "Search chats"
-        : "Search groups";
+  const onlineUsers = orgUsers.filter((u) => getUserActiveStatus(u.user_id).isOnline).slice(0, 20);
+  const unread = individualChats.reduce((n, c) => n + (c.unread_count ?? 0), 0);
+  const isGroups = activeTab === "groups";
+  const soon = activeTab === "calls" || activeTab === "status";
+  const q = searchQuery.trim();
 
-  const showSearchBar =
-    activeTab === "individual" || activeTab === "groups";
+  /** Reuse the conversation when there already is one, so its messages load. */
+  const openPerson = (user: ChatOrgUser) => {
+    const known = individualChats.find((c) => c.user_id === String(user.user_id));
+    selectChat(known ?? { user_id: String(user.user_id), user_name: user.user_name, user_profile: user.user_profile, unread_count: 0 });
+    closeNewChatPicker();
+  };
+  const switchTab = (tab: ChatTab) => {
+    if (tab !== activeTab) selectChat(null); // a person's chat is not a group, and the other way round
+    setSearchQuery("");
+    setActiveTab(tab);
+  };
 
   return (
-    <aside
-      className={`flex h-full w-full flex-col border-r border-[#E4E7EC] bg-white lg:w-[360px] lg:max-w-[360px] lg:shrink-0 ${
-        mobileShowChat ? "hidden lg:flex" : "flex"
-      }`}
-      aria-label="Chat sidebar"
-    >
-      <header className="shrink-0 border-b border-[#E4E7EC] bg-[#F9FAFB] px-4 py-4">
-        <h1 className="text-lg font-semibold tracking-tight text-[#111827]">
-          Messages
-        </h1>
-        <p className="mt-0.5 text-xs text-[#6B7280]">
-          Connect with your team in real time
-        </p>
-      </header>
-
-      <nav
-        className="flex shrink-0 border-b border-[#E4E7EC] bg-white"
-        aria-label="Chat categories"
-      >
-        {TABS.map((tab) => {
-          const isActive = activeTab === tab.id;
-          const href = `${base}${tab.path}`;
-          return (
-            <Link
-              key={tab.id}
-              href={href}
-              onClick={() => setActiveTab(tab.id)}
-              className={`flex flex-1 flex-col items-center gap-1 border-0 px-1 py-2.5 text-center no-underline outline-none transition-colors ${
-                isActive
-                  ? "border-b-2 border-[#008CD3] text-[#008CD3]"
-                  : "border-b-2 border-transparent text-[#6B7280] hover:bg-[#F9FAFB] hover:text-[#374151]"
-              }`}
-              aria-current={isActive ? "page" : undefined}
-            >
-              {tab.icon}
-              <span className="text-[10px] font-medium leading-tight">
-                {tab.label}
-              </span>
-            </Link>
-          );
-        })}
-      </nav>
-
-      {(showSearchBar &&
-        (activeTab !== "individual" ||
-          showNewChatPicker ||
-          individualChats.length > 0)) && (
-        <div className="shrink-0 border-b border-[#E4E7EC] bg-white px-3 py-2.5">
-          {activeTab === "individual" && showNewChatPicker && (
-            <button
-              type="button"
-              onClick={closeNewChatPicker}
-              className="mb-2 flex cursor-pointer items-center gap-1 border-0 bg-transparent p-0 text-sm font-medium text-[#008CD3] outline-none"
-            >
-              <MdArrowBack className="text-base" aria-hidden />
-              Back to chats
+    <aside aria-label="Chats" className={`relative h-full w-full min-w-0 flex-col bg-[#fffbfa] lg:w-[340px] lg:shrink-0 lg:border-r lg:border-[#e9e0ee] xl:w-[370px] ${mobileShowChat ? "hidden lg:flex" : "flex"}`}>
+      <div className="shrink-0 space-y-3 px-3.5 pb-3 pt-3.5">
+        <div className="flex h-10 items-center gap-2">
+          {showNewChatPicker ? <button type="button" onClick={closeNewChatPicker} aria-label="Back to chats" className="-ml-1.5 flex h-10 w-10 items-center justify-center rounded-xl text-[15px] transition hover:bg-[#f1ecff]"><FaArrowLeft aria-hidden /></button> : null}
+          <h2 className="min-w-0 flex-1 truncate text-[19px] font-bold tracking-[-0.03em]">{showNewChatPicker ? "New chat" : "Messages"}</h2>
+          {showNewChatPicker ? null : (
+            <button type="button" onClick={() => { if (soon) router.push(base); if (isGroups) setShowCreateGroup(true); else openNewChatPicker(); }} className="inline-flex h-10 items-center gap-2 rounded-xl bg-gradient-to-r from-[#6b42e0] to-[#5a34cb] px-3.5 text-[13.5px] font-semibold text-white shadow-[0_3px_8px_rgba(90,52,203,0.3)] transition hover:brightness-110">
+              {isGroups ? <><FaUserPlus aria-hidden /> New group</> : <><FaPenToSquare aria-hidden /> New chat</>}
             </button>
           )}
-          <label className="relative block">
-            <span className="sr-only">Search</span>
-            <MdOutlineSearch
-              className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-lg text-[#9CA3AF]"
-              aria-hidden
-            />
-            <input
-              type="search"
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder={searchPlaceholder}
-              className="w-full rounded-lg border border-[#E4E7EC] bg-[#F9FAFB] py-2 pl-9 pr-3 text-sm text-[#111827] outline-none transition placeholder:text-[#9CA3AF] focus:border-[#008CD3] focus:bg-white focus:ring-2 focus:ring-[#008CD3]/15"
-            />
-          </label>
         </div>
-      )}
-
-      <div className="min-h-0 flex-1 overflow-y-auto [scrollbar-width:thin]">
-        {activeTab === "individual" && showNewChatPicker && (
-          <div role="list" aria-label="Select user to chat">
-            {loadingOrgUsers ? (
-              <EmptyState message="Loading users…" />
-            ) : filteredOrgUsers.length === 0 ? (
-              <EmptyState message="No users match your search" />
-            ) : (
-              filteredOrgUsers.map((user) => (
-                <OrgUserListItem
-                  key={user.user_id}
-                  user={user}
-                  selectChat={selectChat}
-                />
-              ))
-            )}
+        {showNewChatPicker ? null : (
+          <nav aria-label="Kind of chat" className="grid grid-cols-2 gap-1 rounded-xl bg-[#ece5f5] p-1">
+            {TABS.map((t) => (
+              <Link key={t.id} href={`${base}${t.path}`} onClick={() => switchTab(t.id)} aria-current={activeTab === t.id ? "page" : undefined}
+                className={`flex h-9 items-center justify-center gap-1.5 rounded-lg text-[13.5px] font-semibold transition ${activeTab === t.id ? "bg-[#5f3ad0] text-white shadow" : "text-[#4a4d78] hover:bg-white/70"}`}>
+                {t.label}
+                {t.id === "individual" && unread ? <span className="flex h-5 min-w-5 items-center justify-center rounded-md bg-[#fb7a0a] px-1 text-[11.5px] font-bold tabular-nums text-white">{unread > 99 ? "99+" : unread}</span> : null}
+              </Link>
+            ))}
+          </nav>
+        )}
+        {soon ? null : (
+          <div className="relative">
+            <FaMagnifyingGlass className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-[14px] text-[#5a34cb]" aria-hidden />
+            <input type="text" value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)} aria-label="Search" placeholder={showNewChatPicker ? "Search by name or email" : isGroups ? "Search groups" : "Search chats"}
+              className="h-11 w-full rounded-xl border border-[#ddd3e8] bg-white pl-10 pr-10 text-[16px] outline-none transition placeholder:text-[#6a6d8f] focus:border-[#6b42e0] focus:ring-2 focus:ring-[#6b42e0]/20 sm:text-[14px]" />
+            {q ? <button type="button" onClick={() => setSearchQuery("")} aria-label="Clear search" className="absolute right-1 top-1 flex h-9 w-9 items-center justify-center rounded-lg text-[#4a4d78] hover:bg-[#f1ecff]"><FaXmark aria-hidden /></button> : null}
           </div>
-        )}
-
-        {activeTab === "individual" && !showNewChatPicker && (
-          <div role="list" aria-label="Individual chats">
-            <div className="border-b border-[#E4E7EC] px-3 py-2.5">
-              <button
-                type="button"
-                onClick={openNewChatPicker}
-                className="flex w-full cursor-pointer items-center justify-center gap-2 rounded-lg border border-dashed border-[#008CD3]/50 bg-[#E8F4FB]/60 px-3 py-2.5 text-sm font-medium text-[#008CD3] outline-none transition hover:bg-[#E8F4FB]"
-              >
-                <MdAdd className="text-lg" aria-hidden />
-                Start new chat
-              </button>
-            </div>
-            {loadingChats ? (
-              <EmptyState message="Loading chats…" />
-            ) : filteredIndividuals.length === 0 ? (
-              <EmptyState
-                message={
-                  individualChats.length === 0
-                    ? "No chat found"
-                    : "No chats match your search"
-                }
-              />
-            ) : (
-              filteredIndividuals.map((chat) => (
-                <ChatListItem
-                  key={getIndividualChatKey(chat)}
-                  chat={chat}
-                  isActive={
-                    selectedChat != null &&
-                    getIndividualChatKey(selectedChat) ===
-                      getIndividualChatKey(chat)
-                  }
-                />
-              ))
-            )}
-          </div>
-        )}
-
-        {activeTab === "groups" && (
-          <div role="list" aria-label="Group chats">
-            <div className="border-b border-[#E4E7EC] px-3 py-2.5">
-              <button
-                type="button"
-                onClick={() => setShowCreateGroup(true)}
-                className="flex w-full cursor-pointer items-center justify-center gap-2 rounded-lg border border-dashed border-[#008CD3]/50 bg-[#E8F4FB]/60 px-3 py-2.5 text-sm font-medium text-[#008CD3] outline-none transition hover:bg-[#E8F4FB]"
-              >
-                <MdAdd className="text-lg" aria-hidden />
-                Create new group
-              </button>
-            </div>
-            {filteredGroups.length === 0 ? (
-              <EmptyState
-                message={
-                  groupChats.length === 0
-                    ? "No groups yet. Create one to get started."
-                    : "No groups match your search"
-                }
-              />
-            ) : (
-              filteredGroups.map((group) => (
-                <ChatListItem
-                  key={group.user_id}
-                  chat={group}
-                  subtitle={
-                    group.member_count
-                      ? `${group.member_count} members · ${group.user_last_message}`
-                      : group.user_last_message
-                  }
-                  isActive={selectedChat?.user_id === group.user_id}
-                />
-              ))
-            )}
-          </div>
-        )}
-
-        {activeTab === "calls" && (
-          <ComingSoonFeature
-            title="Calls"
-            description="Voice and video calls are on the way. You'll be able to connect with your team directly from here."
-            icon={<MdCall className="text-3xl text-[#008CD3]" aria-hidden />}
-          />
-        )}
-
-        {activeTab === "status" && (
-          <ComingSoonFeature
-            title="Status"
-            description="Share quick updates with your team. Status stories are coming soon."
-            icon={
-              <MdRadioButtonChecked
-                className="text-3xl text-[#008CD3]"
-                aria-hidden
-              />
-            }
-          />
         )}
       </div>
 
-      <CreateGroupModal
-        open={showCreateGroup}
-        onClose={() => setShowCreateGroup(false)}
-        orgId={orgId}
-        onCreated={() => void refreshGroupChats()}
-      />
+      <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-2 pb-3 [scrollbar-color:#cdbff5_transparent] [scrollbar-width:thin]">
+        {activeTab === "individual" && !showNewChatPicker && !q && onlineUsers.length ? (
+          <section aria-label="Online now" className="mb-2 border-b border-[#efe7f2] pb-2.5">
+            <h3 className="px-2.5 text-[13px] font-semibold leading-5 text-[#23265a]">Online now <span className="text-[#0a8a4a]">{onlineUsers.length}</span></h3>
+            <ul className="mt-1.5 flex gap-1 overflow-x-auto px-1 [scrollbar-width:none]">
+              {onlineUsers.map((u) => (
+                <li key={u.user_id}><button type="button" onClick={() => openPerson(u)} title={u.user_name} className="flex w-[62px] flex-col items-center gap-1 rounded-xl py-1.5 transition hover:bg-[#f3eefe]"><ChatAvatar name={u.user_name} imageUrl={u.user_profile} size="sm" showOnline isOnline interactive={false} /><span className="w-full truncate px-0.5 text-center text-[12px] leading-4">{u.user_name.split(" ")[0]}</span></button></li>
+              ))}
+            </ul>
+          </section>
+        ) : null}
+
+        {soon ? <Empty icon={activeTab === "calls" ? <FaPhone /> : <FaComments />} title={activeTab === "calls" ? "Calls are not available yet" : "Status is not available yet"} text="You can send messages and files to anyone in the company." /> : showNewChatPicker ? (
+          loadingOrgUsers && !orgUsers.length ? <ListSkeleton /> : filteredOrgUsers.length === 0 ? <Empty icon={<FaMagnifyingGlass />} title="Nobody found" text="Check the spelling, or try another name." /> : (
+            <ul className="space-y-0.5">
+              {filteredOrgUsers.map((u) => (
+                <li key={u.user_id}><button type="button" onClick={() => openPerson(u)} className="flex w-full items-center gap-3 rounded-2xl px-2.5 py-2 text-left transition hover:bg-[#f3eefe]"><ChatAvatar name={u.user_name} imageUrl={u.user_profile} size="sm" showOnline isOnline={getUserActiveStatus(u.user_id).isOnline} interactive={false} /><span className="min-w-0"><span className="block truncate text-[14.5px] font-semibold leading-5">{u.user_name}</span><span className="block truncate text-[13px] leading-[18px] text-[#4a4d78]">{u.user_email}</span></span></button></li>
+              ))}
+            </ul>
+          )
+        ) : isGroups ? (
+          filteredGroups.length ? (
+            <ul className="space-y-0.5">{filteredGroups.map((g) => <ChatListItem key={g.user_id} chat={g} isGroup subtitle={g.member_count ? `${g.member_count} members · ${g.user_last_message}` : g.user_last_message} isActive={selectedChat?.user_id === g.user_id} />)}</ul>
+          ) : <Empty icon={<FaUsers />} title={q ? "No group found" : "No groups yet"} text={q ? "Try another name." : "Create one to talk to several people at once."} />
+        ) : loadingChats && !individualChats.length ? <ListSkeleton /> : filteredIndividuals.length ? (
+          <ul className="space-y-0.5">{filteredIndividuals.map((c) => <ChatListItem key={getIndividualChatKey(c)} chat={c} isActive={selectedChat?.user_id === c.user_id} />)}</ul>
+        ) : <Empty icon={<FaComments />} title={q ? "No chat found" : "No chats yet"} text={q ? "Try another name, or start a new chat." : "Start a new chat with anyone in the company."} />}
+      </div>
+
+      <CreateGroupPanel open={showCreateGroup} onClose={() => setShowCreateGroup(false)} orgId={orgId} onCreated={() => void refreshGroupChats()} />
     </aside>
   );
 }
 
-function OrgUserListItem({
-  user,
-  selectChat,
-}: {
-  user: ChatOrgUser;
-  selectChat: (user: ChatParticipant) => void;
-}) {
-  const { getUserActiveStatus } = useContext(SocketContext);
-  const { isOnline } = getUserActiveStatus(user.user_id);
-
-  const chatParticipant: ChatParticipant = {
-    user_id: user.user_id.toString(),
-    user_name: user.user_name,
-    user_profile: user.user_profile,
-    user_last_message: null,
-    last_message_at: null,
-    unread_count: 0,
-    is_online: isOnline,
-    is_typing: false,
-  };
+function Empty({ icon, title, text }: { icon: React.ReactNode; title: string; text: string }) {
   return (
-    <div
-      onClick={() => selectChat(chatParticipant)}
-      role="listitem"
-      className="flex w-full items-center gap-3 border-b border-[#F3F4F6] bg-white px-4 py-3"
-    >
-      <ChatAvatar
-        name={user.user_name}
-        imageUrl={user.user_profile}
-        size="md"
-        showOnline
-        isOnline={isOnline}
-      />
-      <div className="min-w-0 flex-1">
-        <p className="truncate text-[15px] font-semibold text-[#111827]">
-          {user.user_name}
-        </p>
-        <p className="truncate text-[13px] text-[#6B7280]">{user.user_email}</p>
-      </div>
+    <div className="flex flex-col items-center px-6 py-12 text-center">
+      <span className="flex h-14 w-14 items-center justify-center rounded-2xl bg-[#ece5ff] text-[22px] text-[#5a34cb]" aria-hidden>{icon}</span>
+      <p className="mt-3 text-[15px] font-bold">{title}</p>
+      <p className="mt-0.5 max-w-[250px] text-[13.5px] leading-5 text-[#4a4d78]">{text}</p>
     </div>
   );
 }
 
-function ComingSoonFeature({
-  title,
-  description,
-  icon,
-}: {
-  title: string;
-  description: string;
-  icon: React.ReactNode;
-}) {
+function ListSkeleton() {
   return (
-    <div className="flex h-full min-h-[280px] flex-col items-center justify-center px-8 py-16 text-center">
-      <div className="mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-[#E8F4FB]">
-        {icon}
-      </div>
-      <p className="text-xs font-semibold uppercase tracking-wider text-[#008CD3]">
-        Coming soon
-      </p>
-      <h2 className="mt-2 text-lg font-semibold text-[#111827]">{title}</h2>
-      <p className="mt-2 max-w-[240px] text-sm leading-relaxed text-[#6B7280]">
-        {description}
-      </p>
-    </div>
-  );
-}
-
-function EmptyState({ message }: { message: string }) {
-  return (
-    <div className="flex flex-col items-center justify-center px-6 py-16 text-center">
-      <p className="text-sm text-[#6B7280]">{message}</p>
+    <div className="space-y-1" aria-busy="true" aria-label="Loading">
+      {[0, 1, 2, 3, 4, 5].map((i) => <div key={i} className="flex animate-pulse items-center gap-3 px-2.5 py-2.5"><span className="h-12 w-12 rounded-full bg-[#ece5f5]" /><span className="flex-1 space-y-2"><span className="block h-3.5 w-1/2 rounded bg-[#ece5f5]" /><span className="block h-3 w-4/5 rounded bg-[#f3eef8]" /></span></div>)}
     </div>
   );
 }

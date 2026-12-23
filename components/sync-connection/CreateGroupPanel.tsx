@@ -1,7 +1,6 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { createPortal } from "react-dom";
 import {
   MdArrowBack,
   MdCheck,
@@ -15,24 +14,23 @@ import {
   jwtUserId,
   type ChatOrgUser,
 } from "@/services/chatApplication";
-import { getAvatarColor, getInitials } from "./dummyData";
+import PersonAvatar from "@/components/portal-dashboard/user-layout/UserAvatar";
 
 type Step = "select" | "details";
 
-type CreateGroupModalProps = {
+type CreateGroupPanelProps = {
   open: boolean;
   onClose: () => void;
   orgId: string;
   onCreated: () => void;
 };
 
-export default function CreateGroupModal({
+export default function CreateGroupPanel({
   open,
   onClose,
   orgId,
   onCreated,
-}: CreateGroupModalProps) {
-  const [mounted, setMounted] = useState(false);
+}: CreateGroupPanelProps) {
   const [step, setStep] = useState<Step>("select");
   const [users, setUsers] = useState<ChatOrgUser[]>([]);
   const [loadingUsers, setLoadingUsers] = useState(false);
@@ -47,10 +45,6 @@ export default function CreateGroupModal({
     if (typeof window === "undefined") return null;
     return jwtUserId(localStorage.getItem("token"));
   }, [open]);
-
-  useEffect(() => {
-    setMounted(true);
-  }, []);
 
   const resetState = useCallback(() => {
     setStep("select");
@@ -158,17 +152,17 @@ export default function CreateGroupModal({
     }
   };
 
-  if (!mounted || !open) return null;
+  if (!open) return null;
 
-  return createPortal(
-    <div className="fixed inset-0 z-[10070] flex items-stretch justify-center bg-black/50 p-0 sm:items-center sm:p-4">
+  // fills the chat list instead of opening a popup
+  return (
+    <div className="absolute inset-0 z-20">
       <div
-        className="flex h-full w-full max-w-lg flex-col overflow-hidden bg-white shadow-2xl sm:h-[min(640px,90vh)] sm:rounded-2xl"
-        role="dialog"
-        aria-modal="true"
+        className="flex h-full w-full flex-col overflow-hidden bg-[#fffbfa]"
+        role="region"
         aria-labelledby="create-group-title"
       >
-        <header className="flex shrink-0 items-center gap-2 border-b border-[#E4E7EC] bg-[#008CD3] px-3 py-3 text-white sm:px-4">
+        <header className="flex shrink-0 items-center gap-2 hrms-popup-header px-3 py-3 sm:px-4">
           <button
             type="button"
             onClick={() => (step === "details" ? setStep("select") : handleClose())}
@@ -198,7 +192,7 @@ export default function CreateGroupModal({
               type="button"
               disabled={!canProceed}
               onClick={() => setStep("details")}
-              className="flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-full border-0 bg-white text-[#008CD3] outline-none transition enabled:hover:bg-white/90 disabled:cursor-not-allowed disabled:opacity-40"
+              className="flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-full border-0 bg-white text-[#5a34cb] outline-none transition enabled:hover:bg-white/90 disabled:cursor-not-allowed disabled:opacity-40"
               aria-label="Continue to group details"
             >
               <MdCheck className="text-xl" />
@@ -207,7 +201,7 @@ export default function CreateGroupModal({
         </header>
 
         {step === "select" && selectedUsers.length > 0 && (
-          <div className="flex shrink-0 gap-2 overflow-x-auto border-b border-[#E4E7EC] bg-[#F9FAFB] px-3 py-2.5 [scrollbar-width:thin]">
+          <div className="flex shrink-0 gap-2 overflow-x-auto border-b border-[#e9e0ee] bg-[#faf7ff] px-3 py-2.5 [scrollbar-width:thin]">
             {selectedUsers.map((user) => (
               <button
                 key={user.user_id}
@@ -217,7 +211,7 @@ export default function CreateGroupModal({
                 title={`Remove ${user.user_name}`}
               >
                 <UserAvatar user={user} size="sm" />
-                <span className="max-w-[56px] truncate text-[10px] text-[#374151]">
+                <span className="max-w-[56px] truncate text-[10px] text-[#23265a]">
                   {user.user_name.split(" ")[0]}
                 </span>
               </button>
@@ -227,11 +221,11 @@ export default function CreateGroupModal({
 
         {step === "select" ? (
           <>
-            <div className="shrink-0 border-b border-[#E4E7EC] px-3 py-2.5">
+            <div className="shrink-0 border-b border-[#e9e0ee] px-3 py-2.5">
               <label className="relative block">
                 <span className="sr-only">Search members</span>
                 <MdOutlineSearch
-                  className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-lg text-[#9CA3AF]"
+                  className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-lg text-[#5d6086]"
                   aria-hidden
                 />
                 <input
@@ -239,18 +233,18 @@ export default function CreateGroupModal({
                   value={userSearch}
                   onChange={(e) => setUserSearch(e.target.value)}
                   placeholder="Search name or email"
-                  className="w-full rounded-lg border border-[#E4E7EC] bg-[#F9FAFB] py-2 pl-9 pr-3 text-sm outline-none focus:border-[#008CD3] focus:bg-white focus:ring-2 focus:ring-[#008CD3]/15"
+                  className="w-full rounded-lg border border-[#e9e0ee] bg-[#faf7ff] py-2 pl-9 pr-3 text-sm outline-none focus:border-[#5a34cb] focus:bg-white focus:ring-2 focus:ring-[#5a34cb]/15"
                 />
               </label>
             </div>
 
             <div className="min-h-0 flex-1 overflow-y-auto">
               {loadingUsers ? (
-                <p className="px-4 py-8 text-center text-sm text-[#6B7280]">
+                <p className="px-4 py-8 text-center text-sm text-[#4a4d78]">
                   Loading team members…
                 </p>
               ) : filteredUsers.length === 0 ? (
-                <p className="px-4 py-8 text-center text-sm text-[#6B7280]">
+                <p className="px-4 py-8 text-center text-sm text-[#4a4d78]">
                   No members match your search
                 </p>
               ) : (
@@ -262,22 +256,22 @@ export default function CreateGroupModal({
                       key={user.user_id}
                       type="button"
                       onClick={() => toggleUser(id)}
-                      className="flex w-full cursor-pointer items-center gap-3 border-0 border-b border-[#F3F4F6] bg-white px-4 py-3 text-left outline-none transition hover:bg-[#F9FAFB]"
+                      className="flex w-full cursor-pointer items-center gap-3 border-0 border-b border-[#f1ecff] bg-white px-4 py-3 text-left outline-none transition hover:bg-[#faf7ff]"
                     >
                       <UserAvatar user={user} />
                       <div className="min-w-0 flex-1">
-                        <p className="truncate text-[15px] font-medium text-[#111827]">
+                        <p className="truncate text-[15px] font-medium text-[#0b0b4f]">
                           {user.user_name}
                         </p>
-                        <p className="truncate text-[13px] text-[#6B7280]">
+                        <p className="truncate text-[13px] text-[#4a4d78]">
                           {user.user_email}
                         </p>
                       </div>
                       <span
                         className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full border-2 transition ${
                           checked
-                            ? "border-[#008CD3] bg-[#008CD3] text-white"
-                            : "border-[#D1D5DB] bg-white"
+                            ? "border-[#5a34cb] bg-[#5a34cb] text-white"
+                            : "border-[#cdbff5] bg-white"
                         }`}
                         aria-hidden
                       >
@@ -292,16 +286,16 @@ export default function CreateGroupModal({
         ) : (
           <div className="min-h-0 flex-1 overflow-y-auto px-4 py-5">
             <div className="mb-6 flex flex-col items-center">
-              <span className="flex h-20 w-20 items-center justify-center rounded-full bg-[#E8F4FB] text-[#008CD3]">
+              <span className="flex h-20 w-20 items-center justify-center rounded-3xl bg-gradient-to-br from-[#8b5cf6] to-[#4a2fae] text-white">
                 <MdGroups className="text-4xl" aria-hidden />
               </span>
-              <p className="mt-3 text-center text-sm text-[#6B7280]">
+              <p className="mt-3 text-center text-sm text-[#4a4d78]">
                 {selectedIds.size + 1} members · You are the group admin
               </p>
             </div>
 
             <label className="mb-4 block">
-              <span className="mb-1.5 block text-sm font-medium text-[#374151]">
+              <span className="mb-1.5 block text-sm font-medium text-[#23265a]">
                 Group name <span className="text-red-500">*</span>
               </span>
               <input
@@ -310,13 +304,13 @@ export default function CreateGroupModal({
                 onChange={(e) => setGroupName(e.target.value)}
                 placeholder="e.g. Engineering Team"
                 maxLength={80}
-                className="w-full rounded-lg border border-[#E4E7EC] bg-white px-3 py-2.5 text-sm outline-none focus:border-[#008CD3] focus:ring-2 focus:ring-[#008CD3]/15"
+                className="w-full rounded-lg border border-[#e9e0ee] bg-white px-3 py-2.5 text-sm outline-none focus:border-[#5a34cb] focus:ring-2 focus:ring-[#5a34cb]/15"
               />
             </label>
 
             <label className="block">
-              <span className="mb-1.5 block text-sm font-medium text-[#374151]">
-                Description <span className="text-[#9CA3AF]">(optional)</span>
+              <span className="mb-1.5 block text-sm font-medium text-[#23265a]">
+                Description <span className="text-[#5d6086]">(optional)</span>
               </span>
               <textarea
                 value={groupDescription}
@@ -324,19 +318,19 @@ export default function CreateGroupModal({
                 placeholder="What is this group about?"
                 rows={3}
                 maxLength={250}
-                className="w-full resize-none rounded-lg border border-[#E4E7EC] bg-white px-3 py-2.5 text-sm outline-none focus:border-[#008CD3] focus:ring-2 focus:ring-[#008CD3]/15"
+                className="w-full resize-none rounded-lg border border-[#e9e0ee] bg-white px-3 py-2.5 text-sm outline-none focus:border-[#5a34cb] focus:ring-2 focus:ring-[#5a34cb]/15"
               />
             </label>
 
-            <div className="mt-5 rounded-lg border border-[#E4E7EC] bg-[#F9FAFB] p-3">
-              <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-[#9CA3AF]">
+            <div className="mt-5 rounded-lg border border-[#e9e0ee] bg-[#faf7ff] p-3">
+              <p className="mb-2 text-[13px] font-semibold">
                 Members
               </p>
               <div className="flex flex-wrap gap-2">
                 {selectedUsers.map((user) => (
                   <span
                     key={user.user_id}
-                    className="inline-flex items-center gap-1.5 rounded-full bg-white px-2.5 py-1 text-xs text-[#374151] ring-1 ring-[#E4E7EC]"
+                    className="inline-flex items-center gap-1.5 rounded-full bg-white px-2.5 py-1 text-xs text-[#23265a] ring-1 ring-[#e9e0ee]"
                   >
                     <UserAvatar user={user} size="xs" />
                     {user.user_name}
@@ -354,20 +348,19 @@ export default function CreateGroupModal({
         )}
 
         {step === "details" && (
-          <footer className="shrink-0 border-t border-[#E4E7EC] bg-white p-4">
+          <footer className="shrink-0 border-t border-[#e9e0ee] bg-white p-4">
             <button
               type="button"
               disabled={!canCreate}
               onClick={() => void handleCreate()}
-              className="flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl border-0 bg-[#008CD3] px-4 py-3 text-sm font-semibold text-white outline-none transition hover:bg-[#0070AA] disabled:cursor-not-allowed disabled:opacity-50"
+              className="flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl border-0 bg-[#5a34cb] px-4 py-3 text-sm font-semibold text-white outline-none transition hover:bg-[#4a29b0] disabled:cursor-not-allowed disabled:opacity-50"
             >
               {submitting ? "Creating group…" : "Create group"}
             </button>
           </footer>
         )}
       </div>
-    </div>,
-    document.body,
+    </div>
   );
 }
 
@@ -380,27 +373,10 @@ function UserAvatar({
 }) {
   const sizeClass =
     size === "xs"
-      ? "h-6 w-6 text-[9px]"
+      ? "h-6 w-6 text-[11px]"
       : size === "sm"
-        ? "h-10 w-10 text-xs"
-        : "h-12 w-12 text-sm";
+        ? "h-10 w-10 text-[16px]"
+        : "h-11 w-11 text-[17px]";
 
-  if (user.user_profile) {
-    return (
-      <img
-        src={user.user_profile}
-        alt=""
-        className={`${sizeClass} shrink-0 rounded-full object-cover`}
-      />
-    );
-  }
-
-  return (
-    <span
-      className={`${sizeClass} flex shrink-0 items-center justify-center rounded-full font-semibold text-white`}
-      style={{ backgroundColor: getAvatarColor(user.user_name) }}
-    >
-      {getInitials(user.user_name)}
-    </span>
-  );
+  return <PersonAvatar name={user.user_name} image={user.user_profile} className={`${sizeClass} rounded-full`} />;
 }

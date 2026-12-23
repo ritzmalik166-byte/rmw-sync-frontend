@@ -1,5 +1,6 @@
 "use client";
 
+import { ApproverList } from "@/components/portal-dashboard/employee-portal/leaves/leaveUi";
 import {
   useCallback,
   useEffect,
@@ -28,9 +29,9 @@ import {
   createEmployeeLeave,
   deleteEmployeeLeave,
   fetchLeaveReviewers,
-  fetchLeaveReviewersHrAdmin,
   fetchMyEmployeeLeaves,
-  filterManagementLeaveReviewers,
+  finalSayNote,
+  isLeaveEditable,
   isUnpaidLeaveTypeId,
   leaveDurationLabel,
   leaveStatusBadgeClass,
@@ -90,6 +91,12 @@ export default function MyLeavesWorkspace({
     : `/user-dashboard/${orgIdParam}/my-leaves`;
 
   const [tab, setTab] = useState<"list" | "apply">(wantsApply ? "apply" : "list");
+  // the sidebar's Apply Leave button also works when this page is already open
+  const [seenApply, setSeenApply] = useState(wantsApply);
+  if (seenApply !== wantsApply) {
+    setSeenApply(wantsApply);
+    if (wantsApply) setTab("apply");
+  }
   const [leaves, setLeaves] = useState<EmployeeLeaveRow[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -176,8 +183,8 @@ export default function MyLeavesWorkspace({
     if (role === "hr") {
       return "As HR, your leave request is sent to the organization admin for approval.";
     }
-    return "Your leave request is sent to HR and admin for approval.";
-  }, [isManagement, applicantRoleKey]);
+    return finalSayNote(reviewerOptions.map((r) => r.approval_role));
+  }, [isManagement, applicantRoleKey, reviewerOptions]);
 
   const loadLeaves = useCallback(async () => {
     const token = localStorage.getItem("token");
@@ -205,17 +212,12 @@ export default function MyLeavesWorkspace({
     if (!token) return;
     setReviewersLoading(true);
     try {
-      let rows: LeaveReviewerOption[];
-      if (isManagement) {
-        const all = await fetchLeaveReviewersHrAdmin(token, orgId);
-        rows = filterManagementLeaveReviewers(all, applicantRoleKey);
-      } else {
-        rows = await fetchLeaveReviewers(
-          token,
-          orgId,
-          teamId.trim() ? teamId : null,
-        );
-      }
+      // the server only offers the approvers this person may use
+      const rows = await fetchLeaveReviewers(
+        token,
+        orgId,
+        teamId.trim() ? teamId : null,
+      );
       setReviewerOptions(rows);
       setSelectedReviewerKeys((prev) => {
         const valid = prev.filter((key) =>
@@ -237,7 +239,7 @@ export default function MyLeavesWorkspace({
     } finally {
       setReviewersLoading(false);
     }
-  }, [orgId, teamId, isManagement, applicantRoleKey]);
+  }, [orgId, teamId, isManagement]);
 
   useEffect(() => {
     void loadLeaves();
@@ -248,7 +250,7 @@ export default function MyLeavesWorkspace({
   }, [tab, loadReviewers]);
 
   useEffect(() => {
-    if (leaveDuration === "half_day" || leaveDuration === "short_leave") {
+    if (leaveDuration === "half_day") {
       setEndDate(startDate);
     }
   }, [leaveDuration, startDate]);
@@ -594,23 +596,13 @@ export default function MyLeavesWorkspace({
                     </p>
 
                     {leave.reviewers_info.length > 0 ? (
-                      <div className="mt-3 flex flex-wrap gap-1.5">
-                        {leave.reviewers_info.map((reviewer) => (
-                          <span
-                            key={`${reviewer.reviewer_id}-${reviewer.approval_role}`}
-                            className="rounded-md bg-slate-100 px-2 py-0.5 text-[10px] text-slate-600"
-                          >
-                            {reviewer.reviewer_name} (
-                            {approvalRoleLabel(reviewer.approval_role)})
-                          </span>
-                        ))}
+                      <div className="mt-3 border-t border-slate-100 pt-3">
+                        <ApproverList reviewers={leave.reviewers_info} />
                       </div>
                     ) : null}
 
-                    {leave.leave_status === "pending" ||
-                    leave.leave_status === "rejected" ? (
+                    {isLeaveEditable(leave) ? (
                       <div className="mt-3 flex gap-2 border-t border-slate-100 pt-3">
-                        {leave.leave_status === "pending" ? (
                           <button
                             type="button"
                             onClick={() => openEditForm(leave)}
@@ -619,7 +611,6 @@ export default function MyLeavesWorkspace({
                             <Pencil className="h-3.5 w-3.5" />
                             Edit
                           </button>
-                        ) : null}
                         <button
                           type="button"
                           onClick={() => setDeleteTarget(leave)}
@@ -682,7 +673,6 @@ export default function MyLeavesWorkspace({
                 >
                   <option value="full_day">Full day</option>
                   <option value="half_day">Half day</option>
-                  <option value="short_leave">Short leave</option>
                 </select>
               </div>
 
@@ -709,8 +699,7 @@ export default function MyLeavesWorkspace({
                   value={endDate}
                   min={startDate || undefined}
                   disabled={
-                    leaveDuration === "half_day" ||
-                    leaveDuration === "short_leave"
+                    leaveDuration === "half_day"
                   }
                   onChange={(e) => setEndDate(e.target.value)}
                   className={inputCls()}
@@ -734,23 +723,6 @@ export default function MyLeavesWorkspace({
                     <option value="session_1">Session 1 (morning)</option>
                     <option value="session_2">Session 2 (afternoon)</option>
                   </select>
-                </div>
-              ) : null}
-
-              {leaveDuration === "short_leave" ? (
-                <div>
-                  <label className="mb-1 block text-xs font-semibold uppercase tracking-wide text-slate-500">
-                    Leave time (09:00–18:00)
-                  </label>
-                  <input
-                    type="time"
-                    required
-                    min="09:00"
-                    max="18:00"
-                    value={timing}
-                    onChange={(e) => setTiming(e.target.value)}
-                    className={inputCls()}
-                  />
                 </div>
               ) : null}
 

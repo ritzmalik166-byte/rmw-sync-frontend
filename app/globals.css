@@ -1,5 +1,13 @@
 @import "tailwindcss";
 
+/* Tailwind v4 leaves buttons with the default arrow cursor. */
+@layer base {
+  button:not(:disabled),
+  [role="button"]:not(:disabled) {
+    cursor: pointer;
+  }
+}
+
 @keyframes dashboard-enter {
   from {
     opacity: 0;
@@ -328,4 +336,49 @@ body {
   background: var(--background);
   color: var(--foreground);
   font-family: var(--font-geist-sans), Arial, Helvetica, sans-serif;
+}
+
+/* ---- Employee portal theme: sidebar, header and home dashboard ---- */
+.hrms-canvas {
+  background:
+    radial-gradient(420px 90px at 72% 0, rgba(228, 222, 252, 0.75), transparent 75%),
+    radial-gradient(700px 420px at 100% 45%, rgba(234, 224, 248, 0.8), transparent 70%),
+    linear-gradient(180deg, #fdf3ec 0, #fcf0ea 110px, #ece9f8 340px, #efeaf7 720px, #f7eff0 100%);
+}
+
+.hrms-sidebar {
+  background:
+    radial-gradient(260px 300px at 100% 68%, rgba(74, 32, 112, 0.55), transparent 75%),
+    linear-gradient(180deg, #221a59 0, #1f1857 45%, #251a5e 100%);
+}
+
+/* Fixed-size artwork: sinks behind the footer on short screens, and is cropped (not shrunk) when the sidebar is collapsed. */
+.hrms-sidebar-scene {
+  height: clamp(0px, calc(100dvh - 673px), 195px);
+  background: url("/portal/employee/sidebar-scene.webp") top right / 238px auto no-repeat;
+  -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 50px);
+  mask-image: linear-gradient(180deg, transparent 0, #000 50px);
+}
+
+.hrms-card {
+  border: 1px solid rgba(226, 217, 232, 0.9);
+  border-radius: 18px;
+  background: linear-gradient(135deg, #fffaf8 0%, #fdf8f7 60%, #fcf6f3 100%);
+  box-shadow: 0 6px 18px rgba(88, 70, 140, 0.09), inset 0 1px 0 #fff;
+}
+
+/* Popups: search, notifications, account menu, day details */
+.hrms-popup {
+  overflow: hidden;
+  border: 1px solid #e2d8ee;
+  border-radius: 22px;
+  background: linear-gradient(180deg, #fffbfa 0, #fbf6fb 100%);
+  box-shadow: 0 24px 60px rgba(40, 24, 110, 0.28), 0 4px 14px rgba(40, 24, 110, 0.12);
+}
+
+.hrms-popup-header {
+  color: #fff;
+  background:
+    radial-gradient(160px 90px at 95% 0, rgba(255, 140, 110, 0.35), transparent 75%),
+    linear-gradient(100deg, #2a1f6b 0, #5a34cb 100%);
 }

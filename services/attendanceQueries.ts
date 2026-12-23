@@ -20,6 +20,11 @@ export type AttendanceQueryRow = {
   resolved_at: string | null;
   created_at: string;
   updated_at?: string | null;
+  employee_name?: string | null;
+  employee_image?: string | null;
+  /** The team through which the signed-in person manages this employee. */
+  lead_team_id?: number | null;
+  can_decide?: boolean;
 };
 
 async function parseJson(res: Response): Promise<Record<string, unknown>> {

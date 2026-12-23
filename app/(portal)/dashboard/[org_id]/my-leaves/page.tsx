@@ -1,29 +1,14 @@
 "use client";
 
 import { Suspense } from "react";
-import { Loader2 } from "lucide-react";
-import MyLeavesWorkspace from "@/components/portal-dashboard/leaves/MyLeavesWorkspace";
-import { useManagementDashboardContext } from "@/components/portal-dashboard/Layout/ManagementDashboardContext";
+import EmployeeLeaves from "@/components/portal-dashboard/employee-portal/leaves/EmployeeLeaves";
+import { HomeSkeleton } from "@/components/portal-dashboard/employee-portal/homeUi";
 
-function ManagementMyLeavesContent() {
-  const ctx = useManagementDashboardContext();
-  const roleKey = ctx?.user?.user_role_name?.trim().toLowerCase() ?? "";
-
-  return (
-    <MyLeavesWorkspace variant="management" applicantRoleKey={roleKey} />
-  );
-}
-
+/** HR and managers apply for their own leave with the same page as employees, under the management page header. */
 export default function ManagementMyLeavesPage() {
   return (
-    <Suspense
-      fallback={
-        <div className="flex min-h-[40vh] items-center justify-center bg-slate-50">
-          <Loader2 className="h-8 w-8 animate-spin text-sky-600" />
-        </div>
-      }
-    >
-      <ManagementMyLeavesContent />
+    <Suspense fallback={<HomeSkeleton />}>
+      <EmployeeLeaves pageHero />
     </Suspense>
   );
 }

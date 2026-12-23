@@ -1,553 +1,326 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
-import { useParams, useRouter } from "next/navigation";
+import { useMemo, useState } from "react";
+import Link from "next/link";
+import { useParams } from "next/navigation";
 import {
-  ArrowDownAZ,
-  ArrowUpAZ,
-  Calendar,
-  ChevronRight,
-  ClipboardList,
-  ExternalLink,
-  Filter,
-  Flag,
-  Loader2,
-  RefreshCw,
-  Search,
-} from "lucide-react";
-import PortalPageLoader from "@/components/portal-dashboard/ui/PortalPageLoader";
-import PortalResponseModal, {
-  type PortalResponseVariant,
-} from "@/components/portal-dashboard/ui/PortalResponseModal";
+  FaArrowDownWideShort, FaArrowRight, FaArrowUpWideShort, FaCalendarDays, FaCalendarWeek, FaCircleCheck, FaClipboardList, FaClock, FaHourglassHalf,
+  FaInbox, FaLayerGroup, FaListCheck, FaMagnifyingGlass, FaPlay, FaRotateLeft, FaRotateRight, FaSliders, FaTriangleExclamation, FaUserCheck, FaUsers,
+} from "react-icons/fa6";
+import { ErrorBlock } from "@/components/portal-dashboard/employee-portal/ui";
+import { HomeCard, HomeEmpty, ProgressRing } from "@/components/portal-dashboard/employee-portal/homeUi";
+import { HistoryHero, HistoryStatGroup, HistoryTiles, HistoryViewSwitch } from "@/components/portal-dashboard/employee-portal/historyUi";
+import { DUE_TONE, PersonRow, PRIORITY, PriorityFlag, STAGE, STAGES, StageChip, TrackBar, ghostBtn, headIcon } from "@/components/portal-dashboard/tasks/taskUi";
+import { useColleagueProfile } from "@/components/portal-dashboard/colleague/ColleagueProfile";
+import UserAvatar from "@/components/portal-dashboard/user-layout/UserAvatar";
+import { type TaskAssigner, useEmployeePortal } from "@/lib/employeePortal";
+import { type MyTask, type TaskPerson, type TaskStage, daysUntil, dueLabel, isOpenTask, isOverdue, localDate, taskStage } from "@/lib/myTasks";
 import { buildStaticDetailHref } from "@/lib/static-export";
-import {
-  clearMyTasksCaches,
-  readMyTasksCache,
-  shouldRefreshMyTasksCache,
-  stableFilterKey,
-  writeMyTasksCache,
-} from "@/lib/employeeManagementCache";
 
-const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:3000";
+type View = "tasks" | "people" | "deadlines";
+type StageFilter = "all" | "overdue" | TaskStage;
 
-const PRIORITIES = ["high", "medium", "low"] as const;
-const TASK_STATUSES = [
-  "pending",
-  "received",
-  "in-progress",
-  "delay",
-  "completed",
-] as const;
-const COMPLETE_STATUSES = ["pending", "approved", "rejected"] as const;
-const SORT_OPTIONS = [
-  { value: "created_at", label: "Created" },
-  { value: "updated_at", label: "Updated" },
-  { value: "task_deadline", label: "Deadline" },
-  { value: "task_start_date", label: "Start date" },
-  { value: "task_title", label: "Title" },
-  { value: "task_priority", label: "Priority" },
-  { value: "task_status", label: "Status" },
-] as const;
-
-type TaskPriority = (typeof PRIORITIES)[number];
-type TaskStatus = (typeof TASK_STATUSES)[number];
-type CompleteStatus = (typeof COMPLETE_STATUSES)[number];
-
-type TaskRow = {
-  task_id: number;
-  employee_id: number;
-  task_title: string;
-  task_description?: string | null;
-  task_priority: TaskPriority;
-  task_status: TaskStatus;
-  complete_status: CompleteStatus;
-  task_start_date: string;
-  task_deadline: string;
-  assigned_by_name?: string;
-  reporting_manager_name?: string;
-  created_at?: string;
+const FIRST_TASKS = 8;
+const FIRST_PEOPLE = 6;
+const PRIORITY_RANK: Record<string, number> = { low: 0, medium: 1, high: 2 };
+const time = (v?: string | null) => (v ? new Date(v).getTime() || 0 : 0);
+const SORTS: Record<string, { label: string; by: (t: MyTask) => number | string }> = {
+  created: { label: "Created", by: (t) => time(t.created_at) },
+  updated: { label: "Updated", by: (t) => time(t.updated_at) },
+  deadline: { label: "Deadline", by: (t) => time(t.task_deadline) },
+  start: { label: "Start date", by: (t) => time(t.task_start_date) },
+  title: { label: "Title", by: (t) => t.task_title.toLowerCase() },
+  priority: { label: "Priority", by: (t) => PRIORITY_RANK[t.task_priority] ?? 1 },
+  status: { label: "Status", by: (t) => STAGE[taskStage(t)].step },
 };
+const NO_FILTERS = { search: "", priority: "", from: "", until: "" };
+const field = "h-10 w-full min-w-0 rounded-xl border border-[#ded8e6] bg-white/80 px-2.5 text-[13.5px] font-medium outline-none transition focus:border-[#5a34cb] focus:ring-2 focus:ring-[#5a34cb]/20";
 
-type TaskFilters = {
-  task_status: string;
-  task_priority: string;
-  complete_status: string;
-  start_date: string;
-  end_date: string;
-  sort_by: string;
-  is_ascending: boolean;
-  search: string;
-};
-
-const PRIORITY_STYLES: Record<
-  TaskPriority,
-  { label: string; chip: string; dot: string }
-> = {
-  high: {
-    label: "High",
-    chip: "bg-[#FCE8E6] text-[#D93025] border-[#F5C6C1]",
-    dot: "bg-[#D93025]",
-  },
-  medium: {
-    label: "Medium",
-    chip: "bg-[#FEF3E6] text-[#E8710A] border-[#F9DFC8]",
-    dot: "bg-[#E8710A]",
-  },
-  low: {
-    label: "Low",
-    chip: "bg-[#E8F4FB] text-[#008CD3] border-[#C5E4F3]",
-    dot: "bg-[#008CD3]",
-  },
-};
-
-const STATUS_STYLES: Record<TaskStatus, { label: string; chip: string }> = {
-  pending: { label: "New", chip: "bg-[#F3F4F6] text-[#4B5563] border-[#E5E7EB]" },
-  received: {
-    label: "Received",
-    chip: "bg-[#EDE7F6] text-[#5E35B1] border-[#D1C4E9]",
-  },
-  "in-progress": {
-    label: "In Progress",
-    chip: "bg-[#E8F4FB] text-[#0070AA] border-[#C5E4F3]",
-  },
-  delay: { label: "Delayed", chip: "bg-[#FEF3E6] text-[#E8710A] border-[#F9DFC8]" },
-  completed: {
-    label: "Done",
-    chip: "bg-[#E6F4EA] text-[#188038] border-[#CEEAD6]",
-  },
-};
-
-function authHeaders(): Record<string, string> {
-  const token = localStorage.getItem("token");
-  const headers: Record<string, string> = { "Content-Type": "application/json" };
-  if (token) headers.Authorization = `Bearer ${token}`;
-  return headers;
-}
-
-function defaultFilters(): TaskFilters {
-  return {
-    task_status: "",
-    task_priority: "",
-    complete_status: "",
-    start_date: "",
-    end_date: "",
-    sort_by: "created_at",
-    is_ascending: false,
-    search: "",
-  };
-}
-
-function formatDate(value?: string | null) {
-  if (!value) return "—";
-  const d = new Date(value);
-  if (Number.isNaN(d.getTime())) return String(value);
-  return d.toLocaleDateString(undefined, {
-    day: "numeric",
-    month: "short",
-    year: "numeric",
-  });
-}
-
-function inputCls() {
-  return "w-full rounded-lg border border-[#E4E7EC] bg-white px-3 py-2 text-[13px] text-[#1F2937] outline-none transition focus:border-[#008CD3] focus:ring-2 focus:ring-[#008CD3]/15";
-}
-
-function selectCls() {
-  return `${inputCls()} appearance-none`;
-}
-
-function PriorityBadge({ priority }: { priority: TaskPriority }) {
-  const style = PRIORITY_STYLES[priority] ?? PRIORITY_STYLES.medium;
+function TaskCard({ task, now, href, onPerson }: { task: MyTask; now: number; href: string; onPerson: () => void }) {
+  const stage = taskStage(task);
+  const due = dueLabel(task, now);
+  const by = task.assigned_by_name ?? "Unknown";
   return (
-    <span
-      className={`inline-flex items-center gap-1.5 rounded-full border px-2 py-0.5 text-[11px] font-semibold ${style.chip}`}
-    >
-      <span className={`h-1.5 w-1.5 rounded-full ${style.dot}`} />
-      {style.label}
-    </span>
+    <li className={`relative flex min-w-0 flex-col rounded-2xl border bg-white/65 p-3.5 transition hover:border-[#cdbff5] hover:bg-white hover:shadow-[0_8px_20px_rgba(88,70,140,0.14)] ${due.tone === "late" ? "border-[#f9c0c9]" : "border-[#e9e0e6]"}`}>
+      <div className="flex items-center justify-between gap-2">
+        <StageChip stage={stage} />
+        <PriorityFlag priority={task.task_priority} />
+      </div>
+      <h3 className="mt-2.5 text-[15.5px] font-bold leading-[21px] tracking-[-0.02em]">
+        {/* the whole card is the link; the person button sits above it */}
+        <Link href={href} className="line-clamp-2 [overflow-wrap:anywhere] after:absolute after:inset-0 after:rounded-2xl focus-visible:outline-none focus-visible:after:outline-2 focus-visible:after:outline-[#5a34cb]">{task.task_title}</Link>
+      </h3>
+      <p className="mt-1 line-clamp-2 min-h-[36px] text-[13px] leading-[18px] text-[#4a4d78] [overflow-wrap:anywhere]">{task.task_description?.trim() || "No description added."}</p>
+      <div className="mt-auto pt-3">
+        <TrackBar stage={stage} />
+        <div className="mt-2 flex flex-wrap items-center justify-between gap-x-3 gap-y-0.5 text-[12.5px] leading-[18px]">
+          <span className="flex items-center gap-1.5 text-[#4a4d78]"><FaCalendarDays aria-hidden />{localDate(task.task_start_date)} – {localDate(task.task_deadline)}</span>
+          <span className={`flex items-center gap-1.5 font-semibold ${DUE_TONE[due.tone]}`}>{due.tone === "late" ? <FaTriangleExclamation aria-hidden /> : due.tone === "done" ? <FaCircleCheck aria-hidden /> : <FaClock aria-hidden />}{due.text}</span>
+        </div>
+        <div className="mt-2.5 flex items-center justify-between gap-2 border-t border-[#efe7ec] pt-2.5">
+          <button type="button" onClick={onPerson} aria-haspopup="dialog" title={`View ${by}’s profile`} className="group relative z-[1] flex min-w-0 items-center gap-2 rounded-lg text-left">
+            <UserAvatar name={by} image={task.assigned_by_profile_image} className="h-8 w-8 rounded-full text-[14px]" />
+            <span className="min-w-0"><span className="block text-[11.5px] leading-[14px] text-[#4a4d78]">Assigned by</span><span className="block truncate text-[13px] font-semibold leading-[17px] group-hover:text-[#5a34cb] group-hover:underline">{by}</span></span>
+          </button>
+          <span className="flex shrink-0 items-center gap-1.5 text-[12.5px] font-semibold text-[#5a34cb]" aria-hidden>#{task.task_id} <FaArrowRight className="text-[11px]" /></span>
+        </div>
+      </div>
+    </li>
   );
-}
-
-function StatusBadge({ status }: { status: TaskStatus }) {
-  const style = STATUS_STYLES[status] ?? STATUS_STYLES.pending;
-  return (
-    <span
-      className={`inline-flex rounded-full border px-2 py-0.5 text-[11px] font-semibold ${style.chip}`}
-    >
-      {style.label}
-    </span>
-  );
-}
-
-function buildApiFilterKey(filters: TaskFilters): string {
-  return stableFilterKey({
-    task_status: filters.task_status,
-    task_priority: filters.task_priority,
-    complete_status: filters.complete_status,
-    start_date: filters.start_date,
-    end_date: filters.end_date,
-    sort_by: filters.sort_by,
-    is_ascending: filters.is_ascending,
-  });
 }
 
 export default function MyTasksPage() {
   const params = useParams();
-  const router = useRouter();
   const orgId = String(params?.org_id ?? "");
+  const openProfile = useColleagueProfile();
+  const { data, loading, error, reload } = useEmployeePortal<MyTask[]>(orgId, "/task-management/get-my-tasks");
+  const assigners = useEmployeePortal<TaskAssigner[]>(orgId, "task-assigners");
 
-  const [filters, setFilters] = useState<TaskFilters>(defaultFilters);
-  const [showFilters, setShowFilters] = useState(true);
+  const [view, setView] = useState<View>("tasks"); // phone and tablet show one at a time
+  const [stage, setStage] = useState<StageFilter>("all");
+  const [filters, setFilters] = useState(NO_FILTERS);
+  const [sort, setSort] = useState({ key: "created", ascending: false });
+  const [showFilters, setShowFilters] = useState(false); // phone and tablet only
+  const [allTasks, setAllTasks] = useState(false);
+  const [allPeople, setAllPeople] = useState(false);
+  const now = new Date().getTime();
 
-  const apiFilterKey = useMemo(() => buildApiFilterKey(filters), [filters]);
-  const cachedTasks = orgId ? readMyTasksCache<TaskRow>(orgId, apiFilterKey) : null;
+  const tasks = useMemo(() => (Array.isArray(data) ? data : []), [data]);
+  const count = (s: TaskStage) => tasks.filter((t) => taskStage(t) === s).length;
+  const open = tasks.filter(isOpenTask);
+  const overdue = open.filter((t) => isOverdue(t, now));
+  const dueSoon = open.filter((t) => !isOverdue(t, now) && daysUntil(t.task_deadline, now) <= 7);
+  const upcoming = [...open].sort((a, b) => time(a.task_deadline) - time(b.task_deadline)).slice(0, 8);
+  const finished = tasks.length - open.length;
+  const percent = tasks.length ? Math.round((finished / tasks.length) * 100) : 0;
 
-  const [tasks, setTasks] = useState<TaskRow[]>(() => cachedTasks ?? []);
-  const [loading, setLoading] = useState(() => !cachedTasks);
-  const [refreshing, setRefreshing] = useState(false);
-
-  const [modalOpen, setModalOpen] = useState(false);
-  const [modalVariant, setModalVariant] = useState<PortalResponseVariant>("error");
-  const [modalTitle, setModalTitle] = useState("");
-  const [modalMessage, setModalMessage] = useState("");
-
-  const showModal = useCallback(
-    (variant: PortalResponseVariant, title: string, message: string) => {
-      setModalVariant(variant);
-      setModalTitle(title);
-      setModalMessage(message);
-      setModalOpen(true);
-    },
-    [],
-  );
-
-  const buildQueryString = useCallback(() => {
-    const qs = new URLSearchParams();
-    qs.set("org_id", orgId);
-    if (filters.task_status) qs.set("task_status", filters.task_status);
-    if (filters.task_priority) qs.set("task_priority", filters.task_priority);
-    if (filters.complete_status) qs.set("complete_status", filters.complete_status);
-    if (filters.start_date) qs.set("start_date", filters.start_date);
-    if (filters.end_date) qs.set("end_date", filters.end_date);
-    qs.set("sort_by", filters.sort_by);
-    qs.set("is_ascending", filters.is_ascending ? "ASC" : "DESC");
-    return qs.toString();
-  }, [orgId, filters]);
-
-  const fetchTasks = useCallback(
-    async (force = false) => {
-      if (!orgId) return;
-
-      const filterKey = buildApiFilterKey(filters);
-      const cached = readMyTasksCache<TaskRow>(orgId, filterKey);
-
-      if (cached && !force) {
-        setTasks(cached);
-        setLoading(false);
-        if (!shouldRefreshMyTasksCache(orgId, filterKey)) {
-          return;
-        }
-        setRefreshing(true);
-      } else {
-        if (force) {
-          clearMyTasksCaches(orgId);
-        }
-        if (force) setRefreshing(true);
-        else setLoading(true);
-      }
-
-      try {
-        const res = await fetch(
-          `${API_URL}/api/task-management/get-my-tasks?${buildQueryString()}`,
-          { method: "GET", headers: authHeaders() },
-        );
-        const result = await res.json();
-        if (!res.ok) {
-          throw new Error(result.message || "Failed to load your tasks");
-        }
-        const rows = Array.isArray(result.data) ? result.data : [];
-        setTasks(rows);
-        writeMyTasksCache(orgId, filterKey, rows);
-      } catch (err) {
-        if (!cached || force) {
-          setTasks([]);
-        }
-        showModal(
-          "error",
-          "Could not load tasks",
-          err instanceof Error ? err.message : "Unknown error",
-        );
-      } finally {
-        setLoading(false);
-        setRefreshing(false);
-      }
-    },
-    [orgId, buildQueryString, filters, showModal],
-  );
-
-  useEffect(() => {
-    void fetchTasks(false);
-  }, [fetchTasks]);
-
-  const filteredTasks = useMemo(() => {
-    const q = filters.search.trim().toLowerCase();
-    if (!q) return tasks;
-    return tasks.filter((t) => {
-      const haystack = [
-        t.task_title,
-        t.assigned_by_name,
-        t.reporting_manager_name,
-        String(t.task_id),
-      ]
-        .filter(Boolean)
-        .join(" ")
-        .toLowerCase();
-      return haystack.includes(q);
-    });
-  }, [tasks, filters.search]);
-
-  const openTask = (task: TaskRow) => {
-    router.push(
-      buildStaticDetailHref(`/user-dashboard/${orgId}/tasks-management`, {
-        task_id: task.task_id,
-      }),
-    );
+  // Everyone who has given this employee work, busiest first.
+  const givers = useMemo(() => {
+    const map = new Map<number, TaskPerson & { open: number; total: number }>();
+    for (const t of tasks) {
+      const p = map.get(t.assigned_by_id) ?? { user_id: t.assigned_by_id, user_name: t.assigned_by_name ?? "Unknown", user_image: t.assigned_by_profile_image ?? null, open: 0, total: 0 };
+      p.total++;
+      if (isOpenTask(t)) p.open++;
+      map.set(t.assigned_by_id, p);
+    }
+    return [...map.values()].sort((a, b) => b.open - a.open || b.total - a.total);
+  }, [tasks]);
+  const others = (assigners.data ?? []).filter((p) => !givers.some((g) => g.user_id === p.user_id));
+  const showPerson = (p: TaskPerson) => {
+    const g = givers.find((x) => x.user_id === p.user_id);
+    openProfile({ user_id: p.user_id, user_name: p.user_name, user_image: p.user_image, stats: g ? [{ label: "Tasks to you", value: g.total }, { label: "Open", value: g.open }, { label: "Finished", value: g.total - g.open }] : undefined });
   };
 
-  if (loading && tasks.length === 0) {
-    return <PortalPageLoader message="Loading your tasks…" />;
-  }
+  const q = filters.search.trim().toLowerCase();
+  const by = SORTS[sort.key].by;
+  const shown = tasks
+    .filter((t) => stage === "all" || (stage === "overdue" ? isOverdue(t, now) : taskStage(t) === stage))
+    .filter((t) => !filters.priority || t.task_priority === filters.priority)
+    .filter((t) => !filters.from || String(t.assigned_by_id) === filters.from)
+    .filter((t) => !filters.until || time(t.task_deadline) <= new Date(`${filters.until}T23:59:59`).getTime())
+    .filter((t) => !q || [t.task_title, t.task_description, t.assigned_by_name, t.reporting_manager_name, t.task_id].join(" ").toLowerCase().includes(q))
+    .sort((a, b) => {
+      const x = by(a), z = by(b);
+      return (x < z ? -1 : x > z ? 1 : a.task_id - b.task_id) * (sort.ascending ? 1 : -1);
+    });
+  const extraFilters = [filters.priority, filters.from, filters.until].filter(Boolean).length;
+  const filtered = stage !== "all" || q || extraFilters;
+  const clear = () => { setStage("all"); setFilters(NO_FILTERS); };
+  const hrefOf = (t: MyTask) => buildStaticDetailHref(`/user-dashboard/${orgId}/tasks-management`, { task_id: t.task_id });
+  const show = (v: View) => (view === v ? "" : "max-lg:hidden");
+  const chips: { id: StageFilter; label: string; n: number }[] = [
+    { id: "all", label: "All", n: tasks.length },
+    ...STAGES.map((s) => ({ id: s, label: STAGE[s].label, n: count(s) })),
+    { id: "overdue", label: "Overdue", n: overdue.length },
+  ];
+  // sits in the card header on laptops and above the list on phones and tablets
+  const searchBox = (
+    <label className="relative block">
+      <span className="sr-only">Search tasks</span>
+      <FaMagnifyingGlass className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-[13px] text-[#5a34cb]" aria-hidden />
+      <input type="search" value={filters.search} onChange={(e) => setFilters((f) => ({ ...f, search: e.target.value }))} placeholder="Search tasks" className={`${field} pl-9`} />
+    </label>
+  );
+  const refresh = () => { reload(); assigners.reload(); };
 
   return (
-    <div className="min-h-full bg-[#F5F7FA]">
-      <div className="mx-auto max-w-[1200px] px-4 py-5 sm:px-6 lg:py-8">
-        <div className="mb-5 flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
-          <div>
-            <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#008CD3]">
-              Tasks
-            </p>
-            <h1 className="mt-1 text-[22px] font-bold text-[#1F2937] sm:text-[26px]">
-              My tasks
-            </h1>
-            <p className="mt-1 text-[14px] text-[#6B7280]">
-              Work assigned to you — open an issue to view details and update progress.
-            </p>
-          </div>
-          <button
-            type="button"
-            onClick={() => void fetchTasks(true)}
-            disabled={loading || refreshing}
-            className="inline-flex shrink-0 items-center justify-center gap-2 rounded-lg border border-[#E4E7EC] bg-white px-4 py-2.5 text-[13px] font-semibold text-[#1F2937] shadow-sm transition hover:bg-[#F9FAFB] disabled:opacity-60"
-          >
-            {loading || refreshing ? (
-              <Loader2 className="h-4 w-4 animate-spin text-[#008CD3]" />
-            ) : (
-              <RefreshCw className="h-4 w-4 text-[#008CD3]" />
-            )}
-            Refresh
-          </button>
-        </div>
+    <div className="space-y-4 text-[#0b0b4f]">
+      {/* Row 1: header, split like the home page into a wide card and a side card */}
+      <div className="grid gap-x-[14px] gap-y-4 xl:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
+        <HistoryHero art="/portal/employee/art-clipboard.svg" title="My tasks" subtitle="Work assigned to you" actions={
+          <button type="button" onClick={refresh} className={`${ghostBtn} max-md:w-full`}><FaRotateRight className={loading ? "animate-spin" : ""} aria-hidden /> Refresh</button>
+        }>
+          {data ? (
+            <div className={`relative grid gap-3 transition-opacity sm:grid-cols-2 ${loading ? "opacity-60" : ""}`}>
+              <HistoryStatGroup title="Open work" note={`${open.length} open`} items={[
+                { kind: "today", label: "To start", value: count("new") + count("received"), icon: <FaInbox /> },
+                { kind: "leave", label: "In progress", value: count("in-progress"), icon: <FaPlay /> },
+                { kind: "late", label: "Delayed", value: count("delay"), icon: <FaHourglassHalf /> },
+              ]} />
+              <HistoryStatGroup title="Manager review" note={`${finished} submitted`} items={[
+                { kind: "half_day", label: "In review", value: count("review"), icon: <FaMagnifyingGlass /> },
+                { kind: "present", label: "Approved", value: count("approved") },
+                { kind: "absent", label: "Sent back", value: count("rejected"), icon: <FaRotateLeft /> },
+              ]} />
+            </div>
+          ) : <div className="h-[142px]" />}
+        </HistoryHero>
 
-        {/* Filters */}
-        <div className="mb-4 rounded-xl border border-[#E4E7EC] bg-white shadow-sm">
-          <button
-            type="button"
-            onClick={() => setShowFilters((v) => !v)}
-            className="flex w-full items-center justify-between px-4 py-3 text-left"
-          >
-            <span className="inline-flex items-center gap-2 text-[14px] font-semibold text-[#1F2937]">
-              <Filter className="h-4 w-4 text-[#008CD3]" />
-              Filters &amp; sort
-            </span>
-            <span className="text-[12px] text-[#6B7280]">
-              {showFilters ? "Hide" : "Show"}
-            </span>
-          </button>
-
-          {showFilters ? (
-            <div className="border-t border-[#E4E7EC] px-4 pb-4 pt-3">
-              <div className="mb-3">
-                <label className="mb-1.5 block text-[12px] font-semibold uppercase tracking-wide text-[#6B7280]">
-                  Search
-                </label>
-                <div className="relative">
-                  <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#9CA3AF]" />
-                  <input
-                    type="text"
-                    value={filters.search}
-                    onChange={(e) =>
-                      setFilters((f) => ({ ...f, search: e.target.value }))
-                    }
-                    placeholder="Search by title or ID…"
-                    className={`${inputCls()} pl-9`}
-                  />
-                </div>
+        <HomeCard className="flex h-full min-w-0 flex-col" bodyClassName="flex flex-1 flex-col justify-between gap-3 md:max-xl:flex-row md:max-xl:items-center md:max-xl:gap-6"
+          icon={<FaListCheck />} iconClassName={`${headIcon} bg-[#eee1fd] text-[#6b2fd0]`} title="Your progress" subtitle="Across all your tasks">
+          {data ? (
+            <>
+              <HistoryTiles items={[
+                { k: "Overdue", v: overdue.length, icon: <FaTriangleExclamation />, bg: "bg-[#fde2e6]", fg: "text-[#d3123f]" },
+                { k: "Next 7 days", v: dueSoon.length, icon: <FaCalendarWeek />, bg: "bg-[#deecfd]", fg: "text-[#0b70e0]" },
+                { k: "Total", v: tasks.length, icon: <FaLayerGroup />, bg: "bg-[#eee1fd]", fg: "text-[#6b2fd0]" },
+              ]} />
+              <div className="flex items-center gap-3 md:max-xl:shrink-0">
+                <span className="shrink-0 [&>svg]:h-10 [&>svg]:w-10"><ProgressRing value={percent} label={`${percent}% of tasks submitted`} /></span>
+                <p className="text-[14px] leading-5"><b className="text-[17px] tracking-[-0.02em] tabular-nums">{percent}%</b> submitted</p>
+                <p className="ml-auto text-right text-[13px] leading-5 text-[#4a4d78]">{finished} of {tasks.length} tasks</p>
               </div>
-              <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-                <div>
-                  <label className="mb-1 block text-[11px] font-semibold uppercase text-[#6B7280]">
-                    Status
-                  </label>
-                  <select
-                    value={filters.task_status}
-                    onChange={(e) =>
-                      setFilters((f) => ({ ...f, task_status: e.target.value }))
-                    }
-                    className={selectCls()}
-                  >
-                    <option value="">All</option>
-                    {TASK_STATUSES.map((s) => (
-                      <option key={s} value={s}>
-                        {STATUS_STYLES[s].label}
-                      </option>
-                    ))}
-                  </select>
+            </>
+          ) : <div className="h-[140px]" />}
+        </HomeCard>
+      </div>
+
+      {error ? <ErrorBlock message={error} onRetry={reload} /> : null}
+      {loading && !data ? (
+        <div className="grid gap-[14px] sm:grid-cols-2 xl:grid-cols-3" aria-busy="true" aria-label="Loading tasks">
+          {[0, 1, 2, 3, 4, 5].map((i) => <div key={i} className="h-[230px] animate-pulse rounded-[18px] bg-white/70" />)}
+        </div>
+      ) : null}
+
+      {data ? (
+        <>
+          <HistoryViewSwitch value={view} onChange={setView} options={[
+            { id: "tasks", label: "Tasks", icon: <FaClipboardList /> },
+            { id: "people", label: "People", icon: <FaUsers /> },
+            { id: "deadlines", label: "Deadlines", icon: <FaCalendarWeek /> },
+          ]} />
+
+          {/* Row 2: tasks, then people and deadlines (beside the tasks from xl, below them on small laptops) */}
+          <div className={`grid grid-cols-1 items-start gap-x-[14px] gap-y-4 transition-opacity xl:grid-cols-[minmax(0,2fr)_minmax(0,1fr)] ${loading ? "opacity-60" : ""}`}>
+            <HomeCard className={`min-w-0 ${show("tasks")}`} icon={<FaClipboardList />} iconClassName={`${headIcon} bg-[#ffc9cd]`} title="All tasks"
+              subtitle={`${shown.length} of ${tasks.length} shown`}
+              action={
+                <div className="flex items-center gap-3">
+                  {filtered ? <button type="button" onClick={clear} className="whitespace-nowrap text-[13.5px] font-semibold text-[#5a34cb] hover:underline">Clear filters</button> : null}
+                  <div className="w-[250px] max-lg:hidden">{searchBox}</div>
                 </div>
-                <div>
-                  <label className="mb-1 block text-[11px] font-semibold uppercase text-[#6B7280]">
-                    Priority
-                  </label>
-                  <select
-                    value={filters.task_priority}
-                    onChange={(e) =>
-                      setFilters((f) => ({ ...f, task_priority: e.target.value }))
-                    }
-                    className={selectCls()}
-                  >
-                    <option value="">All</option>
-                    {PRIORITIES.map((p) => (
-                      <option key={p} value={p}>
-                        {PRIORITY_STYLES[p].label}
-                      </option>
-                    ))}
+              }>
+              <div className="-mx-4 flex gap-1.5 overflow-x-auto px-4 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:px-0" role="group" aria-label="Filter by status">
+                {chips.map((c) => (
+                  <button key={c.id} type="button" onClick={() => setStage(c.id)} aria-pressed={stage === c.id}
+                    className={`inline-flex h-9 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-xl px-2.5 text-[13px] font-semibold transition active:scale-[0.97] lg:h-8 lg:rounded-lg ${stage === c.id ? "bg-gradient-to-r from-[#6b42e0] to-[#5a34cb] text-white shadow-[0_3px_8px_rgba(90,52,203,0.3)]" : "bg-[#efe9f4] text-[#3b3f6b] hover:bg-[#e4daf7]"}`}>
+                    {c.label}<span className={`min-w-5 rounded-md px-1 text-center text-[11.5px] leading-[18px] tabular-nums ${stage === c.id ? "bg-white/20" : "bg-white/80"}`}>{c.n}</span>
+                  </button>
+                ))}
+              </div>
+
+              <div className="mt-3 grid grid-cols-[minmax(0,1fr)_auto] gap-2 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)_minmax(0,1.1fr)_minmax(0,1.35fr)]">
+                <div className="lg:hidden">{searchBox}</div>
+                <button type="button" onClick={() => setShowFilters((v) => !v)} aria-expanded={showFilters} className={`${ghostBtn} lg:hidden`}>
+                  <FaSliders aria-hidden /> Filters{extraFilters ? <span className="rounded-md bg-[#5a34cb] px-1.5 text-[11.5px] leading-[18px] text-white">{extraFilters}</span> : null}
+                </button>
+                <div className={`col-span-2 grid grid-cols-2 gap-2 sm:max-lg:grid-cols-4 lg:contents ${showFilters ? "" : "max-lg:hidden"}`}>
+                  <select aria-label="Priority" value={filters.priority} onChange={(e) => setFilters((f) => ({ ...f, priority: e.target.value }))} className={field}>
+                    <option value="">Any priority</option>
+                    {Object.entries(PRIORITY).map(([k, p]) => <option key={k} value={k}>{p.label}</option>)}
                   </select>
-                </div>
-                <div>
-                  <label className="mb-1 block text-[11px] font-semibold uppercase text-[#6B7280]">
-                    Sort
-                  </label>
-                  <div className="flex gap-2">
-                    <select
-                      value={filters.sort_by}
-                      onChange={(e) =>
-                        setFilters((f) => ({ ...f, sort_by: e.target.value }))
-                      }
-                      className={selectCls()}
-                    >
-                      {SORT_OPTIONS.map((o) => (
-                        <option key={o.value} value={o.value}>
-                          {o.label}
-                        </option>
-                      ))}
+                  <select aria-label="Assigned by" value={filters.from} onChange={(e) => setFilters((f) => ({ ...f, from: e.target.value }))} className={field}>
+                    <option value="">From anyone</option>
+                    {givers.map((g) => <option key={g.user_id} value={g.user_id}>{g.user_name}</option>)}
+                  </select>
+                  <input type="date" aria-label="Deadline until" title="Deadline until" value={filters.until} onChange={(e) => setFilters((f) => ({ ...f, until: e.target.value }))} className={field} />
+                  <div className="flex min-w-0 gap-1.5">
+                    <select aria-label="Sort by" value={sort.key} onChange={(e) => setSort((s) => ({ ...s, key: e.target.value }))} className={field}>
+                      {Object.entries(SORTS).map(([k, s]) => <option key={k} value={k}>{s.label}</option>)}
                     </select>
-                    <button
-                      type="button"
-                      onClick={() =>
-                        setFilters((f) => ({ ...f, is_ascending: !f.is_ascending }))
-                      }
-                      className="inline-flex shrink-0 items-center justify-center rounded-lg border border-[#E4E7EC] bg-[#F9FAFB] px-3 text-[#008CD3]"
-                    >
-                      {filters.is_ascending ? (
-                        <ArrowUpAZ className="h-4 w-4" />
-                      ) : (
-                        <ArrowDownAZ className="h-4 w-4" />
-                      )}
+                    <button type="button" onClick={() => setSort((s) => ({ ...s, ascending: !s.ascending }))} aria-label={sort.ascending ? "Ascending, switch to descending" : "Descending, switch to ascending"}
+                      className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#ece5ff] text-[#5a34cb] transition hover:bg-[#dfd4ff]">
+                      {sort.ascending ? <FaArrowUpWideShort aria-hidden /> : <FaArrowDownWideShort aria-hidden />}
                     </button>
                   </div>
                 </div>
-                <div>
-                  <label className="mb-1 block text-[11px] font-semibold uppercase text-[#6B7280]">
-                    Deadline until
-                  </label>
-                  <input
-                    type="date"
-                    value={filters.end_date}
-                    onChange={(e) =>
-                      setFilters((f) => ({ ...f, end_date: e.target.value }))
-                    }
-                    className={inputCls()}
-                  />
-                </div>
               </div>
-            </div>
-          ) : null}
-        </div>
 
-        <p className="mb-3 text-[13px] text-[#6B7280]">
-          {loading || refreshing
-            ? "Loading…"
-            : `${filteredTasks.length} issue${filteredTasks.length === 1 ? "" : "s"}`}
-        </p>
-
-        {loading && tasks.length === 0 ? (
-          <div className="flex flex-col items-center justify-center gap-3 rounded-xl border border-[#E4E7EC] bg-white py-20">
-            <Loader2 className="h-9 w-9 animate-spin text-[#008CD3]" />
-          </div>
-        ) : filteredTasks.length === 0 ? (
-          <div className="rounded-xl border border-[#E4E7EC] bg-white px-6 py-16 text-center">
-            <ClipboardList className="mx-auto mb-3 h-10 w-10 text-[#9CA3AF]" />
-            <p className="text-[15px] font-semibold text-[#1F2937]">No tasks assigned</p>
-            <p className="mt-1 text-[13px] text-[#6B7280]">
-              When your manager assigns work, it will appear here.
-            </p>
-          </div>
-        ) : (
-          <div className="space-y-3">
-            {filteredTasks.map((task) => (
-              <article
-                key={task.task_id}
-                className="rounded-xl border border-[#E4E7EC] bg-white p-4 shadow-sm transition hover:border-[#C5E4F3] sm:p-5"
-              >
-                <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
-                  <div className="min-w-0 flex-1">
-                    <p className="text-[11px] font-medium text-[#9CA3AF]">
-                      TASK-{task.task_id}
-                    </p>
-                    <h2 className="mt-0.5 text-[16px] font-semibold text-[#1F2937] sm:text-[18px]">
-                      {task.task_title}
-                    </h2>
-                    {task.task_description ? (
-                      <p className="mt-2 line-clamp-2 text-[13px] text-[#6B7280]">
-                        {task.task_description}
-                      </p>
-                    ) : null}
-                    <div className="mt-3 flex flex-wrap items-center gap-2">
-                      <StatusBadge status={task.task_status} />
-                      <PriorityBadge priority={task.task_priority} />
-                    </div>
-                    <div className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-[12px] text-[#6B7280]">
-                      <span className="inline-flex items-center gap-1">
-                        <Calendar className="h-3.5 w-3.5" />
-                        Due {formatDate(task.task_deadline)}
-                      </span>
-                      {task.assigned_by_name ? (
-                        <span>From {task.assigned_by_name}</span>
-                      ) : null}
-                    </div>
+              <div className="mt-3.5">
+                {shown.length ? (
+                  <ul className="grid gap-3 sm:grid-cols-2 min-[1700px]:grid-cols-3">
+                    {(allTasks ? shown : shown.slice(0, FIRST_TASKS)).map((t) => (
+                      <TaskCard key={t.task_id} task={t} now={now} href={hrefOf(t)}
+                        onPerson={() => showPerson({ user_id: t.assigned_by_id, user_name: t.assigned_by_name ?? "Unknown", user_image: t.assigned_by_profile_image ?? null })} />
+                    ))}
+                  </ul>
+                ) : tasks.length ? <HomeEmpty>No tasks match these filters.</HomeEmpty> : (
+                  <div className="flex flex-col items-center rounded-xl border border-dashed border-[#ddd3e2] px-4 py-8 text-center">
+                    <img src="/portal/employee/art-clipboard.svg" alt="" className="h-24 w-auto" />
+                    <p className="mt-3 text-[15.5px] font-bold">No tasks assigned yet</p>
+                    <p className="mt-0.5 text-[13.5px] text-[#4a4d78]">When someone assigns you work, it will appear here.</p>
                   </div>
-                  <button
-                    type="button"
-                    onClick={() => openTask(task)}
-                    className="inline-flex min-h-[44px] shrink-0 items-center justify-center gap-2 rounded-lg bg-[#008CD3] px-4 py-2.5 text-[13px] font-semibold text-white shadow-sm transition hover:bg-[#0070AA] active:scale-[0.98]"
-                  >
-                    <ExternalLink className="h-4 w-4" />
-                    View full task
-                    <ChevronRight className="h-4 w-4 opacity-80" />
+                )}
+                {shown.length > FIRST_TASKS ? (
+                  <button type="button" onClick={() => setAllTasks((v) => !v)} className="mt-3 h-11 w-full rounded-xl bg-[#ece5ff] text-[14px] font-semibold text-[#5a34cb] transition hover:bg-[#dfd4ff] active:scale-[0.99]">
+                    {allTasks ? "Show fewer tasks" : `Show all ${shown.length} tasks`}
                   </button>
-                </div>
-              </article>
-            ))}
-          </div>
-        )}
-      </div>
+                ) : null}
+              </div>
+            </HomeCard>
 
-      <PortalResponseModal
-        open={modalOpen}
-        onClose={() => setModalOpen(false)}
-        variant={modalVariant}
-        title={modalTitle}
-        message={modalMessage}
-      />
+            <div className={`grid min-w-0 grid-cols-1 gap-x-[14px] gap-y-4 lg:max-xl:grid-cols-2 ${view === "tasks" ? "max-lg:hidden" : ""}`}>
+              <HomeCard className={`min-w-0 ${show("people")}`} icon={<FaUsers />} iconClassName={`${headIcon} bg-[#eee1fd] text-[#6b2fd0]`} title="People" subtitle="Tap a person to see their profile or chat">
+                <h3 className="flex items-center gap-2 text-[14px] font-bold leading-5"><FaUserCheck className="text-[#0a9f55]" aria-hidden />Gave you tasks</h3>
+                {givers.length ? (
+                  <ul className="mt-2 grid grid-cols-1 gap-2 sm:max-lg:grid-cols-2">
+                    {givers.map((g) => (
+                      <li key={g.user_id}><PersonRow name={g.user_name} image={g.user_image} note={`${g.total} task${g.total === 1 ? "" : "s"}, ${g.total - g.open} finished`} onClick={() => showPerson(g)}
+                        badge={g.open ? <span className="shrink-0 rounded-lg bg-[#deecfd] px-2 text-[12px] font-semibold leading-6 text-[#0b57b0]">{g.open} open</span> : null} /></li>
+                    ))}
+                  </ul>
+                ) : <p className="mt-1.5 text-[13px] text-[#4a4d78]">No one has assigned you a task yet.</p>}
+
+                <h3 className="mt-4 flex items-center gap-2 border-t border-[#e9e0e6] pt-3.5 text-[14px] font-bold leading-5"><FaClipboardList className="text-[#5a34cb]" aria-hidden />{givers.length ? "Can also assign you tasks" : "Can assign you tasks"}</h3>
+                {assigners.error ? (
+                  <p className="mt-1.5 text-[13px] text-[#a50e30]">Could not load this list. <button type="button" onClick={assigners.reload} className="font-semibold underline">Try again</button></p>
+                ) : !assigners.data ? <div className="mt-2 h-14 animate-pulse rounded-xl bg-[#ece5f5]" aria-busy="true" /> : others.length ? (
+                  <>
+                    <ul className="mt-2 grid grid-cols-1 gap-2 sm:max-lg:grid-cols-2">
+                      {(allPeople ? others : others.slice(0, FIRST_PEOPLE)).map((p) => (
+                        <li key={p.user_id}><PersonRow name={p.user_name} image={p.user_image} note={[p.designation || p.role_name || (p.is_owner ? "Owner" : ""), p.department_name].filter(Boolean).join(" · ")} onClick={() => showPerson(p)} /></li>
+                      ))}
+                    </ul>
+                    {others.length > FIRST_PEOPLE ? <button type="button" onClick={() => setAllPeople((v) => !v)} className="mt-2.5 text-[13.5px] font-semibold text-[#5a34cb] hover:underline">{allPeople ? "Show fewer" : `Show all ${others.length}`}</button> : null}
+                  </>
+                ) : <p className="mt-1.5 text-[13px] text-[#4a4d78]">No one else has this permission.</p>}
+              </HomeCard>
+
+              <HomeCard className={`min-w-0 ${show("deadlines")}`} icon={<FaCalendarWeek />} iconClassName={`${headIcon} bg-[#deecfd] text-[#0b70e0]`} title="Next deadlines" subtitle="Open tasks, earliest first">
+                {upcoming.length ? (
+                  <ul className="grid grid-cols-1 gap-2 sm:max-lg:grid-cols-2">
+                    {upcoming.map((t) => {
+                      const due = dueLabel(t, now);
+                      return (
+                        <li key={t.task_id}>
+                          <Link href={hrefOf(t)} className="group flex items-center gap-3 rounded-xl border border-[#e9e0e6] bg-white/60 p-2 transition hover:border-[#cdbff5] hover:bg-white">
+                            <span className={`flex h-[46px] w-11 shrink-0 flex-col items-center justify-center rounded-xl border ${due.tone === "late" ? "border-[#f9c0c9] bg-[#ffecee]" : due.tone === "soon" ? "border-[#f8d3ab] bg-[#ffefdd]" : "border-[#b7d5f7] bg-[#e8f2fe]"}`}>
+                              <b className="text-[16px] leading-5 tabular-nums">{localDate(t.task_deadline, { day: "2-digit" })}</b>
+                              <span className="text-[10.5px] font-semibold uppercase leading-3 text-[#4a4d78]">{localDate(t.task_deadline, { month: "short" })}</span>
+                            </span>
+                            <span className="min-w-0 flex-1"><span className="block truncate text-[14px] font-semibold leading-5 group-hover:text-[#5a34cb]">{t.task_title}</span><span className={`block text-[12.5px] font-semibold leading-[17px] ${DUE_TONE[due.tone]}`}>{due.text}</span></span>
+                            <span className="shrink-0 xl:max-[1439px]:hidden"><StageChip stage={taskStage(t)} /></span>
+                          </Link>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                ) : <HomeEmpty>Nothing is due. You are all caught up.</HomeEmpty>}
+              </HomeCard>
+            </div>
+          </div>
+        </>
+      ) : null}
     </div>
   );
 }

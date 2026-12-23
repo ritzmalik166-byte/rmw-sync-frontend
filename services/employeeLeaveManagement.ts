@@ -1,8 +1,11 @@
 const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:3000";
 const BASE = `${API_URL}/api/employee-leave-management`;
 
-export type LeaveDuration = "short_leave" | "half_day" | "full_day";
+export type LeaveDuration = "half_day" | "full_day";
 export type LeaveStatus = "pending" | "approved" | "rejected";
+/** What an approver can do. A forwarded request goes up a level: manager to HR, HR to admin. */
+export type LeaveAction = "approved" | "rejected" | "forwarded";
+export type ReviewStatus = "pending" | LeaveAction;
 export type SessionInfo = "session_1" | "session_2";
 export type ApprovalRole = "reporting_manager" | "hr" | "admin";
 
@@ -33,10 +36,11 @@ export type LeaveReviewerOption = {
 export type LeaveReviewerInfo = {
   reviewer_id: number;
   leave_query_id: number;
-  query_status: LeaveStatus;
+  query_status: ReviewStatus;
   approval_role: ApprovalRole;
   approval_role_id: number;
   review_comment: string | null;
+  reviewed_at?: string | null;
   reviewer_name: string;
   reviewer_code: string | null;
   reviewer_email: string;
@@ -124,15 +128,7 @@ export function computeLeaveDays(
   endDate: string,
 ): number {
   if (duration === "half_day") return 0.5;
-  if (duration === "short_leave") return 0.5;
   return countInclusiveLeaveDays(startDate, endDate);
-}
-
-export function normalizeTiming(value: string): string {
-  const trimmed = value.trim();
-  if (/^\d{2}:\d{2}$/.test(trimmed)) return `${trimmed}:00`;
-  if (/^\d{2}:\d{2}:\d{2}$/.test(trimmed)) return trimmed;
-  return trimmed;
 }
 
 function isMissingLeaveType(leave_type_id: number | null | undefined): boolean {
@@ -158,7 +154,6 @@ export function validateLeaveForm(input: {
     end_date,
     reason,
     session_info,
-    timing,
     leave_days,
     selectedReviewerKeys,
     remainingBalance,
@@ -171,16 +166,6 @@ export function validateLeaveForm(input: {
   if (!reason.trim()) return "Reason is required.";
   if (selectedReviewerKeys.length === 0) {
     return "Select at least one reviewer.";
-  }
-
-  if (leave_duration === "short_leave") {
-    if (!timing?.trim()) return "Timing is required for short leave.";
-    if (start_date !== end_date) {
-      return "Short leave must be for a single day.";
-    }
-    if (leave_days <= 0 || leave_days > 1) {
-      return "Short leave days must be between 0 and 1.";
-    }
   }
 
   if (leave_duration === "half_day") {
@@ -233,9 +218,6 @@ export function buildLeaveQueryPayload(
   if (input.leave_duration === "half_day") {
     payload.session_info = input.session_info ?? null;
     payload.timing = null;
-  } else if (input.leave_duration === "short_leave") {
-    payload.timing = input.timing ? normalizeTiming(input.timing) : null;
-    payload.session_info = null;
   } else {
     payload.session_info = null;
     payload.timing = null;
@@ -392,8 +374,6 @@ export async function deleteEmployeeLeave(
 
 export function leaveDurationLabel(duration: LeaveDuration): string {
   switch (duration) {
-    case "short_leave":
-      return "Short leave";
     case "half_day":
       return "Half day";
     case "full_day":
@@ -417,50 +397,15 @@ export function leaveStatusBadgeClass(status: LeaveStatus): string {
 export type ReviewerLeaveRow = EmployeeLeaveRow & {
   my_reviewer_row_id: number;
   my_approval_role: ApprovalRole;
-  my_query_status: LeaveStatus;
+  my_query_status: ReviewStatus;
   my_designation: string | null;
   my_review_comment: string | null;
 };
-
-export function filterManagementLeaveReviewers(
-  reviewers: LeaveReviewerOption[],
-  applicantRoleKey: string,
-): LeaveReviewerOption[] {
-  const role = applicantRoleKey.trim().toLowerCase();
-  if (role === "hr") {
-    return reviewers.filter((row) => row.approval_role === "admin");
-  }
-  return reviewers.filter(
-    (row) => row.approval_role === "hr" || row.approval_role === "admin",
-  );
-}
 
 export function allReviewerOptionKeys(
   reviewers: LeaveReviewerOption[],
 ): string[] {
   return reviewers.map((row) => reviewerOptionKey(row));
-}
-
-export async function fetchLeaveReviewersHrAdmin(
-  token: string,
-  orgId: number | string,
-): Promise<LeaveReviewerOption[]> {
-  const params = new URLSearchParams({
-    org_id: String(orgId),
-    scope: "hr_admin",
-  });
-  const res = await fetch(`${BASE}/get-leave-reviewers?${params.toString()}`, {
-    method: "GET",
-    headers: authHeaders(token),
-  });
-  const json = await parseJson(res);
-  if (!res.ok) {
-    throw new Error(
-      (json.message as string) || "Could not load HR and admin reviewers",
-    );
-  }
-  const result = json.result;
-  return Array.isArray(result) ? (result as LeaveReviewerOption[]) : [];
 }
 
 export async function fetchLeavesWhereIAmReviewer(
@@ -469,7 +414,7 @@ export async function fetchLeavesWhereIAmReviewer(
   filters?: {
     leave_duration?: LeaveDuration | "";
     leave_status?: LeaveStatus | "";
-    my_query_status?: LeaveStatus | "";
+    my_query_status?: ReviewStatus | "";
     user_name?: string;
     created_at?: string;
     is_ascending?: "ASC" | "DESC";
@@ -517,10 +462,10 @@ export async function performLeaveReview(
   orgId: number | string,
   payload: {
     leave_id: number;
-    action: Exclude<LeaveStatus, "pending">;
+    action: LeaveAction;
     review_comment?: string;
   },
-): Promise<{ message?: string; result?: ReviewerLeaveRow }> {
+): Promise<{ message?: string }> {
   const res = await fetch(`${BASE}/perform-leave-review`, {
     method: "PATCH",
     headers: authHeaders(token),
@@ -537,21 +482,50 @@ export async function performLeaveReview(
   }
   return {
     message: json.message as string | undefined,
-    result: json.result as ReviewerLeaveRow | undefined,
   };
 }
 
-export function canActOnReviewerLeave(row: ReviewerLeaveRow): boolean {
-  if (row.my_query_status !== "pending") return false;
-  if (row.my_approval_role === "reporting_manager") return true;
-  if (row.my_approval_role === "hr" || row.my_approval_role === "admin") {
-    const reportingManager = row.reviewers_info.find(
-      (reviewer) => reviewer.approval_role === "reporting_manager",
-    );
-    if (!reportingManager) return true;
-    return reportingManager.query_status === "approved";
-  }
-  return false;
+/** A leave request as its approvers see it. `my_turn` says what the signed-in person can do, or null. */
+export type ManagedLeave = Pick<EmployeeLeaveRow, "id" | "user_id" | "leave_type_id" | "leave_type_name" | "leave_duration" | "start_date" | "end_date" | "leave_days" | "session_info" | "leave_status" | "created_at" | "team_name" | "emp_code"> & {
+  reason: string | null;
+  employee_name: string;
+  employee_email: string;
+  employee_phone: string | null;
+  employee_image: string | null;
+  final_role: ApprovalRole;
+  reviewers_info: Pick<LeaveReviewerInfo, "reviewer_id" | "reviewer_name" | "approval_role" | "query_status" | "review_comment" | "reviewed_at">[];
+  my_turn: { role: ApprovalRole; forward_to: ApprovalRole | null; actions: LeaveAction[]; overrides: LeaveStatus | null } | null;
+  decision: { by: string; role: ApprovalRole; comment: string | null; at: string | null } | null;
+};
+export type ManagedLeaves = { result: ManagedLeave[]; today: string; seniors: { id: number; name: string; role: ApprovalRole }[]; viewer: { scope: "organization" | "team"; leads_team: boolean } };
+
+export async function fetchManagedLeaves(token: string, orgId: number | string): Promise<ManagedLeaves> {
+  const res = await fetch(`${BASE}/get-managed-leaves?org_id=${encodeURIComponent(String(orgId))}`, { headers: authHeaders(token) });
+  const json = await parseJson(res);
+  if (!res.ok) throw new Error((json.message as string) || "Could not load the leave requests");
+  return json as unknown as ManagedLeaves;
+}
+
+const ROLE_LEVEL: Record<ApprovalRole, number> = { reporting_manager: 1, hr: 2, admin: 3 };
+
+/** The review that counts: the highest level that has decided. Null while nobody has. */
+export function decidingReview<T extends { approval_role: ApprovalRole; query_status: ReviewStatus }>(reviews: T[]): T | null {
+  return reviews.filter((r) => r.query_status === "approved" || r.query_status === "rejected").sort((a, b) => ROLE_LEVEL[b.approval_role] - ROLE_LEVEL[a.approval_role])[0] ?? null;
+}
+
+/** True when a higher or equal level has acted, so this pending reviewer no longer has to. */
+export function isSettledFor<T extends { approval_role: ApprovalRole; query_status: ReviewStatus }>(review: T, reviews: T[]): boolean {
+  return review.query_status === "pending" && reviews.some((r) => r.query_status !== "pending" && ROLE_LEVEL[r.approval_role] >= ROLE_LEVEL[review.approval_role]);
+}
+
+/** The applicant may edit or delete a request only until an approver acts on it. */
+export const isLeaveEditable = (leave: EmployeeLeaveRow) => leave.leave_status === "pending" && leave.reviewers_info.every((r) => r.query_status === "pending");
+
+/** Who has the last word, in the applicant's terms. */
+export function finalSayNote(roles: ApprovalRole[]): string | null {
+  if (roles.includes("admin") && roles.includes("hr")) return "Admin has the final say. If admin does not respond, HR's decision counts.";
+  if (roles.includes("hr") && roles.includes("reporting_manager")) return "HR has the final say. If HR does not respond, your manager's decision counts.";
+  return null;
 }
 
 export function approvalRoleLabel(role: ApprovalRole): string {

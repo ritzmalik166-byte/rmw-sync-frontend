@@ -8,11 +8,16 @@ import {
   useState,
   type ReactNode,
 } from "react";
+import type { SidebarIcon } from "@/components/portal-dashboard/PortalSidebar";
 
 /** A sidebar section the header can use for its title and sub-page tabs. */
 export type ShellNavSection = {
   id: string;
   name: string;
+  description?: string;
+  icon?: SidebarIcon;
+  /** Shown in the header's Settings popup instead of the sidebar. */
+  inSettings?: boolean;
   group?: string;
   path?: string;
   children: { id: string; name: string; path?: string }[];

@@ -386,12 +386,22 @@ function formatChatTimestamp(value: string | null | undefined): string | undefin
   const now = new Date();
   const isToday = date.toDateString() === now.toDateString();
   if (isToday) {
-    return date.toLocaleTimeString(undefined, {
+    return date.toLocaleTimeString("en-US", {
       hour: "numeric",
       minute: "2-digit",
     });
   }
+  const yesterday = new Date(now);
+  yesterday.setDate(now.getDate() - 1);
+  if (date.toDateString() === yesterday.toDateString()) return "Yesterday";
   return date.toLocaleDateString(undefined, { month: "short", day: "numeric" });
+}
+
+/** Bubbles only show the time: the day is on the divider above them. */
+function messageTime(value: string | null | undefined) {
+  const date = value ? new Date(value) : new Date();
+  const safe = Number.isNaN(date.getTime()) ? new Date() : date;
+  return { timestamp: safe.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" }), sent_at: safe.toISOString() };
 }
 
 export function mapPrivateChatToParticipant(
@@ -454,7 +464,7 @@ export function mapPrivateChatMessage(
   return {
     message_id: String(msg._id),
     text: msg.content ?? "",
-    timestamp: formatChatTimestamp(msg.created_at) ?? "Now",
+    ...messageTime(msg.created_at),
     is_outgoing: Boolean(msg.sent_by_me),
     user_profile: msg.sender?.profile_picture ?? null,
     status: msg.sent_by_me
@@ -557,8 +567,7 @@ export function mapSocketMessageToChatMessage(
   return {
     message_id: String(msg._id),
     text: msg.content ?? "",
-    timestamp:
-      formatChatTimestamp(msg.createdAt ?? msg.created_at) ?? "Now",
+    ...messageTime(msg.createdAt ?? msg.created_at),
     is_outgoing: isOutgoing,
     user_profile: isIncoming ? contactProfile : null,
     status: isOutgoing
@@ -630,8 +639,7 @@ export function mapSocketMessageToGroupChatMessage(
   return {
     message_id: String(msg._id),
     text: msg.content ?? "",
-    timestamp:
-      formatChatTimestamp(msg.createdAt ?? msg.created_at) ?? "Now",
+    ...messageTime(msg.createdAt ?? msg.created_at),
     is_outgoing: isOutgoing,
     user_profile: isOutgoing ? null : (msg.sender_profile ?? null),
     sender_name: isOutgoing ? undefined : senderName,
@@ -733,7 +741,7 @@ export function formatLastActiveLabel(
   if (Number.isNaN(date.getTime())) return "offline";
 
   const now = new Date();
-  const timeStr = date.toLocaleTimeString(undefined, {
+  const timeStr = date.toLocaleTimeString("en-US", {
     hour: "numeric",
     minute: "2-digit",
   });
@@ -1125,12 +1133,8 @@ export function mapGroupToChatParticipant(group: ChatGroupRecord): GroupChat {
     user_name: group.group_name,
     user_profile: group.group_image || null,
     user_last_message: group.group_description || "No messages yet",
-    last_message_at: group.last_message_time
-      ? new Date(group.last_message_time).toLocaleDateString(undefined, {
-          month: "short",
-          day: "numeric",
-        })
-      : undefined,
+    last_message_at: formatChatTimestamp(group.last_message_time),
+    last_message_time: group.last_message_time ?? null,
     unread_count: 0,
     member_count: group.participants?.length ?? 0,
   };

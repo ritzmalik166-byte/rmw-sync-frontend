@@ -1,8 +1,10 @@
 "use client";
 
+import { Suspense } from "react";
 import AvatarPopup from "./AvatarPopup";
-import { ChatProvider } from "./ChatContext";
+import { ChatProvider, useChatContext } from "./ChatContext";
 import LeftChatSidebar from "./LeftChatSidebar";
+import OpenChatFromLink from "./OpenChatFromLink";
 import RightChatInterface from "./RightChatInterface";
 
 type SyncConnectionShellProps = {
@@ -14,14 +16,24 @@ export default function SyncConnectionShell({
 }: SyncConnectionShellProps) {
   return (
     <ChatProvider>
-      <div className="flex h-full min-h-0 w-full min-w-0 max-w-full flex-1 overflow-hidden rounded-lg border border-[#E4E7EC] bg-white shadow-sm lg:rounded-xl">
-        <LeftChatSidebar />
-        <RightChatInterface />
-        <div className="hidden" aria-hidden>
-          {children}
-        </div>
-      </div>
+      <Suspense fallback={null}>
+        <OpenChatFromLink />
+      </Suspense>
+      <ChatFrame>{children}</ChatFrame>
       <AvatarPopup />
     </ChatProvider>
+  );
+}
+
+/** One card with the list and the conversation. On phones and tablets an open conversation fills the screen, like an app. */
+function ChatFrame({ children }: { children: React.ReactNode }) {
+  const { selectedChat, mobileShowChat } = useChatContext();
+  const full = Boolean(selectedChat && mobileShowChat);
+  return (
+    <div className={`hrms-card flex min-h-0 w-full min-w-0 flex-1 overflow-hidden text-[#0b0b4f] [font-family:var(--font-inter),system-ui,sans-serif] ${full ? "max-lg:fixed max-lg:inset-0 max-lg:z-[10050] max-lg:h-dvh max-lg:rounded-none! max-lg:border-0!" : "h-full"}`}>
+      <LeftChatSidebar />
+      <RightChatInterface />
+      <div className="hidden" aria-hidden>{children}</div>
+    </div>
   );
 }

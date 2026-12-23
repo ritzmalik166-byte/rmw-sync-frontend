@@ -21,7 +21,6 @@ import type { ChatParticipant, ChatTab, GroupChat } from "./types";
 type AvatarPreview = {
   name: string;
   imageUrl?: string | null;
-  color: string;
 };
 
 type ChatContextValue = {
@@ -42,6 +41,9 @@ type ChatContextValue = {
   closeAvatarPreview: () => void;
   mobileShowChat: boolean;
   setMobileShowChat: (show: boolean) => void;
+  /** The "New chat" people list is open in the sidebar. */
+  newChatOpen: boolean;
+  setNewChatOpen: (open: boolean) => void;
 };
 
 const ChatContext = createContext<ChatContextValue | null>(null);
@@ -61,6 +63,7 @@ export function ChatProvider({ children }: { children: ReactNode }) {
     null,
   );
   const [mobileShowChat, setMobileShowChat] = useState(false);
+  const [newChatOpen, setNewChatOpen] = useState(false);
 
   const selectChat = useCallback((chat: ChatParticipant | null) => {
     setSelectedChat(chat);
@@ -125,6 +128,8 @@ export function ChatProvider({ children }: { children: ReactNode }) {
       closeAvatarPreview,
       mobileShowChat,
       setMobileShowChat,
+      newChatOpen,
+      setNewChatOpen,
     }),
     [
       activeTab,
@@ -139,6 +144,7 @@ export function ChatProvider({ children }: { children: ReactNode }) {
       openAvatarPreview,
       closeAvatarPreview,
       mobileShowChat,
+      newChatOpen,
     ],
   );
 

@@ -1,418 +1,286 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState, startTransition } from "react";
-import { useParams, useRouter } from "next/navigation";
+import Link from "next/link";
+import { useParams } from "next/navigation";
+import { type ReactNode, useDeferredValue, useState } from "react";
 import {
-  BadgeIndianRupee,
-  Loader2,
-  AlertCircle,
-  RefreshCw,
-  Search,
-  ChevronRight,
-  Users,
-  X,
-} from "lucide-react";
-import { useManagementDashboardContext } from "@/components/portal-dashboard/Layout/ManagementDashboardContext";
+  FaArrowRotateRight, FaArrowTrendUp, FaCalculator, FaChevronRight, FaCircleCheck, FaCircleNotch, FaFileExcel, FaFilePdf, FaHourglassHalf, FaIndianRupeeSign,
+  FaLayerGroup, FaPiggyBank, FaScissors, FaShieldHeart, FaUser, FaUserTie, FaUserXmark, FaUsers, FaWallet,
+} from "react-icons/fa6";
+import { ErrorNote, FIELD } from "@/components/portal-dashboard/employee-portal/assets/assetUi";
+import { HistoryHero, HistoryTiles } from "@/components/portal-dashboard/employee-portal/historyUi";
+import { HomeCard, HomeEmpty, HomeSkeleton } from "@/components/portal-dashboard/employee-portal/homeUi";
+import { BTN } from "@/components/portal-dashboard/employee-portal/leaves/leaveUi";
+import { SearchBox } from "@/components/portal-dashboard/employees/manage/employeesUi";
+import SalaryForm from "@/components/portal-dashboard/manage-salary/SalaryForm";
+import { MoneyGroup, SlipButtons, StatusTag, T, quietBtn, smallIcon } from "@/components/portal-dashboard/my-salary/salaryUi";
+import UserAvatar from "@/components/portal-dashboard/user-layout/UserAvatar";
+import { fmtDate } from "@/lib/employeePortal";
+import { downloadPayslipExcel, downloadRegisterExcel } from "@/lib/salaryExcel";
 import { STATIC_EXPORT_PLACEHOLDER_ID } from "@/lib/static-export";
-import { dedupeOrgUserRows, getAllOrgUsers, type OrgUserRow } from "@/services/adminUser";
+import { type Payslip, type SalaryStructure, downloadPayslipPdf, downloadPayslipsZip, fmtDays, inr, payrollApi, usePayrollData } from "@/services/payroll";
 
-const mobileCaptionCls = "text-[11px] leading-snug text-[#6B7280]";
-const mobileValueCls = "text-[13px] font-semibold text-[#1F2937]";
-
-function zohoSearchCls() {
-  return "w-full rounded-md border border-[#E4E7EC] bg-white py-2 pl-9 pr-3 text-[13px] text-[#1F2937] outline-none transition placeholder:text-[#9CA3AF] focus:border-[#008CD3] focus:ring-2 focus:ring-[#008CD3]/15 lg:rounded-lg lg:text-[14px]";
-}
-
-function zohoSecondaryBtnCls() {
-  return "inline-flex min-h-[40px] items-center justify-center gap-1.5 rounded-lg border border-[#E4E7EC] bg-white px-3 py-2 text-[13px] font-medium text-[#374151] transition hover:bg-[#F9FAFB] disabled:pointer-events-none disabled:opacity-50";
-}
-
-function avatarUrl(seed: string) {
-  return `https://api.dicebear.com/7.x/avataaars/svg?seed=${encodeURIComponent(seed)}`;
-}
-
-function profileImageUrlFromRow(userImage: unknown): string | null {
-  const image = String(userImage ?? "").trim();
-  return image || null;
-}
-
-function resolveAvatarSrc(userImage: unknown, seed: string) {
-  const image = profileImageUrlFromRow(userImage);
-  if (image) return image;
-  return avatarUrl(seed);
-}
-
-function ProfilePhotoZoomModal({
-  open,
-  imageUrl,
-  alt,
-  onClose,
-}: {
-  open: boolean;
-  imageUrl: string;
-  alt: string;
-  onClose: () => void;
-}) {
-  useEffect(() => {
-    if (!open) return;
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") onClose();
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [open, onClose]);
-
-  if (!open) return null;
-
-  return (
-    <div
-      className="fixed inset-0 z-[10060] flex items-center justify-center bg-black/50 p-4"
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="salary-employee-photo-zoom-title"
-    >
-      <button
-        type="button"
-        className="absolute inset-0"
-        onClick={onClose}
-        aria-label="Close profile photo"
-      />
-      <div className="relative z-[1] w-full max-w-sm">
-        <button
-          type="button"
-          onClick={onClose}
-          className="absolute -right-1 -top-1 z-[2] flex h-9 w-9 items-center justify-center rounded-full border border-[#E4E7EC] bg-white text-[#1F2937] shadow-lg active:scale-95"
-          aria-label="Close"
-        >
-          <X className="h-5 w-5" aria-hidden />
-        </button>
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
-          src={imageUrl}
-          alt={alt}
-          className="max-h-[min(78vh,560px)] w-full rounded-xl bg-white object-contain shadow-2xl ring-1 ring-[#E4E7EC]"
-        />
-        <p
-          id="salary-employee-photo-zoom-title"
-          className="mt-2.5 text-center text-[13px] font-medium text-white"
-        >
-          {alt}
-        </p>
-      </div>
-    </div>
-  );
-}
-
-function EmployeeListAvatar({
-  emp,
-  onZoom,
-}: {
-  emp: EmployeeListItem;
-  onZoom: (imageUrl: string, alt: string) => void;
-}) {
-  const img = (
-    /* eslint-disable-next-line @next/next/no-img-element */
-    <img
-      src={emp.avatarSrc}
-      alt=""
-      className="h-9 w-9 rounded-full border border-[#E4E7EC] bg-[#F9FAFB] object-cover object-top"
-      onError={(e) => {
-        e.currentTarget.src = avatarUrl(emp.avatarSeed);
-      }}
-    />
-  );
-
-  if (emp.profileImageUrl) {
-    return (
-      <button
-        type="button"
-        onClick={(e) => {
-          e.preventDefault();
-          e.stopPropagation();
-          onZoom(emp.profileImageUrl!, emp.name);
-        }}
-        className="shrink-0 rounded-full transition active:opacity-90"
-        aria-label={`View ${emp.name} profile photo`}
-      >
-        {img}
-      </button>
-    );
-  }
-
-  return <span className="shrink-0">{img}</span>;
-}
-
-function formatRoleLabel(role: string | undefined) {
-  const r = (role ?? "").trim().toLowerCase();
-  if (!r) return "Employee";
-  if (r === "hr") return "HR";
-  if (r === "admin") return "Admin";
-  return r.replace(/\b\w/g, (c) => c.toUpperCase());
-}
-
-function isOrgMemberActive(value: unknown): boolean {
-  if (value === false || value === 0 || value === "0") return false;
-  return true;
-}
-
-type EmployeeListItem = {
-  id: string;
-  name: string;
-  email: string;
-  roleLabel: string;
-  avatarSeed: string;
-  avatarSrc: string;
-  profileImageUrl: string | null;
+type Kind = "pdf" | "xlsx";
+type Filter = "all" | "lop" | "waiting" | "unset";
+type Sort = "name" | "high" | "low" | "lop";
+type Person = {
+  id: number; name: string; code: string; department: string; image: string | null; fixed: number | null;
+  /** The chosen month's payslip, once calculated. */
+  slip: Payslip | null; search: string;
 };
 
-function mapRow(row: OrgUserRow): EmployeeListItem | null {
-  if (row.id == null) return null;
-  if (!isOrgMemberActive(row.is_active)) return null;
-  const name = row.user_name?.trim() || row.user_email?.trim() || "Employee";
-  const userImage = (row as { user_image?: unknown }).user_image;
-  return {
-    id: String(row.id),
-    name,
-    email: row.user_email?.trim() ?? "—",
-    roleLabel: formatRoleLabel(row.role_name ?? row.user_role_name),
-    avatarSeed: name,
-    avatarSrc: resolveAvatarSrc(userImage, name),
-    profileImageUrl: profileImageUrlFromRow(userImage),
-  };
-}
+const SORTS: Record<Sort, { label: string; compare: (a: Person, b: Person) => number }> = {
+  name: { label: "Name", compare: (a, b) => a.name.localeCompare(b.name) },
+  high: { label: "Highest salary", compare: (a, b) => (b.fixed ?? -1) - (a.fixed ?? -1) },
+  low: { label: "Lowest salary", compare: (a, b) => (a.fixed ?? Infinity) - (b.fixed ?? Infinity) },
+  lop: { label: "Most loss of pay", compare: (a, b) => (b.slip?.lop_days ?? -1) - (a.slip?.lop_days ?? -1) },
+};
+const passes: Record<Filter, (p: Person) => boolean> = {
+  all: () => true, lop: (p) => Boolean(p.slip?.lop_days), waiting: (p) => p.fixed != null && !p.slip, unset: (p) => p.fixed == null,
+};
+const people = (n: number) => `${n} ${n === 1 ? "person" : "people"}`;
+const box = "h-[18px] w-[18px] shrink-0 cursor-pointer accent-[#5a34cb] disabled:cursor-default disabled:opacity-40";
 
 export default function ManageEmployeeSalaryPage() {
-  const params = useParams();
-  const router = useRouter();
-  const ctx = useManagementDashboardContext();
-  const orgIdParam = params?.org_id;
+  const orgId = String(useParams()?.org_id ?? "");
+  const list = usePayrollData(() => payrollApi.employees(orgId), [orgId]);
+  const [chosenMonth, setMonth] = useState<string | null>(null);
+  const months = list.data?.months ?? [];
+  const period = months.find((m) => `${m.year}-${m.month}` === chosenMonth) ?? months[0] ?? null;
+  const monthKey = period ? `${period.year}-${period.month}` : "";
+  const run = usePayrollData(period ? () => payrollApi.run(orgId, period.year, period.month) : null, [orgId, monthKey]);
 
-  const organizationIdNum =
-    ctx?.organization?.id != null ? Number(ctx.organization.id) : Number(orgIdParam);
-  const orgName = ctx?.organization?.org_name?.trim() || `Organization ${orgIdParam ?? ""}`;
-  const orgMissing = !organizationIdNum || Number.isNaN(organizationIdNum);
-  const basePath = `/dashboard/${orgIdParam ?? ""}/organization-payroll-management/manage-employee-salary`;
+  const [query, setQuery] = useState("");
+  const [filter, setFilter] = useState<Filter>("all");
+  const [department, setDepartment] = useState("");
+  const [sort, setSort] = useState<Sort>("name");
+  const [ticked, setTicked] = useState<Set<number>>(new Set());
+  const [busy, setBusy] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
+  const [form, setForm] = useState<{ person: Person; history: SalaryStructure[] } | null>(null);
+  const q = useDeferredValue(query).trim().toLowerCase();
 
-  const [employees, setEmployees] = useState<EmployeeListItem[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [refreshing, setRefreshing] = useState(false);
-  const [loadError, setLoadError] = useState<string | null>(null);
-  const [search, setSearch] = useState("");
-  const [photoZoom, setPhotoZoom] = useState<{
-    imageUrl: string;
-    alt: string;
-  } | null>(null);
-
-  const loadEmployees = useCallback(
-    async (opts?: { silent?: boolean }) => {
-      const silent = opts?.silent === true;
-      if (orgMissing) {
-        setEmployees([]);
-        setLoading(false);
-        setRefreshing(false);
-        return;
-      }
-      const token = localStorage.getItem("token");
-      if (!token) {
-        setLoadError("Not signed in.");
-        setLoading(false);
-        setRefreshing(false);
-        return;
-      }
-      setLoadError(null);
-      if (silent) setRefreshing(true);
-      else setLoading(true);
-      try {
-        const rows = await getAllOrgUsers(token);
-        const list = dedupeOrgUserRows(rows)
-          .map(mapRow)
-          .filter((e): e is EmployeeListItem => e != null);
-        setEmployees(list);
-      } catch (err) {
-        setLoadError(err instanceof Error ? err.message : "Could not load employees.");
-        setEmployees([]);
-      } finally {
-        if (silent) setRefreshing(false);
-        else setLoading(false);
-      }
-    },
-    [orgMissing],
-  );
-
-  useEffect(() => {
-    startTransition(() => {
-      void loadEmployees();
-    });
-  }, [loadEmployees]);
-
-  const filtered = useMemo(() => {
-    const q = search.trim().toLowerCase();
-    if (!q) return employees;
-    return employees.filter(
-      (e) =>
-        e.name.toLowerCase().includes(q) ||
-        e.email.toLowerCase().includes(q) ||
-        e.roleLabel.toLowerCase().includes(q) ||
-        e.id.includes(q),
-    );
-  }, [employees, search]);
-
-  function openSalaryStack(employeeId: string) {
-    router.push(
-      `${basePath}/${STATIC_EXPORT_PLACEHOLDER_ID}?employee_id=${encodeURIComponent(employeeId)}`,
-    );
+  if (!list.data) {
+    if (list.loading) return <HomeSkeleton />;
+    return <div className="space-y-3 text-[#0b0b4f]"><ErrorNote>{list.error ?? "Could not load salaries."}</ErrorNote><button type="button" className={BTN.plain} onClick={list.reload}>Try again</button></div>;
   }
 
-  const photoHint =
-    employees.some((e) => e.profileImageUrl) ? " · tap photo to enlarge" : "";
+  const { employees, totals, can_edit: canEdit, current_month: current } = list.data;
+  const month = run.data && `${run.data.year}-${run.data.month}` === monthKey ? run.data : null; // not the month shown before
+  const slips = new Map((month?.payslips ?? []).map((s) => [s.user_id, s]));
+  const everyone: Person[] = employees.map((e) => {
+    const p = { id: e.user_id, name: e.user_name, code: e.emp_code ?? "", department: e.department_name ?? "", image: e.user_image, fixed: e.structure?.monthly_gross ?? null, slip: slips.get(e.user_id) ?? null };
+    return { ...p, search: `${p.name} ${p.code} ${p.department} ${e.user_email}`.toLowerCase() };
+  });
+  // people who have left still belong to the month they were paid for
+  const known = new Set(everyone.map((p) => p.id));
+  for (const s of month?.payslips ?? []) {
+    if (known.has(s.user_id)) continue;
+    const name = s.employee?.name ?? `Employee ${s.user_id}`, code = s.employee?.emp_code ?? "", dept = s.employee?.department ?? "";
+    everyone.push({ id: s.user_id, name, code, department: dept, image: null, fixed: s.fixed_gross, slip: s, search: `${name} ${code} ${dept}`.toLowerCase() });
+  }
+
+  const paid = month?.payslips ?? [];
+  const sum = (get: (s: Payslip) => number) => paid.reduce((n, s) => n + get(s), 0);
+  const count = (f: Filter) => everyone.filter(passes[f]).length;
+  const waiting = month ? Math.max(0, month.eligible_employees - employees.filter((e) => slips.has(e.user_id)).length) : 0;
+  const closed = month?.run?.status === "finalized";
+  const departments = [...new Set(everyone.map((p) => p.department).filter(Boolean))].sort();
+  const found = everyone.filter((p) => passes[filter](p) && (!department || p.department === department) && (!q || p.search.includes(q))).sort(SORTS[sort].compare);
+  const filtered = Boolean(filter !== "all" || department || q);
+
+  const downloadable = (p: Person) => Boolean(period && (p.slip || (p.fixed != null && !closed)));
+  const listed = found.filter(downloadable);
+  const picked = listed.filter((p) => ticked.has(p.id));
+  const target = picked.length ? picked : listed;
+  const allTicked = listed.length > 0 && picked.length === listed.length;
+
+  const work = async (id: string, fallback: string, task: () => Promise<void>) => {
+    setBusy(id);
+    setError(null);
+    try {
+      await task();
+    } catch (e) {
+      setError(e instanceof Error ? e.message : fallback);
+    }
+    setBusy(null);
+  };
+  const one = (p: Person, kind: Kind) => work(`${p.id}-${kind}`, "Could not download the payslip.", async () => {
+    if (!period) return;
+    if (kind === "pdf") await downloadPayslipPdf(orgId, period.year, period.month, p.id);
+    else await downloadPayslipExcel(await payrollApi.employeePayslip(orgId, p.id, period.year, period.month), false);
+    run.reload(); // an open month is recalculated when its payslip is made
+  });
+  const many = (kind: Kind) => work(`all-${kind}`, "Could not download the payslips.", async () => {
+    if (!period) return;
+    const ids = target.map((p) => p.id);
+    if (kind === "pdf") await downloadPayslipsZip(orgId, ids, [period]);
+    else await downloadRegisterExcel(await payrollApi.payslips(orgId, ids, [{ year: period.year, month: period.month }]), period.label);
+    run.reload();
+  });
+  const calculate = () => work("run", "Could not calculate this month.", async () => {
+    if (!period) return;
+    const { generated } = await payrollApi.runPayroll(orgId, period.year, period.month);
+    setNotice(`${period.label} calculated for ${people(generated)}.`);
+    run.reload();
+  });
+  const edit = (p: Person) => work(`edit-${p.id}`, "Could not open this salary.", async () => setForm({ person: p, history: (await payrollApi.employeeSalary(orgId, p.id)).history }));
+  const tick = (ids: number[], on: boolean) => setTicked((old) => {
+    const next = new Set(old);
+    for (const id of ids) if (on) next.add(id); else next.delete(id);
+    return next;
+  });
+
+  const href = (p: Person) => `/dashboard/${orgId}/organization-payroll-management/manage-employee-salary/${STATIC_EXPORT_PLACEHOLDER_ID}?employee_id=${p.id}`;
+  const busyFor = (p: Person): Kind | null => (busy === `${p.id}-pdf` ? "pdf" : busy === `${p.id}-xlsx` ? "xlsx" : null);
+  const loadingMonth = Boolean(period && !month && run.loading);
+  const chips: { id: Filter; label: string; icon: ReactNode }[] = [
+    { id: "all", label: "All", icon: <FaLayerGroup /> }, { id: "lop", label: "Loss of pay", icon: <FaScissors /> },
+    ...(waiting ? [{ id: "waiting" as const, label: "Not calculated", icon: <FaHourglassHalf /> }] : []), { id: "unset", label: "No salary set", icon: <FaUserXmark /> },
+  ];
+  const editButton = (p: Person) => (canEdit && known.has(p.id) ? (
+    <button type="button" onClick={() => edit(p)} disabled={Boolean(busy)} aria-label={`${p.fixed == null ? "Set" : "Change"} salary of ${p.name}`} title={p.fixed == null ? "Set salary" : "Change salary"}
+      className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#ece5ff] text-[15px] text-[#5a34cb] transition hover:bg-[#5a34cb] hover:text-white disabled:opacity-50">{busy === `edit-${p.id}` ? <FaCircleNotch className="animate-spin" aria-hidden /> : <FaArrowTrendUp aria-hidden />}</button>
+  ) : null);
+  const tickBox = (p: Person) => <input type="checkbox" className={box} checked={ticked.has(p.id) && downloadable(p)} disabled={!downloadable(p)} onChange={(e) => tick([p.id], e.target.checked)} aria-label={`Select ${p.name}`} />;
+  const slipButtons = (p: Person) => (downloadable(p) ? <SlipButtons compact label={`${p.name} ${period?.label ?? ""}`} busy={busyFor(p)} onPick={(k) => one(p, k)} /> : null);
+  const pay = (p: Person) => (p.slip ? inr(p.slip.net_pay) : loadingMonth ? "…" : "—");
+  const downloadLabel = picked.length ? `${picked.length} selected` : `all ${listed.length} listed`;
 
   return (
-    <div className="min-h-full bg-[#F5F7FA] pb-3 [font-family:var(--font-inter),system-ui,sans-serif] max-lg:-mx-1 sm:max-lg:-mx-2 lg:pb-8">
-      {/* Mobile & tablet */}
-      <div className="lg:hidden">
-        <div className="sticky top-0 z-20 border-b border-[#E4E7EC] bg-white shadow-sm">
-          <div className="flex items-center gap-2 px-3 py-2.5">
-            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#E8F4FB] text-[#008CD3]">
-              <BadgeIndianRupee className="h-4 w-4" aria-hidden />
-            </span>
-            <div className="min-w-0 flex-1">
-              <h1 className="truncate text-[15px] font-semibold text-[#1F2937]">
-                Employee salary
-              </h1>
-              <p className={`truncate ${mobileCaptionCls}`}>
-                {loading
-                  ? "Loading…"
-                  : `${employees.length} active${photoHint}`}
-              </p>
-            </div>
-            <button
-              type="button"
-              onClick={() => void loadEmployees({ silent: true })}
-              disabled={loading || refreshing}
-              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md border border-[#E4E7EC] text-[#008CD3] disabled:opacity-50"
-              aria-label="Refresh"
-            >
-              <RefreshCw className={`h-4 w-4 ${refreshing ? "animate-spin" : ""}`} aria-hidden />
-            </button>
+    <div className="space-y-4 text-[#0b0b4f] [font-family:var(--font-inter),system-ui,sans-serif]">
+      <div className="grid gap-[14px] min-[1400px]:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
+        <HistoryHero art="/portal/employee/art-vault.svg" title="Payroll" subtitle={`${totals.with_structure} of ${totals.employees} people have a salary`}
+          actions={(
+            <>
+              {months.length ? (
+                <select value={monthKey} onChange={(e) => { setMonth(e.target.value); setTicked(new Set()); setNotice(null); setError(null); }} aria-label="Salary month" className={`${quietBtn} min-w-0 cursor-pointer max-md:flex-1`}>
+                  {months.map((m) => <option key={`${m.year}-${m.month}`} value={`${m.year}-${m.month}`}>{m.label}</option>)}
+                </select>
+              ) : null}
+              <button type="button" onClick={() => { list.reload(); run.reload(); }} disabled={list.loading || run.loading} aria-label="Refresh" className={`${quietBtn} w-10 px-0!`}><FaArrowRotateRight className={list.loading || run.loading ? "animate-spin" : ""} aria-hidden /></button>
+              {canEdit && period && month && !closed ? <button type="button" onClick={calculate} disabled={Boolean(busy)} title="Work out every payslip again from the latest attendance" className={quietBtn}>{busy === "run" ? <FaCircleNotch className="animate-spin" aria-hidden /> : <FaCalculator className="text-[#5a34cb]" aria-hidden />} {busy === "run" ? "Calculating…" : "Recalculate"}</button> : null}
+            </>
+          )}>
+          <div className="relative grid gap-2.5 md:grid-cols-2">
+            <MoneyGroup title={period?.label ?? "No month yet"} note={loadingMonth ? "Loading…" : month ? `${paid.length} payslips${closed ? ", final" : ""}` : `First payslips on ${fmtDate(current.payslip_available_from)}`} items={[
+              { label: "Earned", value: sum((s) => s.gross_earned), icon: <FaIndianRupeeSign />, solid: "bg-[#0b70e0]" },
+              { label: "Deducted", value: sum((s) => s.total_deductions), icon: <FaScissors />, solid: "bg-[#fb7a0a]" },
+              { label: "Take-home", value: sum((s) => s.net_pay), icon: <FaWallet />, solid: "bg-[#0b9a55]" },
+            ]} />
+            <MoneyGroup title="Salaries now" note="A month, full attendance" items={[
+              { label: "Fixed", value: totals.monthly_gross, icon: <FaIndianRupeeSign />, solid: "bg-[#0b70e0]" },
+              { label: "Take-home", value: totals.net_take_home, icon: <FaWallet />, solid: "bg-[#0b9a55]" },
+              { label: "CTC", value: totals.monthly_ctc, icon: <FaUserTie />, solid: "bg-[#5a34cb]" },
+            ]} />
           </div>
-          <div className="border-t border-[#E4E7EC] px-3 py-2">
-            <div className="relative">
-              <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#9CA3AF]" aria-hidden />
-              <input
-                type="search"
-                value={search}
-                onChange={(e) => setSearch(e.target.value)}
-                placeholder="Search employees…"
-                className={zohoSearchCls()}
-              />
-            </div>
+        </HistoryHero>
+
+        <HomeCard icon={<FaPiggyBank />} iconClassName={`${T.orange} ${smallIcon}`} title="Provident fund" subtitle={period?.label ?? "No months yet"} className="flex h-full flex-col" bodyClassName="flex flex-1 flex-col pt-3.5">
+          <HistoryTiles light items={[
+            { k: "Employees", v: inr(sum((s) => s.employee_pf)), icon: <FaUser />, bg: "bg-[#fee0c0]", fg: "text-[#c25700]" },
+            { k: "Employer", v: inr(sum((s) => s.employer_epf)), icon: <FaUserTie />, bg: "bg-[#deecfd]", fg: "text-[#0b70e0]" },
+            { k: "Pension", v: inr(sum((s) => s.employer_eps)), icon: <FaShieldHeart />, bg: "bg-[#ece2fd]", fg: "text-[#5a34cb]" },
+          ]} />
+          <div className="mt-3 flex items-center justify-between gap-3 rounded-xl border border-[#d3ebdb] bg-[#eef9f0] px-3.5 py-2.5">
+            <p className="text-[13.5px] font-semibold leading-5">To deposit<span className="block text-[12.5px] font-normal leading-[18px] text-[#3b3f6b]">Both shares + pension</span></p>
+            <p className="text-[17px] font-medium tracking-[-0.01em] tabular-nums">{inr(sum((s) => s.employee_pf + s.employer_epf + s.employer_eps))}</p>
           </div>
-        </div>
+        </HomeCard>
       </div>
 
-      {/* Desktop header */}
-      <div className="mx-auto hidden max-w-6xl lg:block lg:px-0 lg:pt-6">
-        <div className="mb-4 flex flex-wrap items-start justify-between gap-3">
-          <div className="flex items-start gap-3">
-            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-[#E8F4FB] text-[#008CD3]">
-              <BadgeIndianRupee className="h-5 w-5" aria-hidden />
-            </span>
-            <div>
-              <h1 className="text-[18px] font-semibold text-[#1F2937]">
-                Manage employee salary
-              </h1>
-              <p className="text-[13px] text-[#6B7280]">
-                Select an employee to view or set salary for{" "}
-                <span className="font-medium text-[#374151]">{orgName}</span>.
-              </p>
-            </div>
-          </div>
-          <button
-            type="button"
-            onClick={() => void loadEmployees({ silent: true })}
-            disabled={orgMissing || loading || refreshing}
-            className={zohoSecondaryBtnCls()}
-          >
-            <RefreshCw className={`h-4 w-4 ${refreshing ? "animate-spin" : ""}`} aria-hidden />
-            Refresh
-          </button>
+      {notice ? <p role="status" className="success-banner-enter flex items-center gap-2.5 rounded-2xl border border-[#bfe6cb] bg-[#e3f5e7] px-4 py-2.5 text-[14px] font-medium text-[#0a6b3b]"><FaCircleCheck className="shrink-0" aria-hidden /><span className="flex-1">{notice}</span><button type="button" onClick={() => setNotice(null)} className="h-8 rounded-lg px-2 font-semibold hover:bg-white/60">OK</button></p> : null}
+      {error ?? run.error ?? list.error ? <ErrorNote>{error ?? run.error ?? list.error}</ErrorNote> : null}
+      {waiting && !closed ? (
+        <div className="flex flex-wrap items-center gap-3 rounded-2xl border border-[#f8d3ab] bg-[#ffefdd] px-4 py-2.5 text-[14px] font-medium text-[#94480a]">
+          <span className="min-w-0 flex-1 basis-[240px]">{period?.label}: {waiting === 1 ? "1 payslip is" : `${waiting} payslips are`} not calculated yet, so the totals are not complete.</span>
+          {canEdit ? <button type="button" className={BTN.plain} disabled={Boolean(busy)} onClick={calculate}>{busy === "run" ? "Calculating…" : "Calculate now"}</button> : null}
         </div>
-        <div className="relative max-w-md">
-          <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#9CA3AF]" aria-hidden />
-          <input
-            type="search"
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            placeholder="Search by name, email, or role…"
-            className={zohoSearchCls()}
-          />
+      ) : null}
+
+      <HomeCard icon={<FaUsers />} iconClassName={`${T.purple} ${smallIcon}`} title="Employees" subtitle={`${people(found.length)}${period ? ` · ${period.label}` : ""}`}
+        action={filtered ? <button type="button" className={`${BTN.plain} h-9! px-3!`} onClick={() => { setFilter("all"); setDepartment(""); setQuery(""); }}>Clear filters</button> : null}>
+        <div className="grid gap-2.5 max-lg:grid-cols-2 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)_minmax(0,1fr)]">
+          <SearchBox value={query} onChange={setQuery} placeholder="Search by name, code or email" className="max-lg:col-span-2" />
+          <select aria-label="Department" className={FIELD} value={department} onChange={(e) => setDepartment(e.target.value)}><option value="">All departments</option>{departments.map((d) => <option key={d}>{d}</option>)}</select>
+          <select aria-label="Sort by" className={FIELD} value={sort} onChange={(e) => setSort(e.target.value as Sort)}>{(Object.keys(SORTS) as Sort[]).map((s) => <option key={s} value={s}>{SORTS[s].label}</option>)}</select>
         </div>
-      </div>
-
-      <div className="mx-auto max-w-6xl lg:mt-4">
-        {loadError ? (
-          <div className="mx-3 mt-2 flex items-start gap-2 rounded-lg border border-[#F5C6C2] bg-[#FCE8E6] px-3 py-2 text-[12px] text-[#D93025] lg:mx-0">
-            <AlertCircle className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden />
-            <span>{loadError}</span>
-          </div>
-        ) : null}
-
-        {loading ? (
-          <div className="flex flex-col items-center justify-center gap-2 py-16 text-[#6B7280]">
-            <Loader2 className="h-7 w-7 animate-spin text-[#008CD3]" aria-hidden />
-            <p className="text-[13px]">Loading employees…</p>
-          </div>
-        ) : null}
-
-        {!loading && filtered.length === 0 ? (
-          <div className="mx-3 mt-3 rounded-lg border border-dashed border-[#E4E7EC] bg-white px-4 py-12 text-center lg:mx-0">
-            <Users className="mx-auto h-8 w-8 text-[#9CA3AF]" aria-hidden />
-            <p className={`mt-3 ${mobileValueCls}`}>No employees found</p>
-            <p className={`mt-1 ${mobileCaptionCls}`}>
-              {search.trim() ? "Try a different search." : "No active members in this organization."}
-            </p>
-          </div>
-        ) : null}
-
-        {!loading && filtered.length > 0 ? (
-          <ul className="mt-2 divide-y divide-[#E4E7EC] border-t border-[#E4E7EC] bg-white lg:mt-0 lg:overflow-hidden lg:rounded-lg lg:border lg:border-[#E4E7EC] lg:shadow-sm">
-            {filtered.map((emp) => (
-              <li key={emp.id} className="transition hover:bg-[#F9FAFB] active:bg-[#F5F7FA]">
-                <div className="flex w-full items-center gap-2 px-3 py-3 lg:gap-2.5 lg:px-4">
-                  <EmployeeListAvatar
-                    emp={emp}
-                    onZoom={(imageUrl, alt) => setPhotoZoom({ imageUrl, alt })}
-                  />
-                  <button
-                    type="button"
-                    onClick={() => openSalaryStack(emp.id)}
-                    className="flex min-w-0 flex-1 items-center gap-1.5 text-left"
-                  >
-                    <div className="min-w-0 flex-1">
-                      <p className={`truncate ${mobileValueCls}`}>{emp.name}</p>
-                      <p className={`truncate ${mobileCaptionCls}`}>{emp.email}</p>
-                      <span className="mt-0.5 inline-flex rounded-md bg-[#F5F7FA] px-1.5 py-0.5 text-[10px] font-medium text-[#6B7280]">
-                        {emp.roleLabel}
-                      </span>
-                    </div>
-                    <span className="hidden shrink-0 text-[12px] font-medium text-[#008CD3] md:inline">
-                      Salary
-                    </span>
-                    <ChevronRight className="h-4 w-4 shrink-0 text-[#9CA3AF]" aria-hidden />
-                  </button>
-                </div>
-              </li>
+        <div className="my-3 flex flex-wrap items-center justify-between gap-2.5">
+          <div role="group" aria-label="Filter employees" className="flex flex-wrap gap-1.5">
+            {chips.map((c) => (
+              <button key={c.id} type="button" aria-pressed={filter === c.id} onClick={() => setFilter(c.id)} className={`inline-flex h-9 items-center gap-1.5 rounded-xl px-3 text-[13px] font-semibold transition ${filter === c.id ? "bg-[#5a34cb] text-white" : "bg-[#ece5f5] text-[#4a4d78] hover:bg-[#ded2f7] hover:text-[#5a34cb]"}`}>
+                <span className="text-[11px]" aria-hidden>{c.icon}</span>{c.label} <span className="tabular-nums">{count(c.id)}</span>
+              </button>
             ))}
-          </ul>
-        ) : null}
-      </div>
+          </div>
+          {listed.length ? (
+            <div className="flex flex-wrap items-center gap-2 max-sm:w-full">
+              <label className="flex cursor-pointer items-center gap-2 text-[13px] font-medium text-[#23265a] max-sm:w-full"><input type="checkbox" className={box} checked={allTicked} onChange={(e) => tick(listed.map((p) => p.id), e.target.checked)} /> Select all</label>
+              <span className="text-[13px] text-[#4a4d78] max-sm:hidden">Download {downloadLabel}:</span>
+              <button type="button" disabled={Boolean(busy)} onClick={() => many("pdf")} aria-label={`Download PDF payslips, ${downloadLabel}`} title="One PDF for each person, in a ZIP file" className={`${BTN.primary} max-sm:flex-1`}>{busy === "all-pdf" ? <FaCircleNotch className="animate-spin" aria-hidden /> : <FaFilePdf aria-hidden />} {busy === "all-pdf" ? "Preparing…" : `PDFs (${target.length})`}</button>
+              <button type="button" disabled={Boolean(busy)} onClick={() => many("xlsx")} aria-label={`Download Excel, ${downloadLabel}`} title="A salary register, with every payslip on its own sheet" className={`${BTN.plain} text-[#0a6b3b] max-sm:flex-1`}>{busy === "all-xlsx" ? <FaCircleNotch className="animate-spin" aria-hidden /> : <FaFileExcel aria-hidden />} {busy === "all-xlsx" ? "Preparing…" : `Excel (${target.length})`}</button>
+            </div>
+          ) : null}
+        </div>
 
-      <ProfilePhotoZoomModal
-        open={photoZoom != null}
-        imageUrl={photoZoom?.imageUrl ?? ""}
-        alt={photoZoom?.alt ?? ""}
-        onClose={() => setPhotoZoom(null)}
-      />
+        {found.length ? (
+          <>
+            <div className="hidden max-h-[640px] overflow-y-auto rounded-2xl border border-[#e9e0ee] bg-white/60 [scrollbar-color:#cdbff5_transparent] [scrollbar-width:thin] lg:block">
+              <table className="w-full table-fixed text-left text-[13.5px]">
+                <colgroup><col className="w-[48px]" /><col /><col className="w-[112px]" /><col className="w-[104px]" /><col className="w-[104px] max-xl:hidden" /><col className="w-[116px]" /><col className="w-[108px] max-[1399px]:hidden" /><col className="w-[164px]" /></colgroup>
+                <thead className="sticky top-0 z-[1] bg-[#f6f0f8] text-[12.5px] text-[#4a4d78]">
+                  <tr className="border-b border-[#e9e0ee] *:px-2.5 *:py-3 *:font-semibold *:first:pl-4 *:last:pr-4">
+                    <th><span className="sr-only">Select</span></th><th>Employee</th><th className="text-right">Fixed now</th><th className="text-right">Days paid</th><th className="text-right max-xl:hidden">Deducted</th><th className="text-right">Take-home</th><th className="max-[1399px]:hidden">Payslip</th><th><span className="sr-only">Actions</span></th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-[#ece4f0]">
+                  {found.map((p) => (
+                    <tr key={p.id} className="transition hover:bg-[#f4effc] *:px-2.5 *:py-2.5 *:first:pl-4 *:last:pr-4">
+                      <td><span className="flex">{tickBox(p)}</span></td>
+                      <td>
+                        <Link href={href(p)} className="group flex min-w-0 items-center gap-3">
+                          <UserAvatar name={p.name} image={p.image} className="h-10 w-10 rounded-xl text-[16px]" />
+                          <span className="min-w-0"><span title={p.name} className="block truncate text-[14.5px] font-bold leading-5 group-hover:text-[#5a34cb]">{p.name}</span><span className="block truncate text-[12.5px] leading-[18px] text-[#4a4d78]">{[p.code, p.department].filter(Boolean).join(" · ")}</span></span>
+                        </Link>
+                      </td>
+                      <td className="whitespace-nowrap text-right tabular-nums">{p.fixed == null ? <span className="text-[12.5px] font-semibold text-[#94480a]">Not set</span> : inr(p.fixed)}</td>
+                      <td className="whitespace-nowrap text-right tabular-nums">{p.slip ? <>{fmtDays(p.slip.payable_days)} of {p.slip.pay_basis_days}{p.slip.lop_days ? <span className="block text-[12px] leading-4 text-[#b80f36]">{fmtDays(p.slip.lop_days)} lost</span> : null}</> : "—"}</td>
+                      <td className="whitespace-nowrap text-right tabular-nums max-xl:hidden">{p.slip ? inr(p.slip.total_deductions) : "—"}</td>
+                      <td className="whitespace-nowrap text-right text-[14.5px] font-semibold tabular-nums">{pay(p)}</td>
+                      <td className="max-[1399px]:hidden">{p.slip ? <StatusTag status={p.slip.status} /> : null}</td>
+                      <td><span className="flex justify-end gap-1.5">{slipButtons(p)}{editButton(p)}</span></td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+            <ul className="grid gap-2.5 sm:grid-cols-2 lg:hidden">
+              {found.map((p) => (
+                <li key={p.id} className="min-w-0 rounded-2xl border border-[#e9e0ee] bg-white/75 p-3">
+                  <div className="flex items-center gap-3">
+                    {tickBox(p)}
+                    <Link href={href(p)} className="flex min-w-0 flex-1 items-center gap-3">
+                      <UserAvatar name={p.name} image={p.image} className="h-[42px] w-[42px] rounded-[14px] text-[17px]" />
+                      <span className="min-w-0 flex-1"><span className="block truncate text-[15px] font-bold leading-5">{p.name}</span><span className="block truncate text-[12.5px] leading-[18px] text-[#4a4d78]">{[p.code, p.department].filter(Boolean).join(" · ")}</span></span>
+                      <FaChevronRight className="shrink-0 text-[11px] text-[#8a72d8]" aria-hidden />
+                    </Link>
+                  </div>
+                  <div className="mt-2.5 flex items-end justify-between gap-2 border-t border-[#f0e8f0] pt-2.5">
+                    <p className="min-w-0 text-[12.5px] leading-[18px] text-[#4a4d78]"><b className="block text-[16px] font-semibold leading-6 tabular-nums text-[#0b0b4f]">{pay(p)}</b>{p.fixed == null ? "No salary set" : `of ${inr(p.slip?.fixed_gross ?? p.fixed)}`}{p.slip?.lop_days ? <span className="block text-[#b80f36]">{fmtDays(p.slip.lop_days)} days lost</span> : null}</p>
+                    <span className="flex shrink-0 gap-1.5">{slipButtons(p)}{editButton(p)}</span>
+                  </div>
+                </li>
+              ))}
+            </ul>
+          </>
+        ) : <HomeEmpty>{filtered ? "No one matches these filters" : "No employees yet"}</HomeEmpty>}
+      </HomeCard>
+
+      {form ? (
+        <SalaryForm orgId={orgId} userId={form.person.id} name={form.person.name} history={form.history} onClose={() => setForm(null)}
+          onSaved={(message) => { setForm(null); setNotice(message); setError(null); list.reload(); run.reload(); }} />
+      ) : null}
     </div>
   );
 }

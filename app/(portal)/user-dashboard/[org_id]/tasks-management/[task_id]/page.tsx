@@ -3,15 +3,14 @@
 import { Suspense, useCallback, useEffect, useState } from "react";
 import { useParams, useRouter, useSearchParams } from "next/navigation";
 import {
-  ArrowLeft,
-  Calendar,
-  CheckCircle2,
-  Clock,
-  Flag,
-  Loader2,
-  MessageSquare,
-  PlayCircle,
-} from "lucide-react";
+  FaArrowLeft, FaCalendarDays, FaCircleCheck, FaClock, FaCommentDots, FaFlagCheckered, FaMagnifyingGlass, FaPlay, FaRotateLeft, FaUsers,
+} from "react-icons/fa6";
+import { HomeCard } from "@/components/portal-dashboard/employee-portal/homeUi";
+import { HistoryTiles } from "@/components/portal-dashboard/employee-portal/historyUi";
+import { PersonRow, PriorityFlag, StageChip, TrackSteps, ghostBtn, headIcon } from "@/components/portal-dashboard/tasks/taskUi";
+import { useColleagueProfile } from "@/components/portal-dashboard/colleague/ColleagueProfile";
+import { type MyTask, dueLabel, localDate, taskStage } from "@/lib/myTasks";
+import { jwtUserId } from "@/services/chatApplication";
 import PortalPageLoader from "@/components/portal-dashboard/ui/PortalPageLoader";
 import PortalResponseModal, {
   type PortalResponseVariant,
@@ -30,51 +29,7 @@ import {
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:3000";
 
-type TaskDetail = {
-  task_id: number;
-  employee_id: number;
-  task_title: string;
-  task_description?: string | null;
-  task_priority: string;
-  task_status: string;
-  complete_status: string;
-  task_start_date: string;
-  task_deadline: string;
-  employee_completed_at?: string | null;
-  manager_remarks?: string | null;
-  assigned_by_name?: string;
-  reporting_manager_name?: string;
-  created_at?: string;
-  updated_at?: string;
-};
-
-const STATUS_LABELS: Record<string, string> = {
-  pending: "New",
-  received: "Received",
-  "in-progress": "In Progress",
-  delay: "Delayed",
-  completed: "Done",
-};
-
-const REVIEW_LABELS: Record<string, string> = {
-  pending: "Awaiting review",
-  approved: "Approved",
-  rejected: "Rejected",
-};
-
-const REVIEW_CHIP: Record<string, string> = {
-  pending: "bg-[#FEF3E6] text-[#E8710A] border-[#F9DFC8]",
-  approved: "bg-[#E6F4EA] text-[#188038] border-[#CEEAD6]",
-  rejected: "bg-[#FCE8E6] text-[#D93025] border-[#F5C6C1]",
-};
-
-const STATUS_CHIP: Record<string, string> = {
-  pending: "bg-[#F3F4F6] text-[#4B5563] border-[#E5E7EB]",
-  received: "bg-[#EDE7F6] text-[#5E35B1] border-[#D1C4E9]",
-  "in-progress": "bg-[#E8F4FB] text-[#0070AA] border-[#C5E4F3]",
-  delay: "bg-[#FEF3E6] text-[#E8710A] border-[#F9DFC8]",
-  completed: "bg-[#E6F4EA] text-[#188038] border-[#CEEAD6]",
-};
+type TaskDetail = MyTask;
 
 function authHeaders(): Record<string, string> {
   const token = localStorage.getItem("token");
@@ -83,23 +38,13 @@ function authHeaders(): Record<string, string> {
   return headers;
 }
 
-function formatDateTime(value?: string | null) {
-  if (!value) return "—";
-  const d = new Date(value);
-  if (Number.isNaN(d.getTime())) return String(value);
-  return d.toLocaleString(undefined, {
-    day: "numeric",
-    month: "short",
-    year: "numeric",
-    hour: "2-digit",
-    minute: "2-digit",
-  });
-}
+const DATE_TIME: Intl.DateTimeFormatOptions = { day: "numeric", month: "short", year: "numeric", hour: "numeric", minute: "2-digit" };
 
 function MyTaskDetailContent() {
   const params = useParams();
   const searchParams = useSearchParams();
   const router = useRouter();
+  const openProfile = useColleagueProfile();
   const orgId = String(params?.org_id ?? "");
   const taskId = resolveStaticExportId(
     searchParams,
@@ -113,7 +58,6 @@ function MyTaskDetailContent() {
   const [task, setTask] = useState<TaskDetail | null>(() => cachedTask);
   const [loading, setLoading] = useState(() => !cachedTask);
   const [updatingStatus, setUpdatingStatus] = useState(false);
-  const [showManagerResponse, setShowManagerResponse] = useState(false);
   const [modalOpen, setModalOpen] = useState(false);
   const [modalVariant, setModalVariant] = useState<PortalResponseVariant>("info");
   const [modalTitle, setModalTitle] = useState("");
@@ -191,7 +135,7 @@ function MyTaskDetailContent() {
   const loadTask = useCallback(
     async (force = false) => {
       const userId =
-        typeof window !== "undefined" ? localStorage.getItem("user_id") ?? "" : "";
+        localStorage.getItem("user_id") ?? String(jwtUserId(localStorage.getItem("token")) ?? "");
       if (!orgId || !taskId || !userId) {
         setLoading(false);
         return null;
@@ -307,7 +251,7 @@ function MyTaskDetailContent() {
 
   if (!taskId || taskId === STATIC_EXPORT_PLACEHOLDER_ID) {
     return (
-      <div className="p-6 text-center text-sm text-[#6B7280]">
+      <div className="p-6 text-center text-sm text-[#4a4d78]">
         Task not specified. Open this task from your task list.
       </div>
     );
@@ -319,243 +263,94 @@ function MyTaskDetailContent() {
 
   if (!task) {
     return (
-      <div className="p-6 text-center text-sm text-[#6B7280]">
+      <div className="p-6 text-center text-sm text-[#4a4d78]">
         Task not found or you do not have access.
       </div>
     );
   }
 
-  const statusChip = STATUS_CHIP[task.task_status] ?? STATUS_CHIP.pending;
+  const stage = taskStage(task);
+  const due = dueLabel(task, new Date().getTime());
+  const people = [
+    { id: task.assigned_by_id, name: task.assigned_by_name, image: task.assigned_by_profile_image, note: task.assigned_by_id === task.reporting_manager_id ? "Assigned by · Reviews this task" : "Assigned by" },
+    { id: task.reporting_manager_id, name: task.reporting_manager_name, image: task.reporting_manager_profile_image, note: "Reporting manager" },
+  ].filter((p, i, all) => p.id && all.findIndex((x) => x.id === p.id) === i);
 
   return (
-    <div className="min-h-full bg-[#F5F7FA]">
-      <div className="mx-auto max-w-[1000px] px-4 py-5 sm:px-6 lg:py-8">
-        <button
-          type="button"
-          onClick={() => router.push(`/user-dashboard/${orgId}/tasks-management`)}
-          className="mb-5 inline-flex items-center gap-2 text-[13px] font-semibold text-[#008CD3] hover:text-[#0070AA]"
-        >
-          <ArrowLeft className="h-4 w-4" />
-          Back to my tasks
-        </button>
+    <div className="space-y-4 text-[#0b0b4f]">
+      <button type="button" onClick={() => router.push(`/user-dashboard/${orgId}/tasks-management`)} className={ghostBtn}>
+        <FaArrowLeft className="text-[12px]" aria-hidden /> All tasks
+      </button>
 
-        <div className="grid gap-5 lg:grid-cols-[1fr_280px]">
-          <div className="rounded-xl border border-[#E4E7EC] bg-white shadow-sm">
-            <div className="border-b border-[#E4E7EC] px-5 py-4 sm:px-6">
-              <p className="text-[12px] font-medium text-[#9CA3AF]">TASK-{task.task_id}</p>
-              <h1 className="mt-1 text-[22px] font-bold text-[#1F2937] sm:text-[26px]">
-                {task.task_title}
-              </h1>
-              <div className="mt-3">
-                <span
-                  className={`inline-flex rounded-full border px-2.5 py-1 text-[12px] font-semibold ${statusChip}`}
-                >
-                  {STATUS_LABELS[task.task_status] ?? task.task_status}
-                </span>
+      <div className="grid items-start gap-x-[14px] gap-y-4 lg:grid-cols-[minmax(0,1.7fr)_minmax(0,1fr)] xl:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
+        <div className="min-w-0 space-y-4">
+          <section className="rounded-[18px] border border-[#eadfd9] bg-[#fbf0e6] p-4 shadow-[0_8px_18px_rgba(88,70,140,0.14),inset_0_1px_0_#fff] sm:p-6">
+            <div className="flex items-start gap-3.5">
+              <img src="/portal/employee/art-clipboard.svg" alt="" className="h-[50px] w-auto shrink-0 sm:h-[72px]" />
+              <div className="min-w-0 flex-1">
+                <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5"><span className="text-[13px] font-semibold text-[#4a4d78]">Task #{task.task_id}</span><StageChip stage={stage} /><PriorityFlag priority={task.task_priority} /></div>
+                <h2 className="mt-1.5 text-[20px] font-bold leading-7 tracking-[-0.03em] [overflow-wrap:anywhere] sm:text-[25px] sm:leading-8">{task.task_title}</h2>
               </div>
             </div>
+            <div className="mt-5 rounded-xl border border-[#e4d8dc] bg-white/55 px-1 py-3.5 sm:px-4"><TrackSteps stage={stage} /></div>
+          </section>
 
-            <div className="px-5 py-5 sm:px-6">
-              <h2 className="mb-3 text-[12px] font-semibold uppercase tracking-wide text-[#6B7280]">
-                Description
-              </h2>
-              <div className="rounded-lg border border-[#F3F4F6] bg-[#F9FAFB] px-4 py-3 text-[14px] leading-relaxed text-[#374151]">
-                {task.task_description?.trim() ? (
-                  task.task_description
-                ) : (
-                  <span className="text-[#9CA3AF]">No description provided.</span>
-                )}
+          <HomeCard icon={<FaCommentDots />} iconClassName={`${headIcon} bg-[#eee1fd] text-[#6b2fd0]`} title="What to do" subtitle="Task description">
+            <p className="whitespace-pre-wrap text-[14.5px] leading-6 text-[#23265a] [overflow-wrap:anywhere]">{task.task_description?.trim() || "No description added."}</p>
+          </HomeCard>
+
+          {awaitingManagerReview ? (
+            <p className="flex items-start gap-3 rounded-[18px] border border-[#f3dc9c] bg-[#fff8e0] px-4 py-3.5 text-[13.5px] leading-5 text-[#6b4500]">
+              <FaMagnifyingGlass className="mt-0.5 shrink-0" aria-hidden /><span><b className="block text-[14.5px]">Waiting for review</b>You marked this task complete. Your manager or the person who assigned it will approve it or send it back.</span>
+            </p>
+          ) : null}
+
+          {hasManagerResponse ? (
+            <HomeCard icon={task.complete_status === "rejected" ? <FaRotateLeft /> : <FaCircleCheck />} iconClassName={`${headIcon} ${task.complete_status === "rejected" ? "bg-[#fdd9de] text-[#d3123f]" : "bg-[#dcf1de] text-[#0a9f55]"}`}
+              title="Manager response" subtitle={task.complete_status === "rejected" ? "Sent back to you" : task.complete_status === "approved" ? "Approved" : "Remarks"}>
+              <p className="whitespace-pre-wrap text-[14px] leading-6 text-[#23265a] [overflow-wrap:anywhere]">{task.manager_remarks?.trim() || "No remarks were added."}</p>
+              {task.complete_status === "rejected" && canUpdateStatus ? <p className="mt-2 text-[13.5px] font-semibold text-[#b80f36]">Update the work and mark it complete again when ready.</p> : null}
+            </HomeCard>
+          ) : null}
+
+          {canUpdateStatus ? (
+            <section className="hrms-card z-10 p-3 max-lg:sticky max-lg:bottom-[calc(4.5rem+env(safe-area-inset-bottom)+6px)] sm:p-4" aria-label="Update progress">
+              <div className="grid grid-cols-2 gap-2.5">
+                <button type="button" disabled={updatingStatus || task.task_status === "in-progress"} onClick={() => handleStatusClick("in-progress")}
+                  className="inline-flex h-12 items-center justify-center gap-2 rounded-xl bg-[#deecfd] px-2 text-[14.5px] font-semibold text-[#0b57b0] transition hover:bg-[#cfe3fc] active:scale-[0.98] disabled:opacity-60">
+                  <FaPlay className="text-[12px]" aria-hidden /> {task.task_status === "in-progress" ? "Working on it" : "Start work"}
+                </button>
+                <button type="button" disabled={updatingStatus} onClick={() => handleStatusClick("completed")}
+                  className="inline-flex h-12 items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#6b42e0] to-[#5a34cb] px-2 text-[14.5px] font-semibold text-white shadow-[0_4px_12px_rgba(90,52,203,0.35)] transition hover:brightness-110 active:scale-[0.98] disabled:opacity-60">
+                  <FaCircleCheck aria-hidden /> Mark complete
+                </button>
               </div>
+              <p className="mt-2.5 text-[12.5px] leading-[18px] text-[#4a4d78] max-lg:hidden">Opening a new task marks it as received. After you mark it complete, it goes to your manager for review.</p>
+            </section>
+          ) : null}
+        </div>
 
-              {awaitingManagerReview ? (
-                <div className="mt-6 rounded-xl border border-[#F9DFC8] bg-[#FEF3E6]/60 px-4 py-4">
-                  <p className="text-[14px] font-semibold text-[#E8710A]">
-                    Awaiting manager review
-                  </p>
-                  <p className="mt-1 text-[13px] text-[#6B7280]">
-                    You marked this task complete. Your manager or task creator will
-                    approve or reject the submission.
-                  </p>
-                </div>
-              ) : null}
+        <div className="grid min-w-0 gap-4 md:max-lg:grid-cols-2 md:max-lg:gap-x-[14px]">
+          <HomeCard className="min-w-0 lg:max-[1399px]:px-3.5!" bodyClassName="flex flex-col gap-3" icon={<FaCalendarDays />} iconClassName={`${headIcon} bg-[#ffc9cd]`} title="Timeline" subtitle={due.text}>
+            <HistoryTiles items={[
+              { k: "Starts", v: localDate(task.task_start_date), icon: <FaPlay />, bg: "bg-[#deecfd]", fg: "text-[#0b70e0]" },
+              { k: "Deadline", v: localDate(task.task_deadline), icon: <FaFlagCheckered />, bg: due.tone === "late" ? "bg-[#fde2e6]" : "bg-[#fee0c0]", fg: due.tone === "late" ? "text-[#d3123f]" : "text-[#c25700]" },
+              { k: "Done", v: localDate(task.employee_completed_at), icon: <FaCircleCheck />, bg: "bg-[#dcf1de]", fg: "text-[#0a9f55]" },
+            ]} />
+            <dl className="space-y-1.5 text-[13px] leading-5">
+              {[["Starts", task.task_start_date], ["Deadline", task.task_deadline], ["Submitted", task.employee_completed_at], ["Created", task.created_at], ["Updated", task.updated_at]].filter(([, v]) => v).map(([k, v]) => (
+                <div key={k} className="flex items-center gap-2.5"><FaClock className="shrink-0 text-[12px] text-[#5a34cb]" aria-hidden /><dt className="text-[#4a4d78]">{k}</dt><dd className="ml-auto whitespace-nowrap text-right font-semibold">{localDate(v, DATE_TIME)}</dd></div>
+              ))}
+            </dl>
+          </HomeCard>
 
-              {hasManagerResponse ? (
-                <div className="mt-6 border-t border-[#E4E7EC] pt-6">
-                  <button
-                    type="button"
-                    onClick={() => setShowManagerResponse((v) => !v)}
-                    className="inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-lg border border-[#E4E7EC] bg-white px-4 py-2.5 text-[14px] font-semibold text-[#1F2937] shadow-sm transition hover:bg-[#F9FAFB] sm:w-auto"
-                  >
-                    <MessageSquare className="h-4 w-4 text-[#008CD3]" />
-                    {showManagerResponse ? "Hide manager response" : "View manager response"}
-                  </button>
-                  {showManagerResponse ? (
-                    <div className="mt-4 rounded-xl border border-[#E4E7EC] bg-[#F9FAFB] p-4">
-                      <div className="mb-3">
-                        <span
-                          className={`inline-flex rounded-full border px-2.5 py-1 text-[12px] font-semibold ${
-                            REVIEW_CHIP[task.complete_status] ?? REVIEW_CHIP.pending
-                          }`}
-                        >
-                          {REVIEW_LABELS[task.complete_status] ?? task.complete_status}
-                        </span>
-                      </div>
-                      {task.manager_remarks?.trim() ? (
-                        <p className="text-[14px] leading-relaxed text-[#374151]">
-                          {task.manager_remarks}
-                        </p>
-                      ) : (
-                        <p className="text-[14px] text-[#9CA3AF]">
-                          No remarks were provided.
-                        </p>
-                      )}
-                      {task.complete_status === "rejected" ? (
-                        <p className="mt-3 text-[13px] font-medium text-[#D93025]">
-                          This task was sent back to you. Update progress and mark it
-                          complete again when ready.
-                        </p>
-                      ) : null}
-                    </div>
-                  ) : null}
-                </div>
-              ) : null}
-
-              {canUpdateStatus ? (
-                <div className="mt-6 border-t border-[#E4E7EC] pt-6">
-                  <h2 className="mb-3 text-[12px] font-semibold uppercase tracking-wide text-[#6B7280]">
-                    Update progress
-                  </h2>
-                  <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap">
-                    <button
-                      type="button"
-                      disabled={updatingStatus || task.task_status === "completed"}
-                      onClick={() => handleStatusClick("in-progress")}
-                      className="inline-flex min-h-[44px] flex-1 items-center justify-center gap-2 rounded-lg border border-[#C5E4F3] bg-[#E8F4FB] px-4 py-2.5 text-[14px] font-semibold text-[#0070AA] transition hover:bg-[#D6EDFA] disabled:opacity-50 sm:flex-none sm:min-w-[160px]"
-                    >
-                      {updatingStatus ? (
-                        <Loader2 className="h-4 w-4 animate-spin" />
-                      ) : (
-                        <PlayCircle className="h-4 w-4" />
-                      )}
-                      In progress
-                    </button>
-                    <button
-                      type="button"
-                      disabled={updatingStatus || task.task_status === "completed"}
-                      onClick={() => handleStatusClick("completed")}
-                      className="inline-flex min-h-[44px] flex-1 items-center justify-center gap-2 rounded-lg bg-[#0F9D58] px-4 py-2.5 text-[14px] font-semibold text-white shadow-sm transition hover:bg-[#0B8043] disabled:opacity-50 sm:flex-none sm:min-w-[160px]"
-                    >
-                      {updatingStatus ? (
-                        <Loader2 className="h-4 w-4 animate-spin" />
-                      ) : (
-                        <CheckCircle2 className="h-4 w-4" />
-                      )}
-                      Mark completed
-                    </button>
-                  </div>
-                  <p className="mt-3 text-[12px] text-[#6B7280]">
-                    Opening a new task marks it as received automatically. Use the
-                    buttons above to start work or mark it done.
-                  </p>
-                </div>
-              ) : null}
-            </div>
-          </div>
-
-          <aside className="space-y-4">
-            <div className="rounded-xl border border-[#E4E7EC] bg-white p-4 shadow-sm">
-              <h3 className="mb-3 text-[12px] font-semibold uppercase tracking-wide text-[#6B7280]">
-                Details
-              </h3>
-              <dl className="space-y-3 text-[13px]">
-                <div>
-                  <dt className="inline-flex items-center gap-1 text-[#9CA3AF]">
-                    <Calendar className="h-3.5 w-3.5" />
-                    Start
-                  </dt>
-                  <dd className="mt-0.5 font-medium text-[#374151]">
-                    {formatDateTime(task.task_start_date)}
-                  </dd>
-                </div>
-                <div>
-                  <dt className="inline-flex items-center gap-1 text-[#9CA3AF]">
-                    <Flag className="h-3.5 w-3.5" />
-                    Deadline
-                  </dt>
-                  <dd className="mt-0.5 font-medium text-[#374151]">
-                    {formatDateTime(task.task_deadline)}
-                  </dd>
-                </div>
-                {task.employee_completed_at ? (
-                  <div>
-                    <dt className="inline-flex items-center gap-1 text-[#9CA3AF]">
-                      <CheckCircle2 className="h-3.5 w-3.5" />
-                      Completed
-                    </dt>
-                    <dd className="mt-0.5 font-medium text-[#374151]">
-                      {formatDateTime(task.employee_completed_at)}
-                    </dd>
-                  </div>
-                ) : null}
-              </dl>
-            </div>
-
-            <div className="rounded-xl border border-[#E4E7EC] bg-white p-4 shadow-sm">
-              <h3 className="mb-3 text-[12px] font-semibold uppercase tracking-wide text-[#6B7280]">
-                People
-              </h3>
-              <dl className="space-y-3 text-[13px]">
-                <div>
-                  <dt className="text-[#9CA3AF]">Assigned by</dt>
-                  <dd className="mt-0.5 font-semibold text-[#1F2937]">
-                    {task.assigned_by_name || "—"}
-                  </dd>
-                </div>
-                <div>
-                  <dt className="text-[#9CA3AF]">Reporting manager</dt>
-                  <dd className="mt-0.5 font-medium text-[#374151]">
-                    {task.reporting_manager_name || "—"}
-                  </dd>
-                </div>
-                <div>
-                  <dt className="text-[#9CA3AF]">Review</dt>
-                  <dd className="mt-1">
-                    <span
-                      className={`inline-flex rounded-full border px-2 py-0.5 text-[11px] font-semibold ${
-                        REVIEW_CHIP[task.complete_status] ?? REVIEW_CHIP.pending
-                      }`}
-                    >
-                      {REVIEW_LABELS[task.complete_status] ?? task.complete_status}
-                    </span>
-                  </dd>
-                </div>
-              </dl>
-            </div>
-
-            <div className="rounded-xl border border-[#E4E7EC] bg-white p-4 shadow-sm">
-              <h3 className="mb-3 text-[12px] font-semibold uppercase tracking-wide text-[#6B7280]">
-                Activity
-              </h3>
-              <dl className="space-y-2 text-[12px] text-[#6B7280]">
-                <div className="inline-flex items-center gap-1.5">
-                  <Clock className="h-3.5 w-3.5" />
-                  Created {formatDateTime(task.created_at)}
-                </div>
-                <div className="inline-flex items-center gap-1.5">
-                  <Clock className="h-3.5 w-3.5" />
-                  Updated {formatDateTime(task.updated_at)}
-                </div>
-              </dl>
-              {task.manager_remarks ? (
-                <div className="mt-3 rounded-lg bg-[#F9FAFB] px-3 py-2 text-[13px] text-[#374151]">
-                  <p className="mb-1 text-[11px] font-semibold uppercase text-[#9CA3AF]">
-                    Manager remarks
-                  </p>
-                  {task.manager_remarks}
-                </div>
-              ) : null}
-            </div>
-          </aside>
+          <HomeCard className="min-w-0 lg:max-[1399px]:px-3.5!" icon={<FaUsers />} iconClassName={`${headIcon} bg-[#eee1fd] text-[#6b2fd0]`} title="People" subtitle="Tap to see the profile or chat">
+            <ul className="space-y-2">
+              {people.map((p) => (
+                <li key={p.id}><PersonRow name={p.name ?? "Unknown"} image={p.image} note={p.note} onClick={() => openProfile({ user_id: p.id, user_name: p.name, user_image: p.image })} /></li>
+              ))}
+            </ul>
+          </HomeCard>
         </div>
       </div>
 
@@ -578,10 +373,7 @@ export default function MyTaskDetailPage() {
   return (
     <Suspense
       fallback={
-        <div className="flex flex-col items-center justify-center gap-3 py-24 text-[#6B7280]">
-          <Loader2 className="h-9 w-9 animate-spin text-[#008CD3]" />
-          <p className="text-[15px]">Loading task…</p>
-        </div>
+        <PortalPageLoader message="Loading task…" />
       }
     >
       <MyTaskDetailContent />

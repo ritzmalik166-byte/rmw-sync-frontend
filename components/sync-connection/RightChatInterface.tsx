@@ -1,30 +1,21 @@
 "use client";
 
 import {
+  Fragment,
   useCallback,
   useContext,
   useEffect,
+  useLayoutEffect,
   useMemo,
   useRef,
   useState,
 } from "react";
 import { useParams, usePathname } from "next/navigation";
 import {
-  MdArrowBack,
-  MdAttachFile,
-  MdDelete,
-  MdDone,
-  MdDoneAll,
-  MdEdit,
-  MdEmojiEmotions,
-  MdInfoOutline,
-  MdMoreVert,
-  MdPersonAdd,
-  MdPersonRemove,
-  MdReply,
-  MdSend,
-  MdBlock,
-} from "react-icons/md";
+  FaArrowDown, FaArrowLeft, FaCheck, FaCircleInfo, FaPaperPlane, FaPaperclip, FaPenToSquare, FaRegFaceSmile, FaTrashCan, FaXmark,
+} from "react-icons/fa6";
+import { useColleagueProfile } from "@/components/portal-dashboard/colleague/ColleagueProfile";
+import { BTN } from "@/components/portal-dashboard/employee-portal/leaves/leaveUi";
 import { SocketContext } from "@/components/sockets/Socket.Provider";
 import {
   fetchGroupChatHistory,
@@ -43,11 +34,10 @@ import {
 } from "@/services/chatApplication";
 import { getSyncConnectionBase } from "@/lib/syncConnectionPaths";
 import ChatAvatar from "./ChatAvatar";
-import GroupManagePanel, {
-  type GroupManageView,
-} from "./GroupManagePanel";
+import GroupManagePanel from "./GroupManagePanel";
 import { useChatContext } from "./ChatContext";
-import MobileEmojiPicker from "./MobileEmojiPicker";
+import EmojiPicker from "./EmojiPicker";
+import MessageBubble from "./MessageBubble";
 import type {
   ChatMessage,
   ChatMessageReply,
@@ -100,6 +90,8 @@ function useClickOutside(
   }, [ref, onClose, enabled]);
 }
 
+const HISTORY_PAGE = 50;
+
 export default function RightChatInterface() {
   const params = useParams();
   const pathname = usePathname();
@@ -113,18 +105,22 @@ export default function RightChatInterface() {
     [pathname, syncConnectionBase],
   );
   const isLgScreen = useIsLgScreen();
-  const { selectedChat, mobileShowChat, setMobileShowChat, refreshGroupChats, selectChat } =
+  const { selectedChat, mobileShowChat, setMobileShowChat, refreshGroupChats, selectChat, openAvatarPreview } =
     useChatContext();
   const { socket, isConnected, getUserActiveStatus } = useContext(SocketContext);
+  const openProfile = useColleagueProfile();
 
   const [message, setMessage] = useState("");
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [chatId, setChatId] = useState<string | null>(null);
   const [loadingHistory, setLoadingHistory] = useState(false);
-  const [moreMenuOpen, setMoreMenuOpen] = useState(false);
+  const [historyError, setHistoryError] = useState(false);
+  const [historyTry, setHistoryTry] = useState(0);
+  const [hasEarlier, setHasEarlier] = useState(false);
+  const [loadingEarlier, setLoadingEarlier] = useState(false);
+  const [showJump, setShowJump] = useState(false);
+  const [newBelow, setNewBelow] = useState(false);
   const [groupManageOpen, setGroupManageOpen] = useState(false);
-  const [groupManageView, setGroupManageView] =
-    useState<GroupManageView>("menu");
   const [emojiPickerOpen, setEmojiPickerOpen] = useState(false);
   const [openMessageMenuId, setOpenMessageMenuId] = useState<string | null>(
     null,
@@ -143,13 +139,19 @@ export default function RightChatInterface() {
   const [groupTyperName, setGroupTyperName] = useState<string | null>(null);
   const [contactIsTyping, setContactIsTyping] = useState(false);
 
-  const messagesEndRef = useRef<HTMLDivElement>(null);
-  const moreMenuRef = useRef<HTMLDivElement>(null);
+  const scrollRef = useRef<HTMLDivElement>(null);
+  const atEndRef = useRef(true);
+  const lastTopRef = useRef(0);
+  const lastMessageIdRef = useRef<string | null>(null);
+  const pageRef = useRef(1);
+  /** distance from the bottom to keep while older messages are added on top */
+  const keepFromEndRef = useRef<number | null>(null);
+  const emojiRef = useRef<HTMLDivElement>(null);
   const groupMemberNamesRef = useRef<Map<number, string>>(new Map());
-  const mobileInputRef = useRef<HTMLInputElement>(null);
-  const desktopInputRef = useRef<HTMLInputElement>(null);
+  const inputRef = useRef<HTMLTextAreaElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const joinedChatIdRef = useRef<string | null>(null);
+  const openChatIdRef = useRef<string | null>(null);
   const joinedRoomIsGroupRef = useRef(false);
   const messageMenuRef = useRef<HTMLDivElement>(null);
   const pendingEditRef = useRef<{ messageId: string; originalText: string } | null>(
@@ -174,7 +176,7 @@ export default function RightChatInterface() {
     null,
   );
 
-  useClickOutside(moreMenuRef, () => setMoreMenuOpen(false), moreMenuOpen);
+  useClickOutside(emojiRef, () => setEmojiPickerOpen(false), emojiPickerOpen);
   useClickOutside(
     messageMenuRef,
     () => setOpenMessageMenuId(null),
@@ -208,12 +210,6 @@ export default function RightChatInterface() {
     deletableMessages.every((msg) =>
       selectedDeleteIds.includes(msg.message_id),
     );
-
-  const openGroupManage = useCallback((view: GroupManageView = "menu") => {
-    setGroupManageView(view);
-    setGroupManageOpen(true);
-    setMoreMenuOpen(false);
-  }, []);
 
   const handleGroupUpdated = useCallback(
     (patch?: { group_name?: string; member_count?: number }) => {
@@ -292,11 +288,7 @@ export default function RightChatInterface() {
         is_outgoing: msg.is_outgoing,
       });
       requestAnimationFrame(() => {
-        if (window.matchMedia("(min-width: 768px)").matches) {
-          desktopInputRef.current?.focus();
-        } else {
-          mobileInputRef.current?.focus();
-        }
+        inputRef.current?.focus();
       });
     },
     [currentUserId, contactUserId, selectedChat?.user_name, cancelEditing, isGroupChat],
@@ -311,11 +303,7 @@ export default function RightChatInterface() {
     setMessage(msg.text);
     pendingEditRef.current = null;
     requestAnimationFrame(() => {
-      if (window.matchMedia("(min-width: 768px)").matches) {
-        desktopInputRef.current?.focus();
-      } else {
-        mobileInputRef.current?.focus();
-      }
+      inputRef.current?.focus();
     });
   }, [cancelReply]);
 
@@ -379,8 +367,6 @@ export default function RightChatInterface() {
     isGroupChat,
     exitDeleteMode,
   ]);
-
-  const displayedMessages = messages;
 
   const leaveChatRoom = useCallback(
     (roomId?: string | null) => {
@@ -505,7 +491,7 @@ export default function RightChatInterface() {
   const handleEmojiSelect = useCallback(
     (emoji: string) => {
       handleMessageChange(message + emoji);
-      mobileInputRef.current?.focus();
+      if (window.matchMedia("(pointer: fine)").matches) inputRef.current?.focus();
     },
     [handleMessageChange, message],
   );
@@ -732,7 +718,6 @@ export default function RightChatInterface() {
     if (!selectedChat) {
       setMessages([]);
       setChatId(null);
-      setMoreMenuOpen(false);
       setGroupManageOpen(false);
       setEmojiPickerOpen(false);
       exitDeleteMode();
@@ -747,11 +732,20 @@ export default function RightChatInterface() {
       ? (selectedChat.chat_id ?? selectedChat.user_id ?? null)
       : (selectedChat.chat_id ?? null);
     setChatId(nextChatId);
+    openChatIdRef.current = nextChatId;
     exitDeleteMode();
     cancelEditing();
     clearPendingDelete();
     cancelReply();
     clearPendingMedia();
+
+    setHistoryError(false);
+    setHasEarlier(false);
+    setShowJump(false);
+    setNewBelow(false);
+    pageRef.current = 1;
+    atEndRef.current = true;
+    lastMessageIdRef.current = null;
 
     if (!nextChatId) {
       setMessages([]);
@@ -784,10 +778,14 @@ export default function RightChatInterface() {
 
     historyPromise
       .then((history) => {
-        if (!cancelled) setMessages(history);
+        if (cancelled) return;
+        setMessages(history);
+        setHasEarlier(history.length >= HISTORY_PAGE);
       })
       .catch(() => {
-        if (!cancelled) setMessages([]);
+        if (cancelled) return;
+        setMessages([]);
+        setHistoryError(true);
       })
       .finally(() => {
         if (!cancelled) setLoadingHistory(false);
@@ -796,11 +794,75 @@ export default function RightChatInterface() {
     return () => {
       cancelled = true;
     };
-  }, [selectedChat, socket, isConnected, currentUserId, contactUserId, isGroupChat, exitDeleteMode, cancelEditing, clearPendingDelete, cancelReply, clearPendingMedia]);
+  }, [selectedChat, socket, isConnected, currentUserId, contactUserId, isGroupChat, exitDeleteMode, cancelEditing, clearPendingDelete, cancelReply, clearPendingMedia, historyTry]);
 
+  const loadEarlier = async () => {
+    if (!socket || !chatId || currentUserId == null || !selectedChat || loadingEarlier) return;
+    const forChat = chatId;
+    const page = pageRef.current + 1;
+    setLoadingEarlier(true);
+    try {
+      const older = isGroupChat
+        ? await fetchGroupChatHistory(socket, forChat, currentUserId, { page })
+        : await fetchPrivateChatHistory(socket, forChat, currentUserId, Number(selectedChat.user_id), selectedChat.user_profile, { contactName: selectedChat.user_name, page });
+      if (openChatIdRef.current !== forChat) return;
+      pageRef.current = page;
+      const box = scrollRef.current;
+      if (box) keepFromEndRef.current = box.scrollHeight - box.scrollTop;
+      setMessages((prev) => {
+        const known = new Set(prev.map((m) => m.message_id));
+        return [...older.filter((m) => !known.has(m.message_id)), ...prev];
+      });
+      setHasEarlier(older.length >= HISTORY_PAGE);
+    } catch {
+      /* the button stays, so it can be pressed again */
+    } finally {
+      setLoadingEarlier(false);
+    }
+  };
+
+  const scrollToEnd = (behavior: ScrollBehavior) => scrollRef.current?.scrollTo({ top: scrollRef.current.scrollHeight, behavior });
+
+  const onScroll = () => {
+    const box = scrollRef.current;
+    if (!box) return;
+    const fromEnd = box.scrollHeight - box.scrollTop - box.clientHeight;
+    // only scrolling up leaves the end: content that grows (a photo loading) does not
+    if (fromEnd < 80) atEndRef.current = true;
+    else if (box.scrollTop < lastTopRef.current) atEndRef.current = false;
+    lastTopRef.current = box.scrollTop;
+    setShowJump(!atEndRef.current && fromEnd > 240);
+    if (atEndRef.current) setNewBelow(false);
+  };
+
+  // Open at the newest message, follow new ones while at the end, and never pull someone away who is reading older ones.
+  useLayoutEffect(() => {
+    const box = scrollRef.current;
+    if (!box) return;
+    if (keepFromEndRef.current != null) {
+      box.scrollTop = box.scrollHeight - keepFromEndRef.current;
+      keepFromEndRef.current = null;
+      return;
+    }
+    const newest = messages.at(-1);
+    const before = lastMessageIdRef.current;
+    lastMessageIdRef.current = newest?.message_id ?? null;
+    if (!newest || newest.message_id === before) return;
+    if (before === null) box.scrollTop = box.scrollHeight;
+    else if (atEndRef.current || newest.is_outgoing) box.scrollTo({ top: box.scrollHeight, behavior: "smooth" });
+    else if (!messages.slice(0, -1).some((m) => m.message_id === before)) return;
+    else setNewBelow(true);
+  }, [messages, loadingHistory]);
+
+  // the message box shrinking (reply bar, several lines, keyboard) must not hide the newest message
   useEffect(() => {
-    messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
-  }, [messages]);
+    const box = scrollRef.current;
+    if (!box) return;
+    const watcher = new ResizeObserver(() => { if (atEndRef.current) box.scrollTop = box.scrollHeight; });
+    watcher.observe(box);
+    if (box.firstElementChild) watcher.observe(box.firstElementChild); // photos load after the text
+    return () => watcher.disconnect();
+  }, [selectedChat?.user_id]);
 
   useEffect(() => {
     if (!socket || !selectedChat || currentUserId == null) return;
@@ -1206,6 +1268,7 @@ export default function RightChatInterface() {
           hour: "numeric",
           minute: "2-digit",
         }),
+        sent_at: new Date().toISOString(),
         is_outgoing: true,
         status: "sent",
         type: messageType,
@@ -1325,6 +1388,7 @@ export default function RightChatInterface() {
         hour: "numeric",
         minute: "2-digit",
       }),
+      sent_at: new Date().toISOString(),
       is_outgoing: true,
       status: "sent",
       reply_to: replyingTo,
@@ -1385,806 +1449,159 @@ export default function RightChatInterface() {
     });
   }, [message, socket, selectedChat, currentUserId, orgId, chatId, emitTypingStop, editingMessageId, handleSaveEdit, replyingTo, isGroupChat]);
 
-  const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
-    if (e.key === "Enter" && !e.shiftKey) {
+  const onKeyDown = (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
+    // phones have no Shift+Enter, so Enter adds a line there and the button sends
+    if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing && window.matchMedia("(pointer: fine)").matches) {
       e.preventDefault();
       handleSendMessage();
     }
+    if (e.key === "Escape") {
+      if (emojiPickerOpen) setEmojiPickerOpen(false);
+      else if (editingMessageId) cancelEditing();
+      else if (replyingTo) cancelReply();
+    }
   };
 
-  if (!selectedChat) {
-    return (
-      <section
-        className={`flex h-full min-w-0 flex-1 flex-col bg-[#F3F4F6] ${
-          mobileShowChat ? "hidden lg:flex" : "flex"
-        }`}
-        aria-label="Chat workspace"
-      >
-        <EmptyWorkspace />
-      </section>
-    );
-  }
+  if (!selectedChat) return <Welcome />;
+
+  const members = (selectedChat as GroupChat).member_count;
+  const typing = isGroupChat ? (groupTyperName ? `${groupTyperName} is typing…` : null) : contactIsTyping ? "typing…" : null;
+  const online = !isGroupChat && contactActiveStatus.isOnline;
+  const problem = editError ?? replyError ?? mediaError ?? deleteError;
+  const openDetails = () => {
+    if (isGroupChat) setGroupManageOpen(true);
+    else if (pathname?.startsWith("/user-dashboard/")) openProfile({ user_id: Number(selectedChat.user_id), user_name: selectedChat.user_name, user_image: selectedChat.user_profile });
+    else openAvatarPreview({ name: selectedChat.user_name, imageUrl: selectedChat.user_profile });
+  };
 
   return (
-    <section
-      className={`flex h-full min-w-0 flex-1 flex-col bg-[#ECEFF1] ${
-        mobileShowChat ? "flex" : "hidden lg:flex"
-      }`}
-      aria-label={`Chat with ${selectedChat.user_name}`}
-    >
-      <header className="flex shrink-0 items-center gap-3 border-b border-[#E4E7EC] bg-white px-3 py-2.5 shadow-sm sm:px-4">
-        <button
-          type="button"
-          onClick={handleBackToList}
-          className="flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-lg border-0 bg-transparent text-[#374151] outline-none transition hover:bg-[#F3F4F6] lg:hidden"
-          aria-label="Back to chat list"
-        >
-          <MdArrowBack className="text-xl" />
+    <section aria-label={`Chat with ${selectedChat.user_name}`} className={`relative h-full min-w-0 flex-1 flex-col bg-[#f5f0fb] ${mobileShowChat ? "flex" : "hidden lg:flex"}`}>
+      <header className="flex shrink-0 items-center gap-2 border-b border-[#e9e0ee] bg-white/90 px-2 pb-2.5 pt-[calc(0.625rem+env(safe-area-inset-top))] sm:px-4 lg:pt-2.5">
+        <button type="button" onClick={handleBackToList} aria-label="Back to chats" className="flex h-11 w-10 shrink-0 items-center justify-center rounded-xl text-[17px] transition hover:bg-[#f1ecff] lg:hidden"><FaArrowLeft aria-hidden /></button>
+        <button type="button" onClick={openDetails} title={isGroupChat ? "Group info" : "View profile"} className="flex min-w-0 flex-1 items-center gap-3 rounded-xl p-1 text-left transition hover:bg-[#f6f2ff]">
+          <ChatAvatar name={selectedChat.user_name} imageUrl={selectedChat.user_profile} size="sm" isGroup={isGroupChat} showOnline={!isGroupChat} isOnline={online} interactive={false} />
+          <span className="min-w-0">
+            <span className="block truncate text-[16px] font-bold leading-5 tracking-[-0.02em]">{selectedChat.user_name}</span>
+            <span className={`block truncate text-[13px] leading-[18px] ${typing || (online && isConnected) ? "font-medium text-[#0a8a4a]" : "text-[#4a4d78]"}`}>
+              {!isConnected ? "Connecting…" : typing ?? (isGroupChat ? (members ? `${members} members` : "Group") : online ? "Online" : contactActiveStatus.lastActiveTime ? formatLastActiveLabel(contactActiveStatus.lastActiveTime, false).replace(/^l/, "L") : "Offline")}
+            </span>
+          </span>
         </button>
-
-        <ChatAvatar
-          name={selectedChat.user_name}
-          imageUrl={selectedChat.user_profile}
-          size="sm"
-          showOnline={!isGroupChat}
-          isOnline={!isGroupChat && contactActiveStatus.isOnline}
-        />
-
-        <div className="min-w-0 flex-1">
-          <h2 className="truncate text-[15px] font-semibold text-[#111827]">
-            {selectedChat.user_name}
-          </h2>
-          <p className="text-xs">
-            {isGroupChat && groupTyperName ? (
-              <span className="font-medium text-[#008CD3]">
-                {groupTyperName} is typing…
-              </span>
-            ) : !isGroupChat && contactIsTyping ? (
-              <span className="font-medium text-[#008CD3]">typing…</span>
-            ) : !isConnected ? (
-              <span className="text-[#6B7280]">Connecting…</span>
-            ) : isGroupChat ? (
-              <span className="text-[#9CA3AF]">
-                {(selectedChat as GroupChat).member_count
-                  ? `${(selectedChat as GroupChat).member_count} members`
-                  : "Group chat"}
-              </span>
-            ) : contactActiveStatus.isOnline ? (
-              <span className="font-medium text-emerald-600">online</span>
-            ) : (
-              <span className="text-[#9CA3AF]">
-                {contactActiveStatus.lastActiveTime
-                  ? formatLastActiveLabel(
-                      contactActiveStatus.lastActiveTime,
-                      false,
-                    )
-                  : "offline"}
-              </span>
-            )}
-          </p>
-        </div>
-
-        {isGroupChat ? (
-          <div className="flex items-center gap-0.5">
-            <IconButton
-              label="Add members"
-              icon={<MdPersonAdd className="text-xl" />}
-              onClick={() => openGroupManage("add")}
-            />
-            <div ref={moreMenuRef} className="relative">
-              <IconButton
-                label="More options"
-                icon={<MdMoreVert className="text-xl" />}
-                onClick={() => setMoreMenuOpen((open) => !open)}
-              />
-              {moreMenuOpen ? (
-                <div className="absolute right-0 top-full z-50 mt-1 min-w-[12rem] overflow-hidden rounded-xl border border-[#E4E7EC] bg-white py-1 shadow-lg">
-                  <MobileMenuItem
-                    icon={<MdInfoOutline className="text-lg text-[#008CD3]" />}
-                    label="View group info"
-                    onClick={() => openGroupManage("info")}
-                  />
-                  <MobileMenuItem
-                    icon={<MdPersonAdd className="text-lg text-[#008CD3]" />}
-                    label="Add members"
-                    onClick={() => openGroupManage("add")}
-                  />
-                  <MobileMenuItem
-                    icon={<MdPersonRemove className="text-lg text-[#008CD3]" />}
-                    label="Remove members"
-                    onClick={() => openGroupManage("remove")}
-                  />
-                  <MobileMenuItem
-                    icon={<MdEdit className="text-lg text-[#008CD3]" />}
-                    label="Edit group"
-                    onClick={() => openGroupManage("edit")}
-                  />
-                  <MobileMenuItem
-                    icon={<MdBlock className="text-lg text-[#DC2626]" />}
-                    label="Deactivate group"
-                    onClick={() => openGroupManage("menu")}
-                  />
-                </div>
-              ) : null}
-            </div>
-          </div>
-        ) : null}
+        <button type="button" onClick={openDetails} aria-label={isGroupChat ? "Group info" : "View profile"} className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#f1ecff] text-[17px] text-[#5a34cb] transition hover:bg-[#e2d8ff]"><FaCircleInfo aria-hidden /></button>
       </header>
 
-      {isGroupChat && chatId ? (
-        <GroupManagePanel
-          open={groupManageOpen}
-          onClose={() => setGroupManageOpen(false)}
-          orgId={orgId}
-          groupId={chatId}
-          initialView={groupManageView}
-          onGroupUpdated={handleGroupUpdated}
-        />
-      ) : null}
+      {isGroupChat && chatId ? <GroupManagePanel open={groupManageOpen} onClose={() => setGroupManageOpen(false)} orgId={orgId} groupId={chatId} onGroupUpdated={handleGroupUpdated} /> : null}
 
-      {deleteMode && (
-        <div className="flex shrink-0 items-center justify-between gap-3 border-b border-[#FECACA] bg-[#FEF2F2] px-4 py-2.5">
-          <label className="flex min-w-0 cursor-pointer items-center gap-2 text-sm text-[#111827]">
-            <input
-              type="checkbox"
-              checked={allDeletableSelected}
-              onChange={toggleSelectAllDeletable}
-              className="h-4 w-4 shrink-0 cursor-pointer rounded border-[#D1D5DB] text-[#008CD3] focus:ring-[#008CD3]"
-              aria-label="Select all messages"
-            />
-            <span className="truncate font-medium">
-              {allDeletableSelected ? "Deselect all" : "Select all"}
-              {selectedDeleteIds.length > 0
-                ? ` (${selectedDeleteIds.length} selected)`
-                : ""}
-            </span>
-          </label>
-          <div className="flex shrink-0 items-center gap-2">
-            <button
-              type="button"
-              onClick={exitDeleteMode}
-              className="cursor-pointer rounded-lg border-0 bg-transparent px-2 py-1 text-sm font-medium text-[#6B7280] outline-none hover:bg-white/70"
-            >
-              Cancel
-            </button>
-            <button
-              type="button"
-              onClick={() => void handleConfirmDelete()}
-              disabled={selectedDeleteIds.length === 0 || deletingMessages}
-              className="flex cursor-pointer items-center gap-1 rounded-lg border-0 bg-[#DC2626] px-3 py-1.5 text-sm font-medium text-white outline-none transition hover:bg-[#B91C1C] disabled:cursor-not-allowed disabled:opacity-50"
-            >
-              <MdDelete className="text-base" />
-              {deletingMessages ? "Deleting…" : "Delete"}
-            </button>
+      <div className="relative min-h-0 flex-1">
+        <div ref={scrollRef} onScroll={onScroll} role="log" aria-label="Messages"
+          className="h-full overflow-y-auto overflow-x-hidden overscroll-contain bg-[radial-gradient(#ddd0f3_1px,transparent_1px)] [background-size:22px_22px] px-2.5 pb-4 pt-2 [scrollbar-color:#cdbff5_transparent] [scrollbar-width:thin] sm:px-5">
+          <div className="mx-auto flex min-h-full max-w-[1080px] flex-col justify-end">
+            {loadingHistory ? (
+              <div className="flex flex-1 flex-col justify-end gap-3 py-4" aria-busy="true" aria-label="Loading messages">{["w-52", "ml-auto w-64", "w-72", "ml-auto w-40"].map((c) => <span key={c} className={`h-11 max-w-[70%] animate-pulse rounded-2xl bg-white ${c}`} />)}</div>
+            ) : historyError ? (
+              <div className="m-auto rounded-2xl bg-white p-5 text-center shadow-sm"><p className="text-[14px]">Messages could not be loaded.</p><button type="button" onClick={() => setHistoryTry((n) => n + 1)} className="mt-2 text-[14px] font-semibold text-[#5a34cb] underline">Try again</button></div>
+            ) : messages.length === 0 ? (
+              <div className="m-auto flex max-w-[320px] flex-col items-center py-8 text-center">
+                <ChatAvatar name={selectedChat.user_name} imageUrl={selectedChat.user_profile} size="lg" isGroup={isGroupChat} interactive={false} />
+                <h2 className="mt-3 text-[17px] font-bold">{selectedChat.user_name}</h2>
+                <p className="mt-1 text-[14px] leading-[21px] text-[#4a4d78]">No messages yet. Start the conversation.</p>
+                <button type="button" disabled={!isConnected} onClick={() => { handleMessageChange("Hello 👋"); inputRef.current?.focus(); }} className="mt-3.5 h-10 rounded-xl border border-[#cdbff5] bg-white px-4 text-[14px] font-semibold text-[#5a34cb] transition hover:bg-[#f1ecff]">Say hello 👋</button>
+              </div>
+            ) : (
+              <>
+                {hasEarlier ? <button type="button" onClick={() => void loadEarlier()} disabled={loadingEarlier} className="mx-auto mt-2 h-9 rounded-xl border border-[#ddd3e8] bg-white px-4 text-[13px] font-semibold text-[#5a34cb] transition hover:bg-[#f1ecff]">{loadingEarlier ? "Loading…" : "Load earlier messages"}</button> : null}
+                {messages.map((m, i) => {
+                  const day = dayLabel(m.sent_at), newDay = i === 0 || day !== dayLabel(messages[i - 1].sent_at);
+                  return (
+                    <Fragment key={m.message_id}>
+                      {newDay ? <p className="my-3 flex justify-center"><span className="rounded-full border border-[#e4daf0] bg-white px-3 text-[12px] font-semibold leading-[26px] text-[#4a4d78]">{day}</span></p> : null}
+                      <MessageBubble message={m} contactName={selectedChat.user_name} contactProfile={selectedChat.user_profile} isGroupChat={isGroupChat}
+                        first={newDay || !sameRun(messages[i - 1], m)} last={!messages[i + 1] || day !== dayLabel(messages[i + 1].sent_at) || !sameRun(m, messages[i + 1])}
+                        deleteMode={deleteMode} selected={selectedDeleteIds.includes(m.message_id)} menuOpen={openMessageMenuId === m.message_id} menuRef={messageMenuRef}
+                        onSelect={() => toggleDeleteSelection(m.message_id)} onMenu={(open) => setOpenMessageMenuId(open ? m.message_id : null)}
+                        onEdit={() => startEditingMessage(m)} onReply={() => startReplyMessage(m)} onDelete={() => enterDeleteMode(m.message_id)} />
+                    </Fragment>
+                  );
+                })}
+              </>
+            )}
           </div>
         </div>
-      )}
-
-      {deleteError && (
-        <p className="shrink-0 bg-[#FEF2F2] px-4 py-2 text-center text-xs text-[#DC2626]">
-          {deleteError}
-        </p>
-      )}
-
-      <div
-        className="min-h-0 flex-1 overflow-y-auto px-4 py-4 [scrollbar-width:thin]"
-        style={{
-          backgroundImage: `url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23d1d5db' fill-opacity='0.15'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E")`,
-        }}
-      >
-        <div className="mx-auto flex max-w-3xl flex-col gap-2">
-          {loadingHistory ? (
-            <p className="py-8 text-center text-sm text-[#6B7280]">
-              Loading messages…
-            </p>
-          ) : displayedMessages.length === 0 ? (
-            <p className="py-8 text-center text-sm text-[#6B7280]">
-              No messages yet. Say hello!
-            </p>
-          ) : (
-            <>
-              <DateDivider label="Today" />
-              {displayedMessages.map((msg) => (
-                <MessageBubble
-                  key={msg.message_id}
-                  message={msg}
-                  contactName={selectedChat.user_name}
-                  contactProfile={selectedChat.user_profile}
-                  deleteMode={deleteMode}
-                  isSelectedForDelete={selectedDeleteIds.includes(msg.message_id)}
-                  isMenuOpen={openMessageMenuId === msg.message_id}
-                  menuContainerRef={
-                    openMessageMenuId === msg.message_id
-                      ? messageMenuRef
-                      : undefined
-                  }
-                  onToggleDeleteSelect={() =>
-                    toggleDeleteSelection(msg.message_id)
-                  }
-                  onOpenMenu={() => setOpenMessageMenuId(msg.message_id)}
-                  onCloseMenu={() => setOpenMessageMenuId(null)}
-                  onEdit={() => startEditingMessage(msg)}
-                  onReply={() => startReplyMessage(msg)}
-                  onDelete={() => enterDeleteMode(msg.message_id)}
-                  isGroupChat={isGroupChat}
-                />
-              ))}
-            </>
-          )}
-          <div ref={messagesEndRef} />
-        </div>
+        {showJump ? <button type="button" onClick={() => scrollToEnd("smooth")} className="absolute bottom-3 right-4 flex h-10 items-center gap-2 rounded-full border border-[#ddd3e8] bg-white px-3.5 text-[13px] font-semibold text-[#5a34cb] shadow-[0_6px_16px_rgba(40,24,110,0.2)] transition hover:bg-[#f1ecff]"><FaArrowDown aria-hidden />{newBelow ? "New messages" : "Latest"}</button> : null}
       </div>
 
-      <footer className="shrink-0 border-t border-[#E4E7EC] bg-[#F9FAFB] px-3 py-3 sm:px-4">
-        {deleteMode ? (
-          <p className="mx-auto max-w-3xl text-center text-sm text-[#6B7280]">
-            Select messages to delete, then tap Delete above.
-          </p>
-        ) : (
-          <>
-        {editingMessageId ? (
-          <div className="mx-auto mb-2 flex max-w-3xl items-center justify-between gap-3 rounded-lg border border-[#B8E0F5] bg-[#E8F4FB] px-3 py-2">
-            <div className="min-w-0">
-              <p className="text-xs font-semibold text-[#008CD3]">Edit message</p>
-              <p className="truncate text-xs text-[#6B7280]">
-                Press Enter or send to save changes
-              </p>
+      <footer className="shrink-0 border-t border-[#e9e0ee] bg-white/90 px-2.5 pb-[calc(0.625rem+env(safe-area-inset-bottom))] pt-2.5 sm:px-4 lg:pb-3">
+        <div className="relative mx-auto max-w-[1080px]">
+          {problem ? <p role="alert" className="mb-2 rounded-xl bg-[#fdd9de] px-3 py-2 text-[13px] font-medium text-[#9c0d2e]">{problem}</p> : null}
+          {deleteMode ? (
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <label className="flex cursor-pointer items-center gap-2.5 text-[14px] font-semibold"><input type="checkbox" checked={allDeletableSelected} onChange={toggleSelectAllDeletable} className="h-[18px] w-[18px] accent-[#5a34cb]" />{selectedDeleteIds.length ? `${selectedDeleteIds.length} selected` : "Select all of mine"}</label>
+              <div className="flex gap-2"><button type="button" onClick={exitDeleteMode} className={BTN.plain}>Cancel</button><button type="button" onClick={handleConfirmDelete} disabled={!selectedDeleteIds.length || deletingMessages} className={BTN.danger}><FaTrashCan aria-hidden /> Delete</button></div>
             </div>
-            <button
-              type="button"
-              onClick={cancelEditing}
-              className="shrink-0 cursor-pointer rounded-md border-0 bg-transparent px-2 py-1 text-xs font-medium text-[#6B7280] outline-none hover:bg-white/70 hover:text-[#374151]"
-            >
-              Cancel
-            </button>
-          </div>
-        ) : null}
-        {editError ? (
-          <p className="mx-auto mb-2 max-w-3xl text-center text-xs text-[#DC2626]">
-            {editError}
-          </p>
-        ) : null}
-        {replyingTo ? (
-          <div className="mx-auto mb-2 flex max-w-3xl items-stretch gap-2 rounded-lg border border-[#E4E7EC] bg-white px-3 py-2 shadow-sm">
-            <div
-              className="w-1 shrink-0 rounded-full"
-              style={{
-                backgroundColor: replyingTo.is_outgoing ? "#06CF9C" : "#008CD3",
-              }}
-            />
-            <div className="min-w-0 flex-1">
-              <p
-                className="text-xs font-semibold"
-                style={{
-                  color: replyingTo.is_outgoing ? "#06CF9C" : "#008CD3",
-                }}
-              >
-                {replyingTo.sender_name}
-              </p>
-              <p className="truncate text-xs text-[#6B7280]">{replyingTo.text}</p>
-            </div>
-            <button
-              type="button"
-              onClick={cancelReply}
-              className="shrink-0 cursor-pointer self-start rounded-md border-0 bg-transparent px-2 py-1 text-xs font-medium text-[#6B7280] outline-none hover:bg-[#F3F4F6] hover:text-[#374151]"
-            >
-              Cancel
-            </button>
-          </div>
-        ) : null}
-        {replyError ? (
-          <p className="mx-auto mb-2 max-w-3xl text-center text-xs text-[#DC2626]">
-            {replyError}
-          </p>
-        ) : null}
-        {mediaError ? (
-          <p className="mx-auto mb-2 max-w-3xl text-center text-xs text-[#DC2626]">
-            {mediaError}
-          </p>
-        ) : null}
-        <input
-          ref={fileInputRef}
-          type="file"
-          accept="image/*,video/*,audio/*,.pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt,.zip"
-          className="hidden"
-          onChange={handleFileInputChange}
-          aria-hidden
-        />
-        {/* Desktop footer — unchanged at md+ */}
-        <div className="mx-auto hidden max-w-3xl items-end gap-2 md:flex">
-          <IconButton
-            label="Emoji"
-            icon={<MdEmojiEmotions className="text-xl text-[#6B7280]" />}
-            className="mb-1"
-          />
-          <IconButton
-            label="Attach file"
-            icon={<MdAttachFile className="text-xl text-[#6B7280]" />}
-            className="mb-1"
-            onClick={handleAttachClick}
-            disabled={!isConnected || uploadingMedia || deleteMode || !!editingMessageId}
-          />
-          <div className="min-w-0 flex-1">
-            <input
-              ref={desktopInputRef}
-              type="text"
-              value={message}
-              onChange={(e) => handleMessageChange(e.target.value)}
-              onBlur={handleMessageBlur}
-              onKeyDown={handleKeyDown}
-              placeholder={editingMessageId ? "Edit message" : "Type a message"}
-              disabled={!isConnected}
-              className="w-full rounded-xl border border-[#E4E7EC] bg-white px-4 py-2.5 text-sm text-[#111827] outline-none placeholder:text-[#9CA3AF] disabled:cursor-not-allowed disabled:opacity-70"
-              aria-label={editingMessageId ? "Edit message input" : "Message input"}
-            />
-          </div>
-          <button
-            type="button"
-            onClick={handleSendMessage}
-            disabled={!isConnected || message.trim() === ""}
-            className="mb-0.5 flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-full border-0 bg-[#008CD3] text-white outline-none transition hover:bg-[#0070AA] disabled:cursor-not-allowed disabled:opacity-50"
-            aria-label={editingMessageId ? "Save edited message" : "Send message"}
-          >
-            <MdSend className="text-xl" />
-          </button>
-        </div>
-
-        {/* Mobile footer — WhatsApp-style inline icons */}
-        <div className="relative mx-auto flex max-w-3xl items-end gap-2 md:hidden">
-          {emojiPickerOpen && (
-            <MobileEmojiPicker
-              onSelect={handleEmojiSelect}
-              onClose={() => setEmojiPickerOpen(false)}
-            />
+          ) : (
+            <>
+              {editingMessageId || replyingTo ? (
+                <div className="mb-2 flex items-center gap-3 rounded-xl border-l-4 border-[#6b42e0] bg-[#f1ecff] py-2 pl-3 pr-1.5">
+                  <div className="min-w-0 flex-1"><p className="text-[12.5px] font-bold leading-[18px] text-[#5a34cb]">{editingMessageId ? "Edit message" : `Reply to ${replyingTo?.sender_name}`}</p><p className="truncate text-[13px] leading-[18px] text-[#4a4d78]">{editingMessageId ? "Change the text, then save it" : replyingTo?.text}</p></div>
+                  <button type="button" onClick={editingMessageId ? cancelEditing : cancelReply} aria-label="Cancel" className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg transition hover:bg-white"><FaXmark aria-hidden /></button>
+                </div>
+              ) : null}
+              <div ref={emojiRef}>
+                {emojiPickerOpen ? <EmojiPicker onSelect={handleEmojiSelect} onClose={() => setEmojiPickerOpen(false)} /> : null}
+                <div className="flex items-end gap-2">
+                  <div className="flex min-w-0 flex-1 items-end rounded-[22px] border border-[#ddd3e8] bg-[#faf7ff] p-1 transition focus-within:border-[#6b42e0] focus-within:bg-white focus-within:ring-2 focus-within:ring-[#6b42e0]/20">
+                    <button type="button" onClick={() => setEmojiPickerOpen((o) => !o)} disabled={!isConnected} aria-label="Emoji" aria-expanded={emojiPickerOpen} className={`${TOOL} ${emojiPickerOpen ? "bg-[#ece5ff] text-[#5a34cb]" : ""}`}><FaRegFaceSmile aria-hidden /></button>
+                    <textarea ref={inputRef} rows={1} value={message} onChange={(e) => handleMessageChange(e.target.value)} onBlur={handleMessageBlur} onKeyDown={onKeyDown} disabled={!isConnected}
+                      placeholder={!isConnected ? "Connecting…" : editingMessageId ? "Edit message" : "Type a message"} aria-label={editingMessageId ? "Edit message" : "Message"}
+                      className="max-h-[132px] min-w-0 flex-1 resize-none bg-transparent px-1.5 py-2 text-[16px] leading-6 outline-none [field-sizing:content] [scrollbar-width:thin] placeholder:text-[#6a6d8f] sm:text-[14.5px]" />
+                    <button type="button" onClick={handleAttachClick} disabled={!isConnected || uploadingMedia || !!editingMessageId} aria-label="Attach a file" title="Attach a file (up to 15 MB)" className={TOOL}><FaPaperclip aria-hidden /></button>
+                  </div>
+                  <button type="button" onClick={handleSendMessage} disabled={!isConnected || !message.trim()} aria-label={editingMessageId ? "Save message" : "Send message"} className="flex h-[50px] w-[50px] shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-[#6b42e0] to-[#5230bd] text-[18px] text-white shadow-[0_4px_12px_rgba(90,52,203,0.35)] transition hover:brightness-110 disabled:opacity-45 disabled:shadow-none">{editingMessageId ? <FaCheck aria-hidden /> : <FaPaperPlane aria-hidden />}</button>
+                </div>
+              </div>
+              <input ref={fileInputRef} type="file" accept="image/*,video/*,audio/*,.pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt,.zip" className="hidden" onChange={handleFileInputChange} aria-hidden tabIndex={-1} />
+            </>
           )}
-
-          <div className="flex min-w-0 flex-1 items-center gap-1 rounded-full border border-[#E4E7EC] bg-white px-1.5 py-1 shadow-sm">
-            <button
-              type="button"
-              onClick={() => setEmojiPickerOpen((open) => !open)}
-              className="flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-full border-0 bg-transparent text-[#6B7280] outline-none transition hover:bg-[#F3F4F6]"
-              aria-label="Emoji"
-            >
-              <MdEmojiEmotions className="text-[22px]" />
-            </button>
-
-            <input
-              ref={mobileInputRef}
-              type="text"
-              value={message}
-              onChange={(e) => handleMessageChange(e.target.value)}
-              onBlur={handleMessageBlur}
-              onKeyDown={handleKeyDown}
-              onFocus={() => setEmojiPickerOpen(false)}
-              placeholder={editingMessageId ? "Edit message" : "Message"}
-              disabled={!isConnected}
-              className="min-w-0 flex-1 border-0 bg-transparent py-2 text-sm text-[#111827] outline-none placeholder:text-[#9CA3AF] disabled:cursor-not-allowed disabled:opacity-70"
-              aria-label={editingMessageId ? "Edit message input" : "Message input"}
-            />
-
-            <button
-              type="button"
-              onClick={handleAttachClick}
-              disabled={!isConnected || uploadingMedia || deleteMode || !!editingMessageId}
-              className="flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-full border-0 bg-transparent text-[#6B7280] outline-none transition hover:bg-[#F3F4F6] disabled:cursor-not-allowed disabled:opacity-50"
-              aria-label="Attach file"
-            >
-              <MdAttachFile className="text-[22px]" />
-            </button>
-          </div>
-
-          <button
-            type="button"
-            onClick={handleSendMessage}
-            disabled={!isConnected || message.trim() === ""}
-            className="mb-0.5 flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-full border-0 bg-[#008CD3] text-white outline-none transition hover:bg-[#0070AA] disabled:cursor-not-allowed disabled:opacity-50"
-            aria-label={editingMessageId ? "Save edited message" : "Send message"}
-          >
-            <MdSend className="text-xl" />
-          </button>
         </div>
-          </>
-        )}
       </footer>
     </section>
   );
 }
 
-function EmptyWorkspace() {
+const TOOL = "flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-[18px] text-[#4a4d78] transition hover:bg-[#ece5ff] hover:text-[#5a34cb] disabled:opacity-45";
+
+function dayLabel(iso?: string) {
+  const d = iso ? new Date(iso) : new Date();
+  const days = Math.round((new Date().setHours(0, 0, 0, 0) - new Date(d).setHours(0, 0, 0, 0)) / 86400000);
+  if (days <= 0) return "Today";
+  if (days === 1) return "Yesterday";
+  return d.toLocaleDateString("en-IN", days < 7 ? { weekday: "long" } : { day: "numeric", month: "long", ...(d.getFullYear() === new Date().getFullYear() ? {} : { year: "numeric" }) });
+}
+
+/** Same person, within five minutes: shown as one block. */
+function sameRun(a: ChatMessage | undefined, b: ChatMessage) {
+  if (!a || a.is_outgoing !== b.is_outgoing || (a.sender_name ?? "") !== (b.sender_name ?? "")) return false;
+  return !a.sent_at || !b.sent_at || Math.abs(new Date(b.sent_at).getTime() - new Date(a.sent_at).getTime()) < 5 * 60_000;
+}
+
+function Welcome() {
+  const { setNewChatOpen } = useChatContext();
   return (
-    <div className="hidden lg:flex flex-1 flex-col items-center justify-center px-6 text-center">
-      <div className="mb-6 flex h-24 w-24 items-center justify-center rounded-full bg-white shadow-md ring-1 ring-[#E4E7EC]">
-        <svg
-          className="h-12 w-12 text-[#008CD3]/60"
-          fill="none"
-          viewBox="0 0 24 24"
-          stroke="currentColor"
-          aria-hidden
-        >
-          <path
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            strokeWidth={1.5}
-            d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"
-          />
+    <section aria-label="No chat open" className="relative hidden h-full min-w-0 flex-1 items-center justify-center overflow-hidden bg-[#f5f0fb] bg-[radial-gradient(#ddd0f3_1px,transparent_1px)] p-6 [background-size:22px_22px] lg:flex">
+      <div className="flex max-w-[400px] flex-col items-center text-center">
+        <svg viewBox="0 0 260 170" className="h-auto w-[250px]" aria-hidden>
+          <defs><linearGradient id="cw-a" x1="0" y1="0" x2="1" y2="1"><stop stopColor="#7d53f0" /><stop offset="1" stopColor="#4a2fae" /></linearGradient><linearGradient id="cw-b" x1="0" y1="0" x2="1" y2="1"><stop stopColor="#ffc46b" /><stop offset="1" stopColor="#ff8c6e" /></linearGradient></defs>
+          <ellipse cx="130" cy="158" rx="96" ry="9" fill="#5a34cb" opacity=".12" />
+          <path d="M42 18h112a20 20 0 0 1 20 20v44a20 20 0 0 1-20 20H76l-26 22v-22h-8a20 20 0 0 1-20-20V38a20 20 0 0 1 20-20z" fill="url(#cw-a)" />
+          <rect x="44" y="42" width="92" height="9" rx="4.5" fill="#fff" opacity=".95" /><rect x="44" y="60" width="66" height="9" rx="4.5" fill="#fff" opacity=".55" />
+          <path d="M136 72h76a18 18 0 0 1 18 18v32a18 18 0 0 1-18 18h-4v18l-22-18h-50a18 18 0 0 1-18-18V90a18 18 0 0 1 18-18z" fill="#fff" stroke="#e2d8f3" strokeWidth="2" />
+          <circle cx="152" cy="106" r="7" fill="url(#cw-b)" /><circle cx="174" cy="106" r="7" fill="url(#cw-b)" opacity=".75" /><circle cx="196" cy="106" r="7" fill="url(#cw-b)" opacity=".5" />
+          <circle cx="206" cy="36" r="8" fill="#2fe39b" /><circle cx="14" cy="112" r="5" fill="#ffb14d" /><circle cx="230" cy="58" r="4" fill="#b9a5ff" />
         </svg>
+        <h2 className="mt-4 text-[22px] font-bold leading-7 tracking-[-0.03em]">Talk to your team</h2>
+        <p className="mt-1.5 text-[14.5px] leading-[22px] text-[#4a4d78]">Choose a conversation on the left, or start a new one with anyone in the company.</p>
+        <button type="button" onClick={() => setNewChatOpen(true)} className={`${BTN.primary} mt-4 h-11!`}><FaPenToSquare aria-hidden /> New chat</button>
       </div>
-      <h2 className="text-xl font-semibold text-[#111827]">Team messaging</h2>
-      <p className="mt-2 max-w-sm text-sm leading-relaxed text-[#6B7280]">
-        Select a conversation from the sidebar to view messages. Your chats are
-        end-to-end ready for real-time sync.
-      </p>
-    </div>
-  );
-}
-
-function DateDivider({ label }: { label: string }) {
-  return (
-    <div className="my-2 flex justify-center">
-      <span className="rounded-lg bg-white/90 px-3 py-1 text-[11px] font-medium text-[#6B7280] shadow-sm">
-        {label}
-      </span>
-    </div>
-  );
-}
-
-function formatFileSize(bytes?: number): string {
-  if (!bytes) return "";
-  if (bytes < 1024) return `${bytes} B`;
-  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
-  return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
-}
-
-function MessageMediaContent({ message }: { message: ChatMessage }) {
-  const attachment = message.attachments?.[0];
-  if (!attachment?.url) return null;
-
-  const messageType = message.type ?? "file";
-  const fileName = attachment.file_name || message.text || "File";
-
-  if (messageType === "image") {
-    return (
-      <a
-        href={attachment.url}
-        target="_blank"
-        rel="noopener noreferrer"
-        className="mb-1 block overflow-hidden rounded-lg"
-      >
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
-          src={attachment.url}
-          alt={fileName}
-          className="max-h-64 max-w-full rounded-lg object-cover"
-        />
-      </a>
-    );
-  }
-
-  if (messageType === "video") {
-    return (
-      <video
-        src={attachment.url}
-        controls
-        className="mb-1 max-h-64 max-w-full rounded-lg"
-      >
-        <track kind="captions" />
-      </video>
-    );
-  }
-
-  if (messageType === "audio") {
-    return (
-      <audio src={attachment.url} controls className="mb-1 w-full min-w-[220px]">
-        <track kind="captions" />
-      </audio>
-    );
-  }
-
-  return (
-    <a
-      href={attachment.url}
-      target="_blank"
-      rel="noopener noreferrer"
-      className="mb-1 flex items-center gap-3 rounded-lg bg-black/[0.04] px-3 py-2 transition hover:bg-black/[0.07]"
-    >
-      <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-[#008CD3]/10 text-[#008CD3]">
-        <MdAttachFile className="text-xl" />
-      </span>
-      <span className="min-w-0 flex-1">
-        <span className="block truncate text-[13px] font-medium text-[#111827]">
-          {fileName}
-        </span>
-        {attachment.size ? (
-          <span className="text-[11px] text-[#6B7280]">
-            {formatFileSize(attachment.size)}
-          </span>
-        ) : null}
-      </span>
-    </a>
-  );
-}
-
-function ReplyQuote({ reply }: { reply: ChatMessageReply }) {
-  const accentColor = reply.is_outgoing ? "#06CF9C" : "#008CD3";
-
-  return (
-    <div
-      className="mb-1.5 rounded-md bg-black/[0.04] px-2 py-1.5"
-      style={{ borderLeft: `3px solid ${accentColor}` }}
-    >
-      <p
-        className="text-[11px] font-semibold leading-tight"
-        style={{ color: accentColor }}
-      >
-        {reply.sender_name}
-      </p>
-      <p className="truncate text-[12px] leading-snug text-[#667781]">
-        {reply.text}
-      </p>
-    </div>
-  );
-}
-
-function MessageBubble({
-  message,
-  contactName,
-  contactProfile,
-  deleteMode = false,
-  isSelectedForDelete = false,
-  isMenuOpen = false,
-  menuContainerRef,
-  onToggleDeleteSelect,
-  onOpenMenu,
-  onCloseMenu,
-  onEdit,
-  onReply,
-  onDelete,
-  isGroupChat = false,
-}: {
-  message: ChatMessage;
-  contactName: string;
-  contactProfile?: string | null;
-  deleteMode?: boolean;
-  isSelectedForDelete?: boolean;
-  isMenuOpen?: boolean;
-  menuContainerRef?: React.RefObject<HTMLDivElement | null>;
-  onToggleDeleteSelect?: () => void;
-  onOpenMenu?: () => void;
-  onCloseMenu?: () => void;
-  onEdit?: () => void;
-  onReply?: () => void;
-  onDelete?: () => void;
-  isGroupChat?: boolean;
-}) {
-  const isOutgoing = message.is_outgoing;
-  const displayName = isGroupChat
-    ? (message.sender_name ?? contactName)
-    : contactName;
-  const profileImage = message.user_profile ?? contactProfile;
-  const isTextMessage = (message.type ?? "text") === "text";
-  const hasMedia = Boolean(message.attachments?.[0]?.url);
-  const canDelete =
-    isOutgoing &&
-    !message.message_id.startsWith("temp-") &&
-    !message.media_uploading;
-  const canEdit = canDelete && isTextMessage;
-  const canReply = !message.message_id.startsWith("temp-") && !message.media_uploading;
-  const showDeleteCheckbox = deleteMode && canDelete;
-  const showMessageMenu = canReply && !deleteMode;
-
-  return (
-    <div
-      className={`group flex items-end gap-1.5 ${isOutgoing ? "justify-end" : "justify-start"}`}
-    >
-      {showDeleteCheckbox && (
-        <label className="mb-2 flex cursor-pointer items-center">
-          <input
-            type="checkbox"
-            checked={isSelectedForDelete}
-            onChange={onToggleDeleteSelect}
-            className="h-4 w-4 cursor-pointer rounded border-[#D1D5DB] text-[#008CD3] focus:ring-[#008CD3]"
-            aria-label={`Select message: ${message.text}`}
-          />
-        </label>
-      )}
-
-      {!isOutgoing && (
-        <ChatAvatar
-          name={displayName}
-          imageUrl={profileImage}
-          size="xs"
-          className="mb-0.5"
-        />
-      )}
-
-      <div className="relative max-w-[85%] sm:max-w-[70%]">
-        {isGroupChat && !isOutgoing && message.sender_name ? (
-          <p className="mb-0.5 px-1 text-[11px] font-semibold text-[#008CD3]">
-            {message.sender_name}
-          </p>
-        ) : null}
-        {showMessageMenu && (
-          <div
-            ref={isMenuOpen ? menuContainerRef : undefined}
-            className={`absolute top-1/2 z-20 -translate-y-1/2 ${
-              isOutgoing ? "-left-8" : "-right-8"
-            }`}
-          >
-            <button
-              type="button"
-              onClick={(e) => {
-                e.stopPropagation();
-                if (isMenuOpen) onCloseMenu?.();
-                else onOpenMenu?.();
-              }}
-              className={`flex h-7 w-7 cursor-pointer items-center justify-center rounded-full border-0 bg-white text-[#6B7280] shadow-sm outline-none transition hover:bg-[#F3F4F6] hover:text-[#374151] max-md:opacity-100 ${
-                isMenuOpen
-                  ? "opacity-100"
-                  : "opacity-0 group-hover:opacity-100 focus:opacity-100"
-              }`}
-              aria-label="Message options"
-              aria-expanded={isMenuOpen}
-            >
-              <MdMoreVert className="text-lg" />
-            </button>
-
-            {isMenuOpen && (
-              <div
-                className={`absolute top-full z-30 mt-1 min-w-[9rem] overflow-hidden rounded-xl border border-[#E4E7EC] bg-white py-1 shadow-lg ${
-                  isOutgoing ? "right-0" : "left-0"
-                }`}
-              >
-                <button
-                  type="button"
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    onReply?.();
-                  }}
-                  className="flex w-full cursor-pointer items-center gap-2 border-0 bg-transparent px-3 py-2 text-left text-sm text-[#111827] outline-none hover:bg-[#F3F4F6]"
-                >
-                  <MdReply className="text-base text-[#008CD3]" />
-                  Reply
-                </button>
-                {canEdit ? (
-                  <>
-                <button
-                  type="button"
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    onEdit?.();
-                  }}
-                  className="flex w-full cursor-pointer items-center gap-2 border-0 bg-transparent px-3 py-2 text-left text-sm text-[#111827] outline-none hover:bg-[#F3F4F6]"
-                >
-                  <MdEdit className="text-base text-[#008CD3]" />
-                  Edit
-                </button>
-                <button
-                  type="button"
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    onDelete?.();
-                  }}
-                  className="flex w-full cursor-pointer items-center gap-2 border-0 bg-transparent px-3 py-2 text-left text-sm text-[#DC2626] outline-none hover:bg-[#FEF2F2]"
-                >
-                  <MdDelete className="text-base" />
-                  Delete
-                </button>
-                  </>
-                ) : null}
-              </div>
-            )}
-          </div>
-        )}
-
-        <div
-          className={`rounded-xl px-3 py-2 shadow-sm ${
-            isOutgoing ? "rounded-br-sm bg-[#DCF8C6]" : "rounded-bl-sm bg-white"
-          } ${isSelectedForDelete ? "ring-2 ring-[#008CD3]/40" : ""}`}
-          onClick={() => {
-            if (deleteMode && canDelete) onToggleDeleteSelect?.();
-          }}
-          onKeyDown={(e) => {
-            if (
-              deleteMode &&
-              canDelete &&
-              (e.key === "Enter" || e.key === " ")
-            ) {
-              e.preventDefault();
-              onToggleDeleteSelect?.();
-            }
-          }}
-          role={deleteMode && canDelete ? "button" : undefined}
-          tabIndex={deleteMode && canDelete ? 0 : undefined}
-        >
-          {message.reply_to ? <ReplyQuote reply={message.reply_to} /> : null}
-          {hasMedia ? <MessageMediaContent message={message} /> : null}
-          {message.media_uploading ? (
-            <p className="mb-1 text-[11px] italic text-[#6B7280]">Uploading…</p>
-          ) : null}
-          {isTextMessage || (!hasMedia && message.text) ? (
-            <p className="whitespace-pre-wrap break-words text-[14px] leading-relaxed text-[#111827]">
-              {message.text}
-            </p>
-          ) : null}
-          <div
-            className={`mt-1 flex items-center justify-end gap-1 ${
-              isOutgoing ? "text-[#6B7280]" : "text-[#9CA3AF]"
-            }`}
-          >
-            {message.is_edited ? (
-              <span className="text-[10px] italic">edited</span>
-            ) : null}
-            <span className="text-[10px]">{message.timestamp}</span>
-            {isOutgoing && (
-              <span
-                className={
-                  message.status === "read" ? "text-[#53BDEB]" : "text-[#9CA3AF]"
-                }
-                aria-label={
-                  message.status === "read"
-                    ? "Read"
-                    : message.status === "delivered"
-                      ? "Delivered"
-                      : "Sent"
-                }
-              >
-                {message.status === "read" || message.status === "delivered" ? (
-                  <MdDoneAll className="text-sm" />
-                ) : (
-                  <MdDone className="text-sm" />
-                )}
-              </span>
-            )}
-          </div>
-        </div>
-      </div>
-    </div>
-  );
-}
-
-function MobileMenuItem({
-  icon,
-  label,
-  onClick,
-}: {
-  icon: React.ReactNode;
-  label: string;
-  onClick: () => void;
-}) {
-  return (
-    <button
-      type="button"
-      onClick={onClick}
-      className="flex w-full cursor-pointer items-center gap-3 border-0 bg-transparent px-3 py-2.5 text-left text-sm text-[#111827] outline-none transition hover:bg-[#F3F4F6]"
-    >
-      {icon}
-      <span>{label}</span>
-    </button>
-  );
-}
-
-function IconButton({
-  label,
-  icon,
-  className = "",
-  onClick,
-  disabled = false,
-}: {
-  label: string;
-  icon: React.ReactNode;
-  className?: string;
-  onClick?: () => void;
-  disabled?: boolean;
-}) {
-  return (
-    <button
-      type="button"
-      onClick={onClick}
-      disabled={disabled}
-      className={`flex h-9 w-9 cursor-pointer items-center justify-center rounded-lg border-0 bg-transparent text-[#6B7280] outline-none transition hover:bg-[#F3F4F6] hover:text-[#374151] disabled:cursor-not-allowed disabled:opacity-50 ${className}`}
-      aria-label={label}
-    >
-      {icon}
-    </button>
+    </section>
   );
 }

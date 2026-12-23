@@ -33,6 +33,8 @@ export const SUB_FEATURE_ALIASES: Record<string, string[]> = {
   "manage-company-shifts": ["manage-shifts"],
   "create-company-shifts": ["create-new-shift"],
   "manage-employee-salary": ["manage-salary"],
+  "shift-attendance": ["manage-attendances"],
+  "shift-salary": ["manage-salary"],
 };
 
 export const ORG_FEATURES_SESSION_KEY = (orgId: string) => `org_features_${orgId}`;
@@ -44,7 +46,9 @@ const ALWAYS_ALLOWED_SUFFIXES = [
   "/my-attendance-history",
   "/my-leaves",
   "/organization-employees/team-group",
-  "/asset-handover",
+  "/asset-management",
+  "/asset-handover", // the old address, sends people on
+  "/organization-settings/create-company-shifts", // the old address, sends people on
   "/sync-connection",
   "/map-users-with-emp-code",
 ];
@@ -227,6 +231,7 @@ function hasGrantedTeamChildPath(
   const teamsRoot = `${base}/organization-employees/teams`;
   if (
     normalizedPath !== teamsRoot &&
+    normalizedPath !== `${base}/organization-employees/create-team` && // only sends people on to manage-teams
     !normalizedPath.startsWith(`${teamsRoot}/`)
   ) {
     return false;

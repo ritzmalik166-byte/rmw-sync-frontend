@@ -1,16 +1,24 @@
 import type { ComponentType } from "react";
 import {
-  MdCalendarMonth,
-  MdDashboard,
-  MdExitToApp,
-  MdGroups,
-  MdInventory2,
-  MdOutlineChat,
-  MdPerson,
-  MdPayments,
-} from "react-icons/md";
-import { BiTask } from "react-icons/bi";
-import { LuFileSpreadsheet } from "react-icons/lu";
+  FaBusinessTime,
+  FaCalendarDays,
+  FaChartColumn,
+  FaClipboardCheck,
+  FaClipboardList,
+  FaCoins,
+  FaCommentDots,
+  FaCube,
+  FaFingerprint,
+  FaHouse,
+  FaLeaf,
+  FaRightFromBracket,
+  FaScaleBalanced,
+  FaSitemap,
+  FaUser,
+  FaUsers,
+  FaUsersGear,
+  FaWallet,
+} from "react-icons/fa6";
 
 export type UserDashboardNavIcon = ComponentType<{ className?: string }>;
 
@@ -27,39 +35,39 @@ export const USER_DASHBOARD_NAV_ITEMS: UserDashboardNavItem[] = [
   {
     id: "dashboard",
     label: "Dashboard",
-    icon: MdDashboard,
+    icon: FaHouse,
     href: "/user-dashboard/[org_id]/home",
     description: "Home overview & quick actions",
     keywords: ["home", "overview", "workspace"],
   },
   {
     id: "my-team",
-    label: "My team",
-    icon: MdGroups,
+    label: "My Team",
+    icon: FaUsers,
     href: "/user-dashboard/[org_id]/my-team",
-    description: "Team members & leave approvals",
-    keywords: ["team", "members", "manager"],
+    description: "Your team, requests & team map",
+    keywords: ["team", "members", "manager", "hierarchy", "map", "org chart"],
   },
   {
-    id: "asset-handover",
-    label: "Asset handover",
-    icon: MdInventory2,
-    href: "/user-dashboard/[org_id]/asset-handover",
-    description: "Assigned assets & handover",
-    keywords: ["assets", "inventory", "equipment"],
+    id: "assets",
+    label: "Assets",
+    icon: FaCube,
+    href: "/user-dashboard/[org_id]/assets",
+    description: "Your equipment, handovers & repair requests",
+    keywords: ["assets", "asset handover", "inventory", "equipment", "laptop", "mouse", "repair", "replacement"],
   },
   {
     id: "my-leaves",
-    label: "My leaves",
-    icon: MdCalendarMonth,
+    label: "My Leaves",
+    icon: FaLeaf,
     href: "/user-dashboard/[org_id]/my-leaves",
     description: "Apply & track leave requests",
     keywords: ["leave", "vacation", "pto", "apply leave"],
   },
   {
     id: "attendance-history",
-    label: "Attendance history",
-    icon: LuFileSpreadsheet,
+    label: "Attendance History",
+    icon: FaCalendarDays,
     href: "/user-dashboard/[org_id]/attendance-history",
     description: "Punch log & hours summary",
     keywords: ["attendance", "punch", "hours", "history"],
@@ -67,7 +75,7 @@ export const USER_DASHBOARD_NAV_ITEMS: UserDashboardNavItem[] = [
   {
     id: "tasks-management",
     label: "Tasks",
-    icon: BiTask,
+    icon: FaClipboardCheck,
     href: "/user-dashboard/[org_id]/tasks-management",
     description: "Your task assignments",
     keywords: ["tasks", "projects", "assignments"],
@@ -75,58 +83,89 @@ export const USER_DASHBOARD_NAV_ITEMS: UserDashboardNavItem[] = [
   {
     id: "chat",
     label: "Chat",
-    icon: MdOutlineChat,
+    icon: FaCommentDots,
     href: "/user-dashboard/[org_id]/sync-connection",
-    description: "Messages & sync connection",
+    description: "Messages with your team",
     keywords: ["chat", "messages", "sync"],
   },
   {
     id: "my-info",
-    label: "My info",
-    icon: MdPerson,
+    label: "My Info",
+    icon: FaUser,
     href: "/user-dashboard/[org_id]/my-info",
-    description: "Your profile, biometric record & account",
-    keywords: ["profile", "me", "account", "details", "employee code"],
+    description: "Your profile, contact & security",
+    keywords: ["profile", "me", "account", "details", "employee code", "photo", "email", "phone", "password", "address"],
   },
   {
     id: "my-salary",
-    label: "My salary",
-    icon: MdPayments,
+    label: "My Salary",
+    icon: FaWallet,
     href: "/user-dashboard/[org_id]/my-salary",
     description: "Salary structure, PF & payslips",
     keywords: ["salary", "payslip", "pf", "provident fund", "pay", "ctc"],
   },
   {
+    id: "shift-attendance",
+    label: "Shift Attendance",
+    icon: FaBusinessTime,
+    href: "/user-dashboard/[org_id]/shift-attendance",
+    description: "Your attendance calculated from your shift",
+    keywords: ["shift based attendance calculation", "weekly off", "roster", "timing"],
+  },
+  {
+    id: "shift-salary",
+    label: "Shift Salary",
+    icon: FaCoins,
+    href: "/user-dashboard/[org_id]/shift-salary",
+    description: "Your salary calculated from your shift",
+    keywords: ["shift based salary calculation", "pay", "payslip"],
+  },
+  {
     id: "exit-process",
-    label: "Exit process",
-    icon: MdExitToApp,
+    label: "Exit Process",
+    icon: FaRightFromBracket,
     href: "/user-dashboard/[org_id]/exit-process",
     description: "Offboarding & exit requests",
     keywords: ["exit", "resign", "offboarding"],
   },
 ];
 
-/** Sidebar sections (desktop). Ids refer to USER_DASHBOARD_NAV_ITEMS. */
+/** Sidebar sections. Ids refer to USER_DASHBOARD_NAV_ITEMS; exit-process lives in the header settings menu instead. */
 export const USER_SIDEBAR_GROUPS: { title: string; ids: string[] }[] = [
   { title: "Overview", ids: ["dashboard"] },
   { title: "Attendance", ids: ["attendance-history", "my-leaves"] },
-  { title: "Work", ids: ["tasks-management", "my-team", "asset-handover", "chat"] },
-  { title: "Account", ids: ["my-info", "my-salary", "exit-process"] },
+  { title: "Work", ids: ["tasks-management", "my-team", "assets", "chat"] },
+  { title: "Account", ids: ["my-info", "my-salary"] },
+  { title: "Shift based (testing)", ids: ["shift-attendance", "shift-salary"] },
 ];
 
 /** Child links shown under a sidebar item and in the header while inside its route. */
-export const USER_NAV_CHILDREN: Record<string, { label: string; href: string }[]> = {
+/** `managers`: only shown to people who may change departments or teams. */
+export const USER_NAV_CHILDREN: Record<string, { label: string; icon: UserDashboardNavIcon; href: string; managers?: boolean }[]> = {
   "attendance-history": [
-    { label: "Daily records", href: "/user-dashboard/[org_id]/attendance-history" },
-    { label: "Analytics", href: "/user-dashboard/[org_id]/attendance-history/analytics" },
-    { label: "Punch log", href: "/user-dashboard/[org_id]/attendance-history/punches" },
-    { label: "Rules & policy", href: "/user-dashboard/[org_id]/attendance-history/rules" },
+    { label: "Daily records", icon: FaClipboardList, href: "/user-dashboard/[org_id]/attendance-history" },
+    { label: "Analytics", icon: FaChartColumn, href: "/user-dashboard/[org_id]/attendance-history/analytics" },
+    { label: "Punch log", icon: FaFingerprint, href: "/user-dashboard/[org_id]/attendance-history/punches" },
+    { label: "Rules & policy", icon: FaScaleBalanced, href: "/user-dashboard/[org_id]/attendance-history/rules" },
+  ],
+  "my-team": [
+    { label: "Members", icon: FaUsers, href: "/user-dashboard/[org_id]/my-team" },
+    { label: "Team map", icon: FaSitemap, href: "/user-dashboard/[org_id]/my-team/map" },
+    { label: "Manage teams", icon: FaUsersGear, href: "/user-dashboard/[org_id]/my-team/manage", managers: true },
   ],
 };
 
-export const USER_DASHBOARD_BOTTOM_TAB_IDS = ["dashboard", "my-leaves", "chat"] as const;
-
-export const MAX_USER_MOBILE_BOTTOM_SLOTS = 3;
+/** Phone/tablet bottom bar, in display order. Everything else is in the header menu. */
+export const USER_BOTTOM_TABS = [
+  { id: "dashboard", label: "Home" },
+  { id: "attendance-history", label: "Attendance" },
+  { id: "my-leaves", label: "Leaves" },
+  { id: "my-salary", label: "Salary" },
+  { id: "my-info", label: "My Info" },
+].flatMap(({ id, label }) => {
+  const item = USER_DASHBOARD_NAV_ITEMS.find((i) => i.id === id);
+  return item ? [{ ...item, label }] : [];
+});
 
 type NavIconTheme = {
   bg: string;
@@ -148,7 +187,7 @@ export const USER_NAV_ICON_THEMES: Record<string, NavIconTheme> = {
     activeBg: "bg-violet-100",
     activeRing: "ring-violet-200/80",
   },
-  "asset-handover": {
+  assets: {
     bg: "bg-amber-50",
     text: "text-amber-600",
     activeBg: "bg-amber-100",
@@ -202,6 +241,18 @@ export const USER_NAV_ICON_THEMES: Record<string, NavIconTheme> = {
     activeBg: "bg-emerald-100",
     activeRing: "ring-emerald-200/80",
   },
+  "shift-attendance": {
+    bg: "bg-violet-50",
+    text: "text-violet-600",
+    activeBg: "bg-violet-100",
+    activeRing: "ring-violet-200/80",
+  },
+  "shift-salary": {
+    bg: "bg-amber-50",
+    text: "text-amber-600",
+    activeBg: "bg-amber-100",
+    activeRing: "ring-amber-200/80",
+  },
   "exit-process": {
     bg: "bg-rose-50",
     text: "text-rose-600",
@@ -221,16 +272,6 @@ export function userNavIconTheme(id: string): NavIconTheme {
   return USER_NAV_ICON_THEMES[id] ?? DEFAULT_USER_NAV_ICON_THEME;
 }
 
-export function userNavIconBadgeCls(id: string, active: boolean, size: "md" | "sm" = "md"): string {
-  const theme = userNavIconTheme(id);
-  const dim = size === "sm" ? "h-8 w-8 rounded-lg" : "h-9 w-9 rounded-xl";
-  return `flex ${dim} shrink-0 items-center justify-center transition-all duration-200 ${
-    active
-      ? `${theme.activeBg} ${theme.text} ring-2 ${theme.activeRing}`
-      : `${theme.bg} ${theme.text} group-hover:scale-105`
-  }`;
-}
-
 export function resolveUserDashboardHref(template: string, orgId: string): string {
   return template.replace("[org_id]", orgId);
 }
@@ -242,29 +283,6 @@ export function userDashboardRouteActive(
   if (!pathname) return false;
   if (pathname === href) return true;
   return pathname.startsWith(`${href}/`);
-}
-
-export function userBottomTabShortLabel(item: UserDashboardNavItem): string {
-  switch (item.id) {
-    case "dashboard":
-      return "Home";
-    case "my-team":
-      return "Team";
-    case "asset-handover":
-      return "Handover";
-    case "my-leaves":
-      return "Leaves";
-    case "attendance-history":
-      return "History";
-    case "tasks-management":
-      return "Tasks";
-    case "chat":
-      return "Chat";
-    case "exit-process":
-      return "Exit";
-    default:
-      return item.label.length > 11 ? `${item.label.slice(0, 10)}…` : item.label;
-  }
 }
 
 export type UserFeatureSearchEntry = {

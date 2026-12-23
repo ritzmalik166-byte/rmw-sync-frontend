@@ -4,6 +4,8 @@ import LeftSideBar from "@/components/portal-dashboard/user-layout/LeftSideBar";
 import RightMainSide from "@/components/portal-dashboard/user-layout/RightMainSide";
 import UserHeader from "@/components/portal-dashboard/user-layout/UserHeader";
 import { ManagementShellProvider } from "@/components/portal-dashboard/Layout/ManagementShellContext";
+import { EmployeeProfileProvider } from "@/components/portal-dashboard/user-layout/EmployeeProfileContext";
+import { ColleagueProfileProvider } from "@/components/portal-dashboard/colleague/ColleagueProfile";
 import { useIsSyncConnectionRoute } from "@/lib/useIsSyncConnectionRoute";
 import { useEffect } from "react";
 
@@ -16,7 +18,7 @@ function UserDashboardComponent({
 }) {
   return (
     <main
-      className={`relative flex w-full bg-slate-50 ${
+      className={`hrms-canvas relative flex w-full ${
         containScroll
           ? "h-dvh max-h-dvh min-h-0 overflow-hidden"
           : "min-h-screen overflow-x-clip"
@@ -66,9 +68,13 @@ export default function UserDashboardOrgClientLayout({
 
   return (
     <ManagementShellProvider>
-      <UserDashboardComponent containScroll={containScroll}>
-        {children}
-      </UserDashboardComponent>
+      <EmployeeProfileProvider>
+      <ColleagueProfileProvider>
+        <UserDashboardComponent containScroll={containScroll}>
+          {children}
+        </UserDashboardComponent>
+      </ColleagueProfileProvider>
+      </EmployeeProfileProvider>
     </ManagementShellProvider>
   );
 }

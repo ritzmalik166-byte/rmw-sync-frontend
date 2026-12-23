@@ -1,10 +1,10 @@
 "use client";
 
 import { Info } from "lucide-react";
-import {
-  ATTENDANCE_RULE_LABELS,
-  formatLateLeaveExplanation,
-} from "@/lib/attendanceRules";
+import { useParams } from "next/navigation";
+import { formatLateLeaveExplanation } from "@/lib/attendanceRules";
+import { attendanceRuleLabels } from "@/lib/attendancePolicy";
+import { type RulesData, useEmployeePortal } from "@/lib/employeePortal";
 
 type AttendanceRulesNoticeProps = {
   lateCount?: number;
@@ -17,6 +17,9 @@ export default function AttendanceRulesNotice({
   className = "",
   compact = false,
 }: AttendanceRulesNoticeProps) {
+  const orgId = String(useParams()?.org_id ?? "");
+  const { data } = useEmployeePortal<RulesData>(orgId, "rules");
+  const IN_OUT = { in: "Punch in: ", out: "Punch out: ", half_leave: "", month: "" };
   return (
     <div
       className={`rounded-xl border border-[#E4E7EC] bg-[#E8F4FB] p-4 ${className}`}
@@ -26,9 +29,9 @@ export default function AttendanceRulesNotice({
         <div className={`leading-relaxed text-[#4B5563] ${compact ? "text-[12px]" : "text-[13px]"}`}>
           <p className="font-medium text-[#1F2937]">Company attendance rules</p>
           <ul className={`mt-2 space-y-1 ${compact ? "text-[12px]" : ""}`}>
-            {ATTENDANCE_RULE_LABELS.map((rule) => (
-              <li key={rule.label}>
-                {rule.label}: {rule.value}
+            {attendanceRuleLabels(data?.policy).map((rule) => (
+              <li key={`${rule.group}${rule.label}`}>
+                {rule.group ? IN_OUT[rule.group] : ""}{rule.label}: {rule.value}
               </li>
             ))}
           </ul>

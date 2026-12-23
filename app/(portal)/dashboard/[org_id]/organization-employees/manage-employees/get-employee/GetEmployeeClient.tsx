@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { readOrganizationFeatureSnapshot } from "@/lib/orgFeatureAccess";
 import { useParams, useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
 import {
@@ -2995,7 +2996,8 @@ export default function GetEmployeeClient({ userId }: GetEmployeeClientProps) {
   const orgId = String(params?.org_id ?? "");
   const ctx = useManagementDashboardContext();
   const viewerRole = (ctx?.user?.user_role_name ?? "").trim().toLowerCase();
-  const viewerCanManageExit = viewerRole === "admin" || viewerRole === "hr";
+  const viewerCanManageExit = viewerRole === "admin" || viewerRole === "hr"
+    || Boolean(readOrganizationFeatureSnapshot(String(orgId ?? ""))?.groups.some((g) => g.sub_features.some((f) => f.sub_feature_path === "employee-offboarding")));
 
   const cachedEmployeeDetail = readEmployeeDetailCache(orgId, userId);
   const cachedBgvReferences = readEmployeeBgvCache(orgId, userId);

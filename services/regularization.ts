@@ -25,6 +25,8 @@ export type RegularizationRow = {
   reason: string;
   reg_status: "pending" | "hr_pending" | "approved" | "rejected";
   review_comment?: string | null;
+  /** Who has it now, once it was forwarded for the final decision. */
+  forwarded_to_role?: "hr" | "admin" | null;
   created_at?: string;
   updated_at?: string;
 };
@@ -44,6 +46,10 @@ export type RegularizationManagerRow = RegularizationRow & {
   approved_by?: number | null;
   approved_by_name?: string | null;
   approved_at?: string | null;
+  /** The first approver may decide this one alone (managers, HR and the HR manager). */
+  can_approve?: boolean;
+  /** Which role this request may be forwarded to. */
+  forward_roles?: ("hr" | "admin")[];
 };
 
 export type RegularizationHrReviewRow = RegularizationManagerRow & {
@@ -319,7 +325,7 @@ export async function updateRegularizationRequest(
   orgId: number,
   regularizationId: number,
   payload: {
-    reg_status: "hr_pending" | "rejected";
+    reg_status: "hr_pending" | "approved" | "rejected";
     review_comment?: string;
     hr_id?: number;
   },

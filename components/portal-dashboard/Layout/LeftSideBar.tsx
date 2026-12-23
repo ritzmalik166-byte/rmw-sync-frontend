@@ -1,4 +1,17 @@
-import { PortalFeature } from "@/services/organization";
+"use client";
+
+import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
+import { useParams, usePathname } from "next/navigation";
+import {
+  FaAddressBook, FaBoxOpen, FaBuilding, FaBusinessTime, FaCalendarCheck, FaCalendarDays, FaChartColumn, FaClipboardList, FaClock, FaClockRotateLeft, FaCoins, FaCommentDots, FaFingerprint, FaGift, FaHouse,
+  FaKey, FaLeaf, FaListCheck, FaMoneyBillWave, FaNetworkWired, FaPaperPlane, FaPlus, FaScaleBalanced, FaShieldHalved, FaSitemap, FaTableColumns,
+  FaUmbrellaBeach, FaUserCheck, FaUserPlus, FaUserShield, FaUserTie, FaUsers, FaWifi,
+} from "react-icons/fa6";
+import PortalSidebar, { readTokenUser, subscribeNoop, type SidebarIcon, type SidebarLink } from "@/components/portal-dashboard/PortalSidebar";
+import { useEmployeeProfile } from "@/components/portal-dashboard/user-layout/EmployeeProfileContext";
+import { useManagementDashboardContext } from "@/components/portal-dashboard/Layout/ManagementDashboardContext";
+import { useManagementShellOptional } from "@/components/portal-dashboard/Layout/ManagementShellContext";
+import { isCurrentUserOrgAdmin } from "@/lib/orgAdminAccess";
 import {
   fetchOrganizationFeatureGroups,
   organizationHasParentFeature,
@@ -7,1308 +20,208 @@ import {
   readOrganizationFeatureSnapshot,
   type OrgFeatureGroup,
 } from "@/lib/orgFeatureAccess";
-import { isCurrentUserOrgAdmin, readRoleNameFromToken } from "@/lib/orgAdminAccess";
-import { useManagementDashboardContext } from "@/components/portal-dashboard/Layout/ManagementDashboardContext";
-import { useManagementShellOptional } from "@/components/portal-dashboard/Layout/ManagementShellContext";
-import { useRouter, useParams, usePathname } from "next/navigation";
-import { useCallback, useEffect, useMemo, useState } from "react";
-import { createPortal } from "react-dom";
-import { BiSolidUserPlus, BiTask } from "react-icons/bi";
-import {
-  MdAdminPanelSettings,
-  MdEvent,
-  MdFactCheck,
-  MdHistory,
-  MdHome,
-  MdSchedule,
-  MdMenu,
-  MdLogout,
-  MdClose,
-  MdChevronRight,
-  MdVpnKey,
-  MdWifi,
-  MdPayments,
-  MdOutlineEventNote,
-  MdOutlineManageAccounts,
-  MdSpaceDashboard,
-  MdOutlineChat,
-} from "react-icons/md";
 
-/** Desktop (lg+) nav icons — mobile keeps `NavItem.icon` unchanged. */
-const LG_ICON = "shrink-0 text-[17px] leading-none";
-
-type NavIconTheme = {
-  bg: string;
-  text: string;
-  activeBg: string;
-  activeRing: string;
-};
-
-const NAV_ICON_THEMES: Record<string, NavIconTheme> = {
-  home: {
-    bg: "bg-sky-50",
-    text: "text-sky-600",
-    activeBg: "bg-sky-100",
-    activeRing: "ring-sky-200/80",
-  },
-  "manage-organization-information": {
-    bg: "bg-indigo-50",
-    text: "text-indigo-600",
-    activeBg: "bg-indigo-100",
-    activeRing: "ring-indigo-200/80",
-  },
-  "employee-management": {
-    bg: "bg-violet-50",
-    text: "text-violet-600",
-    activeBg: "bg-violet-100",
-    activeRing: "ring-violet-200/80",
-  },
-  "employees-roles-management": {
-    bg: "bg-amber-50",
-    text: "text-amber-600",
-    activeBg: "bg-amber-100",
-    activeRing: "ring-amber-200/80",
-  },
-  "employees-features-management": {
-    bg: "bg-rose-50",
-    text: "text-rose-600",
-    activeBg: "bg-rose-100",
-    activeRing: "ring-rose-200/80",
-  },
-  "dashboard-management": {
-    bg: "bg-cyan-50",
-    text: "text-cyan-600",
-    activeBg: "bg-cyan-100",
-    activeRing: "ring-cyan-200/80",
-  },
-  "company-ip-addresses-management": {
-    bg: "bg-teal-50",
-    text: "text-teal-600",
-    activeBg: "bg-teal-100",
-    activeRing: "ring-teal-200/80",
-  },
-  "company-shift-management": {
-    bg: "bg-blue-50",
-    text: "text-blue-600",
-    activeBg: "bg-blue-100",
-    activeRing: "ring-blue-200/80",
-  },
-  "company-holiday-management": {
-    bg: "bg-orange-50",
-    text: "text-orange-600",
-    activeBg: "bg-orange-100",
-    activeRing: "ring-orange-200/80",
-  },
-  "company-attendance-management": {
-    bg: "bg-emerald-50",
-    text: "text-emerald-600",
-    activeBg: "bg-emerald-100",
-    activeRing: "ring-emerald-200/80",
-  },
-  "company-leave-management": {
-    bg: "bg-fuchsia-50",
-    text: "text-fuchsia-600",
-    activeBg: "bg-fuchsia-100",
-    activeRing: "ring-fuchsia-200/80",
-  },
-  "payroll-management": {
-    bg: "bg-lime-50",
-    text: "text-lime-700",
-    activeBg: "bg-lime-100",
-    activeRing: "ring-lime-200/80",
-  },
-  "task-management": {
-    bg: "bg-purple-50",
-    text: "text-purple-600",
-    activeBg: "bg-purple-100",
-    activeRing: "ring-purple-200/80",
-  },
-};
-
-const DEFAULT_NAV_ICON_THEME: NavIconTheme = {
-  bg: "bg-slate-50",
-  text: "text-slate-600",
-  activeBg: "bg-slate-100",
-  activeRing: "ring-slate-200/80",
-};
-
-function navIconTheme(id: string): NavIconTheme {
-  return NAV_ICON_THEMES[id] ?? DEFAULT_NAV_ICON_THEME;
-}
-
-function navIconBadgeCls(id: string, active: boolean): string {
-  const theme = navIconTheme(id);
-  return `flex h-9 w-9 shrink-0 items-center justify-center rounded-xl transition-all duration-200 ${
-    active
-      ? `${theme.activeBg} ${theme.text} ring-2 ${theme.activeRing}`
-      : `${theme.bg} ${theme.text} group-hover:scale-105`
-  }`;
-}
-
-function desktopNavIcon(
-  id: string,
-  fallback: React.ReactNode,
-): React.ReactNode {
-  switch (id) {
-    case "home":
-      return <MdHome className={LG_ICON} aria-hidden />;
-    case "manage-organization-information":
-      return <MdOutlineManageAccounts className={LG_ICON} aria-hidden />;
-    case "employee-management":
-      return <BiSolidUserPlus className={LG_ICON} aria-hidden />;
-    case "employees-roles-management":
-      return <MdAdminPanelSettings className={LG_ICON} aria-hidden />;
-    case "employees-features-management":
-      return <MdVpnKey className={LG_ICON} aria-hidden />;
-    case "dashboard-management":
-      return <MdSpaceDashboard className={LG_ICON} aria-hidden />;
-    case "company-ip-addresses-management":
-      return <MdWifi className={LG_ICON} aria-hidden />;
-    case "company-shift-management":
-      return <MdSchedule className={LG_ICON} aria-hidden />;
-    case "company-holiday-management":
-      return <MdEvent className={LG_ICON} aria-hidden />;
-    case "company-attendance-management":
-      return <MdFactCheck className={LG_ICON} aria-hidden />;
-    case "company-leave-management":
-      return <MdOutlineEventNote className={LG_ICON} aria-hidden />;
-    case "payroll-management":
-      return <MdPayments className={LG_ICON} aria-hidden />;
-    case "task-management":
-      return <BiTask className={LG_ICON} aria-hidden />;
-    default:
-      return fallback;
-  }
-}
-
-/** Admin mobile bottom bar: quick-access tabs (fourth slot is Menu). */
-const ADMIN_BOTTOM_TAB_IDS: string[] = [
-  "home",
-  "employee-management",
-  "employees-roles-management",
-];
-
-/** Nav slots on the bottom bar before the Menu button (< lg). */
-const MAX_MOBILE_BOTTOM_NAV_SLOTS = 3;
-
-/** Desktop sidebar sections (ids not listed here fall into "More"). */
-const MANAGEMENT_SIDEBAR_GROUPS: { title: string; ids: string[] }[] = [
-  { title: "Overview", ids: ["home", "manage-organization-information"] },
-  { title: "People", ids: ["employee-management", "employees-roles-management", "task-management"] },
-  {
-    title: "Time & Attendance",
-    ids: [
-      "company-attendance-management",
-      "company-leave-management",
-      "company-shift-management",
-      "company-holiday-management",
-    ],
-  },
-  { title: "Payroll", ids: ["payroll-management"] },
-  {
-    title: "Administration",
-    ids: ["employees-features-management", "dashboard-management", "company-ip-addresses-management"],
-  },
-];
-
-function readEmailFromToken(): string | null {
-  if (typeof window === "undefined") return null;
-  try {
-    const part = localStorage.getItem("token")?.split(".")[1];
-    if (!part) return null;
-    const payload = JSON.parse(atob(part.replace(/-/g, "+").replace(/_/g, "/"))) as { user_email?: string };
-    return payload.user_email ?? null;
-  } catch {
-    return null;
-  }
-}
-
-const MOBILE_BOTTOM_LIGHT =
-  "border-t border-slate-200/90 bg-white/95 text-slate-700 shadow-[0_-1px_0_0_rgba(15,23,42,0.06)] backdrop-blur-md";
-const MOBILE_DRAWER_PANEL =
-  "border-l border-slate-200/90 bg-white text-slate-800 shadow-2xl";
-
-function shortBottomLabel(item: NavItem): string {
-  const short: Record<string, string> = {
-    home: "Home",
-    "employee-management": "Employees",
-    "employees-roles-management": "Roles",
-    "employees-features-management": "Features",
-    "dashboard-management": "Dashboards",
-    "company-ip-addresses-management": "IP",
-    "company-shift-management": "Shifts",
-    "company-holiday-management": "Holidays",
-    "company-attendance-management": "Attendance",
-  };
-  return (
-    short[item.id] ??
-    (item.name.length > 14 ? `${item.name.slice(0, 12)}…` : item.name)
-  );
-}
-
-type NavSubItem = {
-  id: string;
-  name: string;
-  /** If set, sub-item navigates here when clicked. */
-  path?: string;
-  requiredFeature?: string;
-};
-
+type NavChild = { id: string; label: string; icon: SidebarIcon; path: string };
 type NavItem = {
-  id: string;
-  name: string;
-  value: string;
-  icon: React.ReactNode;
-  children: NavSubItem[];
-  /** If set, main item navigates here when clicked. Omit to only expand / show sub-menu. */
-  path?: string;
-  /** User must have this feature slug (checks accessible features). */
-  requiredFeature?: string;
-  /** If set, access is granted when any listed feature matches (e.g. legacy role aliases). */
-  requiredFeatureAny?: string[];
+  /** Also the feature that unlocks it, unless `features` lists others. Children are unlocked one by one by their id. */
+  id: string; label: string; description?: string; icon: SidebarIcon; path: string; children?: NavChild[];
+  /** Any one of these unlocks it. An empty list means everyone. */
+  features?: string[];
+  /** Detail pages under this path keep the item highlighted. */
+  section?: string;
 };
 
-function LeftSideBar({
-  accessableFeatures: _accessableFeatures,
-}: {
-  accessableFeatures: PortalFeature[];
-}) {
-  const router = useRouter();
-  const pathname = usePathname();
+const HOME: NavItem = { id: "home", label: "Dashboard", description: "Your company at a glance", icon: FaHouse, path: "/home", features: ["get-organization-info"] };
+
+const GROUPS: { title: string; items: NavItem[] }[] = [
+  { title: "People", items: [
+    { id: "employee-management", label: "Employees", description: "Hiring, people, teams and leave requests", icon: FaUsers, path: "/organization-employees/manage-employees", section: "/organization-employees", children: [
+      { id: "manage-employee", label: "All employees", icon: FaAddressBook, path: "/organization-employees/manage-employees" },
+      { id: "employee-onboarding", label: "New hires", icon: FaUserPlus, path: "/organization-employees/employee-onboarding" },
+      { id: "background-verification", label: "Background check", icon: FaUserShield, path: "/organization-employees/background-verification" },
+      { id: "employee-leave-management", label: "Leave requests", icon: FaCalendarCheck, path: "/organization-employees/manage-employee-leaves" },
+      { id: "team-management", label: "Teams & departments", icon: FaSitemap, path: "/organization-employees/manage-teams" },
+    ] },
+    { id: "task-management", label: "Tasks", description: "Assign work and follow its progress", icon: FaListCheck, path: "/tasks-management/manage-employees-tasks", children: [
+      { id: "manage-employees-tasks", label: "All tasks", icon: FaClipboardList, path: "/tasks-management/manage-employees-tasks" },
+      { id: "assign-task-to-employees", label: "Assign task", icon: FaUserCheck, path: "/tasks-management/assign-task-to-employees" },
+    ] },
+  ] },
+  { title: "Time & Pay", items: [
+    { id: "company-attendance-management", label: "Attendance", description: "Punches, lates and absences for everyone", icon: FaCalendarDays, path: "/attendance-management/manage-attendance", children: [
+      { id: "manage-attendances", label: "Attendance", icon: FaCalendarDays, path: "/attendance-management/manage-attendance" },
+    ] },
+    { id: "company-leave-management", label: "Leave Types", description: "The kinds of leave people can take", icon: FaUmbrellaBeach, path: "/organization-leave/manage-leave-types", children: [
+      { id: "manage-leave-types", label: "Leave types", icon: FaUmbrellaBeach, path: "/organization-leave/manage-leave-types" },
+    ] },
+    { id: "company-shift-management", label: "Shifts", description: "Working days, hours and who works them", icon: FaClock, path: "/organization-settings/manage-company-shifts", children: [
+      { id: "manage-shifts", label: "Shifts", icon: FaClock, path: "/organization-settings/manage-company-shifts" },
+    ] },
+    { id: "company-holiday-management", label: "Holidays", description: "Company holiday calendar", icon: FaGift, path: "/organization-settings/organization-holidays", children: [
+      { id: "manage-holidays", label: "Holidays", icon: FaGift, path: "/organization-settings/organization-holidays" },
+    ] },
+    { id: "payroll-management", label: "Payroll", description: "Salaries and payslips", icon: FaMoneyBillWave, path: "/organization-payroll-management/manage-employee-salary", children: [
+      { id: "manage-salary", label: "Payroll", icon: FaMoneyBillWave, path: "/organization-payroll-management/manage-employee-salary" },
+    ] },
+  ] },
+  // Same permissions as Attendance and Payroll (see SUB_FEATURE_ALIASES). Remove this group once the shift calculation replaces them.
+  { title: "Shift based (testing)", items: [
+    { id: "shift-attendance", label: "Shift Attendance", description: "Attendance calculated from each person's shift", icon: FaBusinessTime, path: "/attendance-management/shift-attendance", features: ["company-attendance-management"], children: [
+      { id: "shift-attendance", label: "Shift attendance", icon: FaBusinessTime, path: "/attendance-management/shift-attendance" },
+    ] },
+    { id: "shift-salary", label: "Shift Salary", description: "Salary calculated from each person's shift", icon: FaCoins, path: "/organization-payroll-management/shift-salary", features: ["payroll-management"], children: [
+      { id: "shift-salary", label: "Shift salary", icon: FaCoins, path: "/organization-payroll-management/shift-salary" },
+    ] },
+  ] },
+];
+
+/** Set up once, opened rarely: these live in the header's Settings popup, not in the sidebar. */
+const SETTINGS: NavItem[] = [
+  { id: "manage-organization-information", label: "Organization", description: "Company profile, owner and office addresses", icon: FaBuilding, path: "/organization-settings/manage-organization-information" },
+  { id: "employees-features-management", label: "Feature Access", description: "Who can open which feature", icon: FaKey, path: "/organization-features/manage-organization-features", section: "/organization-features", children: [
+    { id: "manage-organization-features", label: "Company features", icon: FaShieldHalved, path: "/organization-features/manage-organization-features" },
+    { id: "assign-features-to-the-employee", label: "Employee access", icon: FaUserCheck, path: "/organization-features/assign-features-to-the-employee" },
+  ] },
+  { id: "dashboard-management", label: "Dashboards", description: "Which dashboard each person uses", icon: FaTableColumns, path: "/dashboard-management/manage-assigned-dashboards", section: "/dashboard-management", children: [
+    { id: "assign-dashboard-to-employee", label: "Assign dashboard", icon: FaTableColumns, path: "/dashboard-management/assign-dashboard-to-employee" },
+  ] },
+  { id: "company-ip-addresses-management", label: "Office IPs", description: "Networks allowed for the office", icon: FaWifi, path: "/organization-settings/create-new-ip-address", children: [
+    { id: "create-new-ip-address", label: "Add IP address", icon: FaPlus, path: "/organization-settings/create-new-ip-address" },
+    { id: "manage-ip-addresses", label: "All IP addresses", icon: FaNetworkWired, path: "/organization-settings/manage-ip-addresses" },
+  ] },
+  { id: "employees-roles-management", label: "Roles", description: "Job roles and what they can do", icon: FaUserTie, path: "/organization-roles/manage-roles", section: "/organization-roles", features: ["employees-roles-management", "organization-roles"] },
+  { id: "rules", label: "Rules & Policy", description: "Shift, late, half-day and leave rules", icon: FaScaleBalanced, path: "/attendance-management/manage-attendance/rules", features: [] },
+];
+
+const CHAT: NavItem = { id: "chat", label: "Chat", description: "Messages and groups", icon: FaCommentDots, path: "/sync-connection", features: [] };
+const ASSETS: NavItem = { id: "assets", label: "Assets", description: "Your items, tickets and handovers", icon: FaBoxOpen, path: "/asset-management", features: [] };
+/** The same page for people who were given Asset Management: the whole company's assets. */
+const ASSET_MANAGEMENT: NavItem = { ...ASSETS, label: "Asset Management", description: "Assign, hand over and look after company assets" };
+/** HR and managers also have their own attendance and leave; the admin does not. */
+const MY_ATTENDANCE: NavItem = { id: "my-attendance", label: "My Attendance", description: "Your own punches and working hours", icon: FaClockRotateLeft, path: "/my-attendance-history", features: [], children: [
+  { id: "my-daily-records", label: "Daily records", icon: FaClockRotateLeft, path: "/my-attendance-history" },
+  { id: "my-attendance-analytics", label: "Analytics", icon: FaChartColumn, path: "/my-attendance-history/analytics" },
+  { id: "my-punch-log", label: "Punch log", icon: FaFingerprint, path: "/my-attendance-history/punches" },
+  { id: "my-attendance-rules", label: "Rules & policy", icon: FaScaleBalanced, path: "/my-attendance-history/rules" },
+] };
+const MY_LEAVES: NavItem = { id: "my-leaves", label: "My Leaves", description: "Your leave balance and requests", icon: FaLeaf, path: "/my-leaves", features: [] };
+
+/** Phone tabs in order of importance; the first five a person may open are shown. */
+const ADMIN_TABS = ["home", "employee-management", "company-attendance-management", "payroll-management", "chat"];
+const STAFF_TABS = ["home", "employee-management", "my-attendance", "my-leaves", "chat", "company-attendance-management", "assets"];
+const TAB_LABELS: Record<string, string> = { home: "Home", "my-attendance": "Attendance", "my-leaves": "Leaves", assets: "Assets" };
+
+/** Same rules as before: the parent feature must be granted, and at least one of its pages. */
+function allowed(item: NavItem, granted: OrgFeatureGroup[]): NavItem | null {
+  const keys = item.features ?? [item.id];
+  if (!keys.length) return item;
+  const key = keys.find((k) => organizationHasParentFeature(granted, k));
+  if (!key) return null;
+  if (!item.children) return item;
+  const children = item.children.filter((c) => organizationHasSubFeature(granted, key, c.id));
+  if (!children.length) return null;
+  // open a page they may see, not one that was not granted to them
+  const ownPath = children.some((c) => c.path === item.path) || !item.children.some((c) => c.path === item.path);
+  return { ...item, children, path: ownPath ? item.path : children[0].path };
+}
+
+/** The admin / HR / manager dashboard's links, shown by the same sidebar as the employee dashboard. */
+export default function LeftSideBar() {
   const params = useParams();
+  const pathname = usePathname() ?? "";
   const orgId = String(params?.org_id ?? "1");
   const base = `/dashboard/${orgId}`;
-  const dashboardCtx = useManagementDashboardContext();
-  const managementShell = useManagementShellOptional();
-  const appsPanelOpen = managementShell?.appsPanelOpen ?? false;
-  const closeAppsPanel = managementShell?.closeAppsPanel;
-  const [roleHydrated, setRoleHydrated] = useState(false);
-  useEffect(() => {
-    setRoleHydrated(true);
-  }, []);
-  const effectiveRoleName =
-    dashboardCtx?.user?.user_role_name ?? readRoleNameFromToken();
-  const isAdmin = isCurrentUserOrgAdmin(
-    roleHydrated ? effectiveRoleName : null,
-  );
-  const myHistoryActive = Boolean(pathname?.includes("/my-attendance-history"));
-  const chatActive = Boolean(pathname?.includes("/sync-connection"));
-  const [showLogoutConfirm, setShowLogoutConfirm] = useState(false);
-  const [orgFeatureGroups, setOrgFeatureGroups] = useState<OrgFeatureGroup[]>(
-    [],
-  );
-  const [featuresLoaded, setFeaturesLoaded] = useState(false);
+  const ctx = useManagementDashboardContext();
+  const profile = useEmployeeProfile();
+  const setNavSections = useManagementShellOptional()?.setNavSections;
+  const token = useSyncExternalStore(subscribeNoop, () => localStorage.getItem("token"), () => null);
+  const tokenUser = useMemo(() => readTokenUser(token), [token]);
+  const role = ctx?.user?.user_role_name ?? tokenUser?.user_role_name ?? null;
+  const isAdmin = Boolean(role) && isCurrentUserOrgAdmin(role);
 
+  const [granted, setGranted] = useState<OrgFeatureGroup[]>([]);
+  const [loaded, setLoaded] = useState(false);
   useEffect(() => {
     let cancelled = false;
-    async function ensureOrgFeatures() {
+    async function load() {
       const cached = readOrganizationFeatureSnapshot(orgId);
       if (cached?.groups?.length) {
-        if (!cancelled) {
-          setOrgFeatureGroups(cached.groups);
-          setFeaturesLoaded(true);
-        }
+        setGranted(cached.groups);
+        setLoaded(true);
       }
-
-      try {
-        const token = localStorage.getItem("token");
-        if (!token) {
-          if (!cancelled) setFeaturesLoaded(true);
-          return;
-        }
-        const groups = await fetchOrganizationFeatureGroups(orgId, token);
-        if (!cancelled) {
-          setOrgFeatureGroups(groups);
-          setFeaturesLoaded(true);
-        }
-      } catch {
-        if (!cancelled) setFeaturesLoaded(true);
-      }
+      const savedToken = localStorage.getItem("token");
+      const groups = savedToken ? await fetchOrganizationFeatureGroups(orgId, savedToken).catch(() => null) : null;
+      if (cancelled) return;
+      if (groups) setGranted(groups);
+      setLoaded(true);
     }
-    void ensureOrgFeatures();
-    return () => {
-      cancelled = true;
-    };
+    void load();
+    return () => { cancelled = true; };
   }, [orgId]);
 
-  const hasFeatureAccess = useCallback(
-    (requiredFeature?: string) =>
-      organizationHasParentFeature(orgFeatureGroups, requiredFeature),
-    [orgFeatureGroups],
-  );
-
-  const hasSubFeatureAccess = useCallback(
-    (parentFeature?: string, subFeaturePath?: string) =>
-      organizationHasSubFeature(
-        orgFeatureGroups,
-        parentFeature,
-        subFeaturePath,
-      ),
-    [orgFeatureGroups],
-  );
-
-  const navItems: NavItem[] = useMemo(
-    () => [
-      {
-        id: "home",
-        name: "Home",
-        value: "get-organization",
-        icon: <MdHome />,
-        children: [],
-        path: `${base}/home`,
-        requiredFeature: "get-organization-info",
-      },
-
-      {
-        id: "employee-management",
-        name: "Employee Management",
-        value: "employee-management",
-        icon: <BiSolidUserPlus />,
-        path: `${base}/organization-employees/manage-employees`,
-        children: [
-          {
-            id: "manage-employee",
-            name: "Manage Employees",
-            path: `${base}/organization-employees/manage-employees`,
-          },
-          {
-            id: "employee-onboarding",
-            name: "New Hires",
-            path: `${base}/organization-employees/employee-onboarding`,
-          },
-          {
-            id: "background-verification",
-            name: "Background verification",
-            path: `${base}/organization-employees/background-verification`,
-          },
-          {
-            id: "employee-leave-management",
-            name: "Manage Employee Leaves",
-            path: `${base}/organization-employees/manage-employee-leaves`,
-          },
-          {
-            id: "create-team",
-            name: "Team creation",
-            path: `${base}/organization-employees/create-team`,
-          },
-          {
-            id: "team-management",
-            name: "Team management",
-            path: `${base}/organization-employees/manage-teams`,
-          },
-        ],
-        requiredFeature: "employee-management",
-      },
-      // employees-roles-management (either feature slug may grant access)
-      {
-        id: "employees-roles-management",
-        name: "Organization Roles",
-        value: "employees-roles-management",
-        icon: <MdAdminPanelSettings />,
-        children: [],
-        path: `${base}/organization-roles/manage-roles`,
-        requiredFeatureAny: [
-          "employees-roles-management",
-          "organization-roles",
-        ],
-      },
-
-      {
-        id: "employees-features-management",
-        name: "Company Features Access Management",
-        value: "employees-features-management",
-        icon: <MdVpnKey />,
-        path: `${base}/organization-features/manage-organization-features`,
-        requiredFeature: "employees-features-management",
-        children: [
-          {
-            id: "manage-organization-features",
-            name: "Manage Organization Features",
-            path: `${base}/organization-features/manage-organization-features`,
-          },
-          // {
-          //   id: "get-employee-accessible-features",
-          //   name: "Get Employee Accessible Features",
-          //   path: `${base}/organization-features/get-employee-accessible-features`,
-          // },
-          //assign-features-role-wise
-          // {
-          //   id: "assign-features-role-wise",
-          //   name: "Assign Features Role Wise",
-          //   path: `${base}/organization-features/assign-features-role-wise`,
-          // },
-          {
-            id: "assign-features-to-the-employee",
-            name: "Assign Features To Employee",
-            path: `${base}/organization-features/assign-features-to-the-employee`,
-          },
-        ],
-      },
-      {
-        id: "dashboard-management",
-        name: "Dashboard Management",
-        value: "dashboard-management",
-        icon: <MdSpaceDashboard />,
-        path: `${base}/dashboard-management/manage-assigned-dashboards`,
-        requiredFeature: "dashboard-management",
-        children: [
-          // {
-          //   id: "manage-assigned-dashboards",
-          //   name: "Manage Assigned Dashboards",
-          //   path: `${base}/dashboard-management/manage-assigned-dashboards`,
-          // },
-          {
-            id: "assign-dashboard-to-employee",
-            name: "Assign Dashboard To Employee",
-            path: `${base}/dashboard-management/assign-dashboard-to-employee`,
-          },
-        ],
-      },
-      // company-ip-addresses-management
-      {
-        id: "company-ip-addresses-management",
-        name: "Company IP Addresses Management",
-        value: "company-ip-addresses-management",
-        icon: <MdWifi />,
-        children: [
-          {
-            id: "create-new-ip-address",
-            name: "Create New IP Address",
-            path: `${base}/organization-settings/create-new-ip-address`,
-          },
-          {
-            id: "manage-ip-addresses",
-            name: "Manage IP Addresses",
-            path: `${base}/organization-settings/manage-ip-addresses`,
-          },
-        ],
-        requiredFeature: "company-ip-addresses-management",
-      },
-
-      // company-shift-management
-      {
-        id: "company-shift-management",
-        name: "Company Shift Management",
-        value: "company-shift-management",
-        icon: <MdSchedule />,
-        path: `${base}/organization-settings/manage-company-shifts`,
-        children: [
-          {
-            id: "manage-shifts",
-            name: "Manage Shifts",
-            path: `${base}/organization-settings/manage-company-shifts`,
-          },
-          {
-            id: "create-new-shift",
-            name: "Create New Shift",
-            path: `${base}/organization-settings/create-company-shifts`,
-          },
-        ],
-        requiredFeature: "company-shift-management",
-      },
-
-      // company-holiday-management
-      {
-        id: "company-holiday-management",
-        name: "Company Holiday Management",
-        value: "company-holiday-management",
-        icon: <MdEvent />,
-        path: `${base}/organization-settings/organization-holidays`,
-        children: [
-          {
-            id: "manage-holidays",
-            name: "Manage Holidays",
-            path: `${base}/organization-settings/organization-holidays`,
-          },
-        ],
-        requiredFeature: "company-holiday-management",
-      },
-
-      // company-attendance-management
-      {
-        id: "company-attendance-management",
-        name: "Company Attendance Management",
-        value: "company-attendance-management",
-        icon: <MdFactCheck />,
-        path: `${base}/attendance-management/manage-attendance`,
-        children: [
-          {
-            id: "manage-attendances",
-            name: "Manage Attendances",
-            path: `${base}/attendance-management/manage-attendance`,
-          },
-        ],
-        requiredFeature: "company-attendance-management",
-      },
-
-      // company-leave-management
-      {
-        id: "company-leave-management",
-        name: "Company Leave Management",
-        value: "company-leave-management",
-        icon: <MdEvent />,
-        path: `${base}/organization-leave/manage-leave-types`,
-        children: [
-          {
-            id: "manage-leave-types",
-            name: "Manage Leave Types",
-            path: `${base}/organization-leave/manage-leave-types`,
-          },
-        ],
-        requiredFeature: "company-leave-management",
-      },
-
-      {
-        id: "payroll-management",
-        name: "Payroll Management",
-        value: "payroll-management",
-        icon: <MdEvent />,
-        path: `${base}/organization-payroll-management/manage-employee-salary`,
-        children: [
-          {
-            id: "manage-salary",
-            name: "Manage Salary",
-            path: `${base}/organization-payroll-management/manage-employee-salary`,
-          },
-        ],
-        requiredFeature: "payroll-management",
-      },
-      {
-        id: "task-management",
-        name: "Task Management",
-        value: "task-management",
-        icon: <BiTask />,
-        children: [
-          {
-            id: "manage-employees-tasks",
-            name: "Manage Employees Tasks",
-            path: `${base}/tasks-management/manage-employees-tasks`,
-          },
-          {
-            id: "assign-task-to-employees",
-            name: "Assign Task To Employees",
-            path: `${base}/tasks-management/assign-task-to-employees`,
-          },
-        ],
-        requiredFeature: "task-management",
-      },
-      {
-        id: "manage-organization-information",
-        name: "Manage Organization Information",
-        value: "manage-organization-information",
-        icon: <MdOutlineManageAccounts />,
-        children: [],
-        path: `${base}/organization-settings/manage-organization-information`,
-        requiredFeature: "manage-organization-information",
-      },
-    ],
-    [base],
-  );
-
-  const filteredNavItems = useMemo(() => {
-    if (!featuresLoaded) return [];
-    const result: NavItem[] = [];
-    for (const item of navItems) {
-      const matchedParentSlug = item.requiredFeatureAny?.length
-        ? item.requiredFeatureAny.find((slug) => hasFeatureAccess(slug))
-        : item.requiredFeature;
-      const canSeeParent = item.requiredFeatureAny?.length
-        ? Boolean(matchedParentSlug)
-        : hasFeatureAccess(item.requiredFeature);
-      if (!canSeeParent) continue;
-
-      const parentFeatureKey =
-        matchedParentSlug || item.requiredFeature || item.value || item.id;
-      let children: NavSubItem[] = [];
-      if (item.children.length > 0) {
-        children = item.children.filter((sub) =>
-          hasSubFeatureAccess(parentFeatureKey, sub.id),
-        );
-        if (children.length === 0) continue;
-      }
-
-      result.push({
-        ...item,
-        children,
-        path: item.path ?? children[0]?.path,
-      });
-    }
-    return result;
-  }, [
-    navItems,
-    featuresLoaded,
-    orgFeatureGroups,
-    hasFeatureAccess,
-    hasSubFeatureAccess,
-  ]);
-
-  const allNavItemsForAdmin = useMemo(
-    () =>
-      navItems.map((item) => ({
-        ...item,
-        path: item.path ?? item.children[0]?.path,
-      })),
-    [navItems],
-  );
-
-  const visibleNavItems = isAdmin ? allNavItemsForAdmin : filteredNavItems;
-
-  useEffect(() => {
-    if (!featuresLoaded) return;
-    const allowedPaths: string[] = [];
-    for (const item of visibleNavItems) {
-      if (item.path) allowedPaths.push(item.path);
-      for (const sub of item.children) {
-        if (sub.path) allowedPaths.push(sub.path);
-      }
-    }
-    persistOrganizationFeatureAccess(orgId, orgFeatureGroups, allowedPaths);
-  }, [orgId, orgFeatureGroups, visibleNavItems, featuresLoaded, pathname]);
-
-  const [activeMain, setActiveMain] = useState("organization");
-  const [activeSub, setActiveSub] = useState("employee");
-  const [mobileFullMenuOpen, setMobileFullMenuOpen] = useState(false);
-  const [mobileSubParent, setMobileSubParent] = useState<NavItem | null>(null);
-
-  type BottomSlot = { kind: "nav"; item: NavItem } | { kind: "my-attendance" };
-
-  const bottomSlots: BottomSlot[] = useMemo(() => {
-    if (isAdmin) {
-      const slots: BottomSlot[] = [];
-      for (const id of ADMIN_BOTTOM_TAB_IDS) {
-        const item = visibleNavItems.find((i) => i.id === id);
-        if (item) slots.push({ kind: "nav", item });
-      }
-      return slots.slice(0, MAX_MOBILE_BOTTOM_NAV_SLOTS);
-    }
-    const slots: BottomSlot[] = [];
-    const home = visibleNavItems.find((i) => i.id === "home");
-    if (home) slots.push({ kind: "nav", item: home });
-    slots.push({ kind: "my-attendance" });
-    for (const item of visibleNavItems) {
-      if (item.id === "home") continue;
-      if (slots.length >= MAX_MOBILE_BOTTOM_NAV_SLOTS) break;
-      slots.push({ kind: "nav", item });
-    }
-    return slots.slice(0, MAX_MOBILE_BOTTOM_NAV_SLOTS);
-  }, [isAdmin, visibleNavItems]);
-
-  useEffect(() => {
-    if (!pathname || visibleNavItems.length === 0) return;
-    let bestMain: string | null = null;
-    let bestSubId: string | null = null;
-    let bestLen = -1;
-    for (const item of visibleNavItems) {
-      for (const sub of item.children) {
-        if (
-          sub.path &&
-          pathname.startsWith(sub.path) &&
-          sub.path.length > bestLen
-        ) {
-          bestLen = sub.path.length;
-          bestMain = item.id;
-          bestSubId = sub.id;
-        }
-      }
-      if (
-        item.path &&
-        pathname.startsWith(item.path) &&
-        item.path.length > bestLen
-      ) {
-        bestLen = item.path.length;
-        bestMain = item.id;
-        bestSubId = null;
-      }
-    }
-    if (bestMain) {
-      setActiveMain((prev) => (prev === bestMain ? prev : bestMain!));
-      if (bestSubId)
-        setActiveSub((prev) => (prev === bestSubId ? prev : bestSubId));
-    }
-  }, [pathname, visibleNavItems]);
-
-  useEffect(() => {
-    function onKey(e: KeyboardEvent) {
-      if (e.key !== "Escape") return;
-      setMobileFullMenuOpen(false);
-      setMobileSubParent(null);
-      closeAppsPanel?.();
-    }
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [closeAppsPanel]);
-
-  useEffect(() => {
-    if (!managementShell) return;
-    if (typeof window === "undefined") return;
-    const isDesktop = window.matchMedia("(min-width: 1024px)").matches;
-    if (!isDesktop) {
-      setMobileSubParent(null);
-      setMobileFullMenuOpen(appsPanelOpen);
-    }
-  }, [appsPanelOpen, managementShell]);
-
-  useEffect(() => {
-    if (typeof document === "undefined") return;
-    const lock = mobileFullMenuOpen || mobileSubParent != null;
-    document.body.style.overflow = lock ? "hidden" : "";
-    return () => {
-      document.body.style.overflow = "";
+  const { home, groups, settings } = useMemo(() => {
+    const visible = (items: NavItem[]) => (isAdmin ? items : loaded ? items.map((i) => allowed(i, granted)).filter((i) => i !== null) : []);
+    const main = GROUPS.map((g) => ({ ...g, items: visible(g.items) }));
+    const assets = isAdmin || organizationHasSubFeature(granted, "asset-management", "manage-assets") ? ASSET_MANAGEMENT : ASSETS;
+    const seesAttendance = main.some((g) => g.items.some((i) => i.id === "company-attendance-management"));
+    return {
+      // the rules page is part of company attendance, so it follows that permission
+      settings: visible(SETTINGS).filter((i) => i.id !== "rules" || seesAttendance),
+      home: visible([HOME])[0] as NavItem | undefined,
+      groups: [
+        ...main,
+        { title: "Workspace", items: isAdmin ? [CHAT, assets] : [MY_ATTENDANCE, MY_LEAVES, assets, CHAT] },
+      ].filter((g) => g.items.length > 0),
     };
-  }, [mobileFullMenuOpen, mobileSubParent]);
+  }, [isAdmin, loaded, granted]);
 
-  const toggleMobileMenu = useCallback(() => {
-    setMobileSubParent(null);
-    setMobileFullMenuOpen((open) => {
-      const next = !open;
-      managementShell?.setAppsPanelOpen(next);
-      return next;
-    });
-  }, [managementShell]);
-
+  // What the route guard lets this person open. Chat, assets and their own pages are always open.
   useEffect(() => {
-    if (visibleNavItems.length === 0) return;
-    const t = window.setTimeout(() => {
-      const active = visibleNavItems.find((item) => item.id === activeMain);
-      if (!active) {
-        setActiveMain(visibleNavItems[0].id);
-        setActiveSub(visibleNavItems[0].children[0]?.id ?? "");
-        return;
-      }
-      if (
-        active.children.length > 0 &&
-        !active.children.some((sub) => sub.id === activeSub)
-      ) {
-        setActiveSub(active.children[0].id);
-      }
-    }, 0);
-    return () => window.clearTimeout(t);
-  }, [visibleNavItems, activeMain, activeSub]);
+    if (!loaded) return;
+    const paths = [home, ...groups.flatMap((g) => g.items), ...settings].flatMap((i) => (i && i.features?.length !== 0 ? [i.path, ...(i.children ?? []).map((c) => c.path)] : []));
+    persistOrganizationFeatureAccess(orgId, granted, [...new Set(paths)].map((p) => base + p));
+  }, [orgId, base, granted, home, groups, settings, loaded, pathname]);
 
-  const handleSubClick = (sub: NavSubItem) => {
-    setActiveSub(sub.id);
-    if (sub.path) {
-      router.push(sub.path);
-      closeAppsPanel?.();
-    }
+  // The header builds the page title, sub-page tabs, search and Settings popup from this.
+  useEffect(() => {
+    setNavSections?.([{ title: "Overview", items: home ? [home] : [] }, ...groups, { title: "Settings", items: settings }].flatMap((g) => g.items.map((i) => ({
+      id: i.id, name: i.label, description: i.description, icon: i.icon, inSettings: g.title === "Settings", group: g.title, path: base + i.path, children: (i.children ?? []).map((c) => ({ id: c.id, name: c.label, path: base + c.path })),
+    }))));
+  }, [base, home, groups, settings, setNavSections]);
+
+  // Longest matching path wins, so a detail page highlights its own section only.
+  const fits = (path?: string) => (path && (pathname === base + path || pathname.startsWith(`${base}${path}/`)) ? path.length : 0);
+  const all = [home ?? HOME, ...groups.flatMap((g) => g.items), ...settings];
+  const strength = (i: NavItem) => Math.max(fits(i.path), fits(i.section), ...(i.children ?? []).map((c) => fits(c.path)));
+  const best = Math.max(...all.map(strength));
+  const toLink = (i: NavItem): SidebarLink => {
+    const bestChild = Math.max(0, ...(i.children ?? []).map((c) => fits(c.path)));
+    return {
+      id: i.id, label: i.label, icon: i.icon, href: base + i.path, active: best > 0 && strength(i) === best,
+      // a single page needs no sub-menu
+      children: (i.children?.length ?? 0) > 1 ? i.children!.map((c) => ({ id: c.id, label: c.label, icon: c.icon, href: base + c.path, active: bestChild > 0 && fits(c.path) === bestChild })) : undefined,
+    };
   };
 
-  const selectMobileNavItem = useCallback(
-    (item: NavItem) => {
-      setActiveMain(item.id);
-      if (item.children.length > 0) {
-        setActiveSub(item.children[0]?.id ?? "");
-      }
-      if (item.path) {
-        router.push(item.path);
-      }
-      if (item.children.length > 0) {
-        setMobileSubParent(item);
-      } else {
-        setMobileSubParent(null);
-      }
-      setMobileFullMenuOpen(false);
-      closeAppsPanel?.();
-    },
-    [router, closeAppsPanel],
-  );
-
-  const closeMobileDrawers = useCallback(() => {
-    setMobileFullMenuOpen(false);
-    setMobileSubParent(null);
-    closeAppsPanel?.();
-  }, [closeAppsPanel]);
-
-  const isMobileBottomSlotActive = useCallback(
-    (slot: BottomSlot) => {
-      if (slot.kind === "my-attendance") return myHistoryActive;
-      const item = slot.item;
-      if (!pathname) return false;
-      if (item.path && pathname.startsWith(item.path)) return true;
-      return item.children.some((c) => c.path && pathname.startsWith(c.path));
-    },
-    [pathname, myHistoryActive],
-  );
-
-  const isSubItemActive = useCallback(
-    (sub: NavSubItem) => Boolean(sub.path && pathname?.startsWith(sub.path)),
-    [pathname],
-  );
-
-  const isNavItemActive = useCallback(
-    (item: NavItem) => {
-      if (!pathname) return false;
-      if (item.path && pathname.startsWith(item.path)) return true;
-      return item.children.some((c) => c.path && pathname.startsWith(c.path));
-    },
-    [pathname],
-  );
-
-  const sidebarGroups = useMemo(() => {
-    const used = new Set<string>();
-    const groups = MANAGEMENT_SIDEBAR_GROUPS.map((group) => {
-      const items = group.ids
-        .map((id) => visibleNavItems.find((i) => i.id === id))
-        .filter((i): i is NavItem => Boolean(i));
-      items.forEach((i) => used.add(i.id));
-      return { title: group.title, items };
-    });
-    const rest = visibleNavItems.filter((i) => !used.has(i.id));
-    if (rest.length) groups.push({ title: "More", items: rest });
-    return groups.filter((g) => g.items.length > 0);
-  }, [visibleNavItems]);
-
-  const footerName =
-    dashboardCtx?.user?.user_name || dashboardCtx?.user?.user_email || readEmailFromToken() || "";
-
-  // Publish the visible sections so the header can show the page title and sub-page tabs.
-  const setNavSections = managementShell?.setNavSections;
-  useEffect(() => {
-    if (!setNavSections) return;
-    setNavSections(
-      sidebarGroups.flatMap((group) =>
-        group.items.map((item) => ({
-          id: item.id,
-          name: item.name,
-          group: group.title,
-          path: item.path,
-          children: item.children.map((c) => ({ id: c.id, name: c.name, path: c.path })),
-        })),
-      ),
-    );
-  }, [sidebarGroups, setNavSections]);
-
-  function confirmLogout() {
-    try {
-      localStorage.removeItem("token");
-    } catch {
-      // ignore
-    }
-    setShowLogoutConfirm(false);
-    router.push("/");
-  }
-
-  const logoutDialog =
-    showLogoutConfirm && typeof document !== "undefined" ? (
-      <div
-        className="fixed inset-0 z-[99999] flex items-center justify-center bg-black/50 p-4"
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="logout-dialog-title"
-      >
-        <div className="w-full max-w-sm rounded-xl border border-slate-200 bg-white p-5 shadow-xl">
-          <h2
-            id="logout-dialog-title"
-            className="text-base font-semibold text-slate-900"
-          >
-            Sign out?
-          </h2>
-          <p className="mt-2 text-sm text-slate-600">
-            You will be signed out of the portal. Unsaved work may be lost. You
-            must sign in again to continue.
-          </p>
-          <div className="mt-5 flex justify-end gap-2">
-            <button
-              type="button"
-              onClick={() => setShowLogoutConfirm(false)}
-              className="rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50"
-            >
-              Cancel
-            </button>
-            <button
-              type="button"
-              onClick={confirmLogout}
-              className="rounded-lg bg-rose-600 px-3 py-2 text-sm font-semibold text-white hover:bg-rose-700"
-            >
-              Sign out
-            </button>
-          </div>
-        </div>
-      </div>
-    ) : null;
+  const links = groups.map((g) => ({ title: g.title, items: g.items.map(toLink) }));
+  const tabs = (isAdmin ? ADMIN_TABS : STAFF_TABS).flatMap((id) => {
+    const item = all.find((i) => i.id === id);
+    return item ? [{ ...toLink(item), label: TAB_LABELS[id] ?? item.label }] : [];
+  }).slice(0, 5);
+  const organization = all.find((i) => i.id === "manage-organization-information");
 
   return (
-    <>
-      {/* Desktop (lg+): permanent left sidebar — same look as the user dashboard */}
-      <aside
-        className="sticky top-0 z-[10012] hidden h-dvh w-[252px] shrink-0 flex-col border-r border-slate-200 bg-white text-slate-600 lg:flex"
-        aria-label="Main navigation"
-      >
-        <div className="flex h-14 shrink-0 items-center gap-2.5 border-b border-slate-200 px-5">
-          <button type="button" onClick={() => router.push(`${base}/home`)} aria-label="Go to dashboard">
-            <img src="/portal/layout/logo.png" alt="Company" className="h-7 w-auto max-w-[150px] object-contain object-left" />
-          </button>
-        </div>
-
-        <nav className="min-h-0 flex-1 overflow-y-auto overscroll-contain py-4 [scrollbar-color:#E2E8F0_transparent] [scrollbar-width:thin]">
-          {featuresLoaded && visibleNavItems.length === 0 ? (
-            <p className="px-5 py-6 text-sm text-slate-500">No features available for your role.</p>
-          ) : null}
-          {sidebarGroups.map((group) => (
-            <div key={group.title} className="mb-5">
-              <p className="mb-1 px-5 text-[11px] font-semibold uppercase tracking-[0.14em] text-slate-400">{group.title}</p>
-              {group.items.map((item) => {
-                const isActive = isNavItemActive(item);
-                return (
-                  <div key={item.id}>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setActiveMain(item.id);
-                        const target = item.path ?? item.children[0]?.path;
-                        if (target) router.push(target);
-                      }}
-                      aria-current={isActive ? "page" : undefined}
-                      className={`relative flex h-10 w-full items-center gap-3 px-5 text-left text-[14px] font-medium tracking-[0.01em] transition-colors duration-150 ${
-                        isActive ? "bg-sky-50 font-semibold text-slate-900" : "text-slate-600 hover:bg-slate-50 hover:text-slate-900"
-                      }`}
-                    >
-                      {isActive ? <span className="absolute inset-y-0 left-0 w-[2px] bg-[#008CD3]" aria-hidden /> : null}
-                      <span className={`shrink-0 text-[18px] leading-none ${isActive ? "text-[#008CD3]" : "text-slate-400"}`}>
-                        {desktopNavIcon(item.id, item.icon)}
-                      </span>
-                      <span className="min-w-0 flex-1 truncate">{item.name}</span>
-                    </button>
-                    {isActive && item.children.length > 1 ? (
-                      <div className="pb-1">
-                        {item.children.map((sub) => {
-                          const subActive = isSubItemActive(sub);
-                          return (
-                            <button
-                              key={sub.id}
-                              type="button"
-                              onClick={() => handleSubClick(sub)}
-                              className={`flex h-9 w-full items-center gap-2.5 pl-[50px] pr-5 text-left text-[13px] transition-colors ${
-                                subActive ? "font-semibold text-[#0077B6]" : "text-slate-500 hover:text-slate-900"
-                              }`}
-                            >
-                              <span className={`h-1 w-1 shrink-0 ${subActive ? "bg-[#008CD3]" : "bg-slate-300"}`} aria-hidden />
-                              <span className="truncate">{sub.name}</span>
-                            </button>
-                          );
-                        })}
-                      </div>
-                    ) : null}
-                  </div>
-                );
-              })}
-            </div>
-          ))}
-
-          <div className="mb-5">
-            <p className="mb-1 px-5 text-[11px] font-semibold uppercase tracking-[0.14em] text-slate-400">Workspace</p>
-            {!isAdmin ? (
-              <button
-                type="button"
-                onClick={() => router.push(`${base}/my-attendance-history`)}
-                aria-current={myHistoryActive ? "page" : undefined}
-                className={`relative flex h-10 w-full items-center gap-3 px-5 text-left text-[14px] font-medium tracking-[0.01em] transition-colors duration-150 ${
-                  myHistoryActive ? "bg-sky-50 font-semibold text-slate-900" : "text-slate-600 hover:bg-slate-50 hover:text-slate-900"
-                }`}
-              >
-                {myHistoryActive ? <span className="absolute inset-y-0 left-0 w-[2px] bg-[#008CD3]" aria-hidden /> : null}
-                <MdHistory className={`shrink-0 text-[18px] ${myHistoryActive ? "text-[#008CD3]" : "text-slate-400"}`} aria-hidden />
-                <span className="min-w-0 flex-1 truncate">My attendance</span>
-              </button>
-            ) : null}
-            <button
-              type="button"
-              onClick={() => router.push(`${base}/sync-connection`)}
-              aria-current={chatActive ? "page" : undefined}
-              className={`relative flex h-10 w-full items-center gap-3 px-5 text-left text-[14px] font-medium tracking-[0.01em] transition-colors duration-150 ${
-                chatActive ? "bg-sky-50 font-semibold text-slate-900" : "text-slate-600 hover:bg-slate-50 hover:text-slate-900"
-              }`}
-            >
-              {chatActive ? <span className="absolute inset-y-0 left-0 w-[2px] bg-[#008CD3]" aria-hidden /> : null}
-              <MdOutlineChat className={`shrink-0 text-[18px] ${chatActive ? "text-[#008CD3]" : "text-slate-400"}`} aria-hidden />
-              <span className="min-w-0 flex-1 truncate">Team chat</span>
-            </button>
-          </div>
-        </nav>
-
-        <div className="shrink-0 border-t border-slate-200">
-          <div className="flex items-center gap-3 bg-slate-50/60 px-5 py-3">
-            <span className="flex h-9 w-9 shrink-0 items-center justify-center bg-[#008CD3] text-[13px] font-bold uppercase text-white">
-              {(footerName || "?")[0]}
-            </span>
-            <div className="min-w-0 flex-1 leading-tight">
-              <p className="truncate text-[13px] font-medium text-slate-800">{footerName || "Signed in"}</p>
-              <p className="truncate text-[11.5px] uppercase tracking-[0.1em] text-slate-400">{effectiveRoleName ?? "management"}</p>
-            </div>
-            <button type="button" onClick={() => setShowLogoutConfirm(true)} className="p-1 text-slate-400 transition-colors hover:text-rose-600" aria-label="Sign out" title="Sign out">
-              <MdLogout className="text-[18px]" aria-hidden />
-            </button>
-          </div>
-        </div>
-      </aside>
-
-      {/* Bottom tab bar (< lg): quick tabs + Menu */}
-      <nav
-        className={`fixed bottom-0 left-0 right-0 z-[10040] lg:hidden ${MOBILE_BOTTOM_LIGHT}`}
-        style={{
-          paddingBottom: "max(10px, env(safe-area-inset-bottom))",
-        }}
-        aria-label="Primary navigation"
-      >
-        <div className="mx-auto flex max-w-3xl items-stretch">
-          {bottomSlots.map((slot) => {
-            const isActive = isMobileBottomSlotActive(slot);
-            if (slot.kind === "my-attendance") {
-              return (
-                <button
-                  key="my-attendance"
-                  type="button"
-                  onClick={() => {
-                    router.push(`${base}/my-attendance-history`);
-                    closeMobileDrawers();
-                  }}
-                  className={`flex min-w-0 flex-1 flex-col items-center justify-center gap-0.5 border-r border-slate-200 px-1 py-2 transition-colors duration-200 ${
-                    isActive ? "text-[#008CD3]" : "text-slate-600"
-                  }`}
-                >
-                  <span className="text-[22px] leading-none text-slate-700">
-                    <MdHistory />
-                  </span>
-                  <span className="line-clamp-2 w-full text-center text-[10px] font-medium leading-tight">
-                    My attendance
-                  </span>
-                </button>
-              );
-            }
-            const item = slot.item;
-            return (
-              <button
-                key={item.id}
-                type="button"
-                onClick={() => selectMobileNavItem(item)}
-                className={`flex min-w-0 flex-1 flex-col items-center justify-center gap-0.5 border-r border-slate-200 px-1 py-2 transition-colors duration-200 ${
-                  isActive ? "text-[#008CD3]" : "text-slate-600"
-                }`}
-              >
-                <span className="text-[22px] leading-none text-slate-700">
-                  {item.icon}
-                </span>
-                <span className="line-clamp-2 w-full text-center text-[10px] font-medium leading-tight">
-                  {shortBottomLabel(item)}
-                </span>
-              </button>
-            );
-          })}
-          <button
-            type="button"
-            onClick={toggleMobileMenu}
-            className={`flex min-w-0 flex-1 flex-col items-center justify-center gap-0.5 px-1 py-2 transition-colors duration-200 ${
-              mobileFullMenuOpen
-                ? "text-[#008CD3]"
-                : "text-slate-600"
-            }`}
-            aria-label={mobileFullMenuOpen ? "Close menu" : "Open all features"}
-            aria-expanded={mobileFullMenuOpen}
-          >
-            <span
-              className={`text-[22px] leading-none transition-transform duration-300 ${
-                mobileFullMenuOpen
-                  ? "rotate-90 text-[#008CD3]"
-                  : "text-slate-700"
-              }`}
-            >
-              {mobileFullMenuOpen ? <MdClose /> : <MdMenu />}
-            </span>
-            <span className="line-clamp-2 w-full text-center text-[10px] font-medium leading-tight">
-              Menu
-            </span>
-          </button>
-        </div>
-      </nav>
-
-      {/* Left sheet: all accessible features (animated) */}
-      <div
-        className="lg:hidden"
-        aria-hidden={!mobileFullMenuOpen && !mobileSubParent}
-      >
-        <div
-          className={`fixed inset-0 z-[10045] bg-slate-900/30 backdrop-blur-[2px] transition-opacity duration-300 ease-out ${
-            mobileFullMenuOpen
-              ? "pointer-events-auto opacity-100"
-              : "pointer-events-none opacity-0"
-          }`}
-          onClick={() => closeMobileDrawers()}
-          aria-hidden={!mobileFullMenuOpen}
-        />
-        <div
-          className={`fixed left-0 top-0 z-[10046] flex h-full w-[min(20rem,88vw)] flex-col border-r border-slate-200 bg-white shadow-2xl transition-transform duration-300 ease-[cubic-bezier(0.32,0.72,0,1)] will-change-transform lg:hidden ${
-            mobileFullMenuOpen
-              ? "pointer-events-auto translate-x-0"
-              : "pointer-events-none -translate-x-full"
-          }`}
-          role="dialog"
-          aria-modal={mobileFullMenuOpen}
-          aria-label="Navigation menu"
-          aria-hidden={!mobileFullMenuOpen}
-        >
-          <div className="flex items-center justify-between border-b border-slate-200 bg-gradient-to-r from-[#F8FAFC] to-white px-4 py-3">
-            <div>
-              <span className="text-sm font-semibold text-slate-900">
-                Your Apps
-              </span>
-              <p className="text-[11px] text-slate-500">Tap a feature to open</p>
-            </div>
-            <button
-              type="button"
-              onClick={() => closeMobileDrawers()}
-              className="flex h-9 w-9 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-700 transition active:scale-95"
-              aria-label="Close menu"
-            >
-              <MdClose className="text-xl" />
-            </button>
-          </div>
-          <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
-            {visibleNavItems.length === 0 ? (
-              <p className="border-b border-slate-200 px-4 py-3 text-sm text-slate-500">
-                No features available for your role.
-              </p>
-            ) : (
-              visibleNavItems.map((item) => {
-                const itemActive =
-                  activeMain === item.id ||
-                  Boolean(item.path && pathname?.startsWith(item.path)) ||
-                  item.children.some(
-                    (c) => c.path && pathname?.startsWith(c.path),
-                  );
-                return (
-                  <button
-                    key={item.id}
-                    type="button"
-                    onClick={() => selectMobileNavItem(item)}
-                    className={`flex w-full items-center gap-3 border-b border-slate-100 px-4 py-3 text-left text-sm font-medium transition-colors duration-150 ${
-                      itemActive
-                        ? "bg-[#E8F4FB]/80 text-[#0077B6]"
-                        : "text-slate-800 active:bg-slate-100"
-                    }`}
-                  >
-                    <span className={navIconBadgeCls(item.id, itemActive)}>
-                      {desktopNavIcon(item.id, item.icon)}
-                    </span>
-                    <span className="min-w-0 flex-1 leading-snug">
-                      {item.name}
-                    </span>
-                    {item.children.length > 0 ? (
-                      <MdChevronRight
-                        className="shrink-0 text-lg text-slate-400"
-                        aria-hidden
-                      />
-                    ) : null}
-                  </button>
-                );
-              })
-            )}
-            <button
-              type="button"
-              onClick={() => {
-                setMobileFullMenuOpen(false);
-                router.push(`${base}/sync-connection`);
-              }}
-              className={`flex w-full items-center gap-3 border-b border-slate-200 px-4 py-3 text-left text-sm font-medium transition-colors duration-150 active:bg-slate-100 ${
-                chatActive
-                  ? "bg-sky-50/80 text-[#0077B6]"
-                  : "text-slate-800"
-              }`}
-            >
-              <span className="text-xl text-slate-600">
-                <MdOutlineChat />
-              </span>
-              Team chat
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                setMobileFullMenuOpen(false);
-                setShowLogoutConfirm(true);
-              }}
-              className="flex w-full items-center gap-3 border-b border-slate-200 px-4 py-3 text-left text-sm font-medium text-rose-700 transition-colors duration-150 active:bg-rose-50"
-            >
-              <span className="text-xl">
-                <MdLogout />
-              </span>
-              Sign out
-            </button>
-          </div>
-        </div>
-
-        {/* Right sheet: submenu when a section has children (animated) */}
-        <div
-          className={`fixed inset-0 z-[10047] bg-slate-900/30 backdrop-blur-[2px] transition-opacity duration-300 ease-out ${
-            mobileSubParent && mobileSubParent.children.length > 0
-              ? "pointer-events-auto opacity-100"
-              : "pointer-events-none opacity-0"
-          }`}
-          onClick={() => setMobileSubParent(null)}
-          aria-hidden={!mobileSubParent}
-        />
-        <aside
-          className={`fixed right-0 top-0 z-[10048] flex h-full flex-col transition-transform duration-300 ease-[cubic-bezier(0.32,0.72,0,1)] will-change-transform lg:hidden ${MOBILE_DRAWER_PANEL} ${
-            mobileSubParent && mobileSubParent.children.length > 0
-              ? "pointer-events-auto translate-x-0"
-              : "pointer-events-none translate-x-full"
-          }`}
-          style={{
-            width: "min(80vw, 22rem)",
-          }}
-          aria-label={
-            mobileSubParent ? `${mobileSubParent.name} links` : "Submenu"
-          }
-          aria-hidden={!mobileSubParent}
-        >
-          <div className="flex items-center justify-between gap-2 border-b border-slate-200 bg-gradient-to-r from-slate-50 to-white px-3 py-3">
-            <div className="flex min-w-0 items-center gap-2">
-              {mobileSubParent ? (
-                <span className={navIconBadgeCls(mobileSubParent.id, true)}>
-                  {desktopNavIcon(mobileSubParent.id, mobileSubParent.icon)}
-                </span>
-              ) : null}
-              <span className="min-w-0 truncate text-sm font-semibold text-slate-900">
-                {mobileSubParent?.name ?? ""}
-              </span>
-            </div>
-            <button
-              type="button"
-              onClick={() => setMobileSubParent(null)}
-              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-700 transition active:scale-95"
-              aria-label="Close submenu"
-            >
-              <MdClose className="text-xl" />
-            </button>
-          </div>
-          <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
-            {(mobileSubParent?.children ?? []).map((sub) => {
-              const subActive = Boolean(
-                sub.path && pathname?.startsWith(sub.path),
-              );
-              return (
-                <button
-                  key={sub.id}
-                  type="button"
-                  onClick={() => {
-                    handleSubClick(sub);
-                    setMobileSubParent(null);
-                  }}
-                  className={`w-full border-b border-slate-100 px-4 py-3 text-left text-sm font-medium transition-all duration-200 ${
-                    subActive
-                      ? "bg-[#E8F4FB] text-[#0077B6]"
-                      : "text-slate-800 active:bg-slate-50"
-                  }`}
-                >
-                  {sub.name}
-                </button>
-              );
-            })}
-          </div>
-        </aside>
-      </div>
-
-      {logoutDialog ? createPortal(logoutDialog, document.body) : null}
-    </>
+    <PortalSidebar
+      home={toLink(home ?? HOME)}
+      groups={links}
+      tabs={tabs}
+      action={isAdmin ? { label: "Leave Requests", icon: FaCalendarCheck, href: `${base}/organization-employees/manage-employee-leaves` } : { label: "Apply Leave", icon: FaPaperPlane, href: `${base}/my-leaves?apply=1` }}
+      account={{
+        name: profile.name ?? ctx?.user?.user_name, image: profile.image, loading: profile.loading && Boolean(ctx?.loading),
+        email: ctx?.user?.user_email ?? tokenUser?.user_email, role: role ?? "management",
+        links: organization ? [{ label: "Organization", icon: FaBuilding, href: base + organization.path }] : [{ label: "My Leaves", icon: FaLeaf, href: `${base}/my-leaves` }],
+      }}
+      dimScene
+    />
   );
 }
-
-export default LeftSideBar;

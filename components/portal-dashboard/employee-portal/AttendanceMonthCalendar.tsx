@@ -1,6 +1,6 @@
 "use client";
 
-import { type AttendanceDay, type DayStatus, fmtDuration, fmtTime } from "@/lib/employeePortal";
+import { type AttendanceDay, type DayStatus, fmtDuration, fmtTime, isLateDay } from "@/lib/employeePortal";
 
 type Kind = "present" | "late" | "half_day" | "leave" | "absent" | "weekly_off" | "holiday" | "today" | "none" | "upcoming";
 
@@ -17,6 +17,20 @@ const KIND: Record<Kind, { label: string; cell: string; chip: string; swatch: st
   upcoming: { label: "", cell: "bg-white border-dashed border-slate-200", chip: "text-slate-300", swatch: "bg-white" },
 };
 
+/** Solid cell colours for the phone calendar. */
+const APP_CELL: Record<Kind, string> = {
+  present: "bg-[#c9f0d6] text-[#08693c]",
+  late: "bg-[#ffe1ab] text-[#8a4b00]",
+  half_day: "bg-[#ffd0b0] text-[#94400a]",
+  leave: "bg-[#cde4ff] text-[#0b52a8]",
+  absent: "bg-[#ffcdd5] text-[#b00d35]",
+  weekly_off: "bg-[#ebe8f2] text-[#6a6d8f]",
+  holiday: "bg-[#e3d2fc] text-[#5a26b8]",
+  today: "bg-white text-[#5a34cb]",
+  none: "bg-white text-[#6a6d8f]",
+  upcoming: "text-[#a3a5bd]",
+};
+
 /** Late is shown as its own kind when the day was otherwise present. */
 export function dayKind(d: AttendanceDay): Kind {
   const map: Partial<Record<DayStatus, Kind>> = {
@@ -24,14 +38,16 @@ export function dayKind(d: AttendanceDay): Kind {
     holiday: "holiday", pending: "today", upcoming: "upcoming", no_record: "none", other: "none",
   };
   const k = map[d.status] ?? "none";
-  if (k === "today" && d.check_in) return d.late_by_min > 0 ? "late" : "present";
-  return k === "present" && d.late_by_min > 0 ? "late" : k;
+  if (k === "today" && d.check_in) return isLateDay(d) ? "late" : "present";
+  return k === "present" && isLateDay(d) ? "late" : k;
 }
 
 const LEGEND: Kind[] = ["present", "late", "half_day", "leave", "absent", "weekly_off", "holiday"];
 
-export default function AttendanceMonthCalendar({ year, month, days, onSelect, compact = false }: {
-  year: number; month: number; days: AttendanceDay[]; onSelect?: (day: AttendanceDay) => void; compact?: boolean;
+export default function AttendanceMonthCalendar({ year, month, days, onSelect, compact = false, allowFuture = false, appStyle = false }: {
+  year: number; month: number; days: AttendanceDay[]; onSelect?: (day: AttendanceDay) => void; compact?: boolean; allowFuture?: boolean;
+  /** Rounded touch-friendly calendar on phones and a wrapping legend on smaller screens. */
+  appStyle?: boolean;
 }) {
   const cellH = compact ? "min-h-[50px]" : "min-h-[74px]";
   const now = new Date();
@@ -45,9 +61,47 @@ export default function AttendanceMonthCalendar({ year, month, days, onSelect, c
     return acc;
   }, {});
 
+  const pills = (
+    <ul className="flex flex-wrap gap-1.5">
+      {LEGEND.map((k) => (
+        <li key={k} className="inline-flex h-7 items-center gap-1.5 rounded-full border border-[#e9e0ee] bg-white/80 px-2.5 text-[12px] text-[#4a4d78]">
+          <span className={`h-2 w-2 rounded-full ${KIND[k].swatch}`} aria-hidden />
+          {KIND[k].label}
+          <b className="tabular-nums text-[#0b0b4f]">{counts[k] ?? 0}</b>
+        </li>
+      ))}
+    </ul>
+  );
+
   return (
     <div>
-      <div className="mb-4 grid grid-cols-4 gap-px border border-slate-200 bg-slate-200 sm:grid-cols-7">
+      {appStyle ? (
+        <div className="sm:hidden">
+          <div className="grid grid-cols-7 gap-1.5 text-center text-[11.5px] font-semibold text-[#7a7c9c]">
+            {["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"].map((d) => <span key={d} className="pb-0.5">{d}</span>)}
+            {cells.map((d, i) => {
+              if (!d) return <span key={`e${i}`} />;
+              const k = dayKind(d);
+              const clickable = Boolean(onSelect) && (allowFuture || (d.date <= todayStr && k !== "upcoming"));
+              return (
+                <button key={d.date} type="button" disabled={!clickable} onClick={() => onSelect?.(d)}
+                  aria-label={`${Number(d.date.slice(8))}, ${d.holiday_name || KIND[k].label || "Upcoming"}`}
+                  className={`relative flex aspect-square items-center justify-center rounded-[14px] text-[14.5px] font-semibold tabular-nums transition active:scale-90 ${APP_CELL[k]} ${
+                    d.date === todayStr ? "ring-2 ring-[#5a34cb] ring-offset-2 ring-offset-[#fdf8f7]" : ""
+                  }`}>
+                  {Number(d.date.slice(8))}
+                  {isLateDay(d) ? <span className="absolute bottom-1 h-1 w-1 rounded-full bg-[#e07800]" aria-hidden /> : null}
+                </button>
+              );
+            })}
+          </div>
+          <div className="mt-4">{pills}</div>
+        </div>
+      ) : null}
+
+      <div className={appStyle ? "hidden sm:block" : ""}>
+      {appStyle ? <div className="mb-3.5 2xl:hidden">{pills}</div> : null}
+      <div className={`mb-4 grid-cols-4 ${appStyle ? "hidden 2xl:grid" : "grid"} gap-px border border-slate-200 bg-slate-200 sm:grid-cols-7`}>
         {LEGEND.map((k) => (
           <div key={k} className="flex items-center gap-2 bg-white px-3 py-2">
             <span className={`h-2.5 w-2.5 ${KIND[k].swatch}`} />
@@ -68,15 +122,15 @@ export default function AttendanceMonthCalendar({ year, month, days, onSelect, c
           const k = dayKind(d);
           const meta = KIND[k];
           const future = d.date > todayStr;
-          const clickable = Boolean(onSelect) && !future && k !== "upcoming";
+          const clickable = Boolean(onSelect) && (allowFuture || (!future && k !== "upcoming"));
           return (
             <button key={d.date} type="button" disabled={!clickable} onClick={() => clickable && onSelect?.(d)}
-              title={clickable ? "Click to request regularization for this day" : undefined}
-              className={`group relative flex ${cellH} flex-col items-start gap-0.5 border-b border-r border-slate-200 p-1.5 text-left transition sm:p-2 ${clickable ? "hover:z-10 hover:shadow-[inset_0_0_0_1px_#008CD3]" : "cursor-default"} ${future && k !== "upcoming" ? "opacity-60" : ""}`}>
+              title={clickable ? "Click to see this day's details" : undefined}
+              className={`group relative flex ${cellH} flex-col items-start gap-0.5 border-b border-r border-slate-200 p-1.5 text-left transition sm:p-2 ${clickable ? "cursor-pointer hover:z-10 hover:shadow-[inset_0_0_0_2px_#7145e2]" : "cursor-default"} ${future && k !== "upcoming" ? "opacity-60" : ""}`}>
               <span className={`absolute inset-[3px] -z-0 border ${meta.cell}`} />
               <span className="relative flex w-full items-center justify-between">
                 <span className={`text-[12.5px] font-semibold tabular-nums ${k === "upcoming" ? "text-slate-300" : "text-slate-800"}`}>{Number(d.date.slice(8))}</span>
-                {d.late_by_min > 0 ? <span className="bg-amber-500 px-1 text-[9.5px] font-bold uppercase leading-4 text-white">+{d.late_by_min}m</span> : null}
+                {isLateDay(d) ? <span className="bg-amber-500 px-1 text-[9.5px] font-bold uppercase leading-4 text-white">+{d.late_by_min}m</span> : null}
               </span>
               <span className={`relative hidden text-[10.5px] font-semibold sm:block ${meta.chip}`}>{d.holiday_name || meta.label}</span>
               {d.check_in && !compact ? (
@@ -89,6 +143,7 @@ export default function AttendanceMonthCalendar({ year, month, days, onSelect, c
             </button>
           );
         })}
+      </div>
       </div>
     </div>
   );

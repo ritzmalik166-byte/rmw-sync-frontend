@@ -7,6 +7,7 @@ import LeftSideBar from "@/components/portal-dashboard/Layout/LeftSideBar";
 import RightMainSide from "@/components/portal-dashboard/Layout/RightMainSide";
 import { ManagementDashboardProvider } from "@/components/portal-dashboard/Layout/ManagementDashboardContext";
 import { ManagementShellProvider } from "@/components/portal-dashboard/Layout/ManagementShellContext";
+import { EmployeeProfileProvider } from "@/components/portal-dashboard/user-layout/EmployeeProfileContext";
 import UserDashboard from "@/components/portal-dashboard/user-layout/Dashboard";
 import { useManagementDashboardData } from "@/components/portal-dashboard/Layout/useManagementDashboardData";
 import OrgFeatureRouteGuard from "@/components/portal-dashboard/Layout/OrgFeatureRouteGuard";
@@ -19,7 +20,7 @@ function ManagementDashboardLayout({
   children: React.ReactNode;
   containScroll: boolean;
 }) {
-  const { organization, user, organizationAddresses, loading, accessableFeatures } =
+  const { organization, user, organizationAddresses, loading } =
     useManagementDashboardData();
 
   useEffect(() => {
@@ -37,14 +38,15 @@ function ManagementDashboardLayout({
   return (
     <ManagementDashboardProvider value={{ organization, user, organizationAddresses, loading }}>
       <ManagementShellProvider>
+        <EmployeeProfileProvider>
         <main
-          className={`relative flex w-full bg-slate-50 ${
+          className={`hrms-canvas relative flex w-full ${
             containScroll
               ? "h-dvh max-h-dvh min-h-0 overflow-hidden"
               : "min-h-screen overflow-x-clip"
           }`}
         >
-          <LeftSideBar accessableFeatures={accessableFeatures} />
+          <LeftSideBar />
           <section
             className={
               containScroll
@@ -58,6 +60,7 @@ function ManagementDashboardLayout({
             </div>
           </section>
         </main>
+        </EmployeeProfileProvider>
       </ManagementShellProvider>
     </ManagementDashboardProvider>
   );

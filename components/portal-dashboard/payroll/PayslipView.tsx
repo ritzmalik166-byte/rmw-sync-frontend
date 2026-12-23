@@ -172,6 +172,7 @@ export default function PayslipView({ slip, orgId, userId }: { slip: Payslip; or
       <ul className="space-y-1 text-[12px] leading-relaxed text-slate-500">
         <li>• Loss-of-pay days = absent days + {String(r.half_day_lop ?? 0.5)} per half day + unpaid leave + {String(r.late_deduction_days ?? 1)} day for every {String(r.lates_per_deduction ?? 3)} late marks. Approved regularizations count as present; approved paid leave is paid.</li>
         <li>• EPF is {String(r.pf_employee_rate ?? 12)}% of earned basic{s?.pf_wage_mode === "actual" ? "" : `, capped at ${inr(Number(r.pf_wage_ceiling ?? 15000))} PF wages`}. The employer adds 12%: EPS 8.33% (pension) on wages up to {inr(Number(r.pf_wage_ceiling ?? 15000))} and the rest to EPF.</li>
+        {slip.attendance?.late_leave_days ? <li>• {fmtDays(slip.attendance.late_leave_days)} day(s) of leave from late marks were covered by casual leave, so they are not deducted here.</li> : null}
         {slip.attendance?.payroll_exception ? <li>• Payroll exception: attended days count as full days (no late or half-day deduction).</li> : null}
         {slip.attendance?.offs_unpaid ? <li className="text-rose-600">• Weekly offs and holidays are not paid this month because no working day was attended or on paid leave.</li> : null}
         {slip.attendance?.has_records === false ? <li className="text-rose-600">• No attendance was recorded for this month.</li> : null}

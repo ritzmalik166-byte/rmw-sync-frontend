@@ -1,6 +1,8 @@
 "use client";
 
 import { useEffect } from "react";
+import { FaXmark } from "react-icons/fa6";
+import UserAvatar from "@/components/portal-dashboard/user-layout/UserAvatar";
 import { useChatContext } from "./ChatContext";
 
 export default function AvatarPopup() {
@@ -8,44 +10,18 @@ export default function AvatarPopup() {
 
   useEffect(() => {
     if (!avatarPreview) return;
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") closeAvatarPreview();
-    };
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && closeAvatarPreview();
     document.addEventListener("keydown", onKey);
     return () => document.removeEventListener("keydown", onKey);
   }, [avatarPreview, closeAvatarPreview]);
 
   if (!avatarPreview) return null;
-
   return (
-    <div
-      className="fixed inset-0 z-[10060] flex items-center justify-center bg-black/70 backdrop-blur-sm"
-      onClick={closeAvatarPreview}
-      role="dialog"
-      aria-modal="true"
-      aria-label={`${avatarPreview.name} profile photo`}
-    >
+    <div className="fixed inset-0 z-[100000] flex items-center justify-center bg-[#140d40]/75 backdrop-blur-sm" onClick={closeAvatarPreview} role="dialog" aria-modal="true" aria-label={`${avatarPreview.name}'s photo`}>
+      <button type="button" autoFocus aria-label="Close" className="absolute right-4 top-4 flex h-11 w-11 items-center justify-center rounded-full bg-white/15 text-[18px] text-white transition hover:bg-white/25"><FaXmark aria-hidden /></button>
       <div className="flex flex-col items-center gap-4">
-        {avatarPreview.imageUrl ? (
-          <img
-            src={avatarPreview.imageUrl}
-            alt={avatarPreview.name}
-            className="h-64 w-64 rounded-full object-cover shadow-2xl ring-4 ring-white/20 sm:h-80 sm:w-80"
-          />
-        ) : (
-          <div
-            className="flex h-64 w-64 items-center justify-center rounded-full text-5xl font-semibold text-white shadow-2xl ring-4 ring-white/20 sm:h-80 sm:w-80 sm:text-6xl"
-            style={{ backgroundColor: avatarPreview.color }}
-          >
-            {avatarPreview.name
-              .split(" ")
-              .map((p) => p[0])
-              .join("")
-              .slice(0, 2)
-              .toUpperCase()}
-          </div>
-        )}
-        <p className="text-lg font-medium text-white">{avatarPreview.name}</p>
+        <UserAvatar name={avatarPreview.name} image={avatarPreview.imageUrl} className="h-64 w-64 rounded-full text-[110px] shadow-2xl ring-4 ring-white/20 sm:h-80 sm:w-80" />
+        <p className="text-[18px] font-semibold text-white">{avatarPreview.name}</p>
       </div>
     </div>
   );

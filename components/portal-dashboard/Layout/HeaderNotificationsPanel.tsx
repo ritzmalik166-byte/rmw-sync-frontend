@@ -4,23 +4,17 @@ import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
+import { FaBell } from "react-icons/fa6";
 import {
   Bell,
-  CalendarCheck,
-  CalendarDays,
   ChevronRight,
   Loader2,
   RefreshCw,
-  RotateCcw,
   X,
 } from "lucide-react";
 import {
-  btnBrandCls,
-  btnGhostCls,
   dashLabelCls,
   dashSectionMetaCls,
-  dashSectionTitleCls,
-  iconBadgeCls,
 } from "@/components/portal-dashboard/home/dashboardTokens";
 import {
   fetchLeavesWhereIAmReviewer,
@@ -41,6 +35,7 @@ import {
   type RegularizationTabItem,
 } from "@/lib/regularizationQueue";
 import { readRoleNameFromToken } from "@/lib/orgAdminAccess";
+import { type PortalNotification, postAttendancePolicy, useEmployeePortal } from "@/lib/employeePortal";
 import { useManagementDashboardContext } from "@/components/portal-dashboard/Layout/ManagementDashboardContext";
 import {
   fetchRMAllCompOffs,
@@ -50,7 +45,7 @@ import {
   buildManageLeavesHref,
 } from "@/lib/manageEmployeeLeavesDeepLink";
 
-type NotifTab = "leaves" | "regularization" | "compoff";
+type NotifTab = "leaves" | "regularization" | "compoff" | "updates";
 type StatusFilter = "" | "pending" | "hr_pending" | "approved" | "rejected";
 
 type TabCounts = {
@@ -89,14 +84,14 @@ function regTypeLabel(t: string): string {
 }
 
 function filterFieldCls() {
-  return "w-full rounded-xl border border-slate-200/90 bg-white px-3 py-2 text-[13px] text-slate-900 outline-none transition focus:border-[#008CD3] focus:ring-2 focus:ring-[#008CD3]/15";
+  return "w-full rounded-xl border border-[#ddd3e8] bg-white px-3 py-2 text-[13px] text-[#0b0b4f] outline-none transition focus:border-[#6b42e0] focus:ring-2 focus:ring-[#6b42e0]/20";
 }
 
 function tabBtnCls(active: boolean) {
-  return `relative flex min-h-[38px] flex-1 items-center justify-center gap-1.5 rounded-xl px-2 py-2 text-[12px] font-semibold transition-all sm:text-[13px] ${
+  return `relative flex min-h-[38px] flex-auto items-center justify-center gap-1 whitespace-nowrap rounded-xl px-2 py-2 text-[12px] font-semibold transition-all sm:text-[13px] ${
     active
-      ? "bg-[#008CD3] text-white shadow-[0_4px_12px_rgba(0,140,211,0.25)]"
-      : "text-slate-600 hover:bg-slate-50 hover:text-[#008CD3]"
+      ? "bg-gradient-to-r from-[#6b42e0] to-[#5a34cb] text-white shadow-[0_3px_8px_rgba(90,52,203,0.3)]"
+      : "text-[#23265a] hover:bg-[#ece5ff] hover:text-[#5a34cb]"
   }`;
 }
 
@@ -127,9 +122,23 @@ export default function HeaderNotificationsPanel() {
   const [leaveRows, setLeaveRows] = useState<ReviewerLeaveRow[]>([]);
   const [regRows, setRegRows] = useState<RegularizationTabItem[]>([]);
   const [compRows, setCompRows] = useState<CompOffManagerRow[]>([]);
+  // Messages for this person, such as an employee changing their own profile.
+  const { data: updates, loading: updatesLoading, error: updatesError, reload: reloadUpdates } =
+    useEmployeePortal<PortalNotification[]>(orgId, "notifications");
+  const [readUpTo, setReadUpTo] = useState(0);
+  const unreadUpdates = (updates ?? []).filter((n) => !n.is_read && n.id > readUpTo).length;
+  const badgeCount = pendingCount + unreadUpdates;
+
+  function openUpdates() {
+    setActiveTab("updates");
+    if (!unreadUpdates || !updates) return;
+    const before = readUpTo;
+    setReadUpTo(Math.max(...updates.map((n) => n.id)));
+    postAttendancePolicy(orgId, "notifications/read").catch(() => setReadUpTo(before));
+  }
 
   const manageHref = orgId
-    ? buildManageLeavesHref(orgId, activeTab)
+    ? buildManageLeavesHref(orgId, activeTab === "updates" ? "leaves" : activeTab)
     : "#";
 
   useEffect(() => {
@@ -238,6 +247,7 @@ export default function HeaderNotificationsPanel() {
   }, [orgId, orgIdNum, viewerIsHrOrAdmin]);
 
   const loadTabData = useCallback(async () => {
+    if (activeTab === "updates") return;
     const token = localStorage.getItem("token");
     if (!token || !orgId || Number.isNaN(orgIdNum)) {
       setError("Not signed in.");
@@ -283,9 +293,12 @@ export default function HeaderNotificationsPanel() {
 
   useEffect(() => {
     void loadPendingCounts();
-    const interval = window.setInterval(() => void loadPendingCounts(), 60_000);
+    const interval = window.setInterval(() => {
+      void loadPendingCounts();
+      reloadUpdates();
+    }, 60_000);
     return () => window.clearInterval(interval);
-  }, [loadPendingCounts]);
+  }, [loadPendingCounts, reloadUpdates]);
 
   useEffect(() => {
     if (!open) return;
@@ -332,28 +345,28 @@ export default function HeaderNotificationsPanel() {
     open && mounted ? (
       <div
         ref={panelRef}
-        className="notifications-panel-enter fixed right-3 top-[calc(3.5rem+0.5rem)] z-[100050] flex max-h-[min(78vh,640px)] w-[min(24rem,calc(100vw-1.5rem))] flex-col overflow-hidden rounded-2xl border border-slate-200/90 bg-white shadow-[0_24px_64px_rgba(15,23,42,0.16)] sm:right-5 sm:w-[min(26rem,calc(100vw-2rem))]"
+        className="hrms-popup notifications-panel-enter fixed inset-x-3 top-[68px] z-[100050] flex max-h-[min(78dvh,640px)] flex-col [font-family:var(--font-inter),system-ui,sans-serif] sm:left-auto sm:right-5 sm:w-[420px] lg:right-7 lg:top-[84px]"
         role="dialog"
         aria-modal="true"
         aria-label="Request notifications"
       >
-        <div className="border-b border-slate-100 bg-gradient-to-r from-[#F8FAFC] via-white to-[#F0F9FF]/50 px-4 py-3.5">
-          <div className="flex items-start justify-between gap-2">
+        <div className="hrms-popup-header px-4 py-3.5">
+          <div className="flex items-center justify-between gap-2">
             <div className="flex items-center gap-2.5">
-              <span className={iconBadgeCls("amber")}>
+              <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-white/15">
                 <Bell className="h-4 w-4" aria-hidden />
               </span>
               <div>
-                <h2 className={dashSectionTitleCls}>Request inbox</h2>
-                <p className={dashSectionMetaCls}>
-                  {pendingCount} pending across all queues
+                <h2 className="text-[16px] font-bold leading-5 tracking-[-0.02em]">Notifications</h2>
+                <p className="text-[12.5px] leading-[18px] text-[#d9d2fa]">
+                  {pendingCount ? `${pendingCount} request${pendingCount === 1 ? "" : "s"} waiting for you` : "Nothing is waiting for you"}
                 </p>
               </div>
             </div>
             <button
               type="button"
               onClick={() => setOpen(false)}
-              className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-slate-200 text-slate-500 transition hover:bg-slate-50"
+              className="inline-flex h-9 w-9 items-center justify-center rounded-full bg-white/15 text-white transition hover:bg-white/25"
               aria-label="Close notifications"
             >
               <X className="h-4 w-4" />
@@ -361,14 +374,13 @@ export default function HeaderNotificationsPanel() {
           </div>
         </div>
 
-        <div className="grid grid-cols-3 gap-1 border-b border-slate-100 bg-slate-50/60 p-2">
+        <div className="flex shrink-0 gap-1 overflow-x-auto border-b [scrollbar-width:none] border-[#e9e0ee] bg-[#f8f5ff] p-2">
           <button
             type="button"
             onClick={() => setActiveTab("leaves")}
             className={tabBtnCls(activeTab === "leaves")}
           >
-            <CalendarDays className="h-3.5 w-3.5 shrink-0" aria-hidden />
-            <span className="truncate">Leave</span>
+            <span>Leave</span>
             {tabCounts.leaves > 0 ? (
               <span
                 className={`ml-0.5 rounded-full px-1.5 text-[10px] font-bold tabular-nums ${
@@ -386,8 +398,7 @@ export default function HeaderNotificationsPanel() {
             onClick={() => setActiveTab("regularization")}
             className={tabBtnCls(activeTab === "regularization")}
           >
-            <RotateCcw className="h-3.5 w-3.5 shrink-0" aria-hidden />
-            <span className="truncate">Reg.</span>
+            <span>Corrections</span>
             {tabCounts.regularization > 0 ? (
               <span
                 className={`ml-0.5 rounded-full px-1.5 text-[10px] font-bold tabular-nums ${
@@ -405,8 +416,7 @@ export default function HeaderNotificationsPanel() {
             onClick={() => setActiveTab("compoff")}
             className={tabBtnCls(activeTab === "compoff")}
           >
-            <CalendarCheck className="h-3.5 w-3.5 shrink-0" aria-hidden />
-            <span className="truncate">Comp</span>
+            <span>Comp off</span>
             {tabCounts.compoff > 0 ? (
               <span
                 className={`ml-0.5 rounded-full px-1.5 text-[10px] font-bold tabular-nums ${
@@ -419,9 +429,21 @@ export default function HeaderNotificationsPanel() {
               </span>
             ) : null}
           </button>
+          <button
+            type="button"
+            onClick={openUpdates}
+            className={tabBtnCls(activeTab === "updates")}
+          >
+            <span>Updates</span>
+            {unreadUpdates > 0 ? (
+              <span className="ml-0.5 rounded-full bg-amber-100 px-1.5 text-[10px] font-bold tabular-nums text-amber-700">
+                {unreadUpdates}
+              </span>
+            ) : null}
+          </button>
         </div>
 
-        <div className="grid grid-cols-2 gap-2 border-b border-slate-100 px-3 py-3">
+        {activeTab === "updates" ? null : <div className="grid grid-cols-2 gap-2 border-b border-[#e9e0ee] px-3 py-3">
           <label className="block">
             <span className={`mb-1 block ${dashLabelCls}`}>Status</span>
             <select
@@ -449,12 +471,30 @@ export default function HeaderNotificationsPanel() {
               className={filterFieldCls()}
             />
           </label>
-        </div>
+        </div>}
 
         <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-3 py-2 [scrollbar-width:thin]">
-          {loading ? (
+          {activeTab === "updates" ? (
+            updates?.length ? (
+              <ul className="space-y-2 pb-1">
+                {updates.map((n) => (
+                  <li key={n.id} className="rounded-2xl bg-[#f1ecff] px-3 py-2.5">
+                    <p className="text-[13px] font-semibold text-[#0b0b4f]">{n.title}</p>
+                    <p className="mt-0.5 text-[12px] leading-[17px] text-slate-500">{n.body}</p>
+                    <p className="mt-1 text-[11px] text-slate-400">{formatDate(n.created_at.replace(" ", "T"))}</p>
+                    {n.type === "task" || n.type === "task_manage" ? <Link href={n.type === "task" ? `/user-dashboard/${orgId}/tasks-management` : `/dashboard/${orgId}/tasks-management/manage-employees-tasks`} onClick={() => setOpen(false)} className="mt-1.5 inline-block text-[12.5px] font-semibold text-[#5a34cb] hover:underline">Open tasks</Link> : null}
+                    {n.type === "structure" ? <Link href={`/dashboard/${orgId}/organization-employees/manage-teams?tab=activity`} onClick={() => setOpen(false)} className="mt-1.5 inline-block text-[12.5px] font-semibold text-[#5a34cb] hover:underline">See all changes</Link> : null}
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p className="py-12 text-center text-[13px] text-slate-500">
+                {updatesLoading ? "Loading updates…" : updatesError ?? "No updates yet"}
+              </p>
+            )
+          ) : loading ? (
             <div className="flex flex-col items-center justify-center py-12 text-slate-500">
-              <Loader2 className="mb-2 h-6 w-6 animate-spin text-[#008CD3]" />
+              <Loader2 className="mb-2 h-6 w-6 animate-spin text-[#5a34cb]" />
               <p className="text-[13px]">Loading requests…</p>
             </div>
           ) : error ? (
@@ -462,7 +502,7 @@ export default function HeaderNotificationsPanel() {
               {error}
             </div>
           ) : activeRows.length === 0 ? (
-            <div className="rounded-xl border border-dashed border-slate-200 bg-slate-50/80 px-4 py-10 text-center">
+            <div className="rounded-xl border border-dashed border-[#ddd3e2] px-4 py-10 text-center">
               <p className="text-[13px] font-medium text-slate-700">
                 No requests match your filters
               </p>
@@ -534,12 +574,12 @@ export default function HeaderNotificationsPanel() {
           )}
         </div>
 
-        <div className="flex items-center gap-2 border-t border-slate-100 bg-slate-50/50 px-3 py-3">
+        <div className="flex items-center gap-2 border-t border-[#e9e0ee] px-3 py-3">
           <button
             type="button"
-            onClick={() => void loadTabData()}
+            onClick={() => (activeTab === "updates" ? reloadUpdates() : void loadTabData())}
             disabled={loading}
-            className={`${btnGhostCls()} flex-1`}
+            className="inline-flex h-10 flex-1 items-center justify-center gap-2 rounded-xl border border-[#ddd3e8] bg-white text-[13.5px] font-semibold text-[#0b0b4f] transition hover:border-[#5a34cb] hover:text-[#5a34cb] disabled:opacity-60"
           >
             <RefreshCw
               className={`h-3.5 w-3.5 ${loading ? "animate-spin" : ""}`}
@@ -550,9 +590,9 @@ export default function HeaderNotificationsPanel() {
           <Link
             href={manageHref}
             onClick={() => setOpen(false)}
-            className={`${btnBrandCls()} flex-1`}
+            className="inline-flex h-10 flex-1 items-center justify-center gap-1.5 rounded-xl bg-gradient-to-r from-[#6b42e0] to-[#5a34cb] text-[13.5px] font-semibold text-white transition hover:brightness-110"
           >
-            Open hub
+            View all
             <ChevronRight className="h-3.5 w-3.5" aria-hidden />
           </Link>
         </div>
@@ -566,24 +606,28 @@ export default function HeaderNotificationsPanel() {
         type="button"
         onClick={() => {
           setOpen((v) => !v);
-          if (!open) void loadPendingCounts();
+          if (!open) {
+            void loadPendingCounts();
+            reloadUpdates();
+            if (activeTab === "updates") openUpdates();
+          }
         }}
-        className={`relative inline-flex h-10 w-10 items-center justify-center rounded-xl border transition-all duration-200 active:scale-95 ${
+        className={`relative inline-flex h-10 w-10 items-center justify-center rounded-full border text-[19px] shadow-[0_2px_6px_rgba(60,45,120,0.1)] transition active:scale-95 lg:h-11 lg:w-11 ${
           open
-            ? "border-[#008CD3]/30 bg-[#E8F4FB] text-[#008CD3]"
-            : "border-slate-200/90 bg-white text-slate-600 hover:border-[#008CD3]/25 hover:bg-sky-50/50 hover:text-[#008CD3]"
+            ? "border-[#5a34cb] bg-[#5a34cb] text-white"
+            : "border-[#e4deea] bg-[#fbf5f5] text-[#171a55] hover:text-[#5a34cb]"
         }`}
         aria-label={
-          pendingCount > 0
-            ? `${pendingCount} pending requests`
+          badgeCount > 0
+            ? `${pendingCount} pending requests, ${unreadUpdates} new updates`
             : "Open request notifications"
         }
         aria-expanded={open}
       >
-        <Bell className="h-[18px] w-[18px]" aria-hidden />
-        {pendingCount > 0 ? (
-          <span className="absolute -right-1 -top-1 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-amber-500 px-1 text-[10px] font-bold text-white shadow-sm ring-2 ring-white">
-            {pendingCount > 99 ? "99+" : pendingCount}
+        <FaBell aria-hidden />
+        {badgeCount > 0 ? (
+          <span className="absolute -right-0.5 -top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-[#fb2347] px-1 text-[10.5px] font-semibold leading-none text-white">
+            {badgeCount > 99 ? "99+" : badgeCount}
           </span>
         ) : null}
       </button>
@@ -613,14 +657,14 @@ function NotificationRow({
     <Link
       href={href}
       onClick={onNavigate}
-      className="group flex items-start gap-3 rounded-xl border border-slate-100 bg-white px-3 py-2.5 transition hover:border-[#008CD3]/20 hover:bg-[#F8FCFF] hover:shadow-sm"
+      className="group flex items-start gap-3 rounded-2xl bg-[#f8f5ff] px-3 py-2.5 transition hover:bg-[#ece5ff]"
     >
       <div className="min-w-0 flex-1">
-        <p className="truncate text-[13px] font-semibold text-slate-900">
+        <p className="truncate text-[13px] font-semibold text-[#0b0b4f]">
           {title}
         </p>
-        <p className="mt-0.5 truncate text-[12px] text-slate-500">{subtitle}</p>
-        <p className="mt-1 text-[11px] text-slate-400">{meta}</p>
+        <p className="mt-0.5 truncate text-[12px] text-[#4a4d78]">{subtitle}</p>
+        <p className="mt-1 text-[11px] text-[#5c5f82]">{meta}</p>
       </div>
       <div className="flex shrink-0 flex-col items-end gap-1.5">
         <span
@@ -628,7 +672,7 @@ function NotificationRow({
         >
           {status}
         </span>
-        <ChevronRight className="h-3.5 w-3.5 text-slate-300 transition group-hover:text-[#008CD3]" />
+        <ChevronRight className="h-3.5 w-3.5 text-slate-300 transition group-hover:text-[#5a34cb]" />
       </div>
     </Link>
   );

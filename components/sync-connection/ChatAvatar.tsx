@@ -1,6 +1,7 @@
 "use client";
 
-import { getAvatarColor, getInitials } from "./dummyData";
+import UserAvatar from "@/components/portal-dashboard/user-layout/UserAvatar";
+import { FaUsers } from "react-icons/fa6";
 import { useChatContext } from "./ChatContext";
 
 type ChatAvatarProps = {
@@ -9,75 +10,35 @@ type ChatAvatarProps = {
   size?: "xs" | "sm" | "md" | "lg";
   showOnline?: boolean;
   isOnline?: boolean;
+  isGroup?: boolean;
   className?: string;
   /** When false, renders a span instead of a button (for use inside other buttons). */
   interactive?: boolean;
 };
 
 const SIZE_MAP = {
-  xs: "h-8 w-8 text-[11px]",
-  sm: "h-10 w-10 text-sm",
-  md: "h-12 w-12 text-base",
-  lg: "h-14 w-14 text-lg",
+  xs: "h-8 w-8 text-[13px]",
+  sm: "h-11 w-11 text-[17px]",
+  md: "h-12 w-12 text-[19px]",
+  lg: "h-20 w-20 text-[32px]",
 };
 
-export default function ChatAvatar({
-  name,
-  imageUrl,
-  size = "md",
-  showOnline = false,
-  isOnline = false,
-  className = "",
-  interactive = true,
-}: ChatAvatarProps) {
+export default function ChatAvatar({ name, imageUrl, size = "md", showOnline = false, isOnline = false, isGroup = false, className = "", interactive = true }: ChatAvatarProps) {
   const { openAvatarPreview } = useChatContext();
-  const color = getAvatarColor(name);
-
-  const handleClick = (e: React.MouseEvent) => {
-    e.stopPropagation();
-    openAvatarPreview({ name, imageUrl, color });
-  };
-
   const content = (
     <>
-      {imageUrl ? (
-        <img
-          src={imageUrl}
-          alt=""
-          className={`${SIZE_MAP[size]} rounded-full object-cover`}
-        />
+      {isGroup && !imageUrl ? (
+        <span className={`${SIZE_MAP[size]} flex items-center justify-center rounded-2xl bg-gradient-to-br from-[#8b5cf6] to-[#4a2fae] text-white`} aria-hidden><FaUsers /></span>
       ) : (
-        <span
-          className={`${SIZE_MAP[size]} flex items-center justify-center rounded-full font-semibold text-white`}
-          style={{ backgroundColor: color }}
-        >
-          {getInitials(name)}
-        </span>
+        <UserAvatar name={name} image={imageUrl} className={`${SIZE_MAP[size]} ${isGroup ? "rounded-2xl" : "rounded-full"}`} />
       )}
-      {showOnline && (
-        <span
-          className={`absolute bottom-0 right-0 h-3 w-3 rounded-full border-2 border-white ${
-            isOnline ? "bg-emerald-500" : "bg-slate-300"
-          }`}
-          aria-hidden
-        />
-      )}
+      {showOnline ? <span className={`absolute bottom-0 right-0 h-3 w-3 rounded-full border-2 border-white ${isOnline ? "bg-[#10b868]" : "bg-[#b9b3c9]"}`} aria-hidden /> : null}
     </>
   );
-
-  const wrapperClass = `relative shrink-0 rounded-full ${interactive ? "cursor-pointer border-0 bg-transparent p-0 outline-none transition-transform hover:scale-105 active:scale-95" : ""} ${className}`;
-
-  if (!interactive) {
-    return <span className={wrapperClass}>{content}</span>;
-  }
-
+  const wrapper = `relative shrink-0 rounded-full ${className}`;
+  if (!interactive) return <span className={wrapper}>{content}</span>;
   return (
-    <button
-      type="button"
-      onClick={handleClick}
-      className={wrapperClass}
-      aria-label={`View ${name}'s profile photo`}
-    >
+    <button type="button" onClick={(e) => { e.stopPropagation(); openAvatarPreview({ name, imageUrl }); }} className={`${wrapper} transition hover:brightness-105`} aria-label={`View ${name}'s photo`}>
       {content}
     </button>
   );

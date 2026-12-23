@@ -1,1001 +1,316 @@
 "use client";
 
-import { useParams, useRouter } from "next/navigation";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
+import Link from "next/link";
+import { useParams } from "next/navigation";
 import {
-  Building2,
-  ChevronDown,
-  ChevronRight,
-  Filter,
-  RefreshCw,
-  Search,
-  ShieldCheck,
-  UserCheck,
-  X,
-} from "lucide-react";
+  FaArrowRight, FaBuilding, FaCalendarDays, FaCheck, FaEnvelope, FaHourglassHalf, FaLayerGroup, FaMagnifyingGlass, FaPhone, FaPhoneSlash, FaRotateRight,
+  FaShieldHalved, FaSliders, FaUserCheck, FaUserTie, FaXmark,
+} from "react-icons/fa6";
+import { AREA, ErrorNote, FIELD, LABEL } from "@/components/portal-dashboard/employee-portal/assets/assetUi";
+import { HomeCard } from "@/components/portal-dashboard/employee-portal/homeUi";
+import { BTN, LeaveSheet } from "@/components/portal-dashboard/employee-portal/leaves/leaveUi";
+import BackgroundCheckScene from "@/components/portal-dashboard/employees/manage/BackgroundCheckScene";
+import { SearchBox, Spinner } from "@/components/portal-dashboard/employees/manage/employeesUi";
+import UserAvatar from "@/components/portal-dashboard/user-layout/UserAvatar";
+import { clearBgvOrgCaches, readBgvListCache, shouldRefreshBgvListCache, stableFilterKey, writeBgvListCache } from "@/lib/employeeManagementCache";
 import {
-  getAllUserBackgroundVerifications,
-  updateEmployeeBackgroundVerificationStatus,
-  type BackgroundVerificationEmployeeGroup,
-  type BackgroundVerificationPersonRole,
-  type BackgroundVerificationReferenceItem,
-  type BackgroundVerificationStatus,
+  getAllUserBackgroundVerifications, updateEmployeeBackgroundVerificationStatus,
+  type BackgroundVerificationEmployeeGroup, type BackgroundVerificationReferenceItem, type BackgroundVerificationStatus,
 } from "@/services/adminUser";
-import {
-  clearBgvOrgCaches,
-  readBgvListCache,
-  shouldRefreshBgvListCache,
-  stableFilterKey,
-  writeBgvListCache,
-} from "@/lib/employeeManagementCache";
-import {
-  avatarCls,
-  btnBrandCls,
-  btnGhostCls,
-  dashCardCls,
-  dashPageCls,
-  dashSectionMetaCls,
-  iconBadgeCls,
-  statBoxCls,
-  userInitials,
-} from "@/components/portal-dashboard/home/dashboardTokens";
 
-type VerifyTarget = BackgroundVerificationReferenceItem & {
-  employee_id: number;
-  employee_name: string | null;
+type Status = BackgroundVerificationStatus;
+/** One previous-company reference, with the employee it belongs to. `nth` of `of` counts that employee's references. */
+type Check = BackgroundVerificationReferenceItem & { employeeId: number; employee: string; since: string | null; status: Status; nth: number; of: number };
+
+const PAGE = 24;
+// everything is loaded once and filtered here, so the numbers on the tiles always cover the whole organization
+const CACHE_KEY = stableFilterKey({ scope: "all" });
+
+const STATUS: Record<Status, { label: string; short: string; icon: ReactNode; pill: string; card: string; tone: string }> = {
+  pending: { label: "Pending", short: "Pending", icon: <FaHourglassHalf />, pill: "bg-[#ffe6c4] text-[#94480a]", card: "from-[#ffefdd] to-[#fee0c0] border-[#f8d3ab]", tone: "bg-[#e86a00]" },
+  in_progress: { label: "In progress", short: "In progress", icon: <FaMagnifyingGlass />, pill: "bg-[#d3e6fd] text-[#0a4f9f]", card: "from-[#e8f2fe] to-[#d5e8fd] border-[#b7d5f7]", tone: "bg-[#0b62c8]" },
+  verified: { label: "Verified", short: "Verified", icon: <FaCheck />, pill: "bg-[#c9ecd0] text-[#0a7040]", card: "from-[#e8f8e8] to-[#d9f3e0] border-[#bfe6cb]", tone: "bg-[#0b9a55]" },
+  failed: { label: "Failed", short: "Failed", icon: <FaXmark />, pill: "bg-[#fdd9de] text-[#b80f36]", card: "from-[#ffecee] to-[#fdd9de] border-[#f9c0c9]", tone: "bg-[#d8123f]" },
+  unable_to_contact: { label: "Unable to contact", short: "No contact", icon: <FaPhoneSlash />, pill: "bg-[#e4dfee] text-[#4a4d78]", card: "from-[#f4f1f8] to-[#e6e1ef] border-[#d6cee3]", tone: "bg-[#5d608a]" },
 };
-
-type Filters = {
-  status: "" | BackgroundVerificationStatus;
-  employee_name: string;
-  previous_company_name: string;
-  person_role: "" | BackgroundVerificationPersonRole;
-  joining_date: string;
-  is_ascending: "ASC" | "DESC";
-};
-
-const EMPTY_FILTERS: Filters = {
-  status: "",
-  employee_name: "",
-  previous_company_name: "",
-  person_role: "",
-  joining_date: "",
-  is_ascending: "DESC",
-};
-
-const STATUS_OPTIONS: { value: BackgroundVerificationStatus; label: string }[] = [
-  { value: "pending", label: "Pending" },
-  { value: "in_progress", label: "In progress" },
-  { value: "verified", label: "Verified" },
-  { value: "failed", label: "Failed" },
-  { value: "unable_to_contact", label: "Unable to contact" },
+const STATUSES = Object.keys(STATUS) as Status[];
+const TILES = [
+  { id: "all" as const, short: "All checks", icon: <FaLayerGroup />, card: "from-[#f6ebfe] to-[#ead9fb] border-[#dcc6f3]", tone: "bg-[#6b2fd0]" },
+  ...STATUSES.map((id) => ({ id, ...STATUS[id] })),
 ];
 
-function formatDate(value: string | null | undefined): string {
-  if (!value) return "—";
-  const d = new Date(value);
-  if (Number.isNaN(d.getTime())) return String(value);
-  return d.toLocaleDateString(undefined, {
-    year: "numeric",
-    month: "short",
-    day: "numeric",
-  });
+const asStatus = (v: unknown): Status => { const s = String(v).toLowerCase() as Status; return STATUS[s] ? s : "pending"; };
+const isClosed = (s: Status) => s === "verified" || s === "failed";
+const roleLabel = (r: string) => (r === "hr" ? "HR" : r === "reporting_manager" ? "Reporting manager" : r);
+const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`;
+
+/** These dates arrive as full timestamps, so read them in local time instead of cutting the string. */
+function showDate(value: string | null, opts: Intl.DateTimeFormatOptions = { day: "numeric", month: "short", year: "numeric" }) {
+  const d = value ? new Date(value) : null;
+  return d && !Number.isNaN(d.getTime()) ? d.toLocaleDateString("en-IN", opts) : null;
+}
+function localDay(value: string | null) {
+  const d = value ? new Date(value) : null;
+  return d && !Number.isNaN(d.getTime()) ? `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}` : "";
+}
+function worked(c: Check) {
+  const my = { month: "short", year: "numeric" } as const;
+  const from = showDate(c.employment_start_date, my), to = showDate(c.employment_end_date, my);
+  return from || to ? `${from ?? "?"} – ${to ?? "?"}` : "Dates not given";
 }
 
-function personRoleLabel(role: string): string {
-  if (role === "hr") return "HR";
-  if (role === "reporting_manager") return "Reporting manager";
-  return role;
+const toChecks = (groups: BackgroundVerificationEmployeeGroup[]): Check[] => groups.flatMap((g) => g.references.map((r, i) => ({
+  ...r, employeeId: g.employee_id, employee: g.employee_name?.trim() || `Employee #${g.employee_id}`, since: g.member_since, status: asStatus(r.verification_status), nth: i + 1, of: g.references.length,
+})));
+
+function StatusPill({ status }: { status: Status }) {
+  const s = STATUS[status];
+  return <span className={`inline-flex h-6 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg px-2 text-[12px] font-semibold ${s.pill}`}><span className="text-[10px]" aria-hidden>{s.icon}</span>{s.short}</span>;
 }
 
-function statusLabel(status: string): string {
-  const found = STATUS_OPTIONS.find((o) => o.value === status);
-  return found?.label ?? status.replace(/_/g, " ");
-}
+export default function BackgroundVerificationPage() {
+  const orgId = String(useParams()?.org_id ?? "");
+  const [groups, setGroups] = useState<BackgroundVerificationEmployeeGroup[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
+  const [status, setStatus] = useState<"all" | Status>("all");
+  const [query, setQuery] = useState("");
+  const [role, setRole] = useState("");
+  const [joined, setJoined] = useState("");
+  const [oldest, setOldest] = useState(false);
+  const [more, setMore] = useState(false);
+  const [limit, setLimit] = useState(PAGE);
+  const [target, setTarget] = useState<Check | null>(null);
 
-function statusBadgeClass(status: string): string {
-  const s = String(status).toLowerCase();
-  if (s === "verified") return "bg-emerald-50 text-emerald-700 ring-1 ring-emerald-200/70";
-  if (s === "failed") return "bg-rose-50 text-rose-700 ring-1 ring-rose-200/70";
-  if (s === "in_progress") return "bg-[#E8F4FB] text-[#008CD3] ring-1 ring-[#008CD3]/20";
-  if (s === "unable_to_contact") return "bg-slate-100 text-slate-600 ring-1 ring-slate-200/80";
-  return "bg-amber-50 text-amber-700 ring-1 ring-amber-200/70";
-}
+  const load = useCallback(async (force = false) => {
+    const token = localStorage.getItem("token");
+    if (!token || !orgId) { setLoading(false); setError(token ? "Invalid organization." : "You are not signed in."); return; }
+    if (force) clearBgvOrgCaches(orgId);
+    const cached = force ? null : readBgvListCache(orgId, CACHE_KEY);
+    if (cached) {
+      setGroups(cached);
+      if (!shouldRefreshBgvListCache(orgId, CACHE_KEY)) { setLoading(false); return; }
+    }
+    setLoading(true);
+    try {
+      const { data } = await getAllUserBackgroundVerifications(token, orgId);
+      const fresh = Array.isArray(data) ? data : [];
+      setGroups(fresh);
+      writeBgvListCache(orgId, CACHE_KEY, fresh);
+      setError(null);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Could not load the background checks.");
+    } finally {
+      setLoading(false);
+    }
+  }, [orgId]);
 
-function canShowVerifyButton(status: string): boolean {
-  const s = String(status).toLowerCase();
-  return s !== "verified" && s !== "failed";
-}
+  useEffect(() => {
+    const t = window.setTimeout(() => void load(), 0);
+    return () => window.clearTimeout(t);
+  }, [load]);
 
-function labelCls() {
-  return "mb-1.5 block text-[11px] font-semibold uppercase tracking-wide text-slate-500";
-}
+  const checks = useMemo(() => toChecks(groups), [groups]);
+  const count = (s: "all" | Status) => (s === "all" ? checks.length : checks.filter((c) => c.status === s).length);
+  const found = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    const time = (c: Check) => new Date(c.created_at).getTime() || 0;
+    return checks
+      .filter((c) => (status === "all" || c.status === status) && (!role || c.person_role === role) && (!joined || localDay(c.since) === joined)
+        && (!q || `${c.employee} ${c.previous_company_name} ${c.designation ?? ""} ${c.person_name} ${c.person_contact_email}`.toLowerCase().includes(q)))
+      .sort((a, b) => (oldest ? time(a) - time(b) : time(b) - time(a)));
+  }, [checks, status, role, joined, query, oldest]);
+  const shown = found.slice(0, limit);
 
-function filterFieldCls() {
-  return "w-full rounded-xl border border-slate-200/90 bg-white px-3 py-2.5 text-[13px] text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-[#008CD3] focus:ring-2 focus:ring-[#008CD3]/15";
-}
+  const first = loading && !checks.length;
+  const open = checks.filter((c) => !isClosed(c.status)).length;
+  const verified = count("verified");
+  const percent = checks.length ? Math.round((verified / checks.length) * 100) : 0;
+  const extra = [role, joined, oldest].filter(Boolean).length;
+  const filtered = Boolean(query.trim() || role || joined);
+  const reset = () => { setQuery(""); setRole(""); setJoined(""); setOldest(false); setStatus("all"); setLimit(PAGE); };
 
-function Shimmer({ className = "" }: { className?: string }) {
-  return <div className={`skeleton-shimmer rounded-xl ${className}`} />;
-}
+  const card = (c: Check) => {
+    const closed = isClosed(c.status);
+    const href = `/dashboard/${orgId}/organization-employees/background-verification/0?employee_id=${encodeURIComponent(String(c.employeeId))}`;
+    const checkedBy = c.verificator_name ?? c.verification_by_name;
+    const row = "flex min-w-0 items-center gap-2.5", glyph = "shrink-0 text-[13px] text-[#8a72d8]", link = "truncate hover:text-[#5a34cb] hover:underline";
+    return (
+      <li key={c.id} className="flex min-w-0 flex-col rounded-2xl border border-[#e9e0ee] bg-white/75 p-3.5 transition hover:border-[#5a34cb]/45 hover:shadow-[0_8px_18px_rgba(88,70,140,0.14)]">
+        <div className="flex items-center gap-3">
+          <UserAvatar name={c.employee} image={null} className="h-11 w-11 rounded-2xl text-[18px]" />
+          <div className="min-w-0 flex-1">
+            <Link href={href} title={c.employee} className="block truncate text-[15px] font-bold leading-[22px] tracking-[-0.01em] hover:text-[#5a34cb]">{c.employee}</Link>
+            <p className="truncate text-[12.5px] leading-[18px] text-[#4a4d78]">{c.of > 1 ? `Reference ${c.nth} of ${c.of}` : `Joined ${showDate(c.since) ?? "—"}`}</p>
+          </div>
+          <StatusPill status={c.status} />
+        </div>
 
-function BgvPageSkeleton() {
+        <div className="mt-3 flex items-center gap-2.5 rounded-xl bg-[#f4effc] px-3 py-2.5">
+          <FaBuilding className="shrink-0 text-[17px] text-[#5a34cb]" aria-hidden />
+          <div className="min-w-0 flex-1">
+            <p className="truncate text-[14px] font-semibold leading-5" title={c.previous_company_name}>{c.previous_company_name}</p>
+            <p className="truncate text-[12.5px] leading-[18px] text-[#4a4d78]">{[c.designation, worked(c)].filter(Boolean).join(" · ")}</p>
+          </div>
+        </div>
+
+        <ul className="my-3 space-y-1.5 text-[13px] leading-5 text-[#2f3263]">
+          <li className={row}><FaUserTie className={glyph} aria-label="Contact" /><span className="truncate"><span className="font-semibold">{c.person_name}</span> · {roleLabel(c.person_role)}</span></li>
+          <li className={row}><FaPhone className={glyph} aria-label="Phone" />{c.person_contact_number1 ? <a href={`tel:${c.person_contact_number1.replace(/[^\d+]/g, "")}`} className={link}>{c.person_contact_number1}</a> : <span className="text-[#6a6d8f]">No phone</span>}</li>
+          <li className={row}><FaEnvelope className={glyph} aria-label="Email" />{c.person_contact_email ? <a href={`mailto:${c.person_contact_email}`} title={c.person_contact_email} className={link}>{c.person_contact_email}</a> : <span className="text-[#6a6d8f]">No email</span>}</li>
+          <li className={row}><FaCalendarDays className={glyph} aria-hidden /><span className="truncate">{checkedBy ? `Checked by ${checkedBy}` : `Submitted ${showDate(c.created_at) ?? "—"}`}</span></li>
+        </ul>
+
+        <div className="mt-auto grid auto-cols-fr grid-flow-col gap-2">
+          <Link href={href} className={`${BTN.plain} px-2! max-lg:h-11!`} aria-label={`Details of ${c.employee}`}>Details <FaArrowRight className="text-[11px]" aria-hidden /></Link>
+          {closed ? null : <button type="button" className={`${BTN.primary} px-2! max-lg:h-11!`} aria-label={`Verify ${c.employee} at ${c.previous_company_name}`} onClick={() => { setNotice(null); setTarget(c); }}><FaUserCheck aria-hidden /> Verify</button>}
+        </div>
+      </li>
+    );
+  };
+
+  const list = "grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-3 min-[112.5rem]:grid-cols-4";
+
   return (
-    <div className="space-y-4" aria-busy="true" aria-label="Loading background verifications">
-      <div className={`${dashCardCls} overflow-hidden lg:hidden`}>
-        <div className="space-y-3 p-4">
-          <div className="flex items-center gap-3">
-            <Shimmer className="h-10 w-10 rounded-xl" />
-            <div className="min-w-0 flex-1 space-y-2">
-              <Shimmer className="h-4 w-40" />
-              <Shimmer className="h-3 w-28" />
+    <div className="space-y-[14px] pb-2 text-[#0b0b4f]">
+      <section className="relative overflow-hidden rounded-[22px] bg-gradient-to-br from-[#2a1f6b] via-[#4a2fae] to-[#7145e2] p-5 text-white shadow-[0_14px_30px_rgba(74,47,174,0.3)] sm:p-6 lg:min-h-[190px]">
+        <span className="pointer-events-none absolute -right-10 -top-20 h-56 w-56 rounded-full bg-[#ff8c6e]/25 blur-2xl" aria-hidden />
+        <span className="pointer-events-none absolute -bottom-24 left-1/4 h-52 w-52 rounded-full bg-[#8b5cf6]/35 blur-2xl" aria-hidden />
+        <BackgroundCheckScene idPrefix="bgv" className="pointer-events-none absolute bottom-2 right-3 hidden h-[176px] md:block xl:right-10" />
+        <BackgroundCheckScene idPrefix="bgvp" className="pointer-events-none relative -mt-1 mb-2 h-[116px] w-full md:hidden" />
+        <div className="relative md:max-w-[48%] xl:max-w-[60%]">
+          <h2 className="text-[23px] font-bold leading-8 tracking-[-0.03em] sm:text-[27px] sm:leading-9">{first || !checks.length ? "Background checks" : open ? `${plural(open, "check")} still open` : "Every check is finished"}</h2>
+          <p className="mt-1 max-w-[520px] text-[14px] leading-[21px] text-[#e6e0ff]">Call the previous company, then record what they said.</p>
+          <div className="mt-4 flex max-w-[460px] items-end gap-3">
+            <div className="min-w-0 flex-1">
+              <p className="flex justify-between gap-3 text-[13px] font-semibold"><span>{first ? "Loading…" : `${verified} of ${checks.length} verified`}</span><span className="tabular-nums text-[#d9d2fa]">{first ? "" : `${percent}%`}</span></p>
+              <div className="mt-2 h-2 overflow-hidden rounded-full bg-white/20" role="progressbar" aria-label="Verified" aria-valuemin={0} aria-valuemax={100} aria-valuenow={percent}><div className="h-full rounded-full bg-[#2fe39b] transition-[width] duration-500" style={{ width: `${percent}%` }} /></div>
             </div>
-            <Shimmer className="h-9 w-9 rounded-xl" />
-          </div>
-          <div className="grid grid-cols-3 gap-2">
-            <Shimmer className="h-14" />
-            <Shimmer className="h-14" />
-            <Shimmer className="h-14" />
+            <button type="button" disabled={loading} onClick={() => void load(true)} aria-label="Refresh" title="Refresh" className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-white/15 ring-1 ring-white/25 transition hover:bg-white/25 disabled:opacity-50"><FaRotateRight className={loading ? "animate-spin" : ""} aria-hidden /></button>
           </div>
         </div>
-      </div>
+      </section>
 
-      <div className={`${dashCardCls} hidden overflow-hidden lg:block`}>
-        <div className="border-b border-slate-100 bg-gradient-to-r from-[#F8FAFC] via-white to-[#F0F9FF]/40 px-6 py-5">
-          <div className="flex flex-wrap items-start justify-between gap-4">
-            <div className="flex items-center gap-4">
-              <Shimmer className="h-11 w-11 rounded-xl" />
-              <div className="space-y-2">
-                <Shimmer className="h-3 w-32" />
-                <Shimmer className="h-6 w-56" />
-                <Shimmer className="h-4 w-80 max-w-full" />
-              </div>
-            </div>
-            <Shimmer className="h-10 w-28" />
-          </div>
-        </div>
-        <div className="flex flex-wrap gap-2 px-6 py-4">
-          {Array.from({ length: 5 }).map((_, i) => (
-            <Shimmer key={i} className="h-8 w-24 rounded-full" />
-          ))}
-        </div>
-      </div>
-
-      <div className={`${dashCardCls} space-y-4 p-4 sm:p-5`}>
-        <Shimmer className="h-5 w-24" />
-        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-          {Array.from({ length: 6 }).map((_, i) => (
-            <Shimmer key={i} className="h-10 w-full" />
-          ))}
-        </div>
-      </div>
-
-      <div className={`${dashCardCls} divide-y divide-slate-100 overflow-hidden`}>
-        {Array.from({ length: 4 }).map((_, i) => (
-          <div key={i} className="p-4">
-            <div className="flex items-center gap-3">
-              <Shimmer className="h-10 w-10 shrink-0 rounded-full" />
-              <div className="min-w-0 flex-1 space-y-2">
-                <Shimmer className="h-4 w-40" />
-                <Shimmer className="h-3 w-28" />
-              </div>
-              <Shimmer className="h-8 w-20" />
-            </div>
-            <div className="mt-3 space-y-2 rounded-xl bg-slate-50/80 p-3">
-              <Shimmer className="h-8 w-full" />
-              <Shimmer className="h-8 w-full" />
-            </div>
-          </div>
+      <div role="group" aria-label="Show" className="grid grid-cols-3 gap-2.5 sm:gap-[14px] xl:grid-cols-6">
+        {TILES.map((t) => (
+          <button key={t.id} type="button" aria-pressed={status === t.id} onClick={() => { setStatus(t.id); setLimit(PAGE); }}
+            className={`flex min-w-0 items-center gap-3 rounded-[18px] border bg-gradient-to-br p-3 xl:max-2xl:gap-2 text-left shadow-[0_5px_14px_rgba(88,70,140,0.1),inset_0_1px_0_#fff] transition hover:-translate-y-0.5 max-sm:flex-col max-sm:gap-1.5 max-sm:px-1.5 max-sm:text-center sm:p-3.5 ${t.card} ${status === t.id ? "ring-2 ring-[#5a34cb]" : ""}`}>
+            <span className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-[15px] text-white sm:h-11 sm:w-11 sm:text-[18px] xl:max-2xl:h-9 xl:max-2xl:w-9 ${t.tone}`} aria-hidden>{t.icon}</span>
+            <span className="min-w-0 max-w-full">
+              <span className="block text-[22px] font-bold leading-6 tracking-[-0.03em] tabular-nums sm:text-[25px] sm:leading-7">{first ? "–" : count(t.id)}</span>
+              <span className="block truncate text-[12.5px] font-semibold leading-[18px] sm:text-[13px]">{t.short}</span>
+            </span>
+          </button>
         ))}
       </div>
-    </div>
-  );
-}
-
-function StatPill({
-  label,
-  value,
-  tone,
-}: {
-  label: string;
-  value: number;
-  tone: "amber" | "blue" | "emerald" | "rose" | "gray";
-}) {
-  const toneCls =
-    tone === "emerald"
-      ? "bg-emerald-50 text-emerald-700 ring-emerald-200/70"
-      : tone === "rose"
-        ? "bg-rose-50 text-rose-700 ring-rose-200/70"
-        : tone === "blue"
-          ? "bg-[#E8F4FB] text-[#008CD3] ring-[#008CD3]/20"
-          : tone === "gray"
-            ? "bg-slate-100 text-slate-600 ring-slate-200/80"
-            : "bg-amber-50 text-amber-700 ring-amber-200/70";
-  return (
-    <span
-      className={`inline-flex min-h-[32px] items-center gap-1.5 rounded-full px-2.5 text-[12px] font-semibold ring-1 ${toneCls}`}
-    >
-      {label}
-      <span className="tabular-nums">{value}</span>
-    </span>
-  );
-}
-
-function MobileStatTile({
-  label,
-  value,
-  tone,
-}: {
-  label: string;
-  value: number;
-  tone: "amber" | "blue" | "emerald" | "rose" | "gray";
-}) {
-  const toneCls =
-    tone === "emerald"
-      ? "text-emerald-600"
-      : tone === "rose"
-        ? "text-rose-600"
-        : tone === "blue"
-          ? "text-[#008CD3]"
-          : tone === "gray"
-            ? "text-slate-500"
-            : "text-amber-600";
-  return (
-    <div className="rounded-xl border border-slate-100 bg-slate-50/80 px-2 py-2 text-center">
-      <p className={`text-[16px] font-semibold tabular-nums ${toneCls}`}>{value}</p>
-      <p className="text-[10px] font-medium text-slate-500">{label}</p>
-    </div>
-  );
-}
-
-function BackgroundVerificationPage() {
-  const params = useParams();
-  const router = useRouter();
-  const orgId = String(params?.org_id ?? "");
-  const initialFilterKey = stableFilterKey(EMPTY_FILTERS);
-  const cachedGroups = orgId ? readBgvListCache(orgId, initialFilterKey) : null;
-
-  const [filters, setFilters] = useState<Filters>({ ...EMPTY_FILTERS });
-  const [appliedFilters, setAppliedFilters] = useState<Filters>({ ...EMPTY_FILTERS });
-  const [employeeGroups, setEmployeeGroups] = useState<BackgroundVerificationEmployeeGroup[]>(
-    () => cachedGroups ?? [],
-  );
-  const [loading, setLoading] = useState(() => !cachedGroups);
-  const [refreshing, setRefreshing] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  const [notice, setNotice] = useState<{ type: "ok" | "err"; text: string } | null>(null);
-  const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
-  const [verifyModal, setVerifyModal] = useState<VerifyTarget | null>(null);
-  const [verifyStatus, setVerifyStatus] = useState<BackgroundVerificationStatus>("in_progress");
-  const [verifyNotes, setVerifyNotes] = useState("");
-  const [verifySubmitting, setVerifySubmitting] = useState(false);
-
-  const loadReferences = useCallback(
-    async (f: Filters, isManualRefresh = false) => {
-      const token = localStorage.getItem("token");
-      if (!token) {
-        setError("Not signed in.");
-        setLoading(false);
-        setRefreshing(false);
-        return;
-      }
-      if (!orgId) {
-        setError("Invalid organization.");
-        setLoading(false);
-        setRefreshing(false);
-        return;
-      }
-
-      const filterKey = stableFilterKey(f);
-      const cached = readBgvListCache(orgId, filterKey);
-
-      if (cached && !isManualRefresh) {
-        setEmployeeGroups(cached);
-        setError(null);
-        setLoading(false);
-        if (!shouldRefreshBgvListCache(orgId, filterKey)) {
-          return;
-        }
-        setRefreshing(true);
-      } else {
-        if (isManualRefresh) {
-          clearBgvOrgCaches(orgId);
-        }
-        if (isManualRefresh) setRefreshing(true);
-        else setLoading(true);
-        setError(null);
-      }
-
-      try {
-        const result = await getAllUserBackgroundVerifications(token, orgId, {
-          status: f.status || undefined,
-          employee_name: f.employee_name,
-          previous_company_name: f.previous_company_name,
-          person_role: f.person_role || undefined,
-          joining_date: f.joining_date || undefined,
-          is_ascending: f.is_ascending,
-        });
-        const groups = Array.isArray(result.data) ? result.data : [];
-        setEmployeeGroups(groups);
-        writeBgvListCache(orgId, filterKey, groups);
-      } catch (e) {
-        if (!cached || isManualRefresh) {
-          setEmployeeGroups([]);
-        }
-        setError(
-          e instanceof Error ? e.message : "Could not load background verifications.",
-        );
-      } finally {
-        setLoading(false);
-        setRefreshing(false);
-      }
-    },
-    [orgId],
-  );
-
-  useEffect(() => {
-    void loadReferences(appliedFilters);
-  }, [appliedFilters, loadReferences]);
-
-  useEffect(() => {
-    if (!notice || notice.type !== "ok") return;
-    const t = window.setTimeout(() => setNotice(null), 4000);
-    return () => window.clearTimeout(t);
-  }, [notice]);
-
-  const counts = useMemo(() => {
-    let pending = 0;
-    let inProgress = 0;
-    let verified = 0;
-    let failed = 0;
-    let unable = 0;
-    let totalReferences = 0;
-    for (const group of employeeGroups) {
-      for (const r of group.references) {
-        totalReferences += 1;
-        const s = String(r.verification_status).toLowerCase();
-        if (s === "pending") pending += 1;
-        else if (s === "in_progress") inProgress += 1;
-        else if (s === "verified") verified += 1;
-        else if (s === "failed") failed += 1;
-        else if (s === "unable_to_contact") unable += 1;
-      }
-    }
-    return {
-      pending,
-      inProgress,
-      verified,
-      failed,
-      unable,
-      total: totalReferences,
-      employees: employeeGroups.length,
-    };
-  }, [employeeGroups]);
-
-  const applyFilters = () => {
-    setAppliedFilters({ ...filters });
-    setMobileFiltersOpen(false);
-  };
-
-  const clearFilters = () => {
-    setFilters({ ...EMPTY_FILTERS });
-    setAppliedFilters({ ...EMPTY_FILTERS });
-    setMobileFiltersOpen(false);
-  };
-
-  const refresh = () => {
-    void loadReferences(appliedFilters, true);
-  };
-
-  const openVerifyModal = (
-    group: BackgroundVerificationEmployeeGroup,
-    reference: BackgroundVerificationReferenceItem,
-  ) => {
-    setVerifyModal({
-      ...reference,
-      employee_id: group.employee_id,
-      employee_name: group.employee_name,
-    });
-    const current = String(
-      reference.verification_status,
-    ).toLowerCase() as BackgroundVerificationStatus;
-    setVerifyStatus(
-      STATUS_OPTIONS.some((o) => o.value === current) ? current : "in_progress",
-    );
-    setVerifyNotes(reference.verification_notes ?? "");
-  };
-
-  const submitVerification = async () => {
-    if (!verifyModal) return;
-    const token = localStorage.getItem("token");
-    if (!token) {
-      setNotice({ type: "err", text: "Not signed in." });
-      return;
-    }
-
-    setVerifySubmitting(true);
-    try {
-      await updateEmployeeBackgroundVerificationStatus(token, {
-        org_id: orgId,
-        employee_id: verifyModal.employee_id,
-        verification_info: {
-          verification_id: verifyModal.id,
-          verification_status: verifyStatus,
-          verification_notes: verifyNotes.trim() || null,
-        },
-      });
-      setNotice({ type: "ok", text: "Verification status updated." });
-      setVerifyModal(null);
-      clearBgvOrgCaches(orgId);
-      await loadReferences(appliedFilters, true);
-    } catch (e) {
-      setNotice({
-        type: "err",
-        text: e instanceof Error ? e.message : "Could not update verification.",
-      });
-    } finally {
-      setVerifySubmitting(false);
-    }
-  };
-
-  const goToEmployee = (employeeId: number) => {
-    router.push(
-      `/dashboard/${orgId}/organization-employees/background-verification/0?employee_id=${encodeURIComponent(String(employeeId))}`,
-    );
-  };
-
-  const isBusy = loading || refreshing;
-  const showSkeleton = loading && employeeGroups.length === 0;
-
-  return (
-    <div className={`${dashPageCls} pb-8`}>
-      {/* Mobile sticky header */}
-      <div className="sticky top-0 z-20 -mx-3 border-b border-slate-200/80 bg-white/95 px-3 pb-3 pt-3 shadow-[0_1px_3px_rgba(15,23,42,0.06)] backdrop-blur-md sm:-mx-5 sm:px-4 lg:hidden">
-        <div className="flex items-start justify-between gap-3">
-          <div className="flex min-w-0 items-start gap-3">
-            <span className={iconBadgeCls("blue")}>
-              <ShieldCheck className="h-4 w-4" aria-hidden />
-            </span>
-            <div className="min-w-0">
-              <h1 className="truncate text-[17px] font-semibold tracking-tight text-slate-900">
-                Background verification
-              </h1>
-              <p className={`mt-0.5 truncate ${dashSectionMetaCls}`}>
-                {showSkeleton
-                  ? "Loading workspace…"
-                  : `${counts.employees} employee${counts.employees === 1 ? "" : "s"} · ${counts.total} reference${counts.total === 1 ? "" : "s"}`}
-              </p>
-            </div>
-          </div>
-          <button
-            type="button"
-            onClick={refresh}
-            disabled={isBusy}
-            className={`${btnGhostCls()} !min-h-[36px] !w-9 !px-0`}
-            aria-label="Refresh list"
-          >
-            <RefreshCw
-              className={`h-4 w-4 ${refreshing ? "animate-spin" : ""}`}
-              aria-hidden
-            />
-          </button>
-        </div>
-
-        {!showSkeleton ? (
-          <>
-            <div className="mt-3 grid grid-cols-3 gap-1.5">
-              <MobileStatTile label="Pending" value={counts.pending} tone="amber" />
-              <MobileStatTile label="In progress" value={counts.inProgress} tone="blue" />
-              <MobileStatTile label="Verified" value={counts.verified} tone="emerald" />
-            </div>
-            <div className="mt-1.5 grid grid-cols-2 gap-1.5">
-              <MobileStatTile label="Failed" value={counts.failed} tone="rose" />
-              <MobileStatTile label="No contact" value={counts.unable} tone="gray" />
-            </div>
-          </>
-        ) : (
-          <div className="mt-3 grid grid-cols-3 gap-1.5">
-            <Shimmer className="h-14" />
-            <Shimmer className="h-14" />
-            <Shimmer className="h-14" />
-          </div>
-        )}
-      </div>
-
-      {/* Desktop header */}
-      <header className={`${dashCardCls} hidden overflow-hidden lg:block`}>
-        <div className="border-b border-slate-100 bg-gradient-to-r from-[#F8FAFC] via-white to-[#F0F9FF]/40 px-6 py-5">
-          <div className="flex flex-wrap items-start justify-between gap-4">
-            <div className="flex items-start gap-4">
-              <span className={iconBadgeCls("blue")}>
-                <ShieldCheck className="h-5 w-5" aria-hidden />
-              </span>
-              <div>
-                <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-slate-400">
-                  Organization · Employees
-                </p>
-                <h1 className="text-[22px] font-semibold tracking-tight text-slate-900">
-                  Background verification
-                </h1>
-                <p className={`mt-1 max-w-2xl ${dashSectionMetaCls}`}>
-                  Review previous company references and update verification status after
-                  contacting HR or reporting managers.
-                </p>
-              </div>
-            </div>
-            <div className="flex flex-wrap items-center gap-2">
-              <button
-                type="button"
-                onClick={refresh}
-                disabled={isBusy}
-                className={btnGhostCls()}
-              >
-                <RefreshCw
-                  className={`h-4 w-4 ${refreshing ? "animate-spin" : ""}`}
-                  aria-hidden
-                />
-                {refreshing ? "Refreshing…" : "Refresh"}
-              </button>
-              {!showSkeleton ? (
-                <>
-                  <div className={`${statBoxCls("amber")} min-w-[80px] text-center`}>
-                    <p className="text-lg font-semibold tabular-nums text-amber-700">
-                      {counts.pending}
-                    </p>
-                    <p className="text-[10px] font-semibold uppercase tracking-wide text-amber-600/80">
-                      Pending
-                    </p>
-                  </div>
-                  <div className={`${statBoxCls("sky")} min-w-[80px] text-center`}>
-                    <p className="text-lg font-semibold tabular-nums text-[#008CD3]">
-                      {counts.inProgress}
-                    </p>
-                    <p className="text-[10px] font-semibold uppercase tracking-wide text-slate-500">
-                      Active
-                    </p>
-                  </div>
-                  <div className={`${statBoxCls("emerald")} min-w-[80px] text-center`}>
-                    <p className="text-lg font-semibold tabular-nums text-emerald-700">
-                      {counts.verified}
-                    </p>
-                    <p className="text-[10px] font-semibold uppercase tracking-wide text-emerald-600/80">
-                      Verified
-                    </p>
-                  </div>
-                </>
-              ) : null}
-            </div>
-          </div>
-        </div>
-        {!showSkeleton ? (
-          <div className="flex flex-wrap gap-2 px-6 py-4">
-            <StatPill label="Pending" value={counts.pending} tone="amber" />
-            <StatPill label="In progress" value={counts.inProgress} tone="blue" />
-            <StatPill label="Verified" value={counts.verified} tone="emerald" />
-            <StatPill label="Failed" value={counts.failed} tone="rose" />
-            <StatPill label="Unable to contact" value={counts.unable} tone="gray" />
-            <span className="inline-flex min-h-[32px] items-center rounded-full bg-slate-100 px-2.5 text-[12px] font-semibold text-slate-600 ring-1 ring-slate-200/80">
-              {counts.employees} employee{counts.employees === 1 ? "" : "s"} · {counts.total}{" "}
-              reference{counts.total === 1 ? "" : "s"}
-            </span>
-          </div>
-        ) : null}
-      </header>
 
       {notice ? (
-        <div
-          role="status"
-          className={`rounded-xl border px-4 py-3 text-sm ${
-            notice.type === "ok"
-              ? "border-emerald-200 bg-emerald-50 text-emerald-900"
-              : "border-rose-200 bg-rose-50 text-rose-900"
-          }`}
-        >
-          {notice.text}
-        </div>
+        <p role="status" className="success-banner-enter flex items-center gap-3 rounded-2xl border border-[#bfe6cb] bg-[#e2f6e6] px-4 py-3 text-[14px] font-medium text-[#0a5c36]">
+          <FaCheck className="shrink-0" aria-hidden /><span className="min-w-0 flex-1">{notice}</span>
+          <button type="button" onClick={() => setNotice(null)} aria-label="Dismiss" className="flex h-8 w-8 items-center justify-center rounded-full hover:bg-white/70"><FaXmark aria-hidden /></button>
+        </p>
       ) : null}
+      {error ? <div className="flex flex-wrap items-center gap-2.5 *:first:flex-1"><ErrorNote>{error}</ErrorNote><button type="button" className={BTN.plain} onClick={() => void load(true)}>Try again</button></div> : null}
 
-      {showSkeleton ? (
-        <BgvPageSkeleton />
-      ) : (
-        <>
-          {/* Filters */}
-          <div className={`${dashCardCls} overflow-hidden`}>
-            <button
-              type="button"
-              onClick={() => setMobileFiltersOpen((v) => !v)}
-              className="flex w-full items-center justify-between gap-2 px-4 py-3.5 text-left lg:hidden"
-              aria-expanded={mobileFiltersOpen}
-            >
-              <div className="flex items-center gap-3">
-                <span className={iconBadgeCls("blue")}>
-                  <Filter className="h-4 w-4" aria-hidden />
-                </span>
-                <div>
-                  <h2 className="text-[14px] font-semibold text-slate-900">Filters</h2>
-                  <p className={dashSectionMetaCls}>
-                    Tap to {mobileFiltersOpen ? "hide" : "show"}
-                  </p>
-                </div>
-              </div>
-              <ChevronDown
-                className={`h-4 w-4 shrink-0 text-slate-400 transition ${mobileFiltersOpen ? "rotate-180" : ""}`}
-                aria-hidden
-              />
-            </button>
-
-            <div className="hidden items-center gap-3 border-b border-slate-100 px-5 py-4 lg:flex">
-              <span className={iconBadgeCls("blue")}>
-                <Filter className="h-4 w-4" aria-hidden />
-              </span>
-              <div>
-                <h2 className="text-[15px] font-semibold tracking-tight text-slate-900">
-                  Filters
-                </h2>
-                <p className={dashSectionMetaCls}>
-                  Narrow the list, then apply to reload from the server.
-                </p>
-              </div>
-            </div>
-
-            <div
-              className={`${mobileFiltersOpen ? "block border-t border-slate-100" : "hidden"} px-4 py-4 sm:px-5 lg:block`}
-            >
-              <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-12 lg:items-end">
-                <label className="block lg:col-span-2">
-                  <span className={labelCls()}>Status</span>
-                  <select
-                    value={filters.status}
-                    onChange={(e) =>
-                      setFilters((p) => ({
-                        ...p,
-                        status: e.target.value as Filters["status"],
-                      }))
-                    }
-                    className={filterFieldCls()}
-                  >
-                    <option value="">All statuses</option>
-                    {STATUS_OPTIONS.map((o) => (
-                      <option key={o.value} value={o.value}>
-                        {o.label}
-                      </option>
-                    ))}
-                  </select>
-                </label>
-
-                <label className="block lg:col-span-2">
-                  <span className={labelCls()}>Contact role</span>
-                  <select
-                    value={filters.person_role}
-                    onChange={(e) =>
-                      setFilters((p) => ({
-                        ...p,
-                        person_role: e.target.value as Filters["person_role"],
-                      }))
-                    }
-                    className={filterFieldCls()}
-                  >
-                    <option value="">All roles</option>
-                    <option value="hr">HR</option>
-                    <option value="reporting_manager">Reporting manager</option>
-                  </select>
-                </label>
-
-                <label className="block lg:col-span-2">
-                  <span className={`${labelCls()} flex items-center gap-1`}>
-                    <Search className="h-3 w-3" aria-hidden />
-                    Employee name
-                  </span>
-                  <input
-                    type="text"
-                    value={filters.employee_name}
-                    onChange={(e) =>
-                      setFilters((p) => ({ ...p, employee_name: e.target.value }))
-                    }
-                    placeholder="Search by employee"
-                    className={filterFieldCls()}
-                  />
-                </label>
-
-                <label className="block lg:col-span-2">
-                  <span className={`${labelCls()} flex items-center gap-1`}>
-                    <Building2 className="h-3 w-3" aria-hidden />
-                    Previous company
-                  </span>
-                  <input
-                    type="text"
-                    value={filters.previous_company_name}
-                    onChange={(e) =>
-                      setFilters((p) => ({
-                        ...p,
-                        previous_company_name: e.target.value,
-                      }))
-                    }
-                    placeholder="Search company name"
-                    className={filterFieldCls()}
-                  />
-                </label>
-
-                <label className="block lg:col-span-2">
-                  <span className={labelCls()}>Joined on</span>
-                  <input
-                    type="date"
-                    value={filters.joining_date}
-                    onChange={(e) =>
-                      setFilters((p) => ({ ...p, joining_date: e.target.value }))
-                    }
-                    className={filterFieldCls()}
-                  />
-                </label>
-
-                <label className="block lg:col-span-2">
-                  <span className={labelCls()}>Sort by submitted</span>
-                  <select
-                    value={filters.is_ascending}
-                    onChange={(e) =>
-                      setFilters((p) => ({
-                        ...p,
-                        is_ascending: e.target.value as Filters["is_ascending"],
-                      }))
-                    }
-                    className={filterFieldCls()}
-                  >
-                    <option value="DESC">Newest first</option>
-                    <option value="ASC">Oldest first</option>
-                  </select>
-                </label>
-              </div>
-
-              <div className="mt-4 flex flex-col gap-2 sm:flex-row sm:justify-end">
-                <button
-                  type="button"
-                  onClick={clearFilters}
-                  className={`${btnGhostCls(true)} sm:w-auto`}
-                >
-                  Clear
-                </button>
-                <button
-                  type="button"
-                  onClick={applyFilters}
-                  className={`${btnBrandCls(true)} sm:w-auto`}
-                >
-                  Apply filters
-                </button>
-              </div>
-            </div>
-          </div>
-
-          {/* Results */}
-          <div className={`${dashCardCls} overflow-hidden`}>
-            {error ? (
-              <div className="px-6 py-14 text-center">
-                <p className="text-[14px] font-medium text-rose-700">{error}</p>
-                <button
-                  type="button"
-                  onClick={refresh}
-                  className={`${btnBrandCls()} mt-5`}
-                >
-                  Try again
-                </button>
-              </div>
-            ) : employeeGroups.length === 0 ? (
-              <div className="flex min-h-[220px] flex-col items-center justify-center gap-2 px-6 py-14 text-center">
-                <span className={`${iconBadgeCls("blue")} h-12 w-12`}>
-                  <ShieldCheck className="h-5 w-5" aria-hidden />
-                </span>
-                <p className="mt-2 text-[15px] font-semibold text-slate-900">
-                  No references found
-                </p>
-                <p className={`max-w-md ${dashSectionMetaCls}`}>
-                  Adjust filters or wait for employees to submit previous company
-                  references during onboarding.
-                </p>
-              </div>
-            ) : (
-              <div className="divide-y divide-slate-100">
-                {employeeGroups.map((group) => {
-                  const name = group.employee_name ?? `Employee #${group.employee_id}`;
-                  return (
-                    <article key={group.employee_id}>
-                      <div className="flex items-center gap-3 px-4 py-3.5 sm:px-5">
-                        <span className={avatarCls("sm")} aria-hidden>
-                          {userInitials(name)}
-                        </span>
-                        <div className="min-w-0 flex-1">
-                          <div className="flex flex-wrap items-center gap-2">
-                            <h3 className="truncate text-[14px] font-semibold text-slate-900">
-                              {name}
-                            </h3>
-                            <span className="rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-semibold text-slate-600">
-                              {group.total_references_count} ref
-                              {group.total_references_count === 1 ? "" : "s"}
-                            </span>
-                          </div>
-                          <p className={`truncate ${dashSectionMetaCls}`}>
-                            Joined {formatDate(group.member_since)}
-                          </p>
-                        </div>
-                        <button
-                          type="button"
-                          onClick={() => goToEmployee(group.employee_id)}
-                          className={`${btnGhostCls()} !min-h-[32px] !px-2.5 !text-[11px]`}
-                        >
-                          Detail
-                          <ChevronRight className="h-3.5 w-3.5" aria-hidden />
-                        </button>
-                      </div>
-
-                      <div className="border-t border-slate-50 bg-slate-50/50">
-                        {group.references.map((ref) => (
-                          <div
-                            key={ref.id}
-                            className="flex flex-col gap-2.5 border-b border-slate-100/80 px-4 py-3 last:border-b-0 sm:flex-row sm:items-center sm:gap-3 sm:px-5"
-                          >
-                            <div className="min-w-0 flex-1 sm:max-w-[28%]">
-                              <div className="flex items-center gap-2">
-                                <Building2
-                                  className="h-3.5 w-3.5 shrink-0 text-slate-400"
-                                  aria-hidden
-                                />
-                                <p className="truncate text-[13px] font-medium text-slate-900">
-                                  {ref.previous_company_name}
-                                </p>
-                              </div>
-                              {ref.designation ? (
-                                <p className="ml-5 truncate text-[11px] text-slate-400">
-                                  {ref.designation}
-                                </p>
-                              ) : null}
-                            </div>
-
-                            <div className="min-w-0 flex-1 sm:max-w-[32%]">
-                              <p className="truncate text-[12px] font-medium text-slate-700">
-                                {ref.person_name}
-                              </p>
-                              <p className="truncate text-[11px] text-slate-400">
-                                {personRoleLabel(ref.person_role)} · {ref.person_contact_email}
-                              </p>
-                            </div>
-
-                            <div className="hidden min-w-0 shrink-0 text-[11px] text-slate-500 md:block md:max-w-[18%]">
-                              {formatDate(ref.employment_start_date)} –{" "}
-                              {formatDate(ref.employment_end_date)}
-                            </div>
-
-                            <div className="flex items-center justify-between gap-2 sm:shrink-0 sm:justify-end">
-                              <span
-                                className={`inline-flex rounded-full px-2 py-0.5 text-[10px] font-semibold ${statusBadgeClass(ref.verification_status)}`}
-                              >
-                                {statusLabel(ref.verification_status)}
-                              </span>
-                              {canShowVerifyButton(ref.verification_status) ? (
-                                <button
-                                  type="button"
-                                  onClick={() => openVerifyModal(group, ref)}
-                                  className={`${btnBrandCls()} !min-h-[30px] !px-2.5 !text-[11px]`}
-                                >
-                                  <UserCheck className="h-3 w-3" aria-hidden />
-                                  Verify
-                                </button>
-                              ) : null}
-                            </div>
-                          </div>
-                        ))}
-                      </div>
-                    </article>
-                  );
-                })}
-              </div>
-            )}
-          </div>
-        </>
-      )}
-
-      {/* Verification modal */}
-      {verifyModal ? (
-        <div
-          className="fixed inset-0 z-[99999] flex items-end justify-center bg-slate-900/40 p-0 backdrop-blur-[2px] sm:items-center sm:p-4"
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="verify-modal-title"
-        >
-          <button
-            type="button"
-            className="absolute inset-0 cursor-default"
-            aria-label="Close dialog backdrop"
-            onClick={() => !verifySubmitting && setVerifyModal(null)}
-          />
-          <div className="relative max-h-[92dvh] w-full max-w-lg overflow-hidden rounded-t-2xl border border-slate-200/90 bg-white shadow-2xl sm:max-h-[90vh] sm:rounded-2xl">
-            <div className="flex items-start justify-between gap-3 border-b border-slate-100 bg-gradient-to-r from-[#F8FAFC] via-white to-[#F0F9FF]/40 px-4 py-4 sm:px-5">
-              <div className="min-w-0">
-                <h2
-                  id="verify-modal-title"
-                  className="text-[16px] font-semibold tracking-tight text-slate-900"
-                >
-                  Update verification
-                </h2>
-                <p className={`mt-0.5 truncate ${dashSectionMetaCls}`}>
-                  {verifyModal.employee_name} · {verifyModal.previous_company_name}
-                </p>
-              </div>
-              <button
-                type="button"
-                onClick={() => setVerifyModal(null)}
-                disabled={verifySubmitting}
-                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-slate-200/90 text-slate-500 transition hover:bg-slate-50"
-                aria-label="Close"
-              >
-                <X className="h-4 w-4" aria-hidden />
-              </button>
-            </div>
-
-            <div className="max-h-[min(60vh,480px)] space-y-4 overflow-y-auto px-4 py-4 sm:px-5">
-              <div className="rounded-xl border border-slate-100 bg-slate-50/80 p-3.5 text-[13px]">
-                <p className="font-semibold text-slate-900">{verifyModal.person_name}</p>
-                <p className="text-slate-500">
-                  {personRoleLabel(verifyModal.person_role)} ·{" "}
-                  {verifyModal.person_contact_email}
-                </p>
-                <p className="mt-1 text-slate-500">
-                  {verifyModal.person_contact_number1}
-                  {verifyModal.person_contact_number2
-                    ? ` · ${verifyModal.person_contact_number2}`
-                    : ""}
-                </p>
-              </div>
-
-              <label className="block">
-                <span className={labelCls()}>Verification status</span>
-                <select
-                  value={verifyStatus}
-                  onChange={(e) =>
-                    setVerifyStatus(e.target.value as BackgroundVerificationStatus)
-                  }
-                  className={filterFieldCls()}
-                >
-                  {STATUS_OPTIONS.map((o) => (
-                    <option key={o.value} value={o.value}>
-                      {o.label}
-                    </option>
-                  ))}
-                </select>
-              </label>
-
-              <label className="block">
-                <span className={labelCls()}>Verification notes</span>
-                <textarea
-                  value={verifyNotes}
-                  onChange={(e) => setVerifyNotes(e.target.value)}
-                  rows={4}
-                  placeholder="Record outcome of HR/manager call, documents received, etc."
-                  className={filterFieldCls()}
-                />
-              </label>
-            </div>
-
-            <div className="flex flex-col-reverse gap-2 border-t border-slate-100 bg-slate-50/80 px-4 py-3 sm:flex-row sm:justify-end sm:px-5">
-              <button
-                type="button"
-                onClick={() => setVerifyModal(null)}
-                disabled={verifySubmitting}
-                className={`${btnGhostCls(true)} sm:w-auto`}
-              >
-                Cancel
-              </button>
-              <button
-                type="button"
-                onClick={() => void submitVerification()}
-                disabled={verifySubmitting}
-                className={`${btnBrandCls(true)} sm:w-auto`}
-              >
-                {verifySubmitting ? "Saving…" : "Save verification"}
-              </button>
-            </div>
+      <HomeCard icon={<FaShieldHalved />} iconClassName="bg-[#e2d8fb] text-[17px] text-[#5a34cb]" title={status === "all" ? "All checks" : STATUS[status].label}
+        subtitle={first ? "Loading…" : `${plural(found.length, "reference")} from ${plural(new Set(found.map((c) => c.employeeId)).size, "employee")}`}
+        action={filtered || oldest ? <button type="button" className={`${BTN.plain} h-9! px-3!`} onClick={reset}>Clear</button> : null}>
+        <div className="mb-3.5 grid grid-cols-[minmax(0,1fr)_44px] gap-2.5 md:grid-cols-3 xl:grid-cols-[minmax(0,1fr)_190px_170px_160px]">
+          <SearchBox className="md:col-span-3 xl:col-span-1" value={query} onChange={(v) => { setQuery(v); setLimit(PAGE); }} placeholder="Search employee, company or contact" />
+          <button type="button" aria-expanded={more} aria-controls="bgv-filters" aria-label="More filters" onClick={() => setMore((v) => !v)}
+            className={`relative flex h-11 items-center justify-center rounded-xl border transition md:hidden ${more ? "border-[#5a34cb] bg-[#5a34cb] text-white" : "border-[#ddd3e8] bg-white text-[#5a34cb]"}`}>
+            <FaSliders aria-hidden />{extra ? <span className="absolute -right-1.5 -top-1.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-[#d8123f] px-1 text-[11px] font-bold text-white">{extra}</span> : null}
+          </button>
+          <div id="bgv-filters" className={`${more ? "grid" : "hidden"} col-span-2 grid-cols-2 gap-2.5 md:contents`}>
+            <label className="min-w-0 max-md:col-span-2"><span className="sr-only">Contact role</span>
+              <select className={FIELD} value={role} onChange={(e) => { setRole(e.target.value); setLimit(PAGE); }}><option value="">All contacts</option><option value="hr">HR</option><option value="reporting_manager">Reporting manager</option></select>
+            </label>
+            <label className="relative min-w-0"><span className="pointer-events-none absolute -top-2 left-2.5 z-[1] rounded bg-white px-1 text-[11px] font-semibold leading-4 text-[#4a4d78]">Joined on</span>
+              <input type="date" className={FIELD} value={joined} onChange={(e) => { setJoined(e.target.value); setLimit(PAGE); }} />
+            </label>
+            <label className="min-w-0"><span className="sr-only">Sort by submitted date</span>
+              <select className={FIELD} value={oldest ? "old" : "new"} onChange={(e) => setOldest(e.target.value === "old")}><option value="new">Newest first</option><option value="old">Oldest first</option></select>
+            </label>
           </div>
         </div>
-      ) : null}
+
+        {first ? (
+          <div className={list} aria-busy="true">{Array.from({ length: 6 }, (_, i) => <div key={i} className="h-[292px] animate-pulse rounded-2xl bg-[#efe8f3]" />)}</div>
+        ) : !found.length ? (error && !checks.length ? null : (
+          <div className="flex flex-col items-center rounded-2xl border border-dashed border-[#ddd3e2] bg-white/40 px-4 py-10 text-center">
+            <img src="/portal/employee/art-clipboard.svg" alt="" className="h-[96px] w-auto" />
+            <p className="mt-2 text-[15px] font-semibold">{!checks.length ? "No references yet" : "No checks match"}</p>
+            {!checks.length ? <p className="mt-1 max-w-[400px] text-[13.5px] leading-5 text-[#4a4d78]">They appear here once a previous company is added during onboarding.</p> : <button type="button" className={`${BTN.plain} mt-3`} onClick={reset}>Show all checks</button>}
+          </div>
+        )) : (
+          <>
+            <ul className={list}>{shown.map(card)}</ul>
+            {found.length > shown.length ? (
+              <div className="mt-4 flex flex-wrap items-center justify-center gap-3 text-[13.5px] text-[#4a4d78]"><span>Showing {shown.length} of {found.length}</span><button type="button" className={BTN.plain} onClick={() => setLimit((n) => n + PAGE)}>Show more</button></div>
+            ) : null}
+          </>
+        )}
+      </HomeCard>
+
+      {target ? <VerifySheet key={target.id} orgId={orgId} check={target} onClose={() => setTarget(null)} onSaved={(message) => { setTarget(null); setNotice(message); void load(true); }} /> : null}
     </div>
   );
 }
 
-export default BackgroundVerificationPage;
+/** Record the outcome of the call: centred on larger screens, a bottom sheet on phones. */
+function VerifySheet({ orgId, check, onClose, onSaved }: { orgId: string; check: Check; onClose: () => void; onSaved: (message: string) => void }) {
+  const [status, setStatus] = useState<Status>(check.status);
+  const [notes, setNotes] = useState(check.verification_notes ?? "");
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const phones = [check.person_contact_number1, check.person_contact_number2].filter((p): p is string => Boolean(p));
+
+  async function save() {
+    const token = localStorage.getItem("token");
+    if (!token) { setError("You are not signed in."); return; }
+    setBusy(true);
+    setError(null);
+    try {
+      await updateEmployeeBackgroundVerificationStatus(token, {
+        org_id: orgId, employee_id: check.employeeId,
+        verification_info: { verification_id: check.id, verification_status: status, verification_notes: notes.trim() || null },
+      });
+      onSaved(`${check.employee}'s check is saved as ${STATUS[status].label.toLowerCase()}.`);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Could not save the check.");
+      setBusy(false);
+    }
+  }
+
+  const contact = "flex min-h-11 min-w-0 items-center gap-2.5 rounded-xl border border-[#e3d9f3] bg-white px-3 text-[13.5px] font-semibold text-[#4a29b0] transition hover:bg-[#f1ecff]";
+  return (
+    <LeaveSheet icon={<FaUserCheck />} title={check.employee} subtitle={check.previous_company_name} busy={busy} onClose={onClose}
+      footer={<><button type="button" className={BTN.plain} disabled={busy} onClick={onClose}>Cancel</button><button type="button" className={BTN.primary} disabled={busy} onClick={() => void save()}>{busy ? <Spinner /> : <FaCheck aria-hidden />} Save</button></>}>
+      <div className="space-y-4">
+        <div className="rounded-2xl bg-[#f4effc] p-3.5">
+          <p className="text-[14.5px] font-semibold leading-5">{check.person_name}</p>
+          <p className="text-[12.5px] leading-[18px] text-[#4a4d78]">{roleLabel(check.person_role)} · {worked(check)}</p>
+          <div className="mt-2.5 grid grid-cols-1 gap-2 sm:grid-cols-2">
+            {phones.map((p) => <a key={p} href={`tel:${p.replace(/[^\d+]/g, "")}`} className={contact}><FaPhone className="shrink-0" aria-hidden /><span className="truncate">{p}</span></a>)}
+            {check.person_contact_email ? <a href={`mailto:${check.person_contact_email}`} className={`${contact} ${phones.length === 1 ? "" : "sm:col-span-2"}`}><FaEnvelope className="shrink-0" aria-hidden /><span className="truncate">{check.person_contact_email}</span></a> : null}
+          </div>
+        </div>
+        <fieldset disabled={busy}>
+          <legend className={LABEL}>Result</legend>
+          <div className="grid grid-cols-2 gap-2">
+            {STATUSES.map((s) => (
+              <label key={s} className={`flex min-h-11 cursor-pointer items-center gap-2.5 rounded-xl border px-2.5 py-1.5 text-[13.5px] font-semibold leading-[18px] transition last:col-span-2 has-focus-visible:ring-2 has-focus-visible:ring-[#6b42e0]/40 ${status === s ? "border-[#6b42e0] bg-[#f1ecff]" : "border-[#e9e0ee] bg-white hover:border-[#5a34cb]/50"}`}>
+                <input type="radio" name="bgv-status" className="sr-only" checked={status === s} onChange={() => setStatus(s)} />
+                <span className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-lg text-[12px] text-white ${STATUS[s].tone}`} aria-hidden>{STATUS[s].icon}</span>{STATUS[s].label}
+              </label>
+            ))}
+          </div>
+        </fieldset>
+        <label className="block"><span className={LABEL}>Notes</span><textarea className={AREA} rows={4} value={notes} disabled={busy} onChange={(e) => setNotes(e.target.value)} placeholder="What did they say? Any documents received?" /></label>
+        {error ? <ErrorNote>{error}</ErrorNote> : null}
+      </div>
+    </LeaveSheet>
+  );
+}

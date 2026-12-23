@@ -4,7 +4,6 @@ import type {
 } from "@/services/attendanceHistory";
 import {
   applyRulesToCalendarDay,
-  ATTENDANCE_RULE_LABELS,
   buildCalendarDaysFromPunches,
   buildPayrollExportSummary,
   dayCameToWork,
@@ -25,6 +24,7 @@ import {
   payrollDayCreditLabel,
 } from "@/lib/attendancePayrollExceptions";
 import { formatAttendanceTimeLocal } from "@/lib/attendanceDates";
+import { type AttendancePolicy, attendanceRuleLabels } from "@/lib/attendancePolicy";
 
 export type ExportExcelOptions = {
   /** @deprecated Server now calculates attendance; kept for special payroll fallback only. */
@@ -63,6 +63,7 @@ function formatSheetReportPayableFormula(sheetReport: AttendanceSheetReport): st
     `Working days (${sheetReport.working_days})`,
     `+ Paid leaves (${sheetReport.paid_leaves})`,
     `+ Weekly offs (${weeklyOffs})`,
+    ...(sheetReport.holidays ? [`+ Holidays (${sheetReport.holidays})`] : []),
     `+ Comp off balance (${sheetReport.comp_off_balance})`,
     `− Late leave deduction (${sheetReport.late_leave_deduction})`,
     `= ${sheetReport.payable_days} payable days`,
@@ -297,7 +298,15 @@ function formatPayableDaysFormula(
   return `Month days (${payroll.workingDays}) − Absent (${payroll.absentDays}) − Half day (${payroll.halfDayDays} × 0.5 = ${payroll.halfDayDeduction}) − Leave from lates (${payroll.leaveFromLates}) = ${payroll.payDays} payable days`;
 }
 
-function addGuideSheet(workbook: import("exceljs").Workbook) {
+const RULE_PREFIX = { in: "Punch in: ", out: "Punch out: ", half_leave: "", month: "" };
+const ruleName = (r: { label: string; group?: keyof typeof RULE_PREFIX }) => `${r.group ? RULE_PREFIX[r.group] : ""}${r.label}`;
+/** Guide lines that explain the older built-in rules; an organization with its own policy gets its own rules instead. */
+const LEGACY_GUIDE = new Set([
+  "Late arrivals", "Leave from lates", "Payable days", "Working day credits", "Half day in working days",
+  "Daily log — Was late?", "Daily log — Half day?", "Daily log — Short leave?",
+]);
+
+function addGuideSheet(workbook: import("exceljs").Workbook, policy?: AttendancePolicy | null) {
   const sheet = workbook.addWorksheet("How to read this report", {
     views: [{ state: "frozen", ySplit: 2 }],
   });
@@ -308,7 +317,7 @@ function addGuideSheet(workbook: import("exceljs").Workbook) {
   titleRow.height = 32;
   styleTitleCell(titleRow.getCell(1), "Guide");
 
-  const rows: [string, string][] = [
+  const allRows: [string, string][] = [
     [
       "Days present (came to work)",
       "Count of weekdays when the employee came to office. Includes on-time, late, half day, and short leave. One day = one mark, regardless of how late they were.",
@@ -374,6 +383,14 @@ function addGuideSheet(workbook: import("exceljs").Workbook) {
       `Employees ${listPayrollExceptionEmpCodes().join(", ")} get two payroll summary sheets: (1) Special rule — only absent reduces pay; (2) Standard rules — normal late, half-day, and leave-from-lates calculations for comparison.`,
     ],
   ];
+  const rows: [string, string][] = policy
+    ? [
+        ...allRows.filter(([k]) => !LEGACY_GUIDE.has(k)).map(([k, v]): [string, string] => [k, v.replace(", half day, and short leave", " and half day").replace(", Yellow = short leave", "")]),
+        ["Working days credit", "Full day (also when late) = 1, half day = 0.5."],
+        ["Payable days", "Working days + Paid leaves + Weekly offs + Holidays + Comp off balance − days cut from salary for lates (after casual leave is used)."],
+        ...attendanceRuleLabels(policy).map((r): [string, string] => [ruleName(r), r.value]),
+      ]
+    : allRows;
 
   for (const [label, value] of rows) {
     const row = sheet.addRow([label, value]);
@@ -463,6 +480,8 @@ function buildCalendarDaysFromPayload(
         is_future: day.is_future,
         is_absent: day.is_absent,
         is_late: day.is_late,
+        policy_status: day.policy_status,
+        policy_note: day.policy_note,
         check_in: day.check_in ?? null,
         check_out: day.check_out ?? null,
         attendance_status: day.attendance_status,
@@ -548,6 +567,7 @@ function addOverviewSheet(
       ? payrollFromSheetReport(options.sheetReport)
       : payrollFromCalendarDays(calendarDays, empCode));
   const sheetReport = options?.sheetReport;
+  const policy = payload.policy;
   const sheetTitleByMode: Record<PayrollSheetMode, string> = {
     default: "Employee attendance & payroll summary",
     special: "Employee attendance & payroll summary (special rule)",
@@ -678,22 +698,23 @@ function addOverviewSheet(
 
   const detailRows: [string, string | number][] = sheetReport
     ? [
-        ["Attendance working days (full=1, half=0.5, short leave=0.75)", sheetReport.working_days],
+        [policy ? "Attendance working days (full=1, half=0.5)" : "Attendance working days (full=1, half=0.5, short leave=0.75)", sheetReport.working_days],
         ["Paid leaves (approved)", sheetReport.paid_leaves],
         ["Unpaid leaves (approved)", sheetReport.unpaid_leaves],
         ["Half day leaves (approved)", sheetReport.half_day_leaves],
         ["Weekly offs", sheetReport.weekly_offs ?? sheetReport.weekly_off_days ?? 0],
         ["Comp off balance", sheetReport.comp_off_balance],
         ["Late marks", sheetReport.late_marks],
-        ["Late leave deduction (floor(lates ÷ 3))", sheetReport.late_leave_deduction],
-        ["Short leave (attendance)", sheetReport.short_leaves],
+        ...(policy
+          ? ([["Lates covered by casual leave (days)", sheetReport.late_leaves_used ?? 0], ["Lates cut from salary (days)", sheetReport.late_leave_deduction], ["Holidays", sheetReport.holidays ?? 0]] as [string, number][])
+          : ([["Late leave deduction (floor(lates ÷ 3))", sheetReport.late_leave_deduction], ["Short leave (attendance)", sheetReport.short_leaves]] as [string, number][])),
         ["Total hours worked", `${sheetReport.total_working_hours}h`],
       ]
     : [
         ["On-time arrivals only (by 9:45 AM)", payroll.onTimeDays],
         ["Half days (count)", payroll.halfDayDays],
         ["Half day pay deduction (days × 0.5)", payroll.halfDayDeduction],
-        ["Short leave", payroll.shortLeaveDays],
+        ...(policy ? [] : ([["Short leave", payroll.shortLeaveDays]] as [string, number][])),
         ["Saturday / Sunday (weekly off)", payroll.weeklyOffDays],
         ["Total hours worked", `${payroll.totalWorkingHours}h`],
       ];
@@ -710,8 +731,8 @@ function addOverviewSheet(
   sheet.mergeCells(rulesTitle.number, 1, rulesTitle.number, 8);
   styleSectionTitle(rulesTitle.getCell(1));
 
-  for (const rule of ATTENDANCE_RULE_LABELS) {
-    const row = sheet.addRow([rule.label, rule.value]);
+  for (const rule of attendanceRuleLabels(policy)) {
+    const row = sheet.addRow([ruleName(rule), rule.value]);
     styleLabelCell(row.getCell(1));
     styleValueCell(row.getCell(2));
     sheet.mergeCells(row.number, 2, row.number, 8);
@@ -729,7 +750,7 @@ function addOverviewSheet(
     ["Came on time", PALETTE.presentBg, PALETTE.presentText],
     ["Came late", PALETTE.lateBg, PALETTE.lateText],
     ["Half day", PALETTE.halfDayBg, PALETTE.halfDayText],
-    ["Short leave", PALETTE.shortLeaveBg, PALETTE.shortLeaveText],
+    ...(policy ? [] : [["Short leave", PALETTE.shortLeaveBg, PALETTE.shortLeaveText]]),
   ];
 
   for (const [label, fill, font] of legendItems) {
@@ -1049,7 +1070,7 @@ export async function downloadAttendanceHistoryExcel(
   workbook.creator = "Attendance Portal";
   workbook.created = new Date();
 
-  addGuideSheet(workbook);
+  addGuideSheet(workbook, payload.policy);
 
   if (isSpecial) {
     addOverviewSheet(workbook, exportPayload, calendarDays, {
@@ -1107,6 +1128,7 @@ export type PreparedEmployeeExport = {
   /** Standard-rules payroll for special employees (comparison sheet). */
   payrollStandard?: PayrollExportSummary;
   sheetReport?: AttendanceSheetReport;
+  policy?: AttendancePolicy | null;
 };
 
 export function prepareEmployeeExportPayload(
@@ -1137,6 +1159,7 @@ export function prepareEmployeeExportPayload(
     payroll,
     payrollStandard,
     sheetReport,
+    policy: payload.policy,
   };
 }
 
@@ -1503,7 +1526,7 @@ export async function downloadAllEmployeesAttendanceExcel(
   workbook.creator = "Attendance Portal";
   workbook.created = new Date();
 
-  addGuideSheet(workbook);
+  addGuideSheet(workbook, entries.find((e) => e.policy)?.policy);
 
   const exceptionEntries = entries.filter((entry) =>
     isPayrollExceptionEmpCode(entry.employee.emp_code),

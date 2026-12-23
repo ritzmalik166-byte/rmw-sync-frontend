@@ -4,60 +4,60 @@ import { useMemo, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import {
-  Area, AreaChart, Bar, BarChart, CartesianGrid, Legend, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis,
-} from "recharts";
+  FaArrowRightFromBracket, FaArrowRightToBracket, FaBookOpen, FaBriefcase, FaCalendarDays, FaChartColumn, FaChevronLeft, FaChevronRight,
+  FaClipboardList, FaDownload, FaEnvelope, FaFingerprint, FaGift, FaHourglassHalf, FaIdCard, FaLayerGroup, FaPersonWalkingArrowRight, FaPhone, FaPlane,
+  FaRegClock, FaRotateRight, FaTrophy, FaUmbrellaBeach, FaUser, FaUserXmark, FaUsers,
+} from "react-icons/fa6";
 import {
-  MdArrowBack, MdBadge, MdBeachAccess, MdCalendarMonth, MdCheckCircle, MdDownload, MdEmail, MdEventBusy, MdFingerprint,
-  MdInsights, MdPercent, MdPerson, MdPhone, MdRemoveCircleOutline, MdRule, MdSchedule, MdTimeline, MdWarningAmber,
-} from "react-icons/md";
-import {
-  type AnalyticsData, type AttendanceDay, type DashboardData, type DayStatus, type LeaveRequest, type MonthAttendance,
-  type ProfileData, type PunchesData, MONTHS, STATUS_META, fmtDate, fmtDuration, fmtShiftTime, fmtTime, fmtYm, useEmployeePortal,
+  type AttendanceDay, type DashboardData, type LeaveRequest, type MonthAttendance, type ProfileData,
+  MONTHS, STATUS_META, fmtDate, fmtDuration, fmtShiftTime, fmtTime, isLateDay, useEmployeePortal,
 } from "@/lib/employeePortal";
-import {
-  Card, EmptyState, ErrorBlock, LoadingBlock, MonthSwitcher, RefreshButton, StatCard, StatusBadge,
-} from "@/components/portal-dashboard/employee-portal/ui";
-import AttendanceMonthCalendar from "@/components/portal-dashboard/employee-portal/AttendanceMonthCalendar";
-import ExportAttendanceHistoryModal from "@/components/portal-dashboard/attendance/ExportAttendanceHistoryModal";
 import type { EmployeeAttendanceRow } from "@/services/attendanceHistory";
+import ExportAttendanceHistoryModal from "@/components/portal-dashboard/attendance/ExportAttendanceHistoryModal";
+import AttendanceAnalytics from "@/components/portal-dashboard/employee-portal/AttendanceAnalytics";
+import DayDetailsModal from "@/components/portal-dashboard/employee-portal/DayDetailsModal";
+import LateSettlementCard from "@/components/portal-dashboard/employee-portal/LateSettlementCard";
+import PunchLog from "@/components/portal-dashboard/employee-portal/PunchLog";
+import { DAY_STYLE, type ViewedPerson, HistoryCalendar, HistoryDayRow, HistoryHero, HistoryStatGroup, HistoryTiles } from "@/components/portal-dashboard/employee-portal/historyUi";
+import { HomeCard, HomeEmpty, HomeStatus, ProgressRing } from "@/components/portal-dashboard/employee-portal/homeUi";
+import { DateTile, StatusPill, dateRange, fromLegacy, plural } from "@/components/portal-dashboard/employee-portal/leaves/leaveUi";
+import { ErrorBlock } from "@/components/portal-dashboard/employee-portal/ui";
+import UserAvatar from "@/components/portal-dashboard/user-layout/UserAvatar";
 
-type Tab = "calendar" | "analytics" | "leaves" | "punches" | "profile";
+type Tab = "days" | "analytics" | "leaves" | "punches" | "profile";
+type Ym = { year: number; month: number };
 
 const TABS: { id: Tab; label: string; icon: ReactNode }[] = [
-  { id: "calendar", label: "Calendar & records", icon: <MdCalendarMonth /> },
-  { id: "analytics", label: "Analytics", icon: <MdInsights /> },
-  { id: "leaves", label: "Leaves", icon: <MdBeachAccess /> },
-  { id: "punches", label: "Punch log", icon: <MdFingerprint /> },
-  { id: "profile", label: "Profile", icon: <MdPerson /> },
+  { id: "days", label: "Calendar", icon: <FaCalendarDays /> },
+  { id: "analytics", label: "Analytics", icon: <FaChartColumn /> },
+  { id: "leaves", label: "Leaves", icon: <FaPlane /> },
+  { id: "punches", label: "Punches", icon: <FaFingerprint /> },
+  { id: "profile", label: "Profile", icon: <FaUser /> },
 ];
 
-const FILTERS: { id: "all" | DayStatus | "late"; label: string }[] = [
-  { id: "all", label: "All days" },
-  { id: "present", label: "Present" },
-  { id: "late", label: "Late" },
-  { id: "half_day", label: "Half day" },
-  { id: "leave", label: "Leave" },
-  { id: "absent", label: "Absent" },
-  { id: "weekly_off", label: "Weekly off" },
+/** Each filter works on the calendar and on the list of days. */
+const FILTERS: { id: string; label: string; icon: ReactNode; match: (d: AttendanceDay) => boolean }[] = [
+  { id: "all", label: "All", icon: <FaLayerGroup />, match: () => true },
+  { id: "present", label: "Present", icon: DAY_STYLE.present.icon, match: (d) => d.status === "present" },
+  { id: "late", label: "Late", icon: DAY_STYLE.late.icon, match: isLateDay },
+  { id: "half_day", label: "Half day", icon: DAY_STYLE.half_day.icon, match: (d) => d.status === "half_day" },
+  { id: "early", label: "Left early", icon: <FaPersonWalkingArrowRight />, match: (d) => d.early_by_min > 0 && Boolean(d.check_out) },
+  { id: "leave", label: "Leave", icon: DAY_STYLE.leave.icon, match: (d) => d.status === "leave" },
+  { id: "absent", label: "Absent", icon: DAY_STYLE.absent.icon, match: (d) => d.status === "absent" },
+  { id: "weekly_off", label: "Week off", icon: DAY_STYLE.weekly_off.icon, match: (d) => d.status === "weekly_off" },
+  { id: "holiday", label: "Holiday", icon: DAY_STYLE.holiday.icon, match: (d) => d.status === "holiday" },
 ];
 
-const tip = { border: "1px solid #E2E8F0", fontSize: 12 };
-const axis = { fontSize: 12, fill: "#64748B" };
-
-const LEAVE_STATUS: Record<string, string> = {
-  approved: "bg-emerald-50 text-emerald-700 ring-emerald-200",
-  rejected: "bg-rose-50 text-rose-700 ring-rose-200",
-  cancelled: "bg-slate-100 text-slate-600 ring-slate-200",
-  pending: "bg-amber-50 text-amber-700 ring-amber-200",
-};
+const SHORT_LIST = 8; // days listed on phones and tablets before "Show all"
+const TOP_GRID = "grid gap-x-[14px] gap-y-4 xl:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]";
+const ICON = "max-sm:h-8 max-sm:w-8 max-sm:text-[15px]";
+const CARD = "min-w-0 lg:max-[1399px]:px-3.5!";
+const SIDE = "flex h-full min-w-0 flex-col";
+const BTN = "inline-flex h-11 items-center justify-center gap-2.5 whitespace-nowrap rounded-xl border border-[#ded8e6] bg-[#fbf7f8] px-3.5 text-[14px] font-semibold shadow-[0_2px_5px_rgba(88,70,140,0.1)] transition hover:border-[#5a34cb] hover:text-[#5a34cb] disabled:pointer-events-none disabled:opacity-40";
+const SCROLL = "[scrollbar-color:#cdbff5_transparent] [scrollbar-width:thin]";
 
 function ymd(d: Date) {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
-}
-
-function initials(name: string) {
-  const parts = name.trim().split(/\s+/).filter(Boolean);
-  return ((parts[0]?.[0] ?? "") + (parts.length > 1 ? parts[parts.length - 1][0] : parts[0]?.[1] ?? "")).toUpperCase() || "?";
 }
 
 function downloadCsv(rows: AttendanceDay[], name: string) {
@@ -73,643 +73,385 @@ function downloadCsv(rows: AttendanceDay[], name: string) {
   URL.revokeObjectURL(url);
 }
 
-function Fact({ label, value }: { label: string; value: ReactNode }) {
+const dateTime = (v: string | null | undefined) =>
+  v ? new Date(v.replace(" ", "T")).toLocaleString("en-IN", { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" }) : "—";
+
+export function ProfileSkeleton() {
+  const block = "animate-pulse rounded-[18px] bg-white/70";
   return (
-    <div className="min-w-0 bg-white px-4 py-3">
-      <dt className="text-[10.5px] font-semibold uppercase tracking-[0.1em] text-slate-400">{label}</dt>
-      <dd className="mt-1 truncate text-[13.5px] font-medium text-slate-900">{value || "—"}</dd>
+    <div className="space-y-4" aria-busy="true" aria-label="Loading attendance">
+      <div className={`h-[56px] ${block}`} />
+      <div className={TOP_GRID}><div className={`h-[290px] ${block}`} /><div className={`h-[290px] ${block}`} /></div>
+      <div className="grid gap-[14px] lg:grid-cols-2"><div className={`h-[520px] ${block}`} /><div className={`h-[520px] max-lg:hidden ${block}`} /></div>
     </div>
   );
 }
 
-/** Management view of one employee's attendance (HR / admin). Data: /api/employee-portal/*?user_id= */
-export default function EmployeeAttendanceProfile({ employeeId }: { employeeId: string }) {
-  const params = useParams();
-  const orgId = String(params?.org_id ?? "");
+function MonthStepper({ value, onChange, className = "" }: { value: Ym; onChange: (v: Ym) => void; className?: string }) {
   const now = new Date();
-  const today = ymd(now);
-  const current = { year: now.getFullYear(), month: now.getMonth() + 1 };
-  const [tab, setTab] = useState<Tab>("calendar");
-  const [ym, setYm] = useState(current);
-  const [filter, setFilter] = useState<(typeof FILTERS)[number]["id"]>("all");
-  const [selected, setSelected] = useState<AttendanceDay | null>(null);
-  const [months, setMonths] = useState(6);
+  const options = Array.from({ length: 24 }, (_, i) => {
+    const d = new Date(now.getFullYear(), now.getMonth() - i, 1);
+    return { year: d.getFullYear(), month: d.getMonth() + 1 };
+  });
+  const at = options.findIndex((o) => o.year === value.year && o.month === value.month);
+  const arrow = "flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-[13px] transition hover:bg-[#ece5ff] hover:text-[#5a34cb] disabled:pointer-events-none disabled:opacity-30";
+  return (
+    <div className={`flex h-11 items-center justify-between rounded-xl border border-[#ded8e6] bg-[#fbf7f8] px-1 shadow-[0_2px_5px_rgba(88,70,140,0.1)] md:h-10 ${className}`}>
+      <button type="button" className={arrow} onClick={() => onChange(options[at + 1])} disabled={at === options.length - 1} aria-label="Previous month"><FaChevronLeft aria-hidden /></button>
+      <select aria-label="Month" value={at} onChange={(e) => onChange(options[Number(e.target.value)])}
+        className="h-8 cursor-pointer rounded-lg bg-transparent px-1 text-[14px] font-semibold outline-none focus-visible:ring-2 focus-visible:ring-[#6b42e0]/40">
+        {options.map((o, i) => <option key={i} value={i}>{MONTHS[o.month - 1]} {o.year}</option>)}
+      </select>
+      <button type="button" className={arrow} onClick={() => onChange(options[at - 1])} disabled={at === 0} aria-label="Next month"><FaChevronRight aria-hidden /></button>
+    </div>
+  );
+}
+
+/** Icon, label and value on one line, used in the side cards. */
+function Line({ icon, tone, label, value, stacked = false }: { icon: ReactNode; tone: string; label: string; value: ReactNode; stacked?: boolean }) {
+  return (
+    <div className="flex items-center gap-3 py-2">
+      <span className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-[15px] ${tone}`} aria-hidden>{icon}</span>
+      <div className={`min-w-0 flex-1 ${stacked ? "" : "flex items-center justify-between gap-3"}`}>
+        <dt className={stacked ? "text-[12.5px] leading-[18px] text-[#4a4d78]" : "text-[14px] font-semibold leading-5"}>{label}</dt>
+        <dd className={`min-w-0 leading-5 [overflow-wrap:anywhere] ${stacked ? "text-[14px] font-semibold" : "text-right text-[13.5px] text-[#3b3f6b]"}`}>{value}</dd>
+      </div>
+    </div>
+  );
+}
+
+/** HR / admin view of one employee's attendance. Data: /api/employee-portal/*?user_id= */
+export default function EmployeeAttendanceProfile({ employeeId }: { employeeId: string }) {
+  const orgId = String(useParams()?.org_id ?? "");
+  const base = `/dashboard/${orgId}/attendance-management/manage-attendance`;
+  const now = new Date();
+  const [tab, setTab] = useState<Tab>("days");
+  const [ym, setYm] = useState<Ym>({ year: now.getFullYear(), month: now.getMonth() + 1 });
   const [exportOpen, setExportOpen] = useState(false);
-  const punchRange = useMemo(() => {
-    const from = new Date();
-    from.setDate(from.getDate() - 30);
-    return { from: ymd(from), to: today };
-  }, [today]);
 
   const who = { user_id: employeeId };
   const dash = useEmployeePortal<DashboardData>(orgId, "dashboard", who);
   const month = useEmployeePortal<MonthAttendance>(orgId, "attendance", { ...who, ...ym });
-  const analytics = useEmployeePortal<AnalyticsData>(orgId, "analytics", { ...who, months });
-  const leaveReqs = useEmployeePortal<LeaveRequest[]>(orgId, "leave-requests", who);
-  const punches = useEmployeePortal<PunchesData>(orgId, "punches", { ...who, ...punchRange });
   const profile = useEmployeePortal<ProfileData>(orgId, "profile", who);
 
   const p = dash.data?.profile;
-  const name = p?.user_name || "Employee";
-  const shift = dash.data?.shift.portal
-    ? { name: dash.data.shift.portal.shift_name, from: dash.data.shift.portal.start_time, to: dash.data.shift.portal.end_time }
-    : dash.data?.shift.essl
-      ? { name: dash.data.shift.essl.shift_name, from: dash.data.shift.essl.begin_time, to: dash.data.shift.essl.end_time }
-      : null;
-  const todayRow = dash.data?.today ?? null;
-  const s = month.data?.summary;
-  const monthLabel = `${MONTHS[ym.month - 1]} ${ym.year}`;
+  if (!p || !dash.data) {
+    return dash.error ? (
+      <div className="space-y-4 text-[#0b0b4f]">
+        <Link href={base} className={BTN}><FaChevronLeft aria-hidden /> Everyone</Link>
+        <ErrorBlock message={dash.error} onRetry={dash.reload} />
+      </div>
+    ) : <ProfileSkeleton />;
+  }
 
-  const rows = useMemo(() => {
-    const past = (month.data?.days ?? []).filter((d) => d.date <= today).reverse();
-    if (filter === "all") return past;
-    if (filter === "late") return past.filter((d) => d.late_by_min > 0);
-    return past.filter((d) => d.status === filter);
-  }, [month.data, filter, today]);
-
-  const selectedDay = selected && month.data?.days.find((d) => d.date === selected.date) ? selected : null;
-
-  const exportRow: EmployeeAttendanceRow | null = p
-    ? {
-        employee_id: p.user_id, user_id: p.user_id, emp_code: p.emp_code ?? "", employee_name: p.user_name,
-        employee_email: p.user_email, org_id: orgId, employee_designation: p.designation || p.role_name || "",
-        employee_profile_img: "", employee_phone: p.user_phone, attendance_check_in_time: "", attendance_check_out_time: "",
-        employee_working_hours: 0, employee_attendance_status: "", attendance_date: today, is_active_employee: true,
-        total_attendance_days: 0, total_present_days: 0, total_absent_days: 0, total_on_leave_days: 0,
-        total_check_in_on_time_days: 0, total_check_in_late_days: 0,
-      }
-    : null;
-
-  const reloadAll = () => {
-    dash.reload();
-    month.reload();
-    analytics.reload();
-    leaveReqs.reload();
-    punches.reload();
-    profile.reload();
+  const name = p.user_name || "Employee";
+  const inNow = Boolean(dash.data.today?.check_in && !dash.data.today.check_out);
+  const person: ViewedPerson = {
+    id: employeeId, name,
+    about: [p.emp_code || p.device_code, p.designation || p.role_name, p.department_name].filter(Boolean).join(" · "),
+    photo: (
+      <span className="relative shrink-0">
+        <UserAvatar name={name} image={profile.data?.profile.user_image} className="h-[56px] w-[56px] rounded-2xl text-[24px] sm:h-[68px] sm:w-[68px] sm:text-[29px]" />
+        {inNow ? <span className="absolute -bottom-1 -right-1 h-4 w-4 rounded-full border-2 border-white bg-[#0a9f55]" role="img" aria-label="Checked in now" title="Checked in now" /> : null}
+      </span>
+    ),
   };
-  const anyLoading = dash.loading || month.loading;
-
-  const btn = "inline-flex h-10 items-center gap-2 border border-slate-300 bg-white px-3.5 text-[13px] font-medium text-slate-700 transition hover:border-slate-900 hover:text-slate-900 disabled:opacity-50";
+  const exportRow: EmployeeAttendanceRow = {
+    employee_id: p.user_id, user_id: p.user_id, emp_code: p.emp_code ?? "", employee_name: p.user_name,
+    employee_email: p.user_email, org_id: orgId, employee_designation: p.designation || p.role_name || "",
+    employee_profile_img: "", employee_phone: p.user_phone, attendance_check_in_time: "", attendance_check_out_time: "",
+    employee_working_hours: 0, employee_attendance_status: "", attendance_date: ymd(now), is_active_employee: true,
+    total_attendance_days: 0, total_present_days: 0, total_absent_days: 0, total_on_leave_days: 0,
+    total_check_in_on_time_days: 0, total_check_in_late_days: 0,
+  };
+  const square = `${BTN} w-11 px-0!`;
 
   return (
-    <div className="min-h-full space-y-6 pb-6">
-      <Link
-        href={`/dashboard/${orgId}/attendance-management/manage-attendance`}
-        className="inline-flex items-center gap-1.5 text-[13px] font-medium text-slate-500 transition hover:text-[#0077B6]"
-      >
-        <MdArrowBack /> Manage attendance
-      </Link>
+    <div className="space-y-4 text-[#0b0b4f]">
+      {/* Back, sections and actions: one line on wide screens, two on smaller ones */}
+      <div className="flex flex-wrap items-center gap-2.5">
+        <Link href={base} aria-label="Back to everyone" title="Back to everyone" className={`${BTN} xl:w-11 xl:px-0!`}><FaChevronLeft aria-hidden /><span className="xl:hidden">Everyone</span></Link>
+        <div className="flex gap-2 max-xl:ml-auto xl:order-3">
+          {p.user_email ? <a href={`mailto:${p.user_email}`} aria-label={`Email ${name}`} title={p.user_email} className={`${square} max-sm:hidden`}><FaEnvelope aria-hidden /></a> : null}
+          {p.user_phone ? <a href={`tel:${p.user_phone}`} aria-label={`Call ${name}`} title={p.user_phone} className={`${square} max-sm:hidden`}><FaPhone aria-hidden /></a> : null}
+          <Link href={`${base}/rules`} aria-label="Rules & policy" title="Rules & policy" className={square}><FaBookOpen aria-hidden /></Link>
+          <button type="button" onClick={() => setExportOpen(true)}
+            className="inline-flex h-11 items-center justify-center gap-2.5 rounded-xl bg-gradient-to-r from-[#6b42e0] to-[#5a34cb] px-4 text-[14px] font-semibold text-white shadow-[0_3px_8px_rgba(90,52,203,0.3)] transition hover:brightness-110"><FaDownload aria-hidden /> Export</button>
+        </div>
+        <div role="group" aria-label="Sections" className="grid min-w-0 grid-cols-5 gap-1 rounded-2xl border border-[#e0d6ea] bg-white/80 p-1.5 shadow-[0_4px_12px_rgba(88,70,140,0.1)] max-xl:w-full xl:order-2 xl:flex-1">
+          {TABS.map((t) => (
+            <button key={t.id} type="button" aria-pressed={tab === t.id} onClick={() => setTab(t.id)}
+              className={`flex h-10 min-w-0 items-center justify-center gap-2 rounded-xl text-[14px] font-semibold transition active:scale-[0.98] max-sm:h-[52px] max-sm:flex-col max-sm:gap-1 max-sm:text-[12px] ${tab === t.id ? "bg-gradient-to-r from-[#6b42e0] to-[#5a34cb] text-white shadow-[0_3px_8px_rgba(90,52,203,0.3)]" : "text-[#4a4d78] hover:bg-[#ece5ff] hover:text-[#5a34cb]"}`}>
+              <span aria-hidden>{t.icon}</span>{t.label}
+            </button>
+          ))}
+        </div>
+      </div>
 
-      {dash.error && !dash.data ? <ErrorBlock message={dash.error} onRetry={dash.reload} /> : null}
-      {dash.loading && !dash.data ? <LoadingBlock rows={3} /> : null}
-
-      {p ? (
-        <>
-          {/* ---------- Employee header ---------- */}
-          <section className="border border-slate-200 bg-white">
-            <div className="grid gap-6 p-5 sm:p-6 xl:grid-cols-[1fr_auto]">
-              <div className="flex min-w-0 flex-col gap-4 sm:flex-row sm:items-center">
-                <span className="relative flex h-16 w-16 shrink-0 items-center justify-center bg-[#008CD3] text-xl font-semibold text-white">
-                  {initials(name)}
-                  {todayRow?.check_in && !todayRow.check_out ? (
-                    <span className="absolute -bottom-1 -right-1 h-4 w-4 rounded-full border-2 border-white bg-emerald-500" title="Checked in now" />
-                  ) : null}
-                </span>
-                <div className="min-w-0">
-                  <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-slate-400">Employee attendance</p>
-                  <h1 className="truncate text-[22px] font-semibold tracking-tight text-slate-900">{name}</h1>
-                  <div className="mt-1.5 flex flex-wrap items-center gap-2 text-[12.5px] text-slate-500">
-                    <span className="bg-slate-900 px-1.5 py-0.5 font-mono text-[11px] font-semibold text-white">{p.emp_code || p.device_code || "—"}</span>
-                    <span className="bg-sky-50 px-2 py-0.5 text-[11.5px] font-semibold capitalize text-sky-700">{p.role_name || "employee"}</span>
-                    {p.designation ? <span>{p.designation}</span> : null}
-                    {p.department_name ? <span>· {p.department_name}</span> : null}
-                    {p.essl_status ? (
-                      <span className={`px-2 py-0.5 text-[11.5px] font-semibold ${p.essl_status.toLowerCase() === "working" ? "bg-emerald-50 text-emerald-700" : "bg-slate-100 text-slate-600"}`}>
-                        {p.essl_status}
-                      </span>
-                    ) : null}
-                  </div>
-                  <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-[12.5px] text-slate-600">
-                    {p.user_email ? <a href={`mailto:${p.user_email}`} className="inline-flex items-center gap-1 hover:text-[#0077B6]"><MdEmail className="text-slate-400" />{p.user_email}</a> : null}
-                    {p.user_phone ? <a href={`tel:${p.user_phone}`} className="inline-flex items-center gap-1 hover:text-[#0077B6]"><MdPhone className="text-slate-400" />{p.user_phone}</a> : null}
-                  </div>
-                </div>
-              </div>
-              <div className="flex flex-wrap items-start gap-2 xl:justify-end">
-                <RefreshButton onClick={reloadAll} loading={anyLoading} />
-                <Link href={`/dashboard/${orgId}/attendance-management/manage-attendance/rules`} className={btn}>
-                  <MdRule className="text-lg" /> Rules
-                </Link>
-                <button type="button" onClick={() => setExportOpen(true)} disabled={!exportRow}
-                  className="inline-flex h-10 items-center gap-2 bg-[#008CD3] px-3.5 text-[13px] font-semibold text-white transition hover:bg-[#0077B6] disabled:opacity-50">
-                  <MdDownload className="text-lg" /> Export
-                </button>
-              </div>
-            </div>
-
-            <dl className="grid grid-cols-2 gap-px border-t border-slate-200 bg-slate-200 sm:grid-cols-3 xl:grid-cols-6">
-              <Fact label="Today" value={todayRow ? <StatusBadge status={todayRow.status} label={todayRow.holiday_name || undefined} /> : "—"} />
-              <Fact label="Check in" value={fmtTime(todayRow?.check_in)} />
-              <Fact label="Check out" value={fmtTime(todayRow?.check_out)} />
-              <Fact label="Shift" value={shift ? `${shift.name} · ${fmtShiftTime(shift.from)}–${fmtShiftTime(shift.to)}` : "Not assigned"} />
-              <Fact label="Joined" value={fmtDate(p.date_of_joining)} />
-              <Fact label="Last sync" value={dash.data?.last_sync ? new Date(dash.data.last_sync).toLocaleString("en-IN", { day: "2-digit", month: "short", hour: "numeric", minute: "2-digit" }) : "—"} />
-            </dl>
-
-            <nav className="flex overflow-x-auto border-t border-slate-200 px-2 [scrollbar-width:none] sm:px-4" role="tablist" aria-label="Employee attendance views">
-              {TABS.map((t) => {
-                const active = tab === t.id;
-                return (
-                  <button key={t.id} type="button" role="tab" aria-selected={active} onClick={() => setTab(t.id)}
-                    className={`relative inline-flex shrink-0 items-center gap-2 px-4 py-3.5 text-[13.5px] font-semibold transition ${active ? "text-slate-900" : "text-slate-500 hover:text-slate-800"}`}>
-                    <span className={`text-base ${active ? "text-[#008CD3]" : "text-slate-400"}`}>{t.icon}</span>
-                    {t.label}
-                    {active ? <span className="absolute inset-x-3 -bottom-px h-[2px] bg-[#008CD3]" aria-hidden /> : null}
-                  </button>
-                );
-              })}
-            </nav>
-          </section>
-
-          {/* ---------- Calendar & records ---------- */}
-          {tab === "calendar" ? (
-            <div className="space-y-6">
-              <div className="flex flex-wrap items-center justify-between gap-3">
-                <p className="text-[13px] text-slate-500">Showing <b className="text-slate-900">{monthLabel}</b> · from the biometric machine</p>
-                <div className="flex flex-wrap items-center gap-2">
-                  <MonthSwitcher year={ym.year} month={ym.month} max={current} onChange={(year, m) => { setYm({ year, month: m }); setSelected(null); }} />
-                  <button type="button" disabled={!rows.length} className={btn}
-                    onClick={() => downloadCsv(rows, `${(p.emp_code || name).replace(/\s+/g, "-")}-${ym.year}-${String(ym.month).padStart(2, "0")}.csv`)}>
-                    <MdDownload className="text-lg" /> CSV
-                  </button>
-                </div>
-              </div>
-
-              {month.error ? <ErrorBlock message={month.error} onRetry={month.reload} /> : null}
-              {month.loading && !month.data ? <LoadingBlock rows={3} /> : null}
-
-              {s && month.data ? (
-                <div className={`space-y-6 transition-opacity ${month.loading ? "opacity-60" : ""}`}>
-                  <div className="grid grid-cols-2 gap-4 md:grid-cols-4 xl:grid-cols-7">
-                    <StatCard tone="emerald" icon={<MdCheckCircle />} label="Present" value={s.present} hint={monthLabel} />
-                    <StatCard tone="amber" icon={<MdWarningAmber />} label="Late" value={s.late} hint={`${Math.floor(s.late / 3)} leave(s) from lates`} />
-                    <StatCard tone="amber" icon={<MdSchedule />} label="Half day" value={s.half_day} />
-                    <StatCard tone="sky" icon={<MdBeachAccess />} label="Leave" value={s.leave} />
-                    <StatCard tone="rose" icon={<MdRemoveCircleOutline />} label="Absent" value={s.absent} />
-                    <StatCard tone="sky" icon={<MdSchedule />} label="Avg. hours" value={fmtDuration(s.avg_minutes)} hint={`${s.early_exit} early exit`} />
-                    <StatCard tone="violet" icon={<MdPercent />} label="Attendance" value={`${s.attendance_rate}%`} hint={`${s.weekly_off} weekly off`} />
-                  </div>
-
-                  <div className="grid gap-6 xl:grid-cols-[1fr_320px]">
-                    <Card title={`${monthLabel} calendar`} subtitle="Click a day to see its check-in, check-out and every punch.">
-                      <AttendanceMonthCalendar year={month.data.year} month={month.data.month} days={month.data.days} onSelect={(d) => setSelected(d)} />
-                    </Card>
-                    <Card title="Day details" subtitle={selectedDay ? fmtDate(selectedDay.date, { weekday: "long", day: "2-digit", month: "long", year: "numeric" }) : "Select a day on the calendar"}>
-                      {selectedDay ? (
-                        <div className="space-y-4">
-                          <div className="flex flex-wrap items-center gap-2">
-                            <StatusBadge status={selectedDay.status} label={selectedDay.holiday_name || undefined} />
-                            {selectedDay.late_by_min > 0 ? <span className="bg-amber-500 px-1.5 text-[10.5px] font-bold uppercase leading-5 text-white">Late</span> : null}
-                            {selectedDay.essl_status ? <span className="text-[12px] text-slate-500">eSSL: {selectedDay.essl_status}</span> : null}
-                          </div>
-                          <dl className="grid grid-cols-2 gap-px border border-slate-200 bg-slate-200">
-                            <Fact label="Check in" value={fmtTime(selectedDay.check_in)} />
-                            <Fact label="Check out" value={fmtTime(selectedDay.check_out)} />
-                            <Fact label="Worked" value={fmtDuration(selectedDay.duration_min)} />
-                            <Fact label="Punches" value={selectedDay.punch_count || "—"} />
-                            <Fact label="Late by" value={selectedDay.late_by_min ? `${selectedDay.late_by_min} min` : "—"} />
-                            <Fact label="Early exit" value={selectedDay.early_by_min && selectedDay.check_out ? `${selectedDay.early_by_min} min` : "—"} />
-                          </dl>
-                          <div>
-                            <p className="mb-1.5 text-[10.5px] font-semibold uppercase tracking-[0.1em] text-slate-400">Machine punches</p>
-                            {selectedDay.punch_records ? (
-                              <div className="flex flex-wrap gap-1.5">
-                                {selectedDay.punch_records.split(",").map((x) => x.trim()).filter(Boolean).map((x, i) => (
-                                  <span key={`${x}-${i}`} className={`px-2 py-1 text-[12px] font-medium tabular-nums ${i % 2 === 0 ? "bg-emerald-50 text-emerald-800" : "bg-rose-50 text-rose-800"}`}>{x}</span>
-                                ))}
-                              </div>
-                            ) : <p className="text-[13px] text-slate-500">No punches recorded.</p>}
-                          </div>
-                          <p className="text-[11.5px] text-slate-400">Source: {selectedDay.source === "essl" ? "eSSL daily attendance" : selectedDay.source === "portal" ? "Portal attendance" : "—"}</p>
-                        </div>
-                      ) : (
-                        <div className="flex flex-col items-center gap-2 py-8 text-center text-slate-400">
-                          <MdCalendarMonth className="text-4xl" />
-                          <p className="text-[13px]">Pick any date to inspect it.</p>
-                        </div>
-                      )}
-                    </Card>
-                  </div>
-
-                  <Card
-                    title={`Daily records · ${rows.length} day${rows.length === 1 ? "" : "s"}`}
-                    subtitle="Newest first. Hover the punches column for every in/out recorded."
-                    bodyClassName="p-0"
-                    action={
-                      <div className="flex flex-wrap gap-1">
-                        {FILTERS.map((f) => (
-                          <button key={f.id} type="button" onClick={() => setFilter(f.id)}
-                            className={`px-2.5 py-1 text-[12px] font-medium transition ${filter === f.id ? "bg-[#0B1220] text-white" : "bg-slate-100 text-slate-600 hover:bg-slate-200"}`}>
-                            {f.label}
-                          </button>
-                        ))}
-                      </div>
-                    }
-                  >
-                    {rows.length ? (
-                      <>
-                        <div className="hidden overflow-x-auto md:block">
-                          <table className="w-full text-left text-[13px]">
-                            <thead className="bg-slate-50 text-[11px] uppercase tracking-wide text-slate-500">
-                              <tr>{["Date", "Status", "Check-in", "Check-out", "Worked", "Late by", "Early by", "Punches"].map((h) => <th key={h} className="px-4 py-3 font-semibold">{h}</th>)}</tr>
-                            </thead>
-                            <tbody className="divide-y divide-slate-100">
-                              {rows.map((d) => (
-                                <tr key={d.date} onClick={() => setSelected(d)} className={`cursor-pointer transition hover:bg-sky-50/40 ${selectedDay?.date === d.date ? "bg-sky-50/60" : ""}`}>
-                                  <td className="whitespace-nowrap px-4 py-3">
-                                    <span className="font-medium text-slate-900">{fmtDate(d.date, { day: "2-digit", month: "short" })}</span>
-                                    <span className="ml-2 text-slate-400">{d.weekday}</span>
-                                  </td>
-                                  <td className="px-4 py-3">
-                                    <div className="flex flex-wrap items-center gap-1.5">
-                                      <StatusBadge status={d.status} label={d.holiday_name || undefined} />
-                                      {d.late_by_min > 0 ? <span className="bg-amber-500 px-1.5 text-[10.5px] font-bold uppercase leading-5 text-white">Late</span> : null}
-                                    </div>
-                                  </td>
-                                  <td className="px-4 py-3 tabular-nums">{fmtTime(d.check_in)}</td>
-                                  <td className="px-4 py-3 tabular-nums">{fmtTime(d.check_out)}</td>
-                                  <td className="px-4 py-3 tabular-nums">{fmtDuration(d.duration_min)}</td>
-                                  <td className={`px-4 py-3 tabular-nums ${d.late_by_min ? "font-medium text-amber-600" : "text-slate-400"}`}>{d.late_by_min ? `${d.late_by_min} min` : "—"}</td>
-                                  <td className={`px-4 py-3 tabular-nums ${d.early_by_min && d.check_out ? "font-medium text-rose-600" : "text-slate-400"}`}>{d.early_by_min && d.check_out ? `${d.early_by_min} min` : "—"}</td>
-                                  <td className="max-w-[14rem] truncate px-4 py-3 text-slate-500" title={d.punch_records ?? ""}>{d.punch_records ?? "—"}</td>
-                                </tr>
-                              ))}
-                            </tbody>
-                          </table>
-                        </div>
-                        <ul className="divide-y divide-slate-100 md:hidden">
-                          {rows.map((d) => (
-                            <li key={d.date}>
-                              <button type="button" onClick={() => setSelected(d)} className="block w-full px-4 py-3 text-left">
-                                <div className="flex items-center justify-between">
-                                  <span className="font-medium text-slate-900">{fmtDate(d.date, { weekday: "short", day: "2-digit", month: "short" })}</span>
-                                  <StatusBadge status={d.status} label={d.holiday_name || undefined} />
-                                </div>
-                                <div className="mt-2 grid grid-cols-3 gap-2 text-[12px] text-slate-500">
-                                  <span>In <b className="text-slate-800">{fmtTime(d.check_in)}</b></span>
-                                  <span>Out <b className="text-slate-800">{fmtTime(d.check_out)}</b></span>
-                                  <span>{fmtDuration(d.duration_min)}</span>
-                                </div>
-                                {d.late_by_min ? <p className="mt-1 text-[12px] text-amber-600">Late by {d.late_by_min} min</p> : null}
-                              </button>
-                            </li>
-                          ))}
-                        </ul>
-                      </>
-                    ) : <div className="p-5"><EmptyState>No days match this filter.</EmptyState></div>}
-                  </Card>
-                </div>
-              ) : null}
-            </div>
-          ) : null}
-
-          {/* ---------- Analytics ---------- */}
-          {tab === "analytics" ? (
-            <AnalyticsSection data={analytics.data} loading={analytics.loading} error={analytics.error} reload={analytics.reload} months={months} setMonths={setMonths} />
-          ) : null}
-
-          {/* ---------- Leaves ---------- */}
-          {tab === "leaves" ? (
-            <div className="space-y-6">
-              <Card title="Leave balances" subtitle="Allotted, used and remaining for the current leave year">
-                {dash.data?.leaves.length ? (
-                  <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
-                    {dash.data.leaves.map((l) => {
-                      const pct = l.total_leaves ? Math.min(100, Math.round((l.used_leaves / l.total_leaves) * 100)) : 0;
-                      return (
-                        <div key={l.leave_type_id} className="border border-slate-200 p-4">
-                          <div className="flex items-center justify-between">
-                            <p className="text-[14px] font-semibold text-slate-900">{l.leave_type_name}</p>
-                            {l.short_name ? <span className="bg-sky-50 px-2 py-0.5 text-[11px] font-semibold text-sky-700">{l.short_name}</span> : null}
-                          </div>
-                          <p className="mt-3 text-[28px] font-semibold leading-none tabular-nums text-slate-900">
-                            {l.remaining_leaves}<span className="ml-1 text-[13px] font-medium text-slate-400">/ {l.total_leaves} left</span>
-                          </p>
-                          <div className="mt-3 h-1.5 overflow-hidden bg-slate-100"><div className="h-full bg-[#008CD3]" style={{ width: `${pct}%` }} /></div>
-                          <p className="mt-2 text-[12px] text-slate-500">
-                            {l.used_leaves} used{l.carry_forward_limit != null ? ` · carry forward up to ${Number(l.carry_forward_limit)}` : ""}
-                          </p>
-                        </div>
-                      );
-                    })}
-                  </div>
-                ) : <EmptyState>No leave balance assigned to this employee yet.</EmptyState>}
-              </Card>
-
-              <div className="grid gap-6 xl:grid-cols-3">
-                <Card title="Leave applications" subtitle="Requests submitted through the portal" className="xl:col-span-2" bodyClassName="p-0">
-                  {leaveReqs.error ? <div className="p-5"><ErrorBlock message={leaveReqs.error} onRetry={leaveReqs.reload} /></div> : null}
-                  {leaveReqs.loading && !leaveReqs.data ? <div className="p-5"><LoadingBlock rows={2} /></div> : null}
-                  {leaveReqs.data ? (
-                    leaveReqs.data.length ? (
-                      <div className="overflow-x-auto">
-                        <table className="w-full text-left text-[13px]">
-                          <thead className="bg-slate-50 text-[11px] uppercase tracking-wide text-slate-500">
-                            <tr>{["Type", "From", "To", "Days", "Reason", "Status", "Applied"].map((h) => <th key={h} className="whitespace-nowrap px-4 py-3 font-semibold">{h}</th>)}</tr>
-                          </thead>
-                          <tbody className="divide-y divide-slate-100">
-                            {leaveReqs.data.map((l) => (
-                              <tr key={l.id}>
-                                <td className="px-4 py-3 font-medium text-slate-900">{l.leave_type}</td>
-                                <td className="whitespace-nowrap px-4 py-3">{fmtDate(l.start_date)}</td>
-                                <td className="whitespace-nowrap px-4 py-3">{fmtDate(l.end_date)}</td>
-                                <td className="px-4 py-3 tabular-nums">{l.leave_days ?? "—"}</td>
-                                <td className="max-w-[16rem] truncate px-4 py-3 text-slate-500" title={l.reason ?? ""}>{l.reason || "—"}</td>
-                                <td className="px-4 py-3">
-                                  <span className={`px-2 py-0.5 text-[11.5px] font-semibold capitalize ring-1 ring-inset ${LEAVE_STATUS[l.status ?? ""] ?? LEAVE_STATUS.pending}`}>{l.status || "pending"}</span>
-                                </td>
-                                <td className="whitespace-nowrap px-4 py-3 text-slate-500">{fmtDate(l.applied_at)}</td>
-                              </tr>
-                            ))}
-                          </tbody>
-                        </table>
-                      </div>
-                    ) : <div className="p-5"><EmptyState>No leave applications from this employee.</EmptyState></div>
-                  ) : null}
-                </Card>
-
-                <Card title={`Leave & absence · ${monthLabel}`} subtitle="Days on leave or absent in the month shown on the calendar">
-                  {month.data ? (() => {
-                    const list = month.data.days.filter((d) => d.date <= today && (d.status === "leave" || d.status === "absent" || d.status === "half_day"));
-                    return list.length ? (
-                      <ul className="divide-y divide-slate-100 text-[13px]">
-                        {list.map((d) => (
-                          <li key={d.date} className="flex items-center justify-between py-2">
-                            <span className="font-medium text-slate-800">{fmtDate(d.date, { weekday: "short", day: "2-digit", month: "short" })}</span>
-                            <StatusBadge status={d.status} label={d.essl_status || undefined} />
-                          </li>
-                        ))}
-                      </ul>
-                    ) : <EmptyState>No leave or absence this month.</EmptyState>;
-                  })() : <LoadingBlock rows={2} />}
-                </Card>
-              </div>
-
-              {dash.data?.holidays.length ? (
-                <Card title="Upcoming holidays">
-                  <ul className="grid gap-2 text-[13px] sm:grid-cols-2 xl:grid-cols-3">
-                    {dash.data.holidays.map((h) => (
-                      <li key={`${h.holiday_date}${h.holiday_name}`} className="flex items-center justify-between border border-slate-200 px-3 py-2">
-                        <span className="font-medium text-slate-800">{h.holiday_name}</span>
-                        <span className="text-slate-500">{fmtDate(h.holiday_date)}</span>
-                      </li>
-                    ))}
-                  </ul>
-                </Card>
-              ) : null}
-            </div>
-          ) : null}
-
-          {/* ---------- Punch log ---------- */}
-          {tab === "punches" ? (
-            <Card title="Punch log · last 30 days" subtitle="Machines run in alternate in/out mode: green = in, red = out.">
-              {punches.error ? <ErrorBlock message={punches.error} onRetry={punches.reload} /> : null}
-              {punches.loading && !punches.data ? <LoadingBlock rows={3} /> : null}
-              {punches.data ? (() => {
-                const byDay = Object.entries(
-                  punches.data.punches.reduce<Record<string, PunchesData["punches"]>>((acc, x) => {
-                    (acc[x.punch_date] ||= []).push(x);
-                    return acc;
-                  }, {}),
-                ).sort((a, b) => b[0].localeCompare(a[0]));
-                return byDay.length ? (
-                  <ol className="relative space-y-5 border-l border-slate-200 pl-6">
-                    {byDay.map(([date, list]) => (
-                      <li key={date}>
-                        <span className="absolute -left-[7px] mt-1.5 h-3.5 w-3.5 rounded-full border-2 border-white bg-[#008CD3] shadow" />
-                        <div className="flex flex-wrap items-baseline justify-between gap-2">
-                          <h3 className="text-[14px] font-semibold text-slate-900">{fmtDate(date, { weekday: "long", day: "2-digit", month: "short", year: "numeric" })}</h3>
-                          <span className="text-[12px] text-slate-500">{list.length} punch{list.length === 1 ? "" : "es"} · first {fmtTime(list[0].punch_at)} · last {fmtTime(list[list.length - 1].punch_at)}</span>
-                        </div>
-                        <div className="mt-2 flex flex-wrap gap-2">
-                          {list.map((x, i) => (
-                            <span key={`${x.source_table}-${x.device_log_id}`}
-                              className={`inline-flex items-center gap-2 border px-3 py-1.5 text-[12.5px] ${i % 2 === 0 ? "border-emerald-200 bg-emerald-50 text-emerald-800" : "border-rose-200 bg-rose-50 text-rose-800"}`}>
-                              <b className="tabular-nums">{fmtTime(x.punch_at)}</b>
-                              <span className="text-[11.5px] opacity-75">{x.device_name ?? `Device ${x.essl_device_id ?? "—"}`}</span>
-                            </span>
-                          ))}
-                        </div>
-                      </li>
-                    ))}
-                  </ol>
-                ) : <EmptyState>No punches recorded in the last 30 days.</EmptyState>;
-              })() : null}
-            </Card>
-          ) : null}
-
-          {/* ---------- Profile ---------- */}
-          {tab === "profile" ? (
-            <div className="space-y-6">
-              {profile.error ? <ErrorBlock message={profile.error} onRetry={profile.reload} /> : null}
-              {profile.loading && !profile.data ? <LoadingBlock rows={3} /> : null}
-              {profile.data ? (() => {
-                const pr = profile.data.profile;
-                const lt = profile.data.lifetime;
-                return (
-                  <>
-                    <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
-                      <StatCard tone="emerald" icon={<MdCheckCircle />} label="Lifetime present" value={lt.present} hint={`${lt.half_day} half days`} />
-                      <StatCard tone="amber" icon={<MdWarningAmber />} label="Lifetime lates" value={lt.late} />
-                      <StatCard tone="rose" icon={<MdEventBusy />} label="Lifetime absent" value={lt.absent} />
-                      <StatCard tone="sky" icon={<MdTimeline />} label="Punches" value={lt.punches} hint={lt.first_day ? `since ${fmtDate(lt.first_day)}` : undefined} />
-                    </div>
-                    <div className="grid gap-6 xl:grid-cols-3">
-                      <Card title={<span className="flex items-center gap-2"><MdBadge className="text-[#008CD3]" />Employment details</span>} className="xl:col-span-2" bodyClassName="p-0">
-                        <dl className="grid grid-cols-1 gap-px bg-slate-200 sm:grid-cols-2 lg:grid-cols-3">
-                          <Fact label="Employee code" value={pr.employee_code || pr.emp_code} />
-                          <Fact label="Device code" value={pr.device_code} />
-                          <Fact label="Designation" value={pr.designation} />
-                          <Fact label="Department" value={pr.department_name} />
-                          <Fact label="Company" value={pr.company_name} />
-                          <Fact label="Employment type" value={pr.employment_type} />
-                          <Fact label="Date of joining" value={fmtDate(pr.date_of_joining)} />
-                          <Fact label="Gender" value={pr.gender} />
-                          <Fact label="Blood group" value={pr.blood_group} />
-                          <Fact label="Location" value={pr.location} />
-                          <Fact label="Portal member since" value={fmtDate(pr.member_since || pr.account_created)} />
-                          <Fact label="Biometric linked" value={pr.biometric_linked ? "Yes" : "No"} />
-                          <Fact label="Enrolled on" value={pr.enrolled_device_name ? `${pr.enrolled_device_name} · ${fmtDate(pr.enrolled_date)}` : fmtDate(pr.enrolled_date)} />
-                          <Fact label="Weekly off" value={profile.data.weekly_off_days.join(" & ")} />
-                          <Fact label="Last punch" value={lt.last_punch ? new Date(lt.last_punch.replace(" ", "T")).toLocaleString("en-IN") : "—"} />
-                        </dl>
-                      </Card>
-                      <div className="space-y-6">
-                        <Card title="Teams">
-                          {profile.data.teams.length ? (
-                            <ul className="divide-y divide-slate-100 text-[13px]">
-                              {profile.data.teams.map((t) => (
-                                <li key={t.team_name} className="flex justify-between py-2"><span className="font-medium text-slate-800">{t.team_name}</span><span className="text-slate-500">since {fmtDate(t.joined_date)}</span></li>
-                              ))}
-                            </ul>
-                          ) : <EmptyState>Not in any team.</EmptyState>}
-                        </Card>
-                        <Card title="Biometric enrolment">
-                          {profile.data.biometric.enrolled.length ? (
-                            <ul className="space-y-2 text-[13px]">
-                              {profile.data.biometric.enrolled.map((b) => (
-                                <li key={b.type} className="flex items-center gap-3">
-                                  <span className="flex h-8 w-8 items-center justify-center bg-emerald-50 text-emerald-600"><MdFingerprint /></span>
-                                  <span className="flex-1 font-medium capitalize text-slate-800">{b.type}</span>
-                                  <span className="text-slate-500">{b.templates} template{b.templates === 1 ? "" : "s"}</span>
-                                </li>
-                              ))}
-                            </ul>
-                          ) : <EmptyState>No biometric templates enrolled.</EmptyState>}
-                        </Card>
-                      </div>
-                    </div>
-                  </>
-                );
-              })() : null}
-            </div>
-          ) : null}
-        </>
-      ) : null}
+      {tab === "days" ? <DaysTab orgId={orgId} person={person} dash={dash.data} month={month} ym={ym} setYm={setYm} onReload={() => { dash.reload(); month.reload(); }} fileName={(p.emp_code || name).replace(/\s+/g, "-")} /> : null}
+      {tab === "analytics" ? <AttendanceAnalytics person={person} /> : null}
+      {tab === "leaves" ? <LeavesTab orgId={orgId} person={person} dash={dash.data} month={month} ym={ym} setYm={setYm} /> : null}
+      {tab === "punches" ? <PunchLog person={person} /> : null}
+      {tab === "profile" ? <ProfileTab person={person} profile={profile} /> : null}
 
       <ExportAttendanceHistoryModal open={exportOpen} onClose={() => setExportOpen(false)} orgId={orgId} employee={exportRow} />
     </div>
   );
 }
 
-function AnalyticsSection({ data, loading, error, reload, months, setMonths }: {
-  data: AnalyticsData | null; loading: boolean; error: string | null; reload: () => void; months: number; setMonths: (m: number) => void;
-}) {
-  const monthly = (data?.monthly ?? []).map((m) => ({
-    ...m, label: fmtYm(m.ym),
-    avg_hours: Math.round((m.avg_minutes / 60) * 10) / 10,
-    rate: m.present + m.half_day + m.absent ? Math.round(((m.present + m.half_day * 0.5) / (m.present + m.half_day + m.absent)) * 100) : 0,
-  }));
-  const weekday = (data?.weekday ?? []).filter((w) => !["Sat", "Sun"].includes(w.day) || w.attended > 0).map((w) => ({ ...w, avg_hours: Math.round((w.avg_minutes / 60) * 10) / 10 }));
-  const totals = monthly.reduce(
-    (a, m) => ({ present: a.present + m.present + m.half_day * 0.5, late: a.late + m.late, minutes: a.minutes + m.total_minutes, absent: a.absent + m.absent }),
-    { present: 0, late: 0, minutes: 0, absent: 0 },
-  );
-  const attended = monthly.reduce((a, m) => a + m.present + m.half_day, 0);
-  const best = [...monthly].sort((a, b) => b.rate - a.rate)[0];
+type Loaded<T> = { data: T | null; loading: boolean; error: string | null; reload: () => void };
+type MonthProps = { orgId: string; person: ViewedPerson; dash: DashboardData; month: Loaded<MonthAttendance>; ym: Ym; setYm: (v: Ym) => void };
+
+function DaysTab({ orgId, person, dash, month, ym, setYm, onReload, fileName }: MonthProps & { onReload: () => void; fileName: string }) {
+  const [filterId, setFilterId] = useState("all");
+  const [openDay, setOpenDay] = useState<AttendanceDay | null>(null);
+  const [all, setAll] = useState(false);
+  const { data, loading, error } = month;
+  const today = ymd(new Date());
+  const filter = FILTERS.find((f) => f.id === filterId) ?? FILTERS[0];
+  const past = useMemo(() => (data?.days ?? []).filter((d) => d.date <= today).reverse(), [data, today]);
+  const rows = past.filter(filter.match);
+  const s = data?.summary;
+  const days = data?.days ?? [];
+  const longest = days.reduce<AttendanceDay | null>((a, d) => (d.duration_min > (a?.duration_min ?? 0) ? d : a), null);
+  const label = data ? `${MONTHS[data.month - 1]} ${data.year}` : "";
+  const now = dash.today;
+  const shift = dash.shift.portal
+    ? { name: dash.shift.portal.shift_name, from: dash.shift.portal.start_time, to: dash.shift.portal.end_time }
+    : dash.shift.essl ? { name: dash.shift.essl.shift_name, from: dash.shift.essl.begin_time, to: dash.shift.essl.end_time } : null;
 
   return (
-    <div className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <p className="text-[13px] text-slate-500">Trends from the biometric attendance history (eSSL).</p>
-        <div className="inline-flex border border-slate-200 bg-white p-1">
-          {[3, 6, 12].map((m) => (
-            <button key={m} type="button" onClick={() => setMonths(m)}
-              className={`px-3 py-1.5 text-[13px] font-medium transition ${months === m ? "bg-[#008CD3] text-white" : "text-slate-600 hover:bg-slate-100"}`}>
-              {m} months
-            </button>
-          ))}
-        </div>
-      </div>
-      {error ? <ErrorBlock message={error} onRetry={reload} /> : null}
-      {loading && !data ? <LoadingBlock rows={4} /> : null}
-      {data && !monthly.length ? <EmptyState>No biometric attendance found for this employee code.</EmptyState> : null}
+    <>
+      <LateSettlementCard orgId={orgId} userId={person.id} />
+      <div className={TOP_GRID}>
+        <HistoryHero art={person.photo} title={person.name} subtitle={person.about} actions={<MonthStepper value={ym} onChange={setYm} className="max-md:w-full" />}>
+          {s ? (
+            <div className={`relative grid gap-3 transition-opacity sm:grid-cols-2 ${loading ? "opacity-60" : ""}`}>
+              <HistoryStatGroup title="Days worked" note={`${s.present_credit} day credit`} items={[
+                { kind: "present", label: "Present", value: s.present }, { kind: "half_day", label: "Half day", value: s.half_day }, { kind: "late", label: "Late", value: s.late },
+              ]} />
+              <HistoryStatGroup title="Days away" note={plural(s.holiday, "holiday")} items={[
+                { kind: "absent", label: "Absent", value: s.absent }, { kind: "leave", label: "Leave", value: s.leave }, { kind: "weekly_off", label: "Weekly off", value: s.weekly_off },
+              ]} />
+            </div>
+          ) : <div className="h-[142px]" />}
+        </HistoryHero>
 
-      {monthly.length ? (
-        <>
-          <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
-            <StatCard tone="emerald" icon={<MdCheckCircle />} label="Days present" value={totals.present} hint={`${totals.absent} absent in ${months} months`} />
-            <StatCard tone="amber" icon={<MdWarningAmber />} label="Late marks" value={totals.late} hint={`${Math.floor(totals.late / 3)} leave(s) under 3-lates rule`} />
-            <StatCard tone="sky" icon={<MdSchedule />} label="Avg. per day" value={fmtDuration(attended ? totals.minutes / attended : 0)} hint={`${Math.round(totals.minutes / 60)} h total`} />
-            <StatCard tone="violet" icon={<MdInsights />} label="Best month" value={best?.label ?? "—"} hint={`${best?.rate ?? 0}% attendance`} />
+        <HomeCard className={SIDE} bodyClassName="flex flex-1 flex-col justify-between gap-2.5" icon={<FaRegClock />} iconClassName={`${ICON} bg-[#eee1fd] text-[#6b2fd0]`} title="Today"
+          subtitle={now ? <span className="mt-0.5 block [&>span]:h-5 [&>span]:text-[12.5px]"><HomeStatus status={now.status === "pending" && now.check_in ? "present" : now.status} /></span> : "No record yet"}
+          action={<button type="button" onClick={onReload} aria-label="Refresh attendance" className={`${BTN} h-10!`}><FaRotateRight className={loading ? "animate-spin" : ""} aria-hidden /><span className="xl:max-[1499px]:hidden">Refresh</span></button>}>
+          <HistoryTiles items={[
+            { k: "In", v: fmtTime(now?.check_in), icon: <FaArrowRightToBracket />, bg: "bg-[#dcf1de]", fg: "text-[#0a9f55]" },
+            { k: "Out", v: fmtTime(now?.check_out), icon: <FaArrowRightFromBracket />, bg: "bg-[#fde2e6]", fg: "text-[#d3123f]" },
+            { k: "Worked", v: fmtDuration(now?.duration_min), icon: <FaBriefcase />, bg: "bg-[#deecfd]", fg: "text-[#0b70e0]" },
+          ]} />
+          <p className="flex flex-wrap items-baseline justify-between gap-x-3 text-[13px] leading-5"><b className="font-semibold">{shift?.name ?? "No shift assigned"}</b>{shift ? <span className="text-[#4a4d78]">{fmtShiftTime(shift.from)} – {fmtShiftTime(shift.to)}</span> : null}</p>
+          <div className="flex items-center gap-3">
+            <span className="shrink-0 [&>svg]:h-10 [&>svg]:w-10"><ProgressRing value={s?.attendance_rate ?? 0} /></span>
+            <p className="text-[14px] leading-5"><b className="text-[17px] tracking-[-0.02em] tabular-nums">{s ? `${s.attendance_rate}%` : "–"}</b> this month</p>
+            <p className="ml-auto text-right text-[12.5px] leading-[18px] text-[#4a4d78]">Synced<br />{dateTime(dash.last_sync)}</p>
           </div>
-          <div className="grid gap-6 xl:grid-cols-2">
-            <Card title="Monthly attendance" subtitle="Present, half day, absent and weekly offs per month">
-              <div className="h-72">
-                <ResponsiveContainer width="100%" height="100%">
-                  <BarChart data={monthly} margin={{ top: 4, right: 8, left: -18, bottom: 0 }}>
-                    <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#E2E8F0" />
-                    <XAxis dataKey="label" tick={axis} axisLine={false} tickLine={false} />
-                    <YAxis allowDecimals={false} tick={axis} axisLine={false} tickLine={false} />
-                    <Tooltip cursor={{ fill: "#F1F5F9" }} contentStyle={tip} />
-                    <Legend iconType="square" wrapperStyle={{ fontSize: 12 }} />
-                    <Bar dataKey="present" name="Present" stackId="a" fill="#10B981" />
-                    <Bar dataKey="half_day" name="Half day" stackId="a" fill="#F59E0B" />
-                    <Bar dataKey="absent" name="Absent" stackId="a" fill="#F43F5E" />
-                    <Bar dataKey="weekly_off" name="Weekly off" stackId="a" fill="#CBD5E1" />
-                  </BarChart>
-                </ResponsiveContainer>
-              </div>
-            </Card>
-            <Card title="Attendance rate" subtitle="(Present + ½ × half day) ÷ working days">
-              <div className="h-72">
-                <ResponsiveContainer width="100%" height="100%">
-                  <AreaChart data={monthly} margin={{ top: 4, right: 8, left: -18, bottom: 0 }}>
-                    <defs>
-                      <linearGradient id="empRateFill" x1="0" y1="0" x2="0" y2="1">
-                        <stop offset="0%" stopColor="#008CD3" stopOpacity={0.35} />
-                        <stop offset="100%" stopColor="#008CD3" stopOpacity={0} />
-                      </linearGradient>
-                    </defs>
-                    <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#E2E8F0" />
-                    <XAxis dataKey="label" tick={axis} axisLine={false} tickLine={false} />
-                    <YAxis domain={[0, 100]} unit="%" tick={axis} axisLine={false} tickLine={false} />
-                    <Tooltip contentStyle={tip} formatter={(v) => [`${v}%`, "Attendance"]} />
-                    <Area type="monotone" dataKey="rate" stroke="#008CD3" strokeWidth={2.5} fill="url(#empRateFill)" />
-                  </AreaChart>
-                </ResponsiveContainer>
-              </div>
-            </Card>
-            <Card title="Average working hours & lates" subtitle="Hours per worked day vs. late marks">
-              <div className="h-72">
-                <ResponsiveContainer width="100%" height="100%">
-                  <LineChart data={monthly} margin={{ top: 4, right: 8, left: -18, bottom: 0 }}>
-                    <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#E2E8F0" />
-                    <XAxis dataKey="label" tick={axis} axisLine={false} tickLine={false} />
-                    <YAxis yAxisId="h" tick={axis} axisLine={false} tickLine={false} />
-                    <YAxis yAxisId="l" orientation="right" allowDecimals={false} tick={axis} axisLine={false} tickLine={false} />
-                    <Tooltip contentStyle={tip} />
-                    <Legend iconType="square" wrapperStyle={{ fontSize: 12 }} />
-                    <Line yAxisId="h" type="monotone" dataKey="avg_hours" name="Avg. hours" stroke="#008CD3" strokeWidth={2.5} dot={{ r: 3 }} />
-                    <Line yAxisId="l" type="monotone" dataKey="late" name="Late marks" stroke="#F59E0B" strokeWidth={2.5} dot={{ r: 3 }} />
-                  </LineChart>
-                </ResponsiveContainer>
-              </div>
-            </Card>
-            <Card title="Weekday pattern" subtitle="Days attended and late marks by weekday">
-              <div className="h-72">
-                <ResponsiveContainer width="100%" height="100%">
-                  <BarChart data={weekday} margin={{ top: 4, right: 8, left: -18, bottom: 0 }}>
-                    <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#E2E8F0" />
-                    <XAxis dataKey="day" tick={axis} axisLine={false} tickLine={false} />
-                    <YAxis allowDecimals={false} tick={axis} axisLine={false} tickLine={false} />
-                    <Tooltip cursor={{ fill: "#F1F5F9" }} contentStyle={tip} />
-                    <Legend iconType="square" wrapperStyle={{ fontSize: 12 }} />
-                    <Bar dataKey="attended" name="Attended" fill="#10B981" />
-                    <Bar dataKey="late" name="Late" fill="#F59E0B" />
-                  </BarChart>
-                </ResponsiveContainer>
-              </div>
-            </Card>
-            <Card title="Check-in time distribution" subtitle="How often the employee arrives in each hour" className="xl:col-span-2">
-              {data?.checkin_buckets.length ? (
-                <div className="h-60">
-                  <ResponsiveContainer width="100%" height="100%">
-                    <BarChart data={data.checkin_buckets} margin={{ top: 4, right: 8, left: -18, bottom: 0 }}>
-                      <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#E2E8F0" />
-                      <XAxis dataKey="hour" tick={axis} axisLine={false} tickLine={false} />
-                      <YAxis allowDecimals={false} tick={axis} axisLine={false} tickLine={false} />
-                      <Tooltip cursor={{ fill: "#F1F5F9" }} contentStyle={tip} formatter={(v) => [v, "Check-ins"]} />
-                      <Bar dataKey="n" name="Check-ins" fill="#6366F1" />
-                    </BarChart>
-                  </ResponsiveContainer>
-                </div>
-              ) : <EmptyState>No check-ins in this period.</EmptyState>}
-            </Card>
+        </HomeCard>
+      </div>
+
+      {error ? <ErrorBlock message={error} onRetry={month.reload} /> : null}
+
+      {data && s ? (
+        <>
+          <div role="group" aria-label="Filter days" className="hrms-card flex gap-1.5 overflow-x-auto p-2.5 [scrollbar-width:none] lg:flex-wrap">
+            {FILTERS.map((f) => {
+              const on = f.id === filter.id, n = past.filter(f.match).length;
+              return (
+                <button key={f.id} type="button" aria-pressed={on} onClick={() => setFilterId(on ? "all" : f.id)}
+                  className={`inline-flex h-9 shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-xl px-2.5 text-[13px] font-semibold transition lg:flex-auto xl:max-[1399px]:px-1.5 ${on ? "bg-[#5a34cb] text-white" : "bg-[#ece5f5] text-[#4a4d78] hover:bg-[#ded2f7] hover:text-[#5a34cb]"} ${n || on ? "" : "opacity-55"}`}>
+                  <span className="text-[11px]" aria-hidden>{f.icon}</span>{f.label}<span className={`rounded-md px-1.5 text-[11.5px] leading-[18px] tabular-nums ${on ? "bg-white/20" : "bg-white/80"}`}>{n}</span>
+                </button>
+              );
+            })}
+          </div>
+
+          {/* the calendar sets the height on wide screens, the list scrolls beside it */}
+          <div className={`grid gap-x-[14px] gap-y-4 transition-opacity lg:grid-cols-2 ${loading ? "opacity-60" : ""}`}>
+            <HomeCard className={`@container ${CARD}`} icon={<FaCalendarDays />} iconClassName={`${ICON} bg-[#ffc9cd]`} title={`${label} calendar`} subtitle="Select a day for punches and hours">
+              <HistoryCalendar year={data.year} month={data.month} days={days} today={today} onSelect={setOpenDay} matches={filter.id === "all" ? undefined : filter.match} />
+              <dl className="mt-3.5 grid grid-cols-2 gap-2.5 border-t border-[#e9e0e6] pt-3.5 @min-[480px]:grid-cols-4">
+                {[
+                  { k: "Avg. day", v: fmtDuration(s.avg_minutes), icon: <FaHourglassHalf />, cls: "bg-[#deecfd] text-[#0b70e0]" },
+                  { k: "Late time", v: fmtDuration(days.reduce((a, d) => a + (Number(d.late_by_min) || 0), 0)), icon: <FaRegClock />, cls: "bg-[#ffdcb5] text-[#d95f00]" },
+                  { k: longest ? `Best · ${fmtDate(longest.date, { day: "numeric", month: "short" })}` : "Best day", v: fmtDuration(longest?.duration_min), icon: <FaTrophy />, cls: "bg-[#dcf1de] text-[#0a9f55]" },
+                  { k: "Total", v: fmtDuration(s.total_minutes), icon: <FaBriefcase />, cls: "bg-[#eee1fd] text-[#6b2fd0]" },
+                ].map((x) => (
+                  <div key={x.k} className="flex min-w-0 items-center gap-2">
+                    <span className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-[15px] ${x.cls}`} aria-hidden>{x.icon}</span>
+                    <div className="min-w-0"><dt className="truncate text-[11.5px] leading-4 text-[#4a4d78]">{x.k}</dt><dd className="whitespace-nowrap text-[14px] font-bold leading-5 tracking-[-0.02em] tabular-nums">{x.v}</dd></div>
+                  </div>
+                ))}
+              </dl>
+            </HomeCard>
+
+            <div className="relative min-w-0">
+              <HomeCard className={`${CARD} flex flex-col lg:absolute lg:inset-0`} bodyClassName="flex min-h-0 flex-1 flex-col" icon={<FaClipboardList />} iconClassName={`${ICON} bg-[#e9e5f1]`}
+                title={filter.id === "all" ? "Day records" : filter.label} subtitle={`${plural(rows.length)} · newest first`}
+                action={<button type="button" disabled={!rows.length} title="Download the listed days" onClick={() => downloadCsv(rows, `${fileName}-${ym.year}-${String(ym.month).padStart(2, "0")}.csv`)} className={`${BTN} h-10!`}><FaDownload aria-hidden /> CSV</button>}>
+                {rows.length ? (
+                  <ul className={`grid min-h-0 flex-1 content-start gap-2 md:grid-cols-2 lg:-mr-2.5 lg:grid-cols-1 lg:gap-1.5 lg:overflow-y-auto lg:pr-2 ${SCROLL} ${all ? "" : "max-lg:[&>li:nth-child(n+9)]:hidden"}`}>
+                    {rows.map((d) => <HistoryDayRow key={d.date} day={d} longest={longest?.duration_min ?? 0} onOpen={() => setOpenDay(d)} regularization={<FaChevronRight className="pointer-events-none shrink-0 text-[11px] text-[#8d87a8]" aria-hidden />} />)}
+                  </ul>
+                ) : <HomeEmpty>No days match this filter.</HomeEmpty>}
+                {rows.length > SHORT_LIST ? <button type="button" onClick={() => setAll((v) => !v)} className="mt-3 h-11 w-full rounded-xl bg-[#ece5ff] text-[14px] font-semibold text-[#5a34cb] transition active:scale-[0.98] lg:hidden">{all ? "Show fewer days" : `Show all ${rows.length} days`}</button> : null}
+              </HomeCard>
+            </div>
           </div>
         </>
-      ) : null}
-    </div>
+      ) : loading ? <div className="grid gap-[14px] lg:grid-cols-2" aria-busy="true">{[0, 1].map((i) => <div key={i} className="h-[520px] animate-pulse rounded-[18px] bg-white/70" />)}</div> : null}
+
+      {openDay ? <DayDetailsModal orgId={orgId} userId={person.id} day={openDay} onClose={() => setOpenDay(null)} /> : null}
+    </>
+  );
+}
+
+const REQUEST_FILTERS = ["all", "pending", "approved", "rejected"] as const;
+
+function LeavesTab({ orgId, person, dash, month, ym, setYm }: MonthProps) {
+  const requests = useEmployeePortal<LeaveRequest[]>(orgId, "leave-requests", { user_id: person.id });
+  const [status, setStatus] = useState<(typeof REQUEST_FILTERS)[number]>("all");
+  const today = ymd(new Date());
+  // a cancelled request is not waiting for anybody, so it is only listed under "all"
+  const items = (requests.data ?? []).map((l) => ({ ...fromLegacy(l), cancelled: l.status === "cancelled" }));
+  const count = (s: (typeof REQUEST_FILTERS)[number]) => (s === "all" ? items : items.filter((l) => l.status === s && !l.cancelled)).length;
+  const listed = status === "all" ? items : items.filter((l) => l.status === status && !l.cancelled);
+  const total = (key: "total_leaves" | "used_leaves" | "remaining_leaves") => dash.leaves.reduce((a, l) => a + (Number(l[key]) || 0), 0);
+  const away = (month.data?.days ?? []).filter((d) => d.date <= today && ["leave", "absent", "half_day"].includes(d.status)).reverse();
+
+  return (
+    <>
+      <div className={TOP_GRID}>
+        <HistoryHero art={person.photo} title={person.name} subtitle={person.about} actions={null}>
+          <div className="relative grid gap-3 sm:grid-cols-2">
+            <HistoryStatGroup title="Leave balance" note="This leave year" items={[
+              { kind: "present", label: "Left", value: total("remaining_leaves"), icon: <FaUmbrellaBeach /> }, { kind: "leave", label: "Used", value: total("used_leaves") }, { kind: "today", label: "Given", value: total("total_leaves"), icon: <FaGift /> },
+            ]} />
+            <HistoryStatGroup title="Requests" note={requests.data ? `${items.length} in total` : "Loading…"} items={[
+              { kind: "present", label: "Approved", value: count("approved") }, { kind: "late", label: "Pending", value: count("pending") }, { kind: "absent", label: "Rejected", value: count("rejected") },
+            ]} />
+          </div>
+        </HistoryHero>
+        <HomeCard className={SIDE} icon={<FaGift />} iconClassName={`${ICON} bg-[#eee1fd] text-[#6b2fd0]`} title="Upcoming holidays" subtitle="Company calendar">
+          {dash.holidays.length ? (
+            <ul className={`divide-y divide-[#efe7ec] text-[13.5px] xl:max-h-[190px] xl:overflow-y-auto ${SCROLL}`}>
+              {dash.holidays.map((h) => <li key={`${h.holiday_date}${h.holiday_name}`} className="flex items-center justify-between gap-3 py-2.5 first:pt-0 last:pb-0"><span className="min-w-0 font-semibold leading-5">{h.holiday_name}</span><span className="shrink-0 text-[#4a4d78]">{fmtDate(h.holiday_date)}</span></li>)}
+            </ul>
+          ) : <HomeEmpty>No upcoming holidays.</HomeEmpty>}
+        </HomeCard>
+      </div>
+
+      <div className="grid gap-x-[14px] gap-y-4 lg:grid-cols-2">
+        <HomeCard className={CARD} icon={<FaClipboardList />} iconClassName={`${ICON} bg-[#e9e5f1]`} title="Leave requests" subtitle="Sent from the portal">
+          <div role="group" aria-label="Filter requests" className="mb-3 grid grid-cols-4 gap-1.5">
+            {REQUEST_FILTERS.map((f) => (
+              <button key={f} type="button" aria-pressed={status === f} onClick={() => setStatus(f)}
+                className={`h-9 rounded-xl text-[13px] font-semibold capitalize transition ${status === f ? "bg-[#5a34cb] text-white" : "bg-[#ece5f5] text-[#4a4d78] hover:bg-[#ded2f7] hover:text-[#5a34cb]"}`}>{f}</button>
+            ))}
+          </div>
+          {requests.error ? <ErrorBlock message={requests.error} onRetry={requests.reload} /> : null}
+          {requests.loading && !requests.data ? <div className="space-y-2" aria-busy="true">{[0, 1, 2].map((i) => <div key={i} className="h-[72px] animate-pulse rounded-xl bg-[#ece5f5]" />)}</div> : null}
+          {requests.data ? listed.length ? (
+            <ul className={`space-y-2 lg:max-h-[560px] lg:overflow-y-auto ${SCROLL}`}>
+              {listed.map((l) => (
+                <li key={l.key} className="flex items-start gap-3 rounded-xl border border-[#e9e0ee] bg-white/60 p-2.5">
+                  <DateTile date={l.start} status={l.status} />
+                  <div className="min-w-0 flex-1">
+                    <p className="flex items-start justify-between gap-2"><b className="min-w-0 text-[14.5px] font-semibold leading-5">{l.type}</b>{l.cancelled ? <span className="shrink-0 rounded-lg bg-[#e7e8f0] px-2 text-[12.5px] font-semibold leading-6 text-[#4a4d78]">Cancelled</span> : <StatusPill status={l.status} />}</p>
+                    <p className="text-[13px] leading-[18px] text-[#3b3f6b]">{dateRange(l.start, l.end)} · {l.duration === "Full day" ? plural(l.days) : l.duration}</p>
+                    {l.reason ? <p className="mt-1 text-[13px] leading-[18px] text-[#4a4d78] [overflow-wrap:anywhere]">{l.reason}</p> : null}
+                    {l.appliedAt ? <p className="mt-1 text-[12px] leading-4 text-[#4a4d78]">Applied {fmtDate(l.appliedAt)}</p> : null}
+                  </div>
+                </li>
+              ))}
+            </ul>
+          ) : <HomeEmpty>{status === "all" ? "No leave requests from this employee." : `No ${status} requests.`}</HomeEmpty> : null}
+        </HomeCard>
+
+        <div className="grid min-w-0 gap-4 lg:grid-rows-[auto_1fr]">
+          <HomeCard className={CARD} icon={<FaUmbrellaBeach />} iconClassName={`${ICON} bg-[#dcf1de] text-[#0a9f55]`} title="Leave types" subtitle="Used and left in this leave year">
+            {dash.leaves.length ? (
+              <ul className="space-y-3.5">
+                {dash.leaves.map((l) => (
+                  <li key={l.leave_type_id}>
+                    <p className="flex items-baseline justify-between gap-3 text-[14px] leading-5"><b className="min-w-0 font-semibold">{l.leave_type_name}{l.short_name ? <span className="font-normal text-[#4a4d78]"> ({l.short_name})</span> : null}</b><span className="shrink-0 tabular-nums text-[#3b3f6b]"><b className="text-[17px] text-[#0b0b4f]">{l.remaining_leaves}</b> of {l.total_leaves} left</span></p>
+                    <span className="mt-1.5 block h-2 overflow-hidden rounded-full bg-[#e6e1ef]" aria-hidden><span className="block h-full rounded-full bg-[#0b70e0]" style={{ width: `${l.total_leaves ? Math.min(100, (l.used_leaves / l.total_leaves) * 100) : 0}%` }} /></span>
+                    <p className="mt-1 text-[12.5px] leading-[18px] text-[#4a4d78]">{l.used_leaves} used{l.carry_forward_limit != null ? ` · carry forward up to ${Number(l.carry_forward_limit)}` : ""}</p>
+                  </li>
+                ))}
+              </ul>
+            ) : <HomeEmpty>No leave balance assigned yet.</HomeEmpty>}
+          </HomeCard>
+          <HomeCard className={CARD} icon={<FaUserXmark />} iconClassName={`${ICON} bg-[#fdd9de] text-[17px] text-[#b80f36]`} title="Days away" subtitle="Leave, absent and half days" action={<MonthStepper value={ym} onChange={setYm} />}>
+            {month.error ? <ErrorBlock message={month.error} onRetry={month.reload} /> : null}
+            {month.data ? away.length ? (
+              <ul className={`divide-y divide-[#efe7ec] transition-opacity lg:max-h-[280px] lg:overflow-y-auto ${SCROLL} ${month.loading ? "opacity-60" : ""}`}>
+                {away.map((d) => {
+                  const look = DAY_STYLE[d.status === "leave" ? "leave" : d.status === "absent" ? "absent" : "half_day"];
+                  return <li key={d.date} className="flex items-center justify-between gap-3 py-2 text-[13.5px]"><span className="font-semibold">{fmtDate(d.date, { weekday: "short", day: "numeric", month: "short" })}</span><span className={`inline-flex h-6 items-center gap-1.5 rounded-lg border px-2 text-[12.5px] font-semibold ${look.cell} ${look.text}`}><span className="text-[10px]" aria-hidden>{look.icon}</span>{d.leave?.name ?? look.label}</span></li>;
+                })}
+              </ul>
+            ) : <HomeEmpty>No days away in this month.</HomeEmpty> : null}
+          </HomeCard>
+        </div>
+      </div>
+    </>
+  );
+}
+
+function ProfileTab({ person, profile }: { person: ViewedPerson; profile: Loaded<ProfileData> }) {
+  const { data } = profile;
+  if (!data) return profile.error ? <ErrorBlock message={profile.error} onRetry={profile.reload} /> : <div className={TOP_GRID} aria-busy="true">{[0, 1].map((i) => <div key={i} className="h-[290px] animate-pulse rounded-[18px] bg-white/70" />)}</div>;
+  const pr = data.profile, lt = data.lifetime;
+  const link = "font-semibold hover:text-[#5a34cb] hover:underline";
+  const facts: [string, ReactNode][] = [
+    ["Employee code", pr.employee_code || pr.emp_code], ["Device code", pr.device_code], ["Designation", pr.designation], ["Department", pr.department_name],
+    ["Company", pr.company_name], ["Employment type", pr.employment_type], ["Work status", pr.essl_status], ["Date of joining", fmtDate(pr.date_of_joining)],
+    ["Gender", pr.gender], ["Blood group", pr.blood_group], ["Location", pr.location], ["Weekly off", data.weekly_off_days.join(" & ")],
+    ["Portal member since", fmtDate(pr.member_since || pr.account_created)], ["Biometric linked", pr.biometric_linked ? "Yes" : "No"],
+    ["Enrolled on", [pr.enrolled_device_name, pr.enrolled_date ? fmtDate(pr.enrolled_date) : null].filter(Boolean).join(" · ")],
+  ];
+  return (
+    <>
+      <div className={TOP_GRID}>
+        <HistoryHero art={person.photo} title={person.name} subtitle={person.about} actions={null}>
+          <div className="relative grid gap-3 sm:grid-cols-2">
+            <HistoryStatGroup title="Days worked" note={lt.first_day ? `Since ${fmtDate(lt.first_day)}` : "All time"} items={[
+              { kind: "present", label: "Present", value: lt.present }, { kind: "half_day", label: "Half day", value: lt.half_day }, { kind: "late", label: "Late", value: lt.late },
+            ]} />
+            <HistoryStatGroup title="Records" note="All time" items={[
+              { kind: "today", label: "Punches", value: lt.punches }, { kind: "absent", label: "Absent", value: lt.absent }, { kind: "leave", label: "Teams", value: data.teams.length, icon: <FaUsers /> },
+            ]} />
+          </div>
+        </HistoryHero>
+        <HomeCard className={SIDE} bodyClassName="flex flex-1 flex-col" icon={<FaIdCard />} iconClassName={`${ICON} bg-[#deecfd] text-[#0b70e0]`} title="Contact" subtitle="From the employee profile">
+          <dl className="flex flex-1 flex-col justify-evenly divide-y divide-[#efe7ec]">
+            <Line icon={<FaEnvelope />} tone="bg-[#eee1fd] text-[#6b2fd0]" stacked label="Email" value={pr.user_email ? <a href={`mailto:${pr.user_email}`} className={link}>{pr.user_email}</a> : "—"} />
+            <Line icon={<FaPhone />} tone="bg-[#dcf1de] text-[#0a7f45]" stacked label="Phone" value={pr.user_phone ? <a href={`tel:${pr.user_phone}`} className={link}>{pr.user_phone}</a> : "—"} />
+            <Line icon={<FaFingerprint />} tone="bg-[#deecfd] text-[#0b57b0]" stacked label="Last punch" value={dateTime(lt.last_punch)} />
+          </dl>
+        </HomeCard>
+      </div>
+
+      <div className={TOP_GRID}>
+        <HomeCard className={CARD} icon={<FaBriefcase />} iconClassName={`${ICON} bg-[#ffe6c4] text-[17px] text-[#d97a00]`} title="Employment details" subtitle="Portal and biometric records">
+          <dl className="grid grid-cols-2 gap-2 md:grid-cols-3">
+            {facts.map(([k, v]) => <div key={k} className="min-w-0 rounded-xl border border-[#e9e0ee] bg-white/60 px-3 py-2.5"><dt className="text-[12.5px] leading-[18px] text-[#4a4d78]">{k}</dt><dd className="text-[14px] font-semibold leading-5 [overflow-wrap:anywhere]">{v || "—"}</dd></div>)}
+          </dl>
+        </HomeCard>
+        <div className="grid min-w-0 gap-x-[14px] gap-y-4 md:max-xl:grid-cols-2">
+          <HomeCard className={CARD} icon={<FaUsers />} iconClassName={`${ICON} bg-[#eee1fd] text-[17px] text-[#6b2fd0]`} title="Teams" subtitle={plural(data.teams.length, "team")}>
+            {data.teams.length ? <ul className="divide-y divide-[#efe7ec] text-[13.5px]">{data.teams.map((t) => <li key={t.team_name} className="flex justify-between gap-3 py-2 first:pt-0"><span className="min-w-0 font-semibold">{t.team_name}</span><span className="shrink-0 text-[#4a4d78]">since {fmtDate(t.joined_date)}</span></li>)}</ul> : <HomeEmpty>Not in any team.</HomeEmpty>}
+          </HomeCard>
+          <HomeCard className={CARD} icon={<FaFingerprint />} iconClassName={`${ICON} bg-[#dcf1de] text-[17px] text-[#0a7f45]`} title="Biometric enrolment" subtitle="Saved on the machine">
+            {data.biometric.enrolled.length ? <dl className="divide-y divide-[#efe7ec]">{data.biometric.enrolled.map((b) => <Line key={b.type} icon={<FaFingerprint />} tone="bg-[#dcf1de] text-[#0a9f55]" label={b.type.charAt(0).toUpperCase() + b.type.slice(1)} value={plural(b.templates, "template")} />)}</dl> : <HomeEmpty>No biometric templates enrolled.</HomeEmpty>}
+          </HomeCard>
+        </div>
+      </div>
+    </>
   );
 }

@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import type { AttendancePolicy } from "@/lib/attendancePolicy";
 
 /** Data layer for the employee self-service pages (server: /api/employee-portal/*). */
 
@@ -26,7 +27,16 @@ export type AttendanceDay = {
   punch_records: string | null;
   holiday_name: string | null;
   source: "essl" | "portal" | null;
+  /** Only when the organization has its own attendance policy. */
+  is_late?: boolean;
+  policy_note?: string | null;
+  missed_punch_out?: boolean;
+  regularized?: boolean;
+  leave?: { name: string; session: string | null; paid: boolean; days: number } | null;
 };
+
+/** A late mark. A half day can carry one for leaving early, without any late minutes. */
+export const isLateDay = (d: AttendanceDay) => d.is_late ?? d.late_by_min > 0;
 
 export type MonthSummary = {
   present: number; half_day: number; absent: number; weekly_off: number; holiday: number; leave: number;
@@ -42,7 +52,7 @@ export type ShiftInfo = {
 export type LeaveBalance = {
   leave_type_id: number; leave_type_name: string; short_name: string | null;
   yearly_limit: string | null; carry_forward_limit: string | null;
-  total_leaves: number; used_leaves: number; remaining_leaves: number;
+  total_leaves: number; used_leaves: number; remaining_leaves: number; valid_from?: string | null; valid_to?: string | null;
 };
 
 export type TrendPoint = {
@@ -93,7 +103,10 @@ export type RulesData = {
   devices: { device_name: string; direction: string | null }[];
   checkout_after: string | null;
   weekly_off_days: string[];
+  policy?: AttendancePolicy | null;
 };
+
+export type PortalNotification = { id: number; type: string; title: string; body: string; is_read: number; created_at: string };
 
 export type LeaveRequest = {
   id: number | string; leave_type: string; start_date: string; end_date: string; leave_days: number | null;
@@ -102,7 +115,17 @@ export type LeaveRequest = {
 
 type Result<T> = { key: string; data: T | null; error: string | null };
 
-/** Fetch an /api/employee-portal endpoint for the current org; refetches when `query` changes. */
+/** Someone who may assign tasks (/task-assigners). */
+export type TaskAssigner = {
+  user_id: number; user_name: string; user_email: string; user_image: string | null; is_owner: boolean;
+  role_name: string | null; designation: string | null; department_name: string | null;
+};
+/** What any employee may see about a colleague (/colleague). */
+export type ColleagueData = TaskAssigner & {
+  teams: string[]; reports_to: { user_id: number; user_name: string; user_image: string | null } | null;
+};
+
+/** Fetch an /api/employee-portal endpoint (or, with a leading slash, any /api path) for the current org; refetches when `query` changes. */
 export function useEmployeePortal<T>(orgId: string, path: string, query: Record<string, string | number> = {}) {
   const [nonce, setNonce] = useState(0);
   const [result, setResult] = useState<Result<T>>({ key: "", data: null, error: null });
@@ -114,7 +137,7 @@ export function useEmployeePortal<T>(orgId: string, path: string, query: Record<
     let cancelled = false;
     const token = localStorage.getItem("token");
     const request = token
-      ? fetch(`${API_URL}/api/employee-portal/${path}?${qs}`, { headers: { Authorization: `Bearer ${token}` } }).then(async (res) => {
+      ? fetch(`${API_URL}/api/${path.startsWith("/") ? path.slice(1) : `employee-portal/${path}`}?${qs}`, { headers: { Authorization: `Bearer ${token}` } }).then(async (res) => {
           const json = await res.json().catch(() => ({}));
           if (!res.ok) throw new Error(json?.message || `Request failed (${res.status})`);
           return json.data as T;
@@ -131,6 +154,17 @@ export function useEmployeePortal<T>(orgId: string, path: string, query: Record<
   const reload = useCallback(() => setNonce((n) => n + 1), []);
   // keep showing the previous data while a new request is in flight
   return { data: result.data, loading: result.key !== key, error: result.key === key ? result.error : null, reload };
+}
+
+/** POST to /api/attendance-policy (month-end choice, notifications read). */
+export async function postAttendancePolicy<T>(orgId: string, path: string, body: object = {}): Promise<T> {
+  const res = await fetch(`${API_URL}/api/attendance-policy/${path}?org_id=${orgId}`, {
+    method: "POST", headers: { "Content-Type": "application/json", Authorization: `Bearer ${localStorage.getItem("token") ?? ""}` },
+    body: JSON.stringify({ org_id: Number(orgId), ...body }),
+  });
+  const json = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(json?.message || `Request failed (${res.status})`);
+  return json.data as T;
 }
 
 // ---------------------------------------------------------------- formatters
@@ -189,7 +223,7 @@ export const ATTENDANCE_SUB_PAGES = [
 
 export type ProfileData = {
   profile: DashboardData["profile"] & {
-    employee_code: string | null; employment_type: string | null; enrolled_date: string | null; blood_group: string | null;
+    user_image?: string | null; employee_code: string | null; employment_type: string | null; enrolled_date: string | null; blood_group: string | null;
     location: string | null; essl_contact_no: string | null; essl_email: string | null; essl_synced_at: string | null;
     enrolled_device_name: string | null; account_created: string | null; is_active: number | null; member_since: string | null;
     biometric_linked: number;

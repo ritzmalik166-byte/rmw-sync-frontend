@@ -4,6 +4,7 @@ import LeftSideBar from "@/components/portal-dashboard/user-layout/LeftSideBar";
 import RightMainSide from "@/components/portal-dashboard/user-layout/RightMainSide";
 import UserHeader from "@/components/portal-dashboard/user-layout/UserHeader";
 import { ManagementShellProvider } from "@/components/portal-dashboard/Layout/ManagementShellContext";
+import { EmployeeProfileProvider } from "@/components/portal-dashboard/user-layout/EmployeeProfileContext";
 import DraggableClock from "@/components/portal-dashboard/user-layout/DraggableClock";
 
 export default function UserDashboard({
@@ -15,8 +16,9 @@ export default function UserDashboard({
 }) {
   return (
     <ManagementShellProvider>
+      <EmployeeProfileProvider>
       <main
-        className={`relative flex w-full bg-slate-50 ${
+        className={`hrms-canvas relative flex w-full ${
           containScroll
             ? "h-dvh max-h-dvh min-h-0 overflow-hidden"
             : "min-h-screen overflow-x-hidden"
@@ -37,6 +39,7 @@ export default function UserDashboard({
           </div>
         </section>
       </main>
+      </EmployeeProfileProvider>
     </ManagementShellProvider>
   );
 }

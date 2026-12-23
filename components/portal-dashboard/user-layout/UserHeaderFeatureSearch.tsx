@@ -8,6 +8,7 @@ import {
   buildUserFeatureSearchCatalog,
   filterUserFeatureSearchCatalog,
   highlightUserSearchMatch,
+  userNavIconTheme,
   type UserFeatureSearchEntry,
 } from "@/lib/userDashboardNav";
 
@@ -19,7 +20,7 @@ function HighlightedText({ text, query }: { text: string; query: string }) {
         part.match ? (
           <mark
             key={`${part.text}-${index}`}
-            className="rounded bg-[#E8F4FB] px-0.5 font-semibold text-[#0070AA] not-italic"
+            className="rounded bg-[#ffe3a8] px-0.5 font-semibold text-[#0b0b4f] not-italic"
           >
             {part.text}
           </mark>
@@ -45,6 +46,7 @@ function ResultRow({
   onHover: () => void;
 }) {
   const Icon = entry.icon;
+  const theme = userNavIconTheme(entry.id);
   return (
     <button
       type="button"
@@ -52,27 +54,27 @@ function ResultRow({
       aria-selected={active}
       onMouseEnter={onHover}
       onClick={onSelect}
-      className={`flex w-full items-start gap-3 rounded-xl px-3 py-2.5 text-left transition ${
-        active ? "bg-[#E8F4FB] ring-1 ring-[#008CD3]/20" : "hover:bg-slate-50"
+      className={`flex w-full items-center gap-3 rounded-2xl px-3 py-2 text-left transition ${
+        active ? "bg-[#ece5ff] ring-1 ring-[#7145e2]/25" : ""
       }`}
     >
-      <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#E8F4FB] text-[#008CD3]">
-        <Icon className="h-4 w-4" aria-hidden />
+      <span className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${theme.activeBg} ${theme.text}`}>
+        <Icon className="text-[17px]" aria-hidden />
       </span>
       <span className="min-w-0 flex-1">
-        <span className="text-[14px] font-medium text-slate-900">
+        <span className="text-[14px] font-semibold text-[#0b0b4f]">
           <HighlightedText text={entry.title} query={query} />
         </span>
-        <span className="mt-0.5 block truncate text-[12px] text-slate-500">
+        <span className="block truncate text-[12.5px] text-[#4a4d78]">
           <HighlightedText text={entry.subtitle} query={query} />
         </span>
       </span>
-      <ArrowRight className="mt-1 h-4 w-4 shrink-0 text-slate-400" aria-hidden />
+      <ArrowRight className={`h-4 w-4 shrink-0 ${active ? "text-[#5a34cb]" : "text-[#b9b3cf]"}`} aria-hidden />
     </button>
   );
 }
 
-export default function UserHeaderFeatureSearch() {
+export default function UserHeaderFeatureSearch({ entries, hint = "Jump to leaves, team, tasks, chat, and more." }: { entries?: UserFeatureSearchEntry[]; hint?: string }) {
   const router = useRouter();
   const params = useParams();
   const orgId = String(params?.org_id ?? "");
@@ -92,16 +94,17 @@ export default function UserHeaderFeatureSearch() {
   }, []);
 
   const catalog = useMemo(
-    () => buildUserFeatureSearchCatalog(orgId),
-    [orgId],
+    () => entries ?? buildUserFeatureSearchCatalog(orgId),
+    [entries, orgId],
   );
 
   const results = useMemo(
-    () => filterUserFeatureSearchCatalog(catalog, query),
+    // with nothing typed the popup lists every feature as quick links
+    () => (query.trim() ? filterUserFeatureSearchCatalog(catalog, query) : catalog),
     [catalog, query],
   );
 
-  const showPanel = open && query.trim().length > 0;
+  const showPanel = open;
 
   const openSearch = useCallback((mobile = false) => {
     if (mobile) {
@@ -148,6 +151,11 @@ export default function UserHeaderFeatureSearch() {
       if (event.key === "Escape") {
         event.preventDefault();
         closeAll();
+        return;
+      }
+
+      if (event.key === "Tab") {
+        setOpen(false);
         return;
       }
 
@@ -198,42 +206,11 @@ export default function UserHeaderFeatureSearch() {
     };
   }, [mobileOpen]);
 
-  const desktopDropdown =
-    mounted && showPanel
-      ? createPortal(
-          <div
-            ref={panelRef}
-            className="fixed z-[100000] w-[min(100vw-1.5rem,32rem)] overflow-hidden rounded-2xl border border-slate-200/90 bg-white shadow-2xl"
-            style={{
-              top: (inputRef.current?.getBoundingClientRect().bottom ?? 64) + 8,
-              left: Math.max(
-                12,
-                Math.min(
-                  inputRef.current?.getBoundingClientRect().left ?? 12,
-                  window.innerWidth - Math.min(window.innerWidth - 24, 512) - 12,
-                ),
-              ),
-            }}
-            role="listbox"
-            aria-label="Feature search results"
-          >
-            <SearchResultsBody
-              query={query}
-              results={results}
-              activeIndex={activeIndex}
-              setActiveIndex={setActiveIndex}
-              onSelect={navigateTo}
-            />
-          </div>,
-          document.body,
-        )
-      : null;
-
   const mobileOverlay =
     mounted && mobileOpen
       ? createPortal(
-          <div className="fixed inset-0 z-[100000] flex flex-col bg-white">
-            <div className="border-b border-slate-100 px-3 py-3">
+          <div className="fixed inset-0 z-[100000] flex flex-col bg-[#fbf6f8] [font-family:var(--font-inter),system-ui,sans-serif]">
+            <div className="hrms-popup-header px-3 py-3.5">
               <div className="flex items-center gap-2">
                 <div className="relative min-w-0 flex-1">
                   <Search
@@ -246,7 +223,7 @@ export default function UserHeaderFeatureSearch() {
                     value={query}
                     onChange={(e) => setQuery(e.target.value)}
                     placeholder="Search your workspace features…"
-                    className="w-full rounded-xl border border-slate-200/90 bg-slate-50 py-2.5 pl-9 pr-3 text-[15px] text-slate-900 outline-none placeholder:text-slate-400 focus:border-[#008CD3] focus:bg-white focus:ring-2 focus:ring-[#008CD3]/15"
+                    className="w-full rounded-full bg-white py-2.5 pl-9 pr-3 text-[15px] text-[#0b0b4f] outline-none placeholder:text-[#5c5f82] focus:ring-2 focus:ring-[#ffb21a]"
                     autoComplete="off"
                     aria-label="Search features"
                   />
@@ -254,14 +231,14 @@ export default function UserHeaderFeatureSearch() {
                 <button
                   type="button"
                   onClick={closeAll}
-                  className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-slate-200/90 text-slate-500"
+                  className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-white/15 text-white"
                   aria-label="Close search"
                 >
                   <X className="h-5 w-5" />
                 </button>
               </div>
-              <p className="mt-2 text-[11px] text-slate-400">
-                Jump to leaves, team, tasks, chat, and more.
+              <p className="mt-2 px-1 text-[12px] text-[#d9d2fa]">
+                {hint}
               </p>
             </div>
             <div className="min-h-0 flex-1 overflow-y-auto px-2 py-2">
@@ -280,10 +257,10 @@ export default function UserHeaderFeatureSearch() {
 
   return (
     <>
-      <div className="hidden min-w-0 flex-1 items-center justify-center px-3 md:flex lg:px-6">
-        <div className="relative w-full max-w-xl">
+      <div className="hidden min-w-0 flex-1 items-center justify-end md:flex">
+        <div className="relative w-full max-w-[352px]">
           <Search
-            className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400"
+            className="pointer-events-none absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-[#3b3f72]"
             aria-hidden
           />
           <input
@@ -295,29 +272,45 @@ export default function UserHeaderFeatureSearch() {
               setOpen(true);
             }}
             onFocus={() => setOpen(true)}
+            onClick={() => setOpen(true)}
             placeholder="Search features…"
-            className="w-full rounded-xl border border-slate-200/90 bg-slate-50/90 py-2 pl-9 pr-20 text-[14px] text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-[#008CD3] focus:bg-white focus:ring-2 focus:ring-[#008CD3]/15"
+            className="h-[45px] w-full rounded-full border border-[#d8d5e8] bg-[#efebf0]/90 pl-[46px] pr-20 text-[14.5px] text-[#0b0b4f] outline-none transition placeholder:text-[#5c5f82] focus:border-[#6b42e0] focus:bg-white focus:ring-2 focus:ring-[#6b42e0]/20"
             autoComplete="off"
-            aria-label="Search user dashboard features"
+            aria-label="Search dashboard features"
             aria-expanded={showPanel}
           />
-          <span className="pointer-events-none absolute right-2 top-1/2 hidden -translate-y-1/2 items-center gap-1 rounded-md border border-slate-200/90 bg-white px-1.5 py-0.5 text-[10px] font-medium text-slate-400 sm:inline-flex">
-            <Command className="h-3 w-3" aria-hidden />
+          <span className="pointer-events-none absolute right-3.5 top-1/2 hidden h-6 -translate-y-1/2 items-center gap-1.5 rounded-md border border-[#e2deec] bg-[#faf8fb] px-2 text-[13px] font-medium text-[#4a4d78] sm:inline-flex">
+            <Command className="h-3.5 w-3.5" aria-hidden />
             K
           </span>
+          {showPanel ? (
+            <div
+              ref={panelRef}
+              className="hrms-popup notifications-panel-enter absolute right-0 top-[calc(100%+12px)] z-30 w-[420px]"
+              role="listbox"
+              aria-label="Feature search results"
+            >
+              <SearchResultsBody
+                query={query}
+                results={results}
+                activeIndex={activeIndex}
+                setActiveIndex={setActiveIndex}
+                onSelect={navigateTo}
+              />
+            </div>
+          ) : null}
         </div>
       </div>
 
       <button
         type="button"
         onClick={() => openSearch(true)}
-        className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-slate-200/90 bg-slate-50 text-slate-500 transition hover:border-[#008CD3]/30 hover:text-[#008CD3] md:hidden"
+        className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-[#e4deea] bg-[#fbf5f5] text-[#171a55] shadow-[0_2px_6px_rgba(60,45,120,0.1)] transition hover:text-[#5a34cb] md:hidden"
         aria-label="Search features"
       >
         <Search className="h-4 w-4" />
       </button>
 
-      {desktopDropdown}
       {mobileOverlay}
     </>
   );
@@ -336,23 +329,12 @@ function SearchResultsBody({
   setActiveIndex: (index: number) => void;
   onSelect: (entry: UserFeatureSearchEntry) => void;
 }) {
-  if (!query.trim()) {
-    return (
-      <div className="px-4 py-8 text-center">
-        <Search className="mx-auto mb-2 h-7 w-7 text-slate-300" aria-hidden />
-        <p className="text-[14px] font-medium text-slate-700">Search workspace features</p>
-        <p className="mt-1 text-[12px] text-slate-500">
-          Try leaves, team, attendance, tasks, or chat.
-        </p>
-      </div>
-    );
-  }
-
   if (results.length === 0) {
     return (
       <div className="px-4 py-8 text-center">
-        <p className="text-[14px] font-medium text-slate-700">No matching features</p>
-        <p className="mt-1 text-[12px] text-slate-500">
+        <span className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-2xl bg-[#ece5ff] text-[#5a34cb]" aria-hidden><Search className="h-5 w-5" /></span>
+        <p className="text-[14px] font-semibold text-[#0b0b4f]">No matching features</p>
+        <p className="mt-1 text-[12.5px] text-[#4a4d78]">
           Try another keyword such as leave, team, or tasks.
         </p>
       </div>
@@ -360,9 +342,9 @@ function SearchResultsBody({
   }
 
   return (
-    <div className="max-h-[min(70vh,420px)] overflow-y-auto p-2">
-      <p className="px-2 py-1.5 text-[10px] font-semibold uppercase tracking-[0.14em] text-slate-400">
-        Your features
+    <div className="p-2 md:max-h-[min(70vh,440px)] md:overflow-y-auto">
+      <p className="px-3 py-1.5 text-[12.5px] font-semibold text-[#5a34cb]">
+        {query.trim() ? `${results.length} result${results.length === 1 ? "" : "s"}` : "Quick links"}
       </p>
       <div className="space-y-0.5">
         {results.map((entry, index) => (

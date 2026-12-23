@@ -196,14 +196,20 @@ export type CalculatedAttendanceStatus =
   | "short_leave"
   | "late"
   | "present"
-  | "present_full_day";
+  | "present_full_day"
+  | "on_leave"
+  | "holiday";
+
+/** Rows judged by the organization's own policy arrive with their final status; it must not be worked out again here. */
+type PolicyJudged = { policy_status?: string | null; is_late?: boolean };
 
 export function deriveStatusFromRowPunches(row: {
   check_in?: string | null;
   check_out?: string | null;
   working_time?: string | number | null;
   working_hours?: string | number | null;
-}): CalculatedAttendanceStatus {
+} & PolicyJudged): CalculatedAttendanceStatus {
+  if (row.policy_status) return row.policy_status as CalculatedAttendanceStatus;
   if (!row.check_in) return "absent";
   const checkInMinutes = wallClockMinutesFromDateTime(row.check_in);
   const checkOutMinutes = row.check_out
@@ -255,6 +261,8 @@ export function formatCalculatedStatusLabel(status: string | undefined): string 
   if (value === "late") return "Late";
   if (value === "present") return "Present";
   if (value === "future") return "Upcoming";
+  if (value === "on_leave") return "On leave";
+  if (value === "holiday") return "Holiday";
   return value.replace(/_/g, " ");
 }
 
@@ -281,6 +289,9 @@ export function calendarHeatmapClass(
   }
   if (normalized === "present" || normalized === "present_full_day") {
     return "bg-[#0F9D58] text-white shadow-sm";
+  }
+  if (normalized === "on_leave" || normalized === "holiday") {
+    return "bg-[#7C3AED] text-white shadow-sm";
   }
   if (normalized === "future") {
     return "bg-[#F5F7FA] text-[#94A3B8] border border-dashed border-[#E2E8F0]";
@@ -338,7 +349,7 @@ export function buildMonthAttendanceView(
   const toDate = monthEnd > todayYmd ? todayYmd : monthEnd;
 
   const days = buildCalendarDaysFromPunches(fromDate, toDate, rows).map((day) => {
-    if (day.is_future || day.is_weekly_off || day.attendance_status === "weekly_off") {
+    if (day.policy_status || day.is_future || day.is_weekly_off || day.attendance_status === "weekly_off") {
       return day;
     }
     if (!day.check_in) {
@@ -360,6 +371,7 @@ export function buildMonthAttendanceView(
   let present = 0;
   let presentFullDay = 0;
   let late = 0;
+  let lateMarks = 0; // includes half days that also carry a late mark
   let absent = 0;
   let halfDay = 0;
   let shortLeave = 0;
@@ -386,6 +398,7 @@ export function buildMonthAttendanceView(
     if (status === "present") present += 1;
     if (status === "present_full_day") presentFullDay += 1;
     if (status === "late") late += 1;
+    if (day.policy_status ? day.is_late : status === "late") lateMarks += 1;
     if (status === "half_day") halfDay += 1;
     if (status === "short_leave") shortLeave += 1;
 
@@ -423,7 +436,7 @@ export function buildMonthAttendanceView(
   const daysPresent =
     present + presentFullDay + late + halfDay + shortLeave;
 
-  const lateDerivedLeaves = computeLateDerivedLeaves(late);
+  const lateDerivedLeaves = computeLateDerivedLeaves(lateMarks);
   const totalAbsentWithLateLeaves = absent + lateDerivedLeaves;
 
   return {
@@ -575,7 +588,15 @@ export function buildCalendarDaysFromPunches(
       is_absent = attendance_status === "absent";
     }
 
+    const judged = isFuture ? null : record?.policy_status;
+    if (judged) {
+      attendance_status = judged;
+      is_absent = judged === "absent";
+      is_weekly_off = judged === "weekly_off";
+    }
+
     days.push({
+      ...(judged ? { policy_status: judged, is_late: Boolean(record?.is_late) } : {}),
       date: current,
       day_name: DAY_NAMES[dayIndex],
       day_short: DAY_NAMES[dayIndex].slice(0, 3),
@@ -618,7 +639,7 @@ export function summarizeCalendarDaysClient(days: CalendarDayExport[]) {
     }
     if ((day.is_absent || status === "absent") && !day.is_weekend) absentDays += 1;
     if (status === "present") presentDays += 1;
-    if (status === "late") lateDays += 1;
+    if (day.policy_status ? day.is_late : status === "late") lateDays += 1;
     if (status === "half_day") halfDayDays += 1;
     if (status === "short_leave") shortLeaveDays += 1;
 
@@ -716,6 +737,7 @@ export function buildPayrollExportSummary(
     const status = String(day.attendance_status || "").trim().toLowerCase();
     if (day.is_weekend && !day.check_in) continue;
     if (status === "absent" || day.is_absent) continue;
+    if (!day.check_in && (status === "on_leave" || status === "holiday")) continue;
 
     daysPresent += 1;
     fullDayPresentDays += 1;
@@ -760,6 +782,7 @@ export function dayCameToWork(day: CalendarDayExport): boolean {
 }
 
 export function dayWasLate(day: CalendarDayExport): boolean {
+  if (day.policy_status) return Boolean(day.is_late);
   if (day.is_late) return true;
   if (String(day.attendance_status || "").trim().toLowerCase() === "late") {
     return true;
@@ -787,8 +810,8 @@ export function plainAttendanceResult(day: CalendarDayExport): string {
     }
     return "Came late";
   }
-  if (status === "absent" || day.is_absent) return "Did not come (absent)";
-  if (status.includes("half")) return "Half day";
+  if (status === "absent" || day.is_absent) return day.check_in ? "Counted as leave (left too early)" : "Did not come (absent)";
+  if (status.includes("half")) return day.policy_status && day.is_late ? "Half day + late" : "Half day";
   if (status.includes("short")) return "Short leave";
   if (status.includes("leave")) return "On leave";
   return formatStatusLabelForExport(status);
@@ -810,6 +833,8 @@ export type CalendarDayExport = {
   is_future: boolean;
   is_absent: boolean;
   is_late?: boolean;
+  policy_status?: string | null;
+  policy_note?: string | null;
   check_in: string | null;
   check_out: string | null;
   attendance_status: string;
@@ -819,6 +844,7 @@ export type CalendarDayExport = {
 };
 
 export function applyRulesToCalendarDay(day: CalendarDayExport): CalendarDayExport {
+  if (day.policy_status) return day;
   const isWeekend =
     day.is_weekend ?? (day.date ? isWeekendYmd(day.date) : Boolean(day.is_sunday));
   const normalized: CalendarDayExport = { ...day, is_weekend: isWeekend };

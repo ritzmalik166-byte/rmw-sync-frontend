@@ -96,29 +96,29 @@ export default function RegularizationModal({ orgId, day, maxDate, onClose, onSu
     }
   }
 
-  const field = "h-10 w-full border border-slate-300 bg-white px-3 text-[13px] text-slate-800 outline-none transition focus:border-[#008CD3] focus:ring-1 focus:ring-[#008CD3]";
-  const label = "mb-1 block text-[11px] font-semibold uppercase tracking-[0.08em] text-slate-500";
+  const field = "h-10 w-full rounded-xl border border-[#ddd3e8] bg-white px-3 text-[13px] text-[#0b0b4f] outline-none transition focus:border-[#6b42e0] focus:ring-2 focus:ring-[#6b42e0]/20";
+  const label = "mb-1 block text-[11px] font-semibold uppercase tracking-[0.04em] text-[#4a4d78]";
 
   return createPortal(
-    <div className="fixed inset-0 z-[100000] flex items-center justify-center bg-slate-950/50 p-4 backdrop-blur-[2px]" role="dialog" aria-modal="true" aria-labelledby="reg-title"
+    <div className="fixed inset-0 z-[100000] flex items-end justify-center bg-[#140d40]/55 sm:items-center sm:p-4 backdrop-blur-[3px] [font-family:var(--font-inter),system-ui,sans-serif]" role="dialog" aria-modal="true" aria-labelledby="reg-title"
       onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
-      <form onSubmit={submit} className="w-full max-w-lg overflow-hidden bg-white shadow-2xl">
-        <header className="flex items-center justify-between border-b border-slate-200 px-5 py-4">
+      <form onSubmit={submit} className="hrms-popup max-h-[calc(100dvh-2rem)] w-full max-w-lg overflow-y-auto! max-sm:max-w-none max-sm:rounded-b-none!">
+        <header className="relative flex items-center justify-between hrms-popup-header px-5 py-4 max-sm:pt-6 max-sm:before:absolute max-sm:before:left-1/2 max-sm:before:top-2.5 max-sm:before:h-1 max-sm:before:w-10 max-sm:before:-translate-x-1/2 max-sm:before:rounded-full max-sm:before:bg-white/45">
           <div className="flex items-center gap-3">
-            <span className="flex h-9 w-9 items-center justify-center bg-sky-50 text-lg text-[#008CD3]"><MdEditCalendar /></span>
+            <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-white/15 text-xl"><MdEditCalendar /></span>
             <div>
-              <h2 id="reg-title" className="text-[15px] font-semibold text-slate-900">Request regularization</h2>
-              <p className="text-[12px] text-slate-500">
+              <h2 id="reg-title" className="text-[17px] font-bold tracking-[-0.02em]">Request regularization</h2>
+              <p className="text-[13px] text-[#d9d2fa]">
                 {balance ? `${balance.remaining} of ${balance.balance} request${balance.balance === 1 ? "" : "s"} left` : "Loading your balance…"}
               </p>
             </div>
           </div>
-          <button type="button" onClick={onClose} className="p-1.5 text-slate-400 transition hover:text-slate-700" aria-label="Close"><MdClose className="text-xl" /></button>
+          <button type="button" onClick={onClose} className="flex h-9 w-9 items-center justify-center rounded-full bg-white/15 transition hover:bg-white/25" aria-label="Close"><MdClose className="text-xl" /></button>
         </header>
 
         <div className="space-y-4 px-5 py-5">
-          {loadError ? <p className="bg-rose-50 px-3 py-2 text-[12.5px] text-rose-700">{loadError}</p> : null}
-          {noBalance ? <p className="bg-amber-50 px-3 py-2 text-[12.5px] text-amber-800">You have no regularization requests left. Ask HR to assign more.</p> : null}
+          {loadError ? <p className="rounded-xl bg-rose-50 px-3 py-2 text-[12.5px] text-rose-700">{loadError}</p> : null}
+          {noBalance ? <p className="rounded-xl bg-amber-50 px-3 py-2 text-[12.5px] text-amber-800">You have no regularization requests left. Ask HR to assign more.</p> : null}
 
           <div className="grid grid-cols-2 gap-3">
             <div>
@@ -137,7 +137,7 @@ export default function RegularizationModal({ orgId, day, maxDate, onClose, onSu
           </div>
 
           {day && day.date === date ? (
-            <p className="border-l-2 border-[#008CD3] bg-slate-50 px-3 py-2 text-[12.5px] text-slate-600">
+            <p className="rounded-xl bg-[#ece5ff] px-3 py-2 text-[12.5px] text-[#3b3f6b]">
               Recorded on {fmtDate(day.date, { weekday: "short", day: "2-digit", month: "short" })}: in <b>{fmtTime(day.check_in)}</b>, out <b>{fmtTime(day.check_out)}</b>
               {day.late_by_min ? <> · late by <b>{day.late_by_min} min</b></> : null}
             </p>
@@ -145,10 +145,10 @@ export default function RegularizationModal({ orgId, day, maxDate, onClose, onSu
 
           <div>
             <span className={label}>What needs correcting</span>
-            <div className="grid grid-cols-3 border border-slate-300">
-              {TYPES.map((t, i) => (
+            <div className="grid grid-cols-3 gap-1 rounded-xl bg-[#ece5f5] p-1">
+              {TYPES.map((t) => (
                 <button key={t.id} type="button" onClick={() => setType(t.id)} title={t.hint}
-                  className={`py-2 text-[12.5px] font-medium transition ${i ? "border-l border-slate-300" : ""} ${type === t.id ? "bg-[#0B1220] text-white" : "bg-white text-slate-600 hover:bg-slate-50"}`}>
+                  className={`rounded-lg py-2 text-[12.5px] font-semibold transition ${type === t.id ? "bg-[#5f3ad0] text-white shadow" : "text-[#4a4d78] hover:bg-white/70"}`}>
                   {t.label}
                 </button>
               ))}
@@ -170,16 +170,16 @@ export default function RegularizationModal({ orgId, day, maxDate, onClose, onSu
             <label className={label} htmlFor="reg-reason">Reason</label>
             <textarea id="reg-reason" rows={3} maxLength={500} value={reason} onChange={(e) => setReason(e.target.value)}
               placeholder="e.g. Forgot to punch out, machine was not responding…"
-              className="w-full resize-none border border-slate-300 px-3 py-2 text-[13px] text-slate-800 outline-none transition focus:border-[#008CD3] focus:ring-1 focus:ring-[#008CD3]" />
+              className="w-full resize-none rounded-xl border border-[#ddd3e8] bg-white px-3 py-2 text-[13px] text-[#0b0b4f] outline-none transition focus:border-[#6b42e0] focus:ring-2 focus:ring-[#6b42e0]/20" />
           </div>
 
-          {submitError ? <p className="bg-rose-50 px-3 py-2 text-[12.5px] text-rose-700">{submitError}</p> : null}
+          {submitError ? <p className="rounded-xl bg-rose-50 px-3 py-2 text-[12.5px] text-rose-700">{submitError}</p> : null}
         </div>
 
-        <footer className="flex justify-end gap-2 border-t border-slate-200 bg-slate-50 px-5 py-3">
-          <button type="button" onClick={onClose} className="h-9 border border-slate-300 bg-white px-4 text-[13px] font-medium text-slate-700 transition hover:bg-slate-100">Cancel</button>
+        <footer className="flex justify-end gap-2 border-t border-[#e9e0ee] px-5 pb-[calc(0.875rem+env(safe-area-inset-bottom))] pt-3.5 max-sm:*:h-11 max-sm:*:flex-1">
+          <button type="button" onClick={onClose} className="h-10 rounded-xl border border-[#ddd3e8] bg-white px-4 text-[13.5px] font-medium text-[#0b0b4f] transition hover:bg-[#f1ecff]">Cancel</button>
           <button type="submit" disabled={submitting || noBalance}
-            className="h-9 bg-[#008CD3] px-4 text-[13px] font-semibold text-white transition hover:bg-[#0077B6] disabled:opacity-40">
+            className="h-10 rounded-xl bg-gradient-to-r from-[#6b42e0] to-[#5a34cb] px-4 text-[13.5px] font-semibold text-white transition hover:brightness-110 disabled:opacity-40">
             {submitting ? "Submitting…" : "Submit request"}
           </button>
         </footer>

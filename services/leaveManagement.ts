@@ -266,3 +266,29 @@ export async function leaveOnboardEmployee(
 
   return result;
 }
+
+/** Someone who can get leave, with their balance of the chosen type (null when they have none). */
+export type LeavePerson = { id: number; name: string | null; image: string | null; code: string | null; role: string | null; total: number | null; remaining: number | null };
+
+export async function getPeopleWithBalance(token: string, orgId: number | string, leaveTypeId: number | string): Promise<LeavePerson[]> {
+  const q = new URLSearchParams({ org_id: String(orgId), leave_type_id: String(leaveTypeId) });
+  const res = await fetch(`${API_URL}/api/leave-management/people-with-balance?${q}`, { headers: { Authorization: `Bearer ${token}` } });
+  const result = await res.json().catch(() => ({}));
+  if (!res.ok) throw leaveApiError(result, "Could not load the employees");
+  return Array.isArray(result.data) ? result.data : [];
+}
+
+/** Gives days of one leave type to many people at once. The server saves all of it or none of it. */
+export async function assignLeaveInBulk(
+  token: string,
+  payload: { org_id: number | string; leave_type_id: number | string; days: number; employee_ids: number[]; existing: "skip" | "add" },
+): Promise<{ assigned: number; added: number; skipped: number }> {
+  const res = await fetch(`${API_URL}/api/leave-management/assign-leave-bulk`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+    body: JSON.stringify(payload),
+  });
+  const result = await res.json().catch(() => ({}));
+  if (!res.ok) throw leaveApiError(result, "Could not assign the leave");
+  return result.data;
+}

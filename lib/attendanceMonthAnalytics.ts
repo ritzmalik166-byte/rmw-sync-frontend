@@ -59,6 +59,8 @@ export function mapOwnRowsToHistoryRows(
     check_out?: string | null;
     status?: string | null;
     working_time?: string | number | null;
+    policy_status?: string | null;
+    is_late?: boolean;
   }>,
 ): AttendanceHistoryRow[] {
   return rows.map((row) => ({
@@ -66,6 +68,8 @@ export function mapOwnRowsToHistoryRows(
     check_in: row.check_in ?? undefined,
     check_out: row.check_out ?? undefined,
     attendance_status: row.status ?? undefined,
+    policy_status: row.policy_status,
+    is_late: row.is_late,
     working_time: row.working_time ?? undefined,
   }));
 }
@@ -280,6 +284,7 @@ type CalendarDayLike = {
   is_weekend?: boolean;
   is_sunday?: boolean;
   is_late?: boolean;
+  policy_status?: string | null;
 };
 
 type AttendanceRowLike = {
@@ -317,6 +322,7 @@ function resolveDayStatusFromCalendarDay(
     return "future";
   }
   if (day?.attendance_status === "not_joined") return "absent";
+  if (day?.policy_status) return day.policy_status as CalculatedAttendanceStatus;
   if (day?.attendance_status === "weekly_off" && !row?.check_in && !day?.check_in) {
     return "weekly_off";
   }
@@ -369,9 +375,11 @@ export function resolveCalculatedStatusForRow(
     working_time?: string | number | null;
     working_hours?: string | number | null;
     status?: string | null;
+    policy_status?: string | null;
   },
   statusByDate: Map<string, CalculatedAttendanceStatus>,
 ): string {
+  if (row.policy_status) return row.policy_status;
   if (row.check_in) {
     return deriveStatusFromRowPunches({
       check_in: row.check_in,

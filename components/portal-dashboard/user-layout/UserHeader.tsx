@@ -3,24 +3,23 @@
 import { useCallback, useState } from "react";
 import Link from "next/link";
 import { useParams, usePathname, useRouter } from "next/navigation";
-import { LayoutGrid, LogOut } from "lucide-react";
+import { LayoutGrid } from "lucide-react";
+import { FaRightFromBracket, FaUser } from "react-icons/fa6";
+import UserHeaderNotifications from "@/components/portal-dashboard/user-layout/UserHeaderNotifications";
+import UserHeaderSettings from "@/components/portal-dashboard/user-layout/UserHeaderSettings";
+import UserAvatar from "@/components/portal-dashboard/user-layout/UserAvatar";
+import { useEmployeeProfile } from "@/components/portal-dashboard/user-layout/EmployeeProfileContext";
 import UserHeaderFeatureSearch from "@/components/portal-dashboard/user-layout/UserHeaderFeatureSearch";
 import { useManagementShell } from "@/components/portal-dashboard/Layout/ManagementShellContext";
 import { btnGhostCls } from "@/components/portal-dashboard/home/dashboardTokens";
+import { useStructureAccess } from "@/lib/orgStructure";
 import {
+  USER_BOTTOM_TABS,
   USER_DASHBOARD_NAV_ITEMS,
   USER_NAV_CHILDREN,
   resolveUserDashboardHref,
   userDashboardRouteActive,
 } from "@/lib/userDashboardNav";
-
-function headerIconBtnCls(active = false) {
-  return `inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border transition-all duration-200 active:scale-95 ${
-    active
-      ? "border-[#008CD3]/30 bg-[#E8F4FB] text-[#008CD3] shadow-sm"
-      : "border-slate-200/90 bg-white text-slate-600 hover:border-[#008CD3]/25 hover:bg-sky-50/50 hover:text-[#008CD3]"
-  }`;
-}
 
 export default function UserHeader() {
   const router = useRouter();
@@ -29,14 +28,19 @@ export default function UserHeader() {
   const homeHref = orgId ? `/user-dashboard/${orgId}/home` : "/";
   const { appsPanelOpen, toggleAppsPanel } = useManagementShell();
   const [showLogoutConfirm, setShowLogoutConfirm] = useState(false);
+  const [accountOpen, setAccountOpen] = useState(false);
   const pathname = usePathname();
+  const profile = useEmployeeProfile();
+  const firstName = profile.name?.split(/\s+/)[0];
 
   // Section of the current route (for the page title) and its sub-page links, if any.
   const section = USER_DASHBOARD_NAV_ITEMS.find((item) =>
     userDashboardRouteActive(pathname, resolveUserDashboardHref(item.href, orgId)),
   );
   const sectionHref = section ? resolveUserDashboardHref(section.href, orgId) : "";
-  const subLinks = section ? USER_NAV_CHILDREN[section.id] ?? [] : [];
+  const isHome = section?.id === "dashboard";
+  const mayManage = useStructureAccess(orgId)?.can_create ?? false;
+  const subLinks = (section ? USER_NAV_CHILDREN[section.id] ?? [] : []).filter((c) => !c.managers || mayManage);
 
   const confirmLogout = useCallback(() => {
     try {
@@ -50,68 +54,119 @@ export default function UserHeader() {
 
   return (
     <>
-      <header className="sticky top-0 z-[10010] w-full border-b border-slate-200/80 bg-white/90 shadow-[0_1px_3px_rgba(15,23,42,0.05)] backdrop-blur-lg">
-        <div className="mx-auto flex h-14 min-h-14 w-full max-w-[min(100%,1880px)] min-w-0 items-center gap-2 px-3 sm:gap-3 sm:px-5 lg:px-6">
-          <div className="flex shrink-0 items-center gap-2 lg:hidden">
+      <header className="sticky top-0 z-[10010] w-full border-b border-[#e4dcea] bg-[#fdf3ec]/95 backdrop-blur-lg [font-family:var(--font-inter),system-ui,sans-serif] lg:static lg:z-20 lg:border-0 lg:bg-transparent lg:backdrop-blur-none">
+        <div className="relative flex h-16 w-full min-w-0 items-center gap-2 px-3 sm:gap-3 sm:px-5 lg:h-[117px] lg:items-start lg:gap-0 lg:pl-[43px] lg:pr-7">
+          <div className="flex min-w-0 flex-1 items-center gap-2 lg:hidden">
             <button
               type="button"
               onClick={toggleAppsPanel}
-              className={headerIconBtnCls(appsPanelOpen)}
+              className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#221a59] text-white transition active:scale-95"
               aria-label={appsPanelOpen ? "Close apps menu" : "Open apps menu"}
               aria-expanded={appsPanelOpen}
             >
               <LayoutGrid className="h-[18px] w-[18px]" aria-hidden />
             </button>
-
-            <Link
-              href={homeHref}
-              className="flex min-h-0 min-w-0 shrink-0 cursor-pointer items-center rounded-xl px-1 py-1 transition-opacity hover:opacity-80 md:max-w-[220px] lg:max-w-[260px]"
-              aria-label="Go to home"
-            >
-              <img
-                src="/portal/layout/logo.png"
-                alt="Company"
-                className="h-8 w-auto max-w-[min(160px,32vw)] shrink-0 object-contain object-left sm:h-9"
-              />
+            <Link href={homeHref} className="min-w-0 px-1 leading-tight" aria-label="Go to home">
+              <span className="block truncate text-[17px] font-bold tracking-tight text-[#0b0b4f]">{(!isHome && USER_BOTTOM_TABS.find((t) => t.id === section?.id)?.label) || section?.label || "RMW HRMS"}</span>
+              {isHome && firstName ? <span className="block truncate text-[12.5px] text-[#4a4d78]">Hi, {firstName} 👋</span> : null}
             </Link>
           </div>
 
-          {section ? (
-            <div className="hidden min-w-0 shrink-0 lg:block">
-              <p className="text-[11px] font-medium uppercase tracking-wide text-slate-400">{section.description}</p>
-              <h1 className="truncate text-[15px] font-semibold leading-tight text-slate-900">{section.label}</h1>
-            </div>
-          ) : null}
-
-          <div className="min-w-0 flex-1">
-            <UserHeaderFeatureSearch />
+          <div className="hidden min-w-0 shrink-0 pt-[18px] lg:block">
+            <nav className="flex items-center gap-3 text-[13.5px] leading-5 text-[#5c5f82]" aria-label="Breadcrumb">
+              <Link href={homeHref} className="hover:text-[#5a34cb]">Home</Link>
+              <span aria-hidden>/</span>
+              <span className="font-medium text-[#0b0b4f]" aria-current="page">{section?.label ?? "Page"}</span>
+            </nav>
+            <h1 className="mt-1.5 truncate text-[27px] font-bold leading-8 tracking-[-0.03em] text-[#0b0b4f]">{section?.label ?? ""}</h1>
+            <p className="mt-0.5 truncate text-[14.5px] leading-5 text-[#4a4d78]">
+              {isHome ? <>Welcome back{firstName ? `, ${firstName}` : ""}! <span aria-hidden>👋</span></> : section?.description}
+            </p>
           </div>
 
-          <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
-            <button
-              type="button"
-              onClick={() => setShowLogoutConfirm(true)}
-              className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-slate-200/90 bg-white text-slate-600 transition-all duration-200 hover:border-rose-200 hover:bg-rose-50 hover:text-rose-600 active:scale-95"
-              aria-label="Sign out"
-            >
-              <LogOut className="h-[18px] w-[18px]" aria-hidden />
-            </button>
+          {isHome ? (
+            <>
+              <span className="pointer-events-none absolute left-[310px] top-[45px] hidden text-[20px] min-[1700px]:block" aria-hidden>🖐️</span>
+              <img src="/portal/employee/art-office.webp" alt="" className="pointer-events-none absolute bottom-0 right-[584px] hidden w-[338px] min-[1500px]:block" />
+            </>
+          ) : null}
+
+          {section?.id === "tasks-management" ? (
+            <img src="/portal/employee/art-tasks.svg" alt="" className="pointer-events-none absolute bottom-0 right-[608px] hidden w-[230px] min-[1280px]:block min-[1440px]:w-[318px]" />
+          ) : null}
+
+          {section?.id === "my-salary" ? (
+            <img src="/portal/employee/art-salary.svg" alt="" className="pointer-events-none absolute bottom-0 right-[596px] hidden w-[158px] min-[1280px]:block min-[1440px]:right-[600px] min-[1440px]:w-[330px]" />
+          ) : null}
+
+          {section?.id === "my-info" ? (
+            <img src="/portal/employee/art-profile.svg" alt="" className="pointer-events-none absolute bottom-0 right-[600px] hidden w-[180px] min-[1280px]:block min-[1440px]:w-[318px]" />
+          ) : null}
+
+          <div className="flex shrink-0 items-center gap-2 lg:min-w-0 lg:flex-1 lg:shrink lg:pt-[21px]">
+            <div className="min-w-0 lg:flex-1 lg:pl-6">
+              <UserHeaderFeatureSearch />
+            </div>
+            <div className="lg:ml-5">
+              <UserHeaderNotifications orgId={orgId} />
+            </div>
+            <div className="lg:ml-3">
+              <UserHeaderSettings orgId={orgId} />
+            </div>
+            <div className="relative lg:ml-[18px]">
+              <button
+                type="button"
+                onClick={() => setAccountOpen((open) => !open)}
+                aria-expanded={accountOpen}
+                aria-label="Account menu"
+                className="block rounded-full shadow-[0_4px_12px_rgba(60,45,120,0.25)] transition active:scale-95"
+              >
+                <UserAvatar name={profile.name} image={profile.image} loading={profile.loading} className="h-10 w-10 rounded-full border-2 border-white text-[17px] lg:h-[58px] lg:w-[58px] lg:border-[3px] lg:text-[25px]" />
+              </button>
+              {accountOpen ? (
+                <>
+                  <div className="fixed inset-0 z-10" onClick={() => setAccountOpen(false)} aria-hidden />
+                  <div className="notifications-panel-enter hrms-popup absolute right-0 top-[calc(100%+10px)] z-20 w-48 p-1.5">
+                    <Link href={`/user-dashboard/${orgId}/my-info`} onClick={() => setAccountOpen(false)} className="flex h-10 items-center gap-3 rounded-xl px-3 text-[14px] font-medium text-[#0b0b4f] hover:bg-[#f1ecff]">
+                      <FaUser className="text-[#5a34cb]" aria-hidden /> My Info
+                    </Link>
+                    <button
+                      type="button"
+                      onClick={() => { setAccountOpen(false); setShowLogoutConfirm(true); }}
+                      className="flex h-10 w-full items-center gap-3 rounded-xl px-3 text-left text-[14px] font-medium text-rose-600 hover:bg-rose-50"
+                    >
+                      <FaRightFromBracket aria-hidden /> Sign out
+                    </button>
+                  </div>
+                </>
+              ) : null}
+            </div>
           </div>
         </div>
         {subLinks.length ? (
-          <nav className="mx-auto flex w-full max-w-[min(100%,1880px)] gap-1 overflow-x-auto px-3 [scrollbar-width:none] sm:px-5 lg:px-6" aria-label={`${section?.label} pages`}>
-            {subLinks.map((link) => {
-              const href = resolveUserDashboardHref(link.href, orgId);
-              const active = href === sectionHref ? pathname === href : userDashboardRouteActive(pathname, href);
-              return (
-                <Link key={link.href} href={href} aria-current={active ? "page" : undefined}
-                  className={`relative shrink-0 px-3 py-2.5 text-[13px] font-medium transition ${active ? "text-[#0077B6]" : "text-slate-500 hover:text-slate-800"}`}>
-                  {link.label}
-                  {active ? <span className="absolute inset-x-2 -bottom-px h-0.5 rounded-full bg-[#008CD3]" /> : null}
-                </Link>
-              );
-            })}
-          </nav>
+          <div className="relative xl:-mt-5">
+            {/* papercraft scene standing on the cards, in the gap between the title and the tabs */}
+            {section?.id === "my-team" ? (
+              <img src="/portal/employee/art-team.svg" alt="" className={`pointer-events-none absolute bottom-0 hidden min-[1280px]:block ${subLinks.length > 2 ? "right-[480px] w-[340px] min-[1440px]:w-[400px]" : "right-[322px] w-[470px] min-[1440px]:w-[500px]"}`} />
+            ) : (
+              <img src="/portal/employee/art-attendance.svg" alt="" className="pointer-events-none absolute bottom-0 right-[636px] hidden w-[262px] min-[1440px]:block min-[1600px]:w-[400px]" />
+            )}
+            <nav className="w-full px-3 pb-2.5 pt-0.5 sm:px-5 lg:pb-4 xl:flex xl:justify-end lg:pl-[34px] lg:pr-6 lg:pt-0" aria-label={`${section?.label} pages`}>
+              <div className="grid auto-cols-fr grid-flow-col gap-1 rounded-2xl xl:inline-flex border border-[#e0d6ea] bg-white/80 p-1.5 shadow-[0_4px_12px_rgba(88,70,140,0.12),inset_0_1px_0_#fff]">
+                {subLinks.map((link) => {
+                  const href = resolveUserDashboardHref(link.href, orgId);
+                  const active = href === sectionHref ? pathname === href : userDashboardRouteActive(pathname, href);
+                  return (
+                    <Link key={link.href} href={href} aria-current={active ? "page" : undefined}
+                      className={`inline-flex h-[50px] min-w-0 flex-col items-center justify-center gap-1 whitespace-nowrap rounded-xl px-1 text-[11.5px] font-semibold tracking-[-0.02em] active:scale-[0.97] sm:h-10 sm:flex-row sm:gap-2 sm:text-[14px] transition focus-visible:outline-2 focus-visible:outline-[#5a34cb] lg:gap-2.5 lg:px-5 lg:text-[14.5px] ${active ? "bg-gradient-to-r from-[#6b42e0] to-[#5a34cb] text-white shadow-[0_3px_8px_rgba(90,52,203,0.3)]" : "text-[#23265a] hover:bg-[#ece5ff] hover:text-[#5a34cb]"}`}>
+                      <span className={`text-[16px] ${active ? "" : "text-[#5a34cb]"}`} aria-hidden><link.icon /></span>
+                      {link.label}
+                    </Link>
+                  );
+                })}
+              </div>
+            </nav>
+          </div>
         ) : null}
       </header>
 
