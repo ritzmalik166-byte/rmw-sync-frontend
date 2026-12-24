@@ -103,7 +103,7 @@ export default function DashboardCompactHeader({
               <img
                 src={profileImageUrl}
                 alt=""
-                className="h-11 w-11 shrink-0 rounded-full object-cover shadow-md ring-2 ring-white/80"
+                className="h-10 w-10 shrink-0 rounded-full object-cover shadow-md ring-2 ring-white/80"
               />
             ) : (
               <span className={`${avatarCls()} shadow-md ring-2 ring-white/80`} aria-hidden>
@@ -111,7 +111,7 @@ export default function DashboardCompactHeader({
               </span>
             )}
             <div className="min-w-0">
-              <p className="text-[13px] font-medium text-slate-500">{greeting},</p>
+              <p className="text-[12px] font-medium text-slate-500">{greeting},</p>
               <h1 className="mt-0.5 flex items-center gap-2 text-xl font-semibold tracking-tight text-slate-900 sm:text-2xl">
                 <span className="truncate">{employeeName}</span>
                 <MdWorkspacePremium
@@ -119,12 +119,12 @@ export default function DashboardCompactHeader({
                   aria-hidden
                 />
               </h1>
-              <p className="mt-1.5 max-w-2xl text-[13px] leading-relaxed text-slate-600 sm:text-[14px]">
+              <p className="mt-1.5 max-w-2xl text-[12px] leading-relaxed text-slate-600 sm:text-[13px]">
                 Your workspace overview — attendance, leave, tasks, and team in one place.
               </p>
               <div className="mt-2.5 flex flex-wrap items-center gap-2">
                 {orgName ? (
-                  <p className="truncate text-[12px] text-slate-500 sm:text-[13px]">{orgName}</p>
+                  <p className="truncate text-[11.5px] text-slate-500 sm:text-[12px]">{orgName}</p>
                 ) : null}
                 {orgName ? <span className="hidden text-slate-300 sm:inline">·</span> : null}
                 <span className={roleBadgeClass(roleKey)}>{roleBadgeLabel}</span>
@@ -152,7 +152,7 @@ export default function DashboardCompactHeader({
                 type="button"
                 onClick={onRefresh}
                 disabled={refreshing}
-                className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-slate-200/90 bg-white/90 text-slate-600 shadow-sm transition hover:border-[#008CD3]/30 hover:text-[#008CD3] disabled:opacity-50"
+                className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-slate-200/90 bg-white/90 text-slate-600 shadow-sm transition hover:border-[#008CD3]/30 hover:text-[#008CD3] disabled:opacity-50"
                 aria-label="Refresh dashboard"
               >
                 {refreshing ? (
@@ -229,7 +229,7 @@ export default function DashboardCompactHeader({
           <div className="mt-3 flex flex-wrap items-center gap-3">
             <Link
               href={attendanceHistoryHref}
-              className="inline-flex items-center gap-1.5 text-[13px] font-medium text-[#008CD3] transition hover:text-[#0070AA]"
+              className="inline-flex items-center gap-1.5 text-[12px] font-medium text-[#008CD3] transition hover:text-[#0070AA]"
             >
               View attendance history →
             </Link>

@@ -49,11 +49,11 @@ export default function EmployeeSalaryClient({ employeeId }: { employeeId: strin
 
   return (
     <div className="space-y-4 text-[#0b0b4f]">
-      {saved ? <p role="status" className="success-banner-enter flex items-center gap-2.5 rounded-2xl border border-[#bfe6cb] bg-[#e3f5e7] px-4 py-2.5 text-[14px] font-medium text-[#0a6b3b]"><FaCircleCheck className="shrink-0" aria-hidden /><span className="flex-1">{saved}</span><button type="button" onClick={() => setSaved(null)} className="h-8 rounded-lg px-2 font-semibold hover:bg-white/60">OK</button></p> : null}
+      {saved ? <p role="status" className="success-banner-enter flex items-center gap-2.5 rounded-2xl border border-[#bfe6cb] bg-[#e3f5e7] px-4 py-2.5 text-[13px] font-medium text-[#0a6b3b]"><FaCircleCheck className="shrink-0" aria-hidden /><span className="flex-1">{saved}</span><button type="button" onClick={() => setSaved(null)} className="h-8 rounded-lg px-2 font-semibold hover:bg-white/60">OK</button></p> : null}
       <SalaryView overview={salary} months={months} onReload={reload}
         person={{
           name: employee.user_name, about: [card?.emp_code ?? employee.emp_code, card?.designation, card?.department].filter(Boolean).join(" · ") || "Salary and payslips",
-          photo: <UserAvatar name={employee.user_name} image={employee.user_image} className="h-[60px] w-[60px] rounded-2xl text-[26px] sm:h-[68px] sm:w-[68px]" />,
+          photo: <UserAvatar name={employee.user_name} image={employee.user_image} className="h-[53px] w-[53px] rounded-2xl text-[22px] sm:h-[60px] sm:w-[60px]" />,
         }}
         onDownload={async (m, kind) => {
           if (kind === "pdf") await downloadPayslipPdf(orgId, m.period_year, m.period_month, employeeId);

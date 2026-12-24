@@ -37,8 +37,8 @@ export default function HomeLeaveQuickActions({
             <CalendarDays className="h-5 w-5" aria-hidden />
           </span>
           <div className="min-w-0 flex-1">
-            <h3 className="text-[17px] font-semibold text-[#0F172A]">Leave management</h3>
-            <p className="mt-1 text-[14px] leading-relaxed text-[#64748B]">
+            <h3 className="text-[15px] font-semibold text-[#0F172A]">Leave management</h3>
+            <p className="mt-1 text-[13px] leading-relaxed text-[#64748B]">
               Apply for leave, track approval status, and review your request history.
             </p>
           </div>
@@ -49,7 +49,7 @@ export default function HomeLeaveQuickActions({
             <p className="text-[11px] font-semibold uppercase tracking-wide text-[#94A3B8]">
               Pending
             </p>
-            <p className="mt-1 text-[28px] font-bold tabular-nums text-[#0F172A]">
+            <p className="mt-1 text-[23.5px] font-bold tabular-nums text-[#0F172A]">
               {pendingCount}
             </p>
           </div>
@@ -57,7 +57,7 @@ export default function HomeLeaveQuickActions({
             <p className="text-[11px] font-semibold uppercase tracking-wide text-[#94A3B8]">
               Status
             </p>
-            <p className="mt-1 text-[14px] font-semibold text-[#0F9D58]">
+            <p className="mt-1 text-[13px] font-semibold text-[#0F9D58]">
               {pendingCount > 0 ? "Awaiting review" : "All clear"}
             </p>
           </div>
@@ -66,14 +66,14 @@ export default function HomeLeaveQuickActions({
         <div className="mt-5 flex flex-col gap-2.5 sm:flex-row">
           <Link
             href={`${base}?apply=1`}
-            className="inline-flex min-h-[44px] flex-1 items-center justify-center gap-2 bg-[#008CD3] px-4 text-[14px] font-semibold text-white transition hover:bg-[#0070AA]"
+            className="inline-flex min-h-[44px] flex-1 items-center justify-center gap-2 bg-[#008CD3] px-4 text-[13px] font-semibold text-white transition hover:bg-[#0070AA]"
           >
             <Plus className="h-4 w-4" aria-hidden />
             Apply for leave
           </Link>
           <Link
             href={base}
-            className="inline-flex min-h-[44px] flex-1 items-center justify-center gap-2 border border-[#E2E8F0] bg-white px-4 text-[14px] font-semibold text-[#374151] transition hover:border-[#008CD3]/30 hover:text-[#008CD3]"
+            className="inline-flex min-h-[44px] flex-1 items-center justify-center gap-2 border border-[#E2E8F0] bg-white px-4 text-[13px] font-semibold text-[#374151] transition hover:border-[#008CD3]/30 hover:text-[#008CD3]"
           >
             <FileText className="h-4 w-4" aria-hidden />
             View requests
@@ -105,14 +105,14 @@ export default function HomeLeaveQuickActions({
       <div className={`${dashSectionBodyCls} flex flex-wrap gap-2`}>
         <Link
           href={`${base}?apply=1`}
-          className="inline-flex min-h-[40px] flex-1 items-center justify-center gap-2 bg-sky-600 px-4 py-2 text-[13px] font-medium text-white transition-colors hover:bg-sky-700 sm:flex-none"
+          className="inline-flex min-h-[40px] flex-1 items-center justify-center gap-2 bg-sky-600 px-4 py-2 text-[12px] font-medium text-white transition-colors hover:bg-sky-700 sm:flex-none"
         >
           <Plus className="h-4 w-4" aria-hidden />
           Apply leave
         </Link>
         <Link
           href={base}
-          className="inline-flex min-h-[40px] flex-1 items-center justify-center gap-2 border border-slate-200 bg-white px-4 py-2 text-[13px] font-medium text-slate-700 transition-colors hover:bg-slate-50 sm:flex-none"
+          className="inline-flex min-h-[40px] flex-1 items-center justify-center gap-2 border border-slate-200 bg-white px-4 py-2 text-[12px] font-medium text-slate-700 transition-colors hover:bg-slate-50 sm:flex-none"
         >
           My requests
           <ChevronRight className="h-4 w-4 text-slate-400" aria-hidden />

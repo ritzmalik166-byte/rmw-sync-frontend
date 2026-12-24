@@ -141,7 +141,7 @@ export default function ManageEmployeeSalaryPage() {
   ];
   const editButton = (p: Person) => (canEdit && known.has(p.id) ? (
     <button type="button" onClick={() => edit(p)} disabled={Boolean(busy)} aria-label={`${p.fixed == null ? "Set" : "Change"} salary of ${p.name}`} title={p.fixed == null ? "Set salary" : "Change salary"}
-      className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#ece5ff] text-[15px] text-[#5a34cb] transition hover:bg-[#5a34cb] hover:text-white disabled:opacity-50">{busy === `edit-${p.id}` ? <FaCircleNotch className="animate-spin" aria-hidden /> : <FaArrowTrendUp aria-hidden />}</button>
+      className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#ece5ff] text-[13.5px] text-[#5a34cb] transition hover:bg-[#5a34cb] hover:text-white disabled:opacity-50">{busy === `edit-${p.id}` ? <FaCircleNotch className="animate-spin" aria-hidden /> : <FaArrowTrendUp aria-hidden />}</button>
   ) : null);
   const tickBox = (p: Person) => <input type="checkbox" className={box} checked={ticked.has(p.id) && downloadable(p)} disabled={!downloadable(p)} onChange={(e) => tick([p.id], e.target.checked)} aria-label={`Select ${p.name}`} />;
   const slipButtons = (p: Person) => (downloadable(p) ? <SlipButtons compact label={`${p.name} ${period?.label ?? ""}`} busy={busyFor(p)} onPick={(k) => one(p, k)} /> : null);
@@ -184,16 +184,16 @@ export default function ManageEmployeeSalaryPage() {
             { k: "Pension", v: inr(sum((s) => s.employer_eps)), icon: <FaShieldHeart />, bg: "bg-[#ece2fd]", fg: "text-[#5a34cb]" },
           ]} />
           <div className="mt-3 flex items-center justify-between gap-3 rounded-xl border border-[#d3ebdb] bg-[#eef9f0] px-3.5 py-2.5">
-            <p className="text-[13.5px] font-semibold leading-5">To deposit<span className="block text-[12.5px] font-normal leading-[18px] text-[#3b3f6b]">Both shares + pension</span></p>
-            <p className="text-[17px] font-medium tracking-[-0.01em] tabular-nums">{inr(sum((s) => s.employee_pf + s.employer_epf + s.employer_eps))}</p>
+            <p className="text-[12.5px] font-semibold leading-5">To deposit<span className="block text-[11.5px] font-normal leading-[18px] text-[#3b3f6b]">Both shares + pension</span></p>
+            <p className="text-[15px] font-medium tracking-[-0.01em] tabular-nums">{inr(sum((s) => s.employee_pf + s.employer_epf + s.employer_eps))}</p>
           </div>
         </HomeCard>
       </div>
 
-      {notice ? <p role="status" className="success-banner-enter flex items-center gap-2.5 rounded-2xl border border-[#bfe6cb] bg-[#e3f5e7] px-4 py-2.5 text-[14px] font-medium text-[#0a6b3b]"><FaCircleCheck className="shrink-0" aria-hidden /><span className="flex-1">{notice}</span><button type="button" onClick={() => setNotice(null)} className="h-8 rounded-lg px-2 font-semibold hover:bg-white/60">OK</button></p> : null}
+      {notice ? <p role="status" className="success-banner-enter flex items-center gap-2.5 rounded-2xl border border-[#bfe6cb] bg-[#e3f5e7] px-4 py-2.5 text-[13px] font-medium text-[#0a6b3b]"><FaCircleCheck className="shrink-0" aria-hidden /><span className="flex-1">{notice}</span><button type="button" onClick={() => setNotice(null)} className="h-8 rounded-lg px-2 font-semibold hover:bg-white/60">OK</button></p> : null}
       {error ?? run.error ?? list.error ? <ErrorNote>{error ?? run.error ?? list.error}</ErrorNote> : null}
       {waiting && !closed ? (
-        <div className="flex flex-wrap items-center gap-3 rounded-2xl border border-[#f8d3ab] bg-[#ffefdd] px-4 py-2.5 text-[14px] font-medium text-[#94480a]">
+        <div className="flex flex-wrap items-center gap-3 rounded-2xl border border-[#f8d3ab] bg-[#ffefdd] px-4 py-2.5 text-[13px] font-medium text-[#94480a]">
           <span className="min-w-0 flex-1 basis-[240px]">{period?.label}: {waiting === 1 ? "1 payslip is" : `${waiting} payslips are`} not calculated yet, so the totals are not complete.</span>
           {canEdit ? <button type="button" className={BTN.plain} disabled={Boolean(busy)} onClick={calculate}>{busy === "run" ? "Calculating…" : "Calculate now"}</button> : null}
         </div>
@@ -209,15 +209,15 @@ export default function ManageEmployeeSalaryPage() {
         <div className="my-3 flex flex-wrap items-center justify-between gap-2.5">
           <div role="group" aria-label="Filter employees" className="flex flex-wrap gap-1.5">
             {chips.map((c) => (
-              <button key={c.id} type="button" aria-pressed={filter === c.id} onClick={() => setFilter(c.id)} className={`inline-flex h-9 items-center gap-1.5 rounded-xl px-3 text-[13px] font-semibold transition ${filter === c.id ? "bg-[#5a34cb] text-white" : "bg-[#ece5f5] text-[#4a4d78] hover:bg-[#ded2f7] hover:text-[#5a34cb]"}`}>
+              <button key={c.id} type="button" aria-pressed={filter === c.id} onClick={() => setFilter(c.id)} className={`inline-flex h-9 items-center gap-1.5 rounded-xl px-3 text-[12px] font-semibold transition ${filter === c.id ? "bg-[#5a34cb] text-white" : "bg-[#ece5f5] text-[#4a4d78] hover:bg-[#ded2f7] hover:text-[#5a34cb]"}`}>
                 <span className="text-[11px]" aria-hidden>{c.icon}</span>{c.label} <span className="tabular-nums">{count(c.id)}</span>
               </button>
             ))}
           </div>
           {listed.length ? (
             <div className="flex flex-wrap items-center gap-2 max-sm:w-full">
-              <label className="flex cursor-pointer items-center gap-2 text-[13px] font-medium text-[#23265a] max-sm:w-full"><input type="checkbox" className={box} checked={allTicked} onChange={(e) => tick(listed.map((p) => p.id), e.target.checked)} /> Select all</label>
-              <span className="text-[13px] text-[#4a4d78] max-sm:hidden">Download {downloadLabel}:</span>
+              <label className="flex cursor-pointer items-center gap-2 text-[12px] font-medium text-[#23265a] max-sm:w-full"><input type="checkbox" className={box} checked={allTicked} onChange={(e) => tick(listed.map((p) => p.id), e.target.checked)} /> Select all</label>
+              <span className="text-[12px] text-[#4a4d78] max-sm:hidden">Download {downloadLabel}:</span>
               <button type="button" disabled={Boolean(busy)} onClick={() => many("pdf")} aria-label={`Download PDF payslips, ${downloadLabel}`} title="One PDF for each person, in a ZIP file" className={`${BTN.primary} max-sm:flex-1`}>{busy === "all-pdf" ? <FaCircleNotch className="animate-spin" aria-hidden /> : <FaFilePdf aria-hidden />} {busy === "all-pdf" ? "Preparing…" : `PDFs (${target.length})`}</button>
               <button type="button" disabled={Boolean(busy)} onClick={() => many("xlsx")} aria-label={`Download Excel, ${downloadLabel}`} title="A salary register, with every payslip on its own sheet" className={`${BTN.plain} text-[#0a6b3b] max-sm:flex-1`}>{busy === "all-xlsx" ? <FaCircleNotch className="animate-spin" aria-hidden /> : <FaFileExcel aria-hidden />} {busy === "all-xlsx" ? "Preparing…" : `Excel (${target.length})`}</button>
             </div>
@@ -227,9 +227,9 @@ export default function ManageEmployeeSalaryPage() {
         {found.length ? (
           <>
             <div className="hidden max-h-[640px] overflow-y-auto rounded-2xl border border-[#e9e0ee] bg-white/60 [scrollbar-color:#cdbff5_transparent] [scrollbar-width:thin] lg:block">
-              <table className="w-full table-fixed text-left text-[13.5px]">
+              <table className="w-full table-fixed text-left text-[12.5px]">
                 <colgroup><col className="w-[48px]" /><col /><col className="w-[112px]" /><col className="w-[104px]" /><col className="w-[104px] max-xl:hidden" /><col className="w-[116px]" /><col className="w-[108px] max-[1399px]:hidden" /><col className="w-[164px]" /></colgroup>
-                <thead className="sticky top-0 z-[1] bg-[#f6f0f8] text-[12.5px] text-[#4a4d78]">
+                <thead className="sticky top-0 z-[1] bg-[#f6f0f8] text-[11.5px] text-[#4a4d78]">
                   <tr className="border-b border-[#e9e0ee] *:px-2.5 *:py-3 *:font-semibold *:first:pl-4 *:last:pr-4">
                     <th><span className="sr-only">Select</span></th><th>Employee</th><th className="text-right">Fixed now</th><th className="text-right">Days paid</th><th className="text-right max-xl:hidden">Deducted</th><th className="text-right">Take-home</th><th className="max-[1399px]:hidden">Payslip</th><th><span className="sr-only">Actions</span></th>
                   </tr>
@@ -240,14 +240,14 @@ export default function ManageEmployeeSalaryPage() {
                       <td><span className="flex">{tickBox(p)}</span></td>
                       <td>
                         <Link href={href(p)} className="group flex min-w-0 items-center gap-3">
-                          <UserAvatar name={p.name} image={p.image} className="h-10 w-10 rounded-xl text-[16px]" />
-                          <span className="min-w-0"><span title={p.name} className="block truncate text-[14.5px] font-bold leading-5 group-hover:text-[#5a34cb]">{p.name}</span><span className="block truncate text-[12.5px] leading-[18px] text-[#4a4d78]">{[p.code, p.department].filter(Boolean).join(" · ")}</span></span>
+                          <UserAvatar name={p.name} image={p.image} className="h-9 w-9 rounded-xl text-[14px]" />
+                          <span className="min-w-0"><span title={p.name} className="block truncate text-[13px] font-bold leading-5 group-hover:text-[#5a34cb]">{p.name}</span><span className="block truncate text-[11.5px] leading-[18px] text-[#4a4d78]">{[p.code, p.department].filter(Boolean).join(" · ")}</span></span>
                         </Link>
                       </td>
-                      <td className="whitespace-nowrap text-right tabular-nums">{p.fixed == null ? <span className="text-[12.5px] font-semibold text-[#94480a]">Not set</span> : inr(p.fixed)}</td>
-                      <td className="whitespace-nowrap text-right tabular-nums">{p.slip ? <>{fmtDays(p.slip.payable_days)} of {p.slip.pay_basis_days}{p.slip.lop_days ? <span className="block text-[12px] leading-4 text-[#b80f36]">{fmtDays(p.slip.lop_days)} lost</span> : null}</> : "—"}</td>
+                      <td className="whitespace-nowrap text-right tabular-nums">{p.fixed == null ? <span className="text-[11.5px] font-semibold text-[#94480a]">Not set</span> : inr(p.fixed)}</td>
+                      <td className="whitespace-nowrap text-right tabular-nums">{p.slip ? <>{fmtDays(p.slip.payable_days)} of {p.slip.pay_basis_days}{p.slip.lop_days ? <span className="block text-[11.5px] leading-4 text-[#b80f36]">{fmtDays(p.slip.lop_days)} lost</span> : null}</> : "—"}</td>
                       <td className="whitespace-nowrap text-right tabular-nums max-xl:hidden">{p.slip ? inr(p.slip.total_deductions) : "—"}</td>
-                      <td className="whitespace-nowrap text-right text-[14.5px] font-semibold tabular-nums">{pay(p)}</td>
+                      <td className="whitespace-nowrap text-right text-[13px] font-semibold tabular-nums">{pay(p)}</td>
                       <td className="max-[1399px]:hidden">{p.slip ? <StatusTag status={p.slip.status} /> : null}</td>
                       <td><span className="flex justify-end gap-1.5">{slipButtons(p)}{editButton(p)}</span></td>
                     </tr>
@@ -261,13 +261,13 @@ export default function ManageEmployeeSalaryPage() {
                   <div className="flex items-center gap-3">
                     {tickBox(p)}
                     <Link href={href(p)} className="flex min-w-0 flex-1 items-center gap-3">
-                      <UserAvatar name={p.name} image={p.image} className="h-[42px] w-[42px] rounded-[14px] text-[17px]" />
-                      <span className="min-w-0 flex-1"><span className="block truncate text-[15px] font-bold leading-5">{p.name}</span><span className="block truncate text-[12.5px] leading-[18px] text-[#4a4d78]">{[p.code, p.department].filter(Boolean).join(" · ")}</span></span>
+                      <UserAvatar name={p.name} image={p.image} className="h-[37px] w-[37px] rounded-[14px] text-[15px]" />
+                      <span className="min-w-0 flex-1"><span className="block truncate text-[13.5px] font-bold leading-5">{p.name}</span><span className="block truncate text-[11.5px] leading-[18px] text-[#4a4d78]">{[p.code, p.department].filter(Boolean).join(" · ")}</span></span>
                       <FaChevronRight className="shrink-0 text-[11px] text-[#8a72d8]" aria-hidden />
                     </Link>
                   </div>
                   <div className="mt-2.5 flex items-end justify-between gap-2 border-t border-[#f0e8f0] pt-2.5">
-                    <p className="min-w-0 text-[12.5px] leading-[18px] text-[#4a4d78]"><b className="block text-[16px] font-semibold leading-6 tabular-nums text-[#0b0b4f]">{pay(p)}</b>{p.fixed == null ? "No salary set" : `of ${inr(p.slip?.fixed_gross ?? p.fixed)}`}{p.slip?.lop_days ? <span className="block text-[#b80f36]">{fmtDays(p.slip.lop_days)} days lost</span> : null}</p>
+                    <p className="min-w-0 text-[11.5px] leading-[18px] text-[#4a4d78]"><b className="block text-[14px] font-semibold leading-6 tabular-nums text-[#0b0b4f]">{pay(p)}</b>{p.fixed == null ? "No salary set" : `of ${inr(p.slip?.fixed_gross ?? p.fixed)}`}{p.slip?.lop_days ? <span className="block text-[#b80f36]">{fmtDays(p.slip.lop_days)} days lost</span> : null}</p>
                     <span className="flex shrink-0 gap-1.5">{slipButtons(p)}{editButton(p)}</span>
                   </div>
                 </li>

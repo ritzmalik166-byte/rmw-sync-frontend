@@ -85,7 +85,7 @@ function ResultRow({
       </span>
       <span className="min-w-0 flex-1">
         <span className="flex flex-wrap items-center gap-2">
-          <span className="text-[14px] font-medium text-[#1F2937]">
+          <span className="text-[13px] font-medium text-[#1F2937]">
             <HighlightedText text={entry.title} query={query} />
           </span>
           {entry.accessible ? (
@@ -99,7 +99,7 @@ function ResultRow({
             </span>
           )}
         </span>
-        <span className="mt-0.5 block truncate text-[12px] text-[#6B7280]">
+        <span className="mt-0.5 block truncate text-[11.5px] text-[#6B7280]">
           <HighlightedText text={entry.subtitle} query={query} />
         </span>
         <span className="mt-1 inline-flex rounded-md bg-[#F9FAFB] px-1.5 py-0.5 text-[10px] font-medium capitalize text-[#9CA3AF]">
@@ -359,7 +359,7 @@ export default function HeaderFeatureSearch() {
                     value={query}
                     onChange={(e) => setQuery(e.target.value)}
                     placeholder="Search organization & your features…"
-                    className="w-full rounded-xl border border-[#E4E7EC] bg-[#F9FAFB] py-2.5 pl-9 pr-3 text-[15px] text-[#1F2937] outline-none placeholder:text-[#9CA3AF] focus:border-[#008CD3] focus:bg-white focus:ring-2 focus:ring-[#008CD3]/15"
+                    className="w-full rounded-xl border border-[#E4E7EC] bg-[#F9FAFB] py-2.5 pl-9 pr-3 text-[13.5px] text-[#1F2937] outline-none placeholder:text-[#9CA3AF] focus:border-[#008CD3] focus:bg-white focus:ring-2 focus:ring-[#008CD3]/15"
                     autoComplete="off"
                     aria-label="Search features"
                   />
@@ -367,7 +367,7 @@ export default function HeaderFeatureSearch() {
                 <button
                   type="button"
                   onClick={closeAll}
-                  className="inline-flex cursor-pointer h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-[#E4E7EC] text-[#6B7280]"
+                  className="inline-flex cursor-pointer h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-[#E4E7EC] text-[#6B7280]"
                   aria-label="Close search"
                 >
                   <X className="h-5 w-5 cursor-pointer" />
@@ -413,7 +413,7 @@ export default function HeaderFeatureSearch() {
             }}
             onFocus={() => setOpen(true)}
             placeholder="Search anything…"
-            className="w-full rounded-xl border border-[#E4E7EC] bg-[#F9FAFB]/90 py-2 pl-9 pr-20 text-[14px] text-[#1F2937] outline-none transition placeholder:text-[#9CA3AF] focus:border-[#008CD3] focus:bg-white focus:ring-2 focus:ring-[#008CD3]/15"
+            className="w-full rounded-xl border border-[#E4E7EC] bg-[#F9FAFB]/90 py-2 pl-9 pr-20 text-[13px] text-[#1F2937] outline-none transition placeholder:text-[#9CA3AF] focus:border-[#008CD3] focus:bg-white focus:ring-2 focus:ring-[#008CD3]/15"
             autoComplete="off"
             aria-label="Search organization features"
             aria-expanded={showPanel}
@@ -429,7 +429,7 @@ export default function HeaderFeatureSearch() {
       <button
         type="button"
         onClick={() => openSearch(true)}
-        className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-[#E4E7EC] bg-[#F9FAFB] text-[#6B7280] transition hover:border-[#008CD3]/30 hover:text-[#008CD3] md:hidden"
+        className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-[#E4E7EC] bg-[#F9FAFB] text-[#6B7280] transition hover:border-[#008CD3]/30 hover:text-[#008CD3] md:hidden"
         aria-label="Search features"
       >
         <Search className="h-4 w-4" />
@@ -466,8 +466,8 @@ function SearchResultsBody({
     return (
       <div className="px-4 py-8 text-center">
         <Search className="mx-auto mb-2 h-7 w-7 text-[#D1D5DB]" aria-hidden />
-        <p className="text-[14px] font-medium text-[#374151]">Search company features</p>
-        <p className="mt-1 text-[12px] text-[#6B7280]">
+        <p className="text-[13px] font-medium text-[#374151]">Search company features</p>
+        <p className="mt-1 text-[11.5px] text-[#6B7280]">
           Find organization modules and features assigned to your role.
         </p>
       </div>
@@ -476,7 +476,7 @@ function SearchResultsBody({
 
   if (loading) {
     return (
-      <div className="flex items-center justify-center gap-2 px-4 py-10 text-[13px] text-[#6B7280]">
+      <div className="flex items-center justify-center gap-2 px-4 py-10 text-[12px] text-[#6B7280]">
         <Loader2 className="h-4 w-4 animate-spin text-[#008CD3]" aria-hidden />
         Loading feature catalog…
       </div>
@@ -485,7 +485,7 @@ function SearchResultsBody({
 
   if (loadError) {
     return (
-      <div className="flex items-start gap-2 px-4 py-6 text-[13px] text-[#1F2937]">
+      <div className="flex items-start gap-2 px-4 py-6 text-[12px] text-[#1F2937]">
         <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-[#D93025]" aria-hidden />
         <span>{loadError}</span>
       </div>
@@ -495,8 +495,8 @@ function SearchResultsBody({
   if (flatResults.length === 0) {
     return (
       <div className="px-4 py-8 text-center">
-        <p className="text-[14px] font-medium text-[#374151]">No matching features</p>
-        <p className="mt-1 text-[12px] text-[#6B7280]">
+        <p className="text-[13px] font-medium text-[#374151]">No matching features</p>
+        <p className="mt-1 text-[11.5px] text-[#6B7280]">
           Try another keyword such as attendance, leave, payroll, or employees.
         </p>
       </div>

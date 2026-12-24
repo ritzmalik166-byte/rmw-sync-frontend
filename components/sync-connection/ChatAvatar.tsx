@@ -17,10 +17,10 @@ type ChatAvatarProps = {
 };
 
 const SIZE_MAP = {
-  xs: "h-8 w-8 text-[13px]",
-  sm: "h-11 w-11 text-[17px]",
-  md: "h-12 w-12 text-[19px]",
-  lg: "h-20 w-20 text-[32px]",
+  xs: "h-8 w-8 text-[12px]",
+  sm: "h-10 w-10 text-[15px]",
+  md: "h-10 w-10 text-[16.5px]",
+  lg: "h-20 w-20 text-[27px]",
 };
 
 export default function ChatAvatar({ name, imageUrl, size = "md", showOnline = false, isOnline = false, isGroup = false, className = "", interactive = true }: ChatAvatarProps) {

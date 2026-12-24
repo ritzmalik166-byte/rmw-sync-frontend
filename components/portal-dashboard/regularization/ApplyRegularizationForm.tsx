@@ -224,7 +224,7 @@ export default function ApplyRegularizationForm() {
         <div className="mx-auto flex max-w-5xl items-center gap-3 px-4 py-3">
           <Link
             href={listHref}
-            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-slate-200 text-slate-500 hover:bg-slate-50"
+            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-slate-200 text-slate-500 hover:bg-slate-50"
           >
             <ChevronLeft className="h-5 w-5" />
           </Link>

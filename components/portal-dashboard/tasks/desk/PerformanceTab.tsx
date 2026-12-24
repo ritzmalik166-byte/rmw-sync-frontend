@@ -36,7 +36,7 @@ export default function PerformanceTab({ orgId, orgName, department, scope, vers
           </div>
         ) : null}
         <Downloads data={loading ? null : data} org={orgName} scope={scope} />
-        <details className="mt-3 rounded-xl bg-[#f8f5ff] px-3.5 py-2.5 text-[13px] leading-[19px] text-[#23265a]"><summary className="cursor-pointer font-semibold">How the score works</summary>
+        <details className="mt-3 rounded-xl bg-[#f8f5ff] px-3.5 py-2.5 text-[12px] leading-[19px] text-[#23265a]"><summary className="cursor-pointer font-semibold">How the score works</summary>
           <p className="mt-1.5">Up to 100 points: 50 for handing tasks in, 30 for doing so on time and 20 for work that was not sent back. Tasks that are not due yet do not count.</p></details>
       </HomeCard>
 
@@ -49,11 +49,11 @@ export default function PerformanceTab({ orgId, orgName, department, scope, vers
               {data.people.map((p) => (
                 <li key={p.user_id}>
                   <button type="button" onClick={() => setPerson(p.user_id)} aria-haspopup="dialog" className="flex w-full items-center gap-3 rounded-2xl border border-[#ebe2ee] bg-white/70 p-3 text-left transition hover:border-[#5a34cb]/50 hover:bg-[#f8f5ff] active:scale-[0.995]">
-                    <UserAvatar name={p.user_name} image={p.user_image} className="h-11 w-11 rounded-full text-[18px]" />
+                    <UserAvatar name={p.user_name} image={p.user_image} className="h-10 w-10 rounded-full text-[16px]" />
                     <span className="min-w-0 flex-1">
-                      <span className="flex items-baseline justify-between gap-3"><b className="truncate text-[14.5px] font-semibold leading-5">{p.user_name}</b><span className="shrink-0 text-[12.5px] tabular-nums text-[#4a4d78]">{count(p.total, "task")}</span></span>
+                      <span className="flex items-baseline justify-between gap-3"><b className="truncate text-[13px] font-semibold leading-5">{p.user_name}</b><span className="shrink-0 text-[11.5px] tabular-nums text-[#4a4d78]">{count(p.total, "task")}</span></span>
                       <span className="my-1.5 block"><PartsBar score={p} /></span>
-                      <span className="block truncate text-[12.5px] leading-4 text-[#4a4d78]">{summary(p)}</span>
+                      <span className="block truncate text-[11.5px] leading-4 text-[#4a4d78]">{summary(p)}</span>
                     </span>
                     <ScoreBadge score={p.score} />
                   </button>
@@ -67,13 +67,13 @@ export default function PerformanceTab({ orgId, orgName, department, scope, vers
       {data && one ? (
         <Dialog title={one.user_name} subtitle={`${one.department_name ?? "No department"} · ${rangeText(data)}`} onClose={() => setPerson(null)}
           footer={onAssign ? <button type="button" onClick={() => { setPerson(null); onAssign(one.user_id); }} className={primaryBtn}><FaUserPlus aria-hidden /> Assign a task</button> : undefined}>
-          <div className="flex items-center gap-4"><ScoreBadge score={one.score} large /><p className="text-[14px] leading-[21px] text-[#23265a]">{summary(one)}</p></div>
+          <div className="flex items-center gap-4"><ScoreBadge score={one.score} large /><p className="text-[13px] leading-[21px] text-[#23265a]">{summary(one)}</p></div>
           <div className="mt-4 space-y-2.5"><PartsBar score={one} /><PartsKey score={one} /></div>
           <Downloads data={{ ...data, people: [one], total: one, tasks: data.tasks.filter((x) => x.employee_id === one.user_id) }} org={orgName} scope={one.user_name} />
           <ul className="mt-4 space-y-2">
             {data.tasks.filter((x) => x.employee_id === one.user_id).map((x) => (
               <li key={x.task_id}><button type="button" onClick={() => { setPerson(null); onOpen(x.task_id); }} className="w-full rounded-2xl border border-[#ebe2ee] bg-white/70 p-3 text-left transition hover:border-[#5a34cb]/50 hover:bg-[#f8f5ff]">
-                <span className="block truncate text-[14px] font-semibold leading-5">{x.task_title}</span><span className="mt-1.5 flex flex-wrap items-center justify-between gap-2 text-[12.5px]"><StageChip stage={taskStage(x)} /><DueText task={x} now={now} /></span></button></li>
+                <span className="block truncate text-[13px] font-semibold leading-5">{x.task_title}</span><span className="mt-1.5 flex flex-wrap items-center justify-between gap-2 text-[11.5px]"><StageChip stage={taskStage(x)} /><DueText task={x} now={now} /></span></button></li>
             ))}
           </ul>
         </Dialog>

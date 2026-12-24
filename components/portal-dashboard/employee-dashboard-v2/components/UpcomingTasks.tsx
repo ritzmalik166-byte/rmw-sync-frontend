@@ -58,7 +58,7 @@ export default function UpcomingTasks({ tasks, orgId }: UpcomingTasksProps) {
               className="group rounded-xl border border-slate-100 p-3 transition hover:border-indigo-100 hover:shadow-sm"
             >
               <div className="flex items-start gap-3">
-                <div className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-indigo-50 text-indigo-600">
+                <div className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-indigo-50 text-indigo-600">
                   <ClipboardList className="h-4 w-4" aria-hidden />
                 </div>
                 <div className="min-w-0 flex-1">

@@ -65,7 +65,7 @@ function AskBackForm({ manage, orgId, onDone }: { manage: Manage; orgId: string;
   }
 
   return (
-    <HomeCard className="flex flex-col" bodyClassName="flex flex-1 flex-col" icon={<FaHandHoldingHand />} iconClassName="bg-[#e4d2fb] text-[17px]! text-[#5a34cb]" title="Ask for an asset back" subtitle="The employee is told in their bell">
+    <HomeCard className="flex flex-col" bodyClassName="flex flex-1 flex-col" icon={<FaHandHoldingHand />} iconClassName="bg-[#e4d2fb] text-[15px]! text-[#5a34cb]" title="Ask for an asset back" subtitle="The employee is told in their bell">
       <form onSubmit={submit} className="flex flex-1 flex-col gap-4">
         <div>
           <label htmlFor="back-person" className={LABEL}>From whom?</label>
@@ -80,8 +80,8 @@ function AskBackForm({ manage, orgId, onDone }: { manage: Manage; orgId: string;
             <div className="grid gap-2">
               {theirs.map((a) => (
                 <button key={a.id} type="button" aria-pressed={asset?.id === a.id} onClick={() => setAssetId(a.id)} className={`flex items-center gap-2.5 rounded-xl border p-2 text-left transition ${asset?.id === a.id ? "border-[#5a34cb] bg-[#ece5ff] ring-1 ring-[#5a34cb]" : "border-[#ddd3e8] bg-white hover:border-[#5a34cb]/60"}`}>
-                  <AssetPicture type={a.asset_type} url={a.asset_image_url} name="" className="h-10 w-10 shrink-0 rounded-lg" iconClassName="text-[17px]" />
-                  <span className="min-w-0"><span className="block truncate text-[13.5px] font-semibold leading-5">{a.asset_name}</span><span className="block truncate text-[12.5px] leading-[18px] text-[#4a4d78]">{assetType(a.asset_type).label}{a.serial_number ? ` · ${a.serial_number}` : ""}</span></span>
+                  <AssetPicture type={a.asset_type} url={a.asset_image_url} name="" className="h-9 w-9 shrink-0 rounded-lg" iconClassName="text-[15px]" />
+                  <span className="min-w-0"><span className="block truncate text-[12.5px] font-semibold leading-5">{a.asset_name}</span><span className="block truncate text-[11.5px] leading-[18px] text-[#4a4d78]">{assetType(a.asset_type).label}{a.serial_number ? ` · ${a.serial_number}` : ""}</span></span>
                 </button>
               ))}
             </div>
@@ -90,7 +90,7 @@ function AskBackForm({ manage, orgId, onDone }: { manage: Manage; orgId: string;
         <div><label htmlFor="back-due" className={LABEL}>Hand over by</label><input id="back-due" type="datetime-local" value={due} onChange={(e) => setDue(e.target.value)} className={FIELD} /></div>
         <div className="flex flex-1 flex-col"><label htmlFor="back-reason" className={LABEL}>Reason</label><textarea id="back-reason" rows={3} maxLength={500} value={reason} onChange={(e) => setReason(e.target.value)} placeholder="e.g. You are getting a new laptop" className={`${AREA} flex-1`} /></div>
         {error ? <ErrorNote>{error}</ErrorNote> : null}
-        <button type="submit" disabled={busy || !people.length} className={`${BTN.primary} h-11! w-full`}>{busy ? "Sending…" : "Send handover request"}</button>
+        <button type="submit" disabled={busy || !people.length} className={`${BTN.primary} h-10! w-full`}>{busy ? "Sending…" : "Send handover request"}</button>
       </form>
     </HomeCard>
   );
@@ -106,7 +106,7 @@ export default function ManageAssets({ manage, orgId, onDone }: { manage: Manage
   const empty = { tickets: "No tickets.", handover: "No handover requests.", exit: "No exit handovers." }[tab];
   return (
     <div className={`grid gap-x-[14px] gap-y-4 ${manage.can_request ? "xl:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]" : ""}`}>
-      <HomeCard className="flex min-w-0 flex-col" bodyClassName="flex flex-1 flex-col" icon={<FaListCheck />} iconClassName="bg-[#ffdcb5] text-[17px]! text-[#d95f00]" title="Requests to handle" subtitle="Tickets and handovers"
+      <HomeCard className="flex min-w-0 flex-col" bodyClassName="flex flex-1 flex-col" icon={<FaListCheck />} iconClassName="bg-[#ffdcb5] text-[15px]! text-[#d95f00]" title="Requests to handle" subtitle="Tickets and handovers"
         action={<button type="button" aria-pressed={all} onClick={() => setAll(!all)} className={`${BTN.plain} h-9! px-3!`}>{all ? "Open only" : "Show closed"}</button>}>
         <Tabs label="Kind of request" value={tab} onChange={setTab} options={[
           { id: "tickets", label: "Tickets", count: tickets, alert: tickets > 0 }, { id: "handover", label: "Handovers", count: manage.requests.filter(isOpenRequest).length, alert: handed > 0 },
@@ -120,8 +120,8 @@ export default function ManageAssets({ manage, orgId, onDone }: { manage: Manage
           </ul>
         ) : (
           <div className="mt-3 flex flex-1 flex-col items-center justify-center gap-3 rounded-2xl border border-dashed border-[#ddd3e2] px-4 py-12 text-center">
-            <span className="flex h-14 w-14 items-center justify-center rounded-2xl bg-[#dcf1de] text-[24px] text-[#0a9f55]" aria-hidden><FaClipboardCheck /></span>
-            <p className="text-[14px] text-[#4a4d78]">{empty}</p>
+            <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#dcf1de] text-[20px] text-[#0a9f55]" aria-hidden><FaClipboardCheck /></span>
+            <p className="text-[13px] text-[#4a4d78]">{empty}</p>
           </div>
         )}
       </HomeCard>

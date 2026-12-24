@@ -44,7 +44,7 @@ function HoursTooltip({
   const row = payload[0].payload;
   if (row.hours == null) return null;
   return (
-    <div className="rounded-lg border border-[#E4E7EC] bg-white px-3 py-2 text-[12px] shadow-md">
+    <div className="rounded-lg border border-[#E4E7EC] bg-white px-3 py-2 text-[11.5px] shadow-md">
       <p className="font-semibold text-[#1F2937]">
         Day {row.day} · {row.hours.toFixed(1)}h worked
       </p>
@@ -79,7 +79,7 @@ export default function DailyHoursRechartsChart({
 
   const recorded = chartData.filter((row) => row.hours != null);
   if (recorded.length === 0) {
-    return <p className="text-[13px] text-[#6B7280]">No daily hours for this period.</p>;
+    return <p className="text-[12px] text-[#6B7280]">No daily hours for this period.</p>;
   }
 
   const avgHours = recorded.reduce((sum, row) => sum + (row.hours || 0), 0) / recorded.length;
@@ -93,17 +93,17 @@ export default function DailyHoursRechartsChart({
   return (
     <div className="w-full max-w-3xl">
       <div className="mb-3 flex flex-wrap items-center gap-2">
-        <span className="inline-flex items-center gap-1.5 rounded-lg bg-[#F5F7FA] px-2.5 py-1.5 text-[12px]">
+        <span className="inline-flex items-center gap-1.5 rounded-lg bg-[#F5F7FA] px-2.5 py-1.5 text-[11.5px]">
           <span className="text-[#9CA3AF]">Avg / day</span>
           <span className="font-semibold tabular-nums text-[#008CD3]">{avgHours.toFixed(1)}h</span>
         </span>
-        <span className="inline-flex items-center gap-1.5 rounded-lg bg-[#F5F7FA] px-2.5 py-1.5 text-[12px]">
+        <span className="inline-flex items-center gap-1.5 rounded-lg bg-[#F5F7FA] px-2.5 py-1.5 text-[11.5px]">
           <span className="text-[#9CA3AF]">Peak</span>
           <span className="font-semibold tabular-nums text-[#0F9D58]">
             Day {peak.day} · {peak.hours!.toFixed(1)}h
           </span>
         </span>
-        <span className="inline-flex items-center gap-1.5 rounded-lg bg-[#F5F7FA] px-2.5 py-1.5 text-[12px]">
+        <span className="inline-flex items-center gap-1.5 rounded-lg bg-[#F5F7FA] px-2.5 py-1.5 text-[11.5px]">
           <span className="text-[#9CA3AF]">Logged</span>
           <span className="font-semibold tabular-nums text-[#1F2937]">
             {recorded.length}/{daysInMonth} days

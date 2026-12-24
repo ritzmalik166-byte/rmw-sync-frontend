@@ -211,15 +211,15 @@ function formatWorkingTime(minutesValue: string | number | undefined): string {
 }
 
 function zohoSelectCls() {
-  return "w-full rounded-lg border border-[#E4E7EC] bg-white px-3 py-2.5 text-[15px] text-[#1F2937] outline-none transition focus:border-[#008CD3] focus:ring-2 focus:ring-[#008CD3]/15 lg:text-sm";
+  return "w-full rounded-lg border border-[#E4E7EC] bg-white px-3 py-2.5 text-[13.5px] text-[#1F2937] outline-none transition focus:border-[#008CD3] focus:ring-2 focus:ring-[#008CD3]/15 lg:text-sm";
 }
 
 function zohoPrimaryBtnCls(full = false) {
-  return `inline-flex min-h-[40px] items-center justify-center gap-1.5 rounded-lg bg-[#008CD3] px-4 py-2 text-[14px] font-medium text-white transition active:scale-[0.98] hover:bg-[#0070AA] disabled:pointer-events-none disabled:opacity-50 ${full ? "w-full" : ""}`;
+  return `inline-flex min-h-[40px] items-center justify-center gap-1.5 rounded-lg bg-[#008CD3] px-4 py-2 text-[13px] font-medium text-white transition active:scale-[0.98] hover:bg-[#0070AA] disabled:pointer-events-none disabled:opacity-50 ${full ? "w-full" : ""}`;
 }
 
 function zohoSecondaryBtnCls(full = false) {
-  return `inline-flex min-h-[40px] items-center justify-center rounded-lg border border-[#E4E7EC] bg-white px-4 py-2 text-[14px] font-medium text-[#1F2937] transition active:scale-[0.98] hover:bg-[#F5F7FA] disabled:pointer-events-none disabled:opacity-50 ${full ? "w-full flex-1" : ""}`;
+  return `inline-flex min-h-[40px] items-center justify-center rounded-lg border border-[#E4E7EC] bg-white px-4 py-2 text-[13px] font-medium text-[#1F2937] transition active:scale-[0.98] hover:bg-[#F5F7FA] disabled:pointer-events-none disabled:opacity-50 ${full ? "w-full flex-1" : ""}`;
 }
 
 function mobileStatusBadgeCls(status: string | undefined): string {
@@ -409,7 +409,7 @@ function AttendanceDonutChart({
       </div>
       <ul className="w-full min-w-0 space-y-2 sm:flex-1">
         {active.map((seg) => (
-          <li key={seg.key} className="flex items-center justify-between gap-2 text-[13px]">
+          <li key={seg.key} className="flex items-center justify-between gap-2 text-[12px]">
             <span className="flex min-w-0 items-center gap-2">
               <span
                 className="h-2.5 w-2.5 shrink-0 rounded-full"
@@ -459,7 +459,7 @@ function MonthCalendarHeatmap({
           ),
         )}
       </div>
-      <p className="mt-3 text-[12px] font-medium text-[#1F2937]">
+      <p className="mt-3 text-[11.5px] font-medium text-[#1F2937]">
         {formatMonthYearLabel(year, month)}
       </p>
     </div>
@@ -472,13 +472,13 @@ function EnhancedStatusBars({
   items: { status: string; count: number; percentage: number }[];
 }) {
   if (items.length === 0) {
-    return <p className="text-[13px] text-[#6B7280]">No status data for this period.</p>;
+    return <p className="text-[12px] text-[#6B7280]">No status data for this period.</p>;
   }
   return (
     <div className="space-y-3">
       {items.map((item) => (
         <div key={item.status}>
-          <div className="mb-1 flex items-center justify-between gap-2 text-[13px]">
+          <div className="mb-1 flex items-center justify-between gap-2 text-[12px]">
             <span className="flex min-w-0 items-center gap-2 font-medium text-[#1F2937]">
               <span
                 className="h-2.5 w-2.5 shrink-0 rounded-full"
@@ -548,21 +548,21 @@ function MobileAttendanceLogRow({ row, calculatedStatus }: MobileLogRowProps) {
       <div className="px-4 py-3.5">
         <div className="flex items-start gap-3">
           <div
-            className={`flex h-12 w-12 shrink-0 flex-col items-center justify-center rounded-lg ${statusCls}`}
+            className={`flex h-10 w-10 shrink-0 flex-col items-center justify-center rounded-lg ${statusCls}`}
           >
             <span className="text-[10px] font-semibold leading-none">{block.mon}</span>
             <span className="text-lg font-bold leading-tight">{block.day}</span>
           </div>
           <div className="min-w-0 flex-1">
             <div className="flex items-start justify-between gap-2">
-              <p className="text-[15px] font-medium text-[#1F2937]">{formatDate(dateValue)}</p>
+              <p className="text-[13.5px] font-medium text-[#1F2937]">{formatDate(dateValue)}</p>
               <span
                 className={`shrink-0 rounded-full px-2 py-0.5 text-[11px] font-semibold uppercase ${statusCls}`}
               >
                 {formatCalculatedStatusLabel(displayStatus)}
               </span>
             </div>
-            <div className="mt-1.5 grid grid-cols-2 gap-x-3 gap-y-1 text-[13px] text-[#6B7280]">
+            <div className="mt-1.5 grid grid-cols-2 gap-x-3 gap-y-1 text-[12px] text-[#6B7280]">
               <p>
                 <span className="text-[#9CA3AF]">In </span>
                 {formatTime(row.check_in)}
@@ -572,7 +572,7 @@ function MobileAttendanceLogRow({ row, calculatedStatus }: MobileLogRowProps) {
                 {formatTime(row.check_out)}
               </p>
             </div>
-            <p className="mt-1 text-[12px] font-medium text-[#008CD3]">
+            <p className="mt-1 text-[11.5px] font-medium text-[#008CD3]">
               {formatWorkingTime(row.working_time)} worked
             </p>
           </div>
@@ -855,19 +855,19 @@ function ManageAttendanceDetail({
             <button
               type="button"
               onClick={() => router.back()}
-              className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-[#E4E7EC] text-[#6B7280] active:bg-[#F5F7FA]"
+              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-[#E4E7EC] text-[#6B7280] active:bg-[#F5F7FA]"
               aria-label="Go back"
             >
               <ChevronLeft className="h-5 w-5" />
             </button>
             <span
-              className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-lg text-sm font-semibold ${userColorClass(employeeName)}`}
+              className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-sm font-semibold ${userColorClass(employeeName)}`}
             >
               {userInitials(employeeName)}
             </span>
             <div className="min-w-0 flex-1">
-              <h1 className="truncate text-[17px] font-semibold text-[#1F2937]">{employeeName}</h1>
-              <p className="truncate text-[13px] text-[#6B7280]">
+              <h1 className="truncate text-[15px] font-semibold text-[#1F2937]">{employeeName}</h1>
+              <p className="truncate text-[12px] text-[#6B7280]">
                 {loading
                   ? "Loading…"
                   : hasAttendance
@@ -879,7 +879,7 @@ function ManageAttendanceDetail({
               type="button"
               onClick={() => setExportOpen(true)}
               disabled={loading || !exportEmployee}
-              className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-[#E4E7EC] text-[#008CD3] active:bg-[#F5F7FA] disabled:opacity-50"
+              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-[#E4E7EC] text-[#008CD3] active:bg-[#F5F7FA] disabled:opacity-50"
               aria-label="Export attendance"
             >
               <Download className="h-5 w-5" />
@@ -888,7 +888,7 @@ function ManageAttendanceDetail({
               type="button"
               onClick={refreshWithCurrentQuery}
               disabled={loading || refreshing}
-              className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-[#E4E7EC] text-[#008CD3] active:bg-[#F5F7FA] disabled:opacity-50"
+              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-[#E4E7EC] text-[#008CD3] active:bg-[#F5F7FA] disabled:opacity-50"
               aria-label="Refresh"
             >
               <RefreshCw className={`h-5 w-5 ${refreshing ? "animate-spin" : ""}`} />
@@ -902,7 +902,7 @@ function ManageAttendanceDetail({
                   key={tab.id}
                   type="button"
                   onClick={() => setMobileMainTab(tab.id)}
-                  className={`flex flex-1 items-center justify-center gap-1 rounded-md py-2 text-[12px] font-medium transition sm:text-[13px] ${
+                  className={`flex flex-1 items-center justify-center gap-1 rounded-md py-2 text-[11.5px] font-medium transition sm:text-[12px] ${
                     mobileMainTab === tab.id
                       ? "bg-white text-[#008CD3] shadow-sm"
                       : "text-[#6B7280]"
@@ -931,7 +931,7 @@ function ManageAttendanceDetail({
                 <button
                   type="button"
                   onClick={() => setFilterScope("month")}
-                  className={`flex-1 rounded-md py-2 text-[12px] font-medium transition ${
+                  className={`flex-1 rounded-md py-2 text-[11.5px] font-medium transition ${
                     filterScope === "month"
                       ? "bg-white text-[#008CD3] shadow-sm"
                       : "text-[#6B7280]"
@@ -942,7 +942,7 @@ function ManageAttendanceDetail({
                 <button
                   type="button"
                   onClick={() => setFilterScope("day")}
-                  className={`flex-1 rounded-md py-2 text-[12px] font-medium transition ${
+                  className={`flex-1 rounded-md py-2 text-[11.5px] font-medium transition ${
                     filterScope === "day"
                       ? "bg-white text-[#008CD3] shadow-sm"
                       : "text-[#6B7280]"
@@ -1024,7 +1024,7 @@ function ManageAttendanceDetail({
         </div>
 
         {error ? (
-          <div className="mx-4 mt-3 flex items-start gap-2 rounded-lg border border-[#F5C6C2] bg-[#FCE8E6] px-4 py-3 text-[14px] text-[#D93025]">
+          <div className="mx-4 mt-3 flex items-start gap-2 rounded-lg border border-[#F5C6C2] bg-[#FCE8E6] px-4 py-3 text-[13px] text-[#D93025]">
             <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
             <span>{error}</span>
           </div>
@@ -1032,16 +1032,16 @@ function ManageAttendanceDetail({
 
         {loading ? (
           <div className="flex flex-col items-center justify-center gap-3 py-24 text-[#6B7280]">
-            <Loader2 className="h-9 w-9 animate-spin text-[#008CD3]" />
-            <p className="text-[15px]">Loading attendance history…</p>
+            <Loader2 className="h-8 w-8 animate-spin text-[#008CD3]" />
+            <p className="text-[13.5px]">Loading attendance history…</p>
           </div>
         ) : null}
 
         {!loading && !error && !hasProfile ? (
           <div className="mx-4 mt-4 rounded-xl border border-dashed border-[#E4E7EC] bg-white px-6 py-16 text-center">
-            <ClipboardList className="mx-auto h-10 w-10 text-[#9CA3AF]" />
-            <p className="mt-4 text-[17px] font-semibold text-[#1F2937]">No history found</p>
-            <p className="mt-2 text-[14px] text-[#6B7280]">
+            <ClipboardList className="mx-auto h-9 w-9 text-[#9CA3AF]" />
+            <p className="mt-4 text-[15px] font-semibold text-[#1F2937]">No history found</p>
+            <p className="mt-2 text-[13px] text-[#6B7280]">
               Try adjusting the date query filters.
             </p>
           </div>
@@ -1052,16 +1052,16 @@ function ManageAttendanceDetail({
             <div className="overflow-hidden rounded-xl border border-[#E4E7EC] bg-gradient-to-br from-[#008CD3] to-[#0070AA] p-4 text-white shadow-sm">
               <div className="flex items-start gap-3">
                 <span
-                  className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-lg bg-white/20 text-sm font-semibold text-white backdrop-blur-sm`}
+                  className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-white/20 text-sm font-semibold text-white backdrop-blur-sm`}
                 >
                   {userInitials(employeeName)}
                 </span>
                 <div className="min-w-0 flex-1">
-                  <p className="text-[16px] font-semibold">{employeeName}</p>
-                  <p className="truncate text-[13px] text-white/85">
+                  <p className="text-[14px] font-semibold">{employeeName}</p>
+                  <p className="truncate text-[12px] text-white/85">
                     {profile?.user_email || "No email"}
                   </p>
-                  <p className="mt-1 text-[12px] text-white/70">
+                  <p className="mt-1 text-[11.5px] text-white/70">
                     {profile?.user_role_name || "employee"} · Joined{" "}
                     {formatDate(profile?.joining_date)}
                     {employeeCode ? ` · ID ${employeeCode}` : ""}
@@ -1098,7 +1098,7 @@ function ManageAttendanceDetail({
 
             <div className="rounded-xl border border-[#E4E7EC] bg-white p-4 shadow-sm">
               <div className="mb-3 flex items-center justify-between gap-2">
-                <p className="text-[13px] font-semibold text-[#1F2937]">
+                <p className="text-[12px] font-semibold text-[#1F2937]">
                   {formatMonthYearLabel(appliedQuery.year, appliedQuery.month)} breakdown
                 </p>
                 <span className="rounded-full bg-[#E8F4FB] px-2 py-0.5 text-[11px] font-semibold text-[#008CD3]">
@@ -1106,12 +1106,12 @@ function ManageAttendanceDetail({
                 </span>
               </div>
               {sheetError ? (
-                <p className="mb-3 text-[13px] text-[#D93025]">{sheetError}</p>
+                <p className="mb-3 text-[12px] text-[#D93025]">{sheetError}</p>
               ) : null}
               {sheetLoading && !sheetReport && filterScope === "month" ? (
                 <div className="flex items-center justify-center gap-2 py-8 text-[#6B7280]">
                   <Loader2 className="h-5 w-5 animate-spin text-[#008CD3]" />
-                  <span className="text-[13px]">Calculating summary…</span>
+                  <span className="text-[12px]">Calculating summary…</span>
                 </div>
               ) : null}
               {sheetReport && filterScope === "month" ? (
@@ -1189,7 +1189,7 @@ function ManageAttendanceDetail({
             <div className="rounded-xl border border-[#E4E7EC] bg-white p-4 shadow-sm">
               <div className="mb-3 flex items-center gap-2">
                 <TrendingUp className="h-4 w-4 text-[#008CD3]" />
-                <h2 className="text-[15px] font-semibold text-[#1F2937]">Status mix</h2>
+                <h2 className="text-[13.5px] font-semibold text-[#1F2937]">Status mix</h2>
               </div>
               <AttendanceDonutChart
                 segments={kpiSegments}
@@ -1203,7 +1203,7 @@ function ManageAttendanceDetail({
             <div className="rounded-xl border border-[#E4E7EC] bg-white p-4 shadow-sm">
               <div className="mb-3 flex items-center gap-2">
                 <CalendarDays className="h-4 w-4 text-[#008CD3]" />
-                <h2 className="text-[15px] font-semibold text-[#1F2937]">Month calendar</h2>
+                <h2 className="text-[13.5px] font-semibold text-[#1F2937]">Month calendar</h2>
               </div>
               <MonthCalendarHeatmap
                 year={appliedQuery.year}
@@ -1239,9 +1239,9 @@ function ManageAttendanceDetail({
             <div className="rounded-xl border border-[#E4E7EC] bg-white p-4 shadow-sm">
               <div className="flex items-center gap-2">
                 <Clock className="h-4 w-4 text-[#008CD3]" />
-                <h2 className="text-[15px] font-semibold text-[#1F2937]">Daily hours</h2>
+                <h2 className="text-[13.5px] font-semibold text-[#1F2937]">Daily hours</h2>
               </div>
-              <p className="mt-1 text-[13px] text-[#6B7280]">
+              <p className="mt-1 text-[12px] text-[#6B7280]">
                 {formatMonthYearLabel(appliedQuery.year, appliedQuery.month)} ·{" "}
                 {monthAnalytics.totalHours.toFixed(1)}h total
               </p>
@@ -1258,7 +1258,7 @@ function ManageAttendanceDetail({
             <div className="rounded-xl border border-[#E4E7EC] bg-white p-4 shadow-sm">
               <div className="flex items-center gap-2">
                 <BarChart3 className="h-4 w-4 text-[#008CD3]" />
-                <h2 className="text-[15px] font-semibold text-[#1F2937]">Status distribution</h2>
+                <h2 className="text-[13.5px] font-semibold text-[#1F2937]">Status distribution</h2>
               </div>
               <div className="mt-4">
                 <EnhancedStatusBars items={statusDistribution} />
@@ -1268,7 +1268,7 @@ function ManageAttendanceDetail({
             <div className="rounded-xl border border-[#E4E7EC] bg-white p-4 shadow-sm">
               <div className="flex items-center gap-2">
                 <User className="h-4 w-4 text-[#008CD3]" />
-                <h2 className="text-[15px] font-semibold text-[#1F2937]">Monthly activity</h2>
+                <h2 className="text-[13.5px] font-semibold text-[#1F2937]">Monthly activity</h2>
               </div>
               <div className="mt-4">
                 <MonthlyActivityRechartsChart items={monthlyTrend} />
@@ -1279,9 +1279,9 @@ function ManageAttendanceDetail({
 
         {!loading && !error && hasProfile && !hasAttendance && mobileMainTab === "log" ? (
           <div className="mx-4 mt-4 rounded-xl border border-dashed border-[#E4E7EC] bg-white px-6 py-16 text-center">
-            <ClipboardList className="mx-auto h-10 w-10 text-[#9CA3AF]" />
-            <p className="mt-4 text-[17px] font-semibold text-[#1F2937]">No history found</p>
-            <p className="mt-2 text-[14px] text-[#6B7280]">
+            <ClipboardList className="mx-auto h-9 w-9 text-[#9CA3AF]" />
+            <p className="mt-4 text-[15px] font-semibold text-[#1F2937]">No history found</p>
+            <p className="mt-2 text-[13px] text-[#6B7280]">
               Try adjusting the date query filters.
             </p>
           </div>
@@ -1384,7 +1384,7 @@ function ManageAttendanceDetail({
             <div className="flex flex-wrap items-start justify-between gap-4">
               <div className="flex items-start gap-4">
                 <span
-                  className={`flex h-14 w-14 shrink-0 items-center justify-center rounded-xl text-base font-semibold ${userColorClass(employeeName)}`}
+                  className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-xl text-base font-semibold ${userColorClass(employeeName)}`}
                 >
                   {userInitials(employeeName)}
                 </span>

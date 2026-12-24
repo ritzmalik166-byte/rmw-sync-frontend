@@ -115,11 +115,11 @@ function employeeLabel(row: OrgUserRow) {
 }
 
 function fieldLabelCls() {
-  return "mb-1.5 block text-[12px] font-semibold uppercase tracking-wide text-[#6B7280]";
+  return "mb-1.5 block text-[11.5px] font-semibold uppercase tracking-wide text-[#6B7280]";
 }
 
 function inputCls() {
-  return "w-full rounded-lg border border-[#E4E7EC] bg-white px-3 py-2.5 text-[14px] text-[#1F2937] outline-none transition placeholder:text-[#9CA3AF] focus:border-[#008CD3] focus:ring-2 focus:ring-[#008CD3]/15";
+  return "w-full rounded-lg border border-[#E4E7EC] bg-white px-3 py-2.5 text-[13px] text-[#1F2937] outline-none transition placeholder:text-[#9CA3AF] focus:border-[#008CD3] focus:ring-2 focus:ring-[#008CD3]/15";
 }
 
 function selectCls() {
@@ -183,7 +183,7 @@ function PriorityPicker({ value, onChange, compact }: PriorityPickerProps) {
             key={priority}
             type="button"
             onClick={() => onChange(priority)}
-            className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-[12px] font-semibold transition ${
+            className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-[11.5px] font-semibold transition ${
               active
                 ? style.chip
                 : "border-[#E4E7EC] bg-[#F9FAFB] text-[#6B7280] hover:border-[#C5E4F3] hover:bg-white"
@@ -253,10 +253,10 @@ function TaskFormFields({
       {index !== undefined ? (
         <div className="flex items-center justify-between gap-3 border-b border-[#E4E7EC] pb-3">
           <div className="flex items-center gap-2">
-            <span className="flex h-7 w-7 items-center justify-center rounded-md bg-[#E8F4FB] text-[12px] font-bold text-[#008CD3]">
+            <span className="flex h-7 w-7 items-center justify-center rounded-md bg-[#E8F4FB] text-[11.5px] font-bold text-[#008CD3]">
               {index + 1}
             </span>
-            <p className="text-[14px] font-semibold text-[#1F2937]">
+            <p className="text-[13px] font-semibold text-[#1F2937]">
               Issue {index + 1}
             </p>
           </div>
@@ -264,7 +264,7 @@ function TaskFormFields({
             <button
               type="button"
               onClick={onRemove}
-              className="inline-flex items-center gap-1 rounded-lg border border-[#F5C6C1] bg-[#FCE8E6] px-2.5 py-1.5 text-[12px] font-semibold text-[#D93025] transition hover:bg-[#FAD4D0]"
+              className="inline-flex items-center gap-1 rounded-lg border border-[#F5C6C1] bg-[#FCE8E6] px-2.5 py-1.5 text-[11.5px] font-semibold text-[#D93025] transition hover:bg-[#FAD4D0]"
             >
               <Trash2 className="h-3.5 w-3.5" />
               Remove
@@ -286,7 +286,7 @@ function TaskFormFields({
                   reporting_manager: "",
                 })
               }
-              className={`inline-flex items-center gap-2 rounded-lg border px-3 py-2 text-[13px] font-medium transition ${
+              className={`inline-flex items-center gap-2 rounded-lg border px-3 py-2 text-[12px] font-medium transition ${
                 !draft.assignViaTeam
                   ? "border-[#008CD3] bg-[#E8F4FB] text-[#0070AA]"
                   : "border-[#E4E7EC] bg-white text-[#6B7280] hover:bg-[#F9FAFB]"
@@ -298,7 +298,7 @@ function TaskFormFields({
             <button
               type="button"
               onClick={() => onChange({ assignViaTeam: true })}
-              className={`inline-flex items-center gap-2 rounded-lg border px-3 py-2 text-[13px] font-medium transition ${
+              className={`inline-flex items-center gap-2 rounded-lg border px-3 py-2 text-[12px] font-medium transition ${
                 draft.assignViaTeam
                   ? "border-[#008CD3] bg-[#E8F4FB] text-[#0070AA]"
                   : "border-[#E4E7EC] bg-white text-[#6B7280] hover:bg-[#F9FAFB]"
@@ -365,7 +365,7 @@ function TaskFormFields({
         {draft.assignViaTeam && selectedTeam ? (
           <div>
             <label className={fieldLabelCls()}>Reporting manager</label>
-            <div className="flex min-h-[42px] items-center rounded-lg border border-[#E4E7EC] bg-[#F9FAFB] px-3 text-[14px] text-[#1F2937]">
+            <div className="flex min-h-[42px] items-center rounded-lg border border-[#E4E7EC] bg-[#F9FAFB] px-3 text-[13px] text-[#1F2937]">
               {selectedTeam.admin_name || `User #${selectedTeam.admin_id}`}
             </div>
           </div>
@@ -675,10 +675,10 @@ export default function AssignTaskToEmployeesPage() {
               <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#008CD3]">
                 Task management
               </p>
-              <h1 className="mt-1 text-[22px] font-semibold tracking-tight text-[#1F2937] sm:text-[26px]">
+              <h1 className="mt-1 text-[18.5px] font-semibold tracking-tight text-[#1F2937] sm:text-[22px]">
                 Assign tasks to employees
               </h1>
-              <p className="mt-2 max-w-2xl text-[14px] leading-relaxed text-[#6B7280]">
+              <p className="mt-2 max-w-2xl text-[13px] leading-relaxed text-[#6B7280]">
                 Create and assign work items with priorities, schedules, and
                 optional team routing — similar to Jira issue creation.
               </p>
@@ -687,7 +687,7 @@ export default function AssignTaskToEmployeesPage() {
               <button
                 type="button"
                 onClick={() => setMode("single")}
-                className={`rounded-lg px-4 py-2 text-[13px] font-semibold transition ${
+                className={`rounded-lg px-4 py-2 text-[12px] font-semibold transition ${
                   mode === "single"
                     ? "bg-[#008CD3] text-white shadow-sm"
                     : "text-[#6B7280] hover:bg-[#F5F7FA]"
@@ -698,7 +698,7 @@ export default function AssignTaskToEmployeesPage() {
               <button
                 type="button"
                 onClick={() => setMode("bulk")}
-                className={`rounded-lg px-4 py-2 text-[13px] font-semibold transition ${
+                className={`rounded-lg px-4 py-2 text-[12px] font-semibold transition ${
                   mode === "bulk"
                     ? "bg-[#008CD3] text-white shadow-sm"
                     : "text-[#6B7280] hover:bg-[#F5F7FA]"
@@ -715,7 +715,7 @@ export default function AssignTaskToEmployeesPage() {
             <div className={`${sectionCardCls()} overflow-hidden`}>
               <div className="border-b border-[#E4E7EC] bg-gradient-to-r from-[#E8F4FB] to-white px-4 py-4 sm:px-6">
                 <div className="flex items-center gap-3">
-                  <span className="flex h-10 w-10 items-center justify-center rounded-lg bg-white text-[#008CD3] shadow-sm">
+                  <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-white text-[#008CD3] shadow-sm">
                     {mode === "single" ? (
                       <ClipboardList className="h-5 w-5" />
                     ) : (
@@ -723,10 +723,10 @@ export default function AssignTaskToEmployeesPage() {
                     )}
                   </span>
                   <div>
-                    <h2 className="text-[16px] font-semibold text-[#1F2937]">
+                    <h2 className="text-[14px] font-semibold text-[#1F2937]">
                       {mode === "single" ? "Create one issue" : "Create multiple issues"}
                     </h2>
-                    <p className="text-[13px] text-[#6B7280]">
+                    <p className="text-[12px] text-[#6B7280]">
                       {mode === "single"
                         ? "Assign a single task to one employee."
                         : `Add up to many tasks in one submission (${bulkDrafts.length} issue${bulkDrafts.length === 1 ? "" : "s"}).`}
@@ -766,7 +766,7 @@ export default function AssignTaskToEmployeesPage() {
                     <button
                       type="button"
                       onClick={addBulkRow}
-                      className="inline-flex w-full items-center justify-center gap-2 rounded-xl border border-dashed border-[#008CD3]/40 bg-[#E8F4FB]/40 px-4 py-3 text-[14px] font-semibold text-[#0070AA] transition hover:bg-[#E8F4FB]"
+                      className="inline-flex w-full items-center justify-center gap-2 rounded-xl border border-dashed border-[#008CD3]/40 bg-[#E8F4FB]/40 px-4 py-3 text-[13px] font-semibold text-[#0070AA] transition hover:bg-[#E8F4FB]"
                     >
                       <Plus className="h-4 w-4" />
                       Add another issue
@@ -781,14 +781,14 @@ export default function AssignTaskToEmployeesPage() {
                 type="button"
                 onClick={mode === "single" ? resetSingleForm : resetBulkForm}
                 disabled={submitting}
-                className="inline-flex min-h-[44px] items-center justify-center rounded-lg border border-[#E4E7EC] bg-white px-5 text-[14px] font-semibold text-[#1F2937] transition hover:bg-[#F5F7FA] disabled:opacity-50"
+                className="inline-flex min-h-[44px] items-center justify-center rounded-lg border border-[#E4E7EC] bg-white px-5 text-[13px] font-semibold text-[#1F2937] transition hover:bg-[#F5F7FA] disabled:opacity-50"
               >
                 Reset form
               </button>
               <button
                 type="submit"
                 disabled={submitting}
-                className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-lg bg-[#008CD3] px-6 text-[14px] font-semibold text-white shadow-md shadow-[#008CD3]/20 transition hover:bg-[#0070AA] disabled:opacity-50"
+                className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-lg bg-[#008CD3] px-6 text-[13px] font-semibold text-white shadow-md shadow-[#008CD3]/20 transition hover:bg-[#0070AA] disabled:opacity-50"
               >
                 {submitting ? (
                   <Loader2 className="h-4 w-4 animate-spin" />
@@ -802,10 +802,10 @@ export default function AssignTaskToEmployeesPage() {
 
           <aside className="space-y-4">
             <div className={`${sectionCardCls()} p-4 sm:p-5`}>
-              <h3 className="text-[13px] font-semibold uppercase tracking-wide text-[#6B7280]">
+              <h3 className="text-[12px] font-semibold uppercase tracking-wide text-[#6B7280]">
                 Quick guide
               </h3>
-              <ul className="mt-3 space-y-3 text-[13px] leading-relaxed text-[#374151]">
+              <ul className="mt-3 space-y-3 text-[12px] leading-relaxed text-[#374151]">
                 <li className="flex gap-2">
                   <Flag className="mt-0.5 h-4 w-4 shrink-0 text-[#008CD3]" />
                   <span>
@@ -828,10 +828,10 @@ export default function AssignTaskToEmployeesPage() {
             </div>
 
             <div className={`${sectionCardCls()} p-4 sm:p-5`}>
-              <h3 className="text-[13px] font-semibold uppercase tracking-wide text-[#6B7280]">
+              <h3 className="text-[12px] font-semibold uppercase tracking-wide text-[#6B7280]">
                 Summary
               </h3>
-              <dl className="mt-3 space-y-2 text-[13px]">
+              <dl className="mt-3 space-y-2 text-[12px]">
                 <div className="flex justify-between gap-3">
                   <dt className="text-[#6B7280]">Mode</dt>
                   <dd className="font-semibold text-[#1F2937]">

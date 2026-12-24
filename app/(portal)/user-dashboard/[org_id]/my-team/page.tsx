@@ -29,7 +29,7 @@ type Member = { user_id: number; user_name: string; user_email: string; user_ima
 const FIRST_PEOPLE = 9;
 const DATE: Intl.DateTimeFormatOptions = { day: "numeric", month: "short", year: "numeric" };
 const COVERS = ["from-[#d9ccfb] to-[#b9a3f1]", "from-[#cfe4fd] to-[#92c1f6]", "from-[#cdeed6] to-[#90d3a6]", "from-[#fee0c0] to-[#f8bd84]", "from-[#fbd3de] to-[#f1a5bd]"];
-const primaryBtn = "inline-flex h-10 items-center justify-center gap-2 whitespace-nowrap rounded-xl bg-gradient-to-r from-[#6b42e0] to-[#5a34cb] px-4 text-[14px] font-semibold text-white shadow-[0_4px_12px_rgba(90,52,203,0.35)] transition hover:brightness-110 active:scale-[0.98]";
+const primaryBtn = "inline-flex h-9 items-center justify-center gap-2 whitespace-nowrap rounded-xl bg-gradient-to-r from-[#6b42e0] to-[#5a34cb] px-4 text-[13px] font-semibold text-white shadow-[0_4px_12px_rgba(90,52,203,0.35)] transition hover:brightness-110 active:scale-[0.98]";
 const STATUS: Record<string, { label: string; cls: string; icon: ReactNode }> = {
   pending: { label: "Pending", cls: "bg-[#fdedbd] text-[#855400]", icon: <FaHourglassHalf /> },
   approved: { label: "Approved", cls: "bg-[#c9ecd0] text-[#0a7f45]", icon: <FaCircleCheck /> },
@@ -39,7 +39,7 @@ const statusOf = (v: unknown) => { const s = String(v ?? "pending").toLowerCase(
 
 function StatusChip({ status }: { status: unknown }) {
   const s = STATUS[statusOf(status)];
-  return <span className={`inline-flex h-6 shrink-0 items-center gap-1.5 rounded-lg px-2 text-[12.5px] font-semibold ${s.cls}`}><span className="text-[11px]" aria-hidden>{s.icon}</span>{s.label}</span>;
+  return <span className={`inline-flex h-6 shrink-0 items-center gap-1.5 rounded-lg px-2 text-[11.5px] font-semibold ${s.cls}`}><span className="text-[11px]" aria-hidden>{s.icon}</span>{s.label}</span>;
 }
 
 function MemberCard({ member, note, isMe, chatHref, onOpen }: { member: Member; note: string; isMe: boolean; chatHref: string; onOpen: () => void }) {
@@ -47,19 +47,19 @@ function MemberCard({ member, note, isMe, chatHref, onOpen }: { member: Member; 
   return (
     <li className={`group relative flex min-w-0 overflow-hidden rounded-2xl border bg-white/65 transition hover:border-[#cdbff5] hover:bg-white hover:shadow-[0_8px_20px_rgba(88,70,140,0.14)] max-sm:items-center max-sm:gap-3 max-sm:p-2.5 sm:flex-col ${isMe ? "border-[#8b66ee] ring-1 ring-[#8b66ee]" : "border-[#e9e0e6]"}`}>
       <div className={`h-14 shrink-0 bg-gradient-to-br max-sm:hidden ${cover}`} aria-hidden />
-      <UserAvatar name={member.user_name} image={member.user_image} className="h-12 w-12 rounded-full text-[20px] sm:mx-auto sm:-mt-8 sm:h-16 sm:w-16 sm:border-[3px] sm:border-white sm:text-[26px]" />
+      <UserAvatar name={member.user_name} image={member.user_image} className="h-10 w-10 rounded-full text-[17px] sm:mx-auto sm:-mt-8 sm:h-14 sm:w-14 sm:border-[3px] sm:border-white sm:text-[22px]" />
       <div className="min-w-0 flex-1 sm:px-3 sm:pb-3 sm:pt-2 sm:text-center">
-        <h3 className="text-[15px] font-bold leading-5 tracking-[-0.02em]">
+        <h3 className="text-[13.5px] font-bold leading-5 tracking-[-0.02em]">
           <button type="button" onClick={onOpen} aria-haspopup="dialog" className="max-w-full truncate align-bottom after:absolute after:inset-0 after:rounded-2xl focus-visible:outline-none focus-visible:after:outline-2 focus-visible:after:outline-[#5a34cb]">{member.user_name}</button>
         </h3>
-        <p className="truncate text-[13px] leading-[18px] text-[#4a4d78]">{note}</p>
-        <p className="mt-1.5 hidden items-center justify-center gap-1.5 text-[12.5px] leading-[18px] text-[#4a4d78] sm:flex"><FaEnvelope className="shrink-0 text-[11px] text-[#5a34cb]" aria-hidden /><span className="truncate">{member.user_email}</span></p>
-        {member.joined ? <p className="mt-0.5 flex items-center gap-1.5 text-[12.5px] leading-[18px] text-[#4a4d78] whitespace-nowrap sm:justify-center"><FaCalendarCheck className="shrink-0 text-[11px] text-[#5a34cb]" aria-hidden />Joined {localDate(member.joined, DATE)}</p> : null}
+        <p className="truncate text-[12px] leading-[18px] text-[#4a4d78]">{note}</p>
+        <p className="mt-1.5 hidden items-center justify-center gap-1.5 text-[11.5px] leading-[18px] text-[#4a4d78] sm:flex"><FaEnvelope className="shrink-0 text-[11px] text-[#5a34cb]" aria-hidden /><span className="truncate">{member.user_email}</span></p>
+        {member.joined ? <p className="mt-0.5 flex items-center gap-1.5 text-[11.5px] leading-[18px] text-[#4a4d78] whitespace-nowrap sm:justify-center"><FaCalendarCheck className="shrink-0 text-[11px] text-[#5a34cb]" aria-hidden />Joined {localDate(member.joined, DATE)}</p> : null}
       </div>
-      {isMe || member.lead ? <span className={`rounded-lg px-2 text-[12px] font-semibold leading-6 sm:absolute sm:left-2 sm:top-2 ${isMe ? "bg-[#5a34cb] text-white" : "bg-[#fdedbd] text-[#855400]"}`}>{isMe ? "You" : <><span className="max-sm:hidden">Team </span><span className="max-sm:capitalize">lead</span></>}</span> : null}
+      {isMe || member.lead ? <span className={`rounded-lg px-2 text-[11.5px] font-semibold leading-6 sm:absolute sm:left-2 sm:top-2 ${isMe ? "bg-[#5a34cb] text-white" : "bg-[#fdedbd] text-[#855400]"}`}>{isMe ? "You" : <><span className="max-sm:hidden">Team </span><span className="max-sm:capitalize">lead</span></>}</span> : null}
       {isMe ? null : (
         <Link href={chatHref} aria-label={`Message ${member.user_name}`} title={`Message ${member.user_name}`}
-          className="relative z-[1] flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#ece5ff] text-[15px] text-[#5a34cb] transition hover:bg-[#5a34cb] hover:text-white sm:absolute sm:right-2 sm:top-2 sm:h-9 sm:w-9 sm:bg-white/90">
+          className="relative z-[1] flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#ece5ff] text-[13.5px] text-[#5a34cb] transition hover:bg-[#5a34cb] hover:text-white sm:absolute sm:right-2 sm:top-2 sm:h-8 sm:w-8 sm:bg-white/90">
           <FaCommentDots aria-hidden />
         </Link>
       )}
@@ -70,8 +70,8 @@ function MemberCard({ member, note, isMe, chatHref, onOpen }: { member: Member; 
 function Nothing({ icon, title, note }: { icon: ReactNode; title: string; note: string }) {
   return (
     <div className="flex items-center gap-3.5 rounded-xl border border-dashed border-[#ddd3e2] bg-white/40 p-3.5">
-      <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#ece5ff] text-[18px] text-[#5a34cb]" aria-hidden>{icon}</span>
-      <div><p className="text-[14px] font-semibold leading-5">{title}</p><p className="text-[13px] leading-[18px] text-[#4a4d78]">{note}</p></div>
+      <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#ece5ff] text-[16px] text-[#5a34cb]" aria-hidden>{icon}</span>
+      <div><p className="text-[13px] font-semibold leading-5">{title}</p><p className="text-[12px] leading-[18px] text-[#4a4d78]">{note}</p></div>
     </div>
   );
 }
@@ -158,8 +158,8 @@ function MyTeamContent() {
   const search = (
     <label className="relative block">
       <span className="sr-only">Search people</span>
-      <FaMagnifyingGlass className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-[13px] text-[#5a34cb]" aria-hidden />
-      <input type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search people" className="h-10 w-full rounded-xl border border-[#ded8e6] bg-white/80 pl-9 pr-3 text-[13.5px] font-medium outline-none transition focus:border-[#5a34cb] focus:ring-2 focus:ring-[#5a34cb]/20" />
+      <FaMagnifyingGlass className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-[12px] text-[#5a34cb]" aria-hidden />
+      <input type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search people" className="h-9 w-full rounded-xl border border-[#ded8e6] bg-white/80 pl-9 pr-3 text-[12.5px] font-medium outline-none transition focus:border-[#5a34cb] focus:ring-2 focus:ring-[#5a34cb]/20" />
     </label>
   );
 
@@ -196,12 +196,12 @@ function MyTeamContent() {
           icon={team ? <FaCrown /> : <FaUsersRectangle />} iconClassName={`${headIcon} bg-[#fdedbd] text-[#a86a00]`} title={team ? "Team lead" : "Your company"} subtitle={team ? "Runs this team" : "Everyone you work with"}>
           {lead ? (
             <button type="button" onClick={() => openProfile(lead)} aria-haspopup="dialog" className="group flex w-full min-w-0 items-center gap-3 rounded-xl border border-[#e9e0e6] bg-white/60 p-2.5 text-left transition hover:border-[#cdbff5] hover:bg-white">
-              <UserAvatar name={lead.user_name} image={lead.user_image} className="h-12 w-12 rounded-full text-[20px]" />
-              <span className="min-w-0 flex-1"><span className="block truncate text-[15.5px] font-bold leading-5 tracking-[-0.02em] group-hover:text-[#5a34cb]">{lead.user_name}{leadId === meId ? " (you)" : ""}</span><span className="block truncate text-[13px] leading-[18px] text-[#4a4d78]">{noteOf(lead.user_id)}</span></span>
+              <UserAvatar name={lead.user_name} image={lead.user_image} className="h-10 w-10 rounded-full text-[17px]" />
+              <span className="min-w-0 flex-1"><span className="block truncate text-[14px] font-bold leading-5 tracking-[-0.02em] group-hover:text-[#5a34cb]">{lead.user_name}{leadId === meId ? " (you)" : ""}</span><span className="block truncate text-[12px] leading-[18px] text-[#4a4d78]">{noteOf(lead.user_id)}</span></span>
               <FaChevronRight className="shrink-0 text-[11px] text-[#8a86a8]" aria-hidden />
             </button>
           ) : noTeam ? (
-            <p className="flex items-start gap-3 rounded-xl bg-[#ece5ff] p-3 text-[13.5px] leading-[19px] text-[#23265a]"><FaUserPlus className="mt-0.5 shrink-0 text-[16px] text-[#5a34cb]" aria-hidden />HR adds people to teams. Your team will appear here once you are added.</p>
+            <p className="flex items-start gap-3 rounded-xl bg-[#ece5ff] p-3 text-[12.5px] leading-[19px] text-[#23265a]"><FaUserPlus className="mt-0.5 shrink-0 text-[14px] text-[#5a34cb]" aria-hidden />HR adds people to teams. Your team will appear here once you are added.</p>
           ) : <div className="h-[70px]" />}
           {team ? (
             <HistoryTiles items={[
@@ -247,27 +247,27 @@ function MyTeamContent() {
                 <Nothing icon={<FaUsers />} title={q ? "No one matches" : company.error && !team ? "Could not load people" : "No one here yet"} note={q ? "Try another name or role." : company.error && !team ? company.error : "New members will appear here."} />
               )}
               {!q && found.length > FIRST_PEOPLE ? (
-                <button type="button" onClick={() => setShowAll((v) => !v)} className="mt-3 h-11 w-full rounded-xl bg-[#ece5ff] text-[14px] font-semibold text-[#5a34cb] transition hover:bg-[#dfd4ff] active:scale-[0.99]">{showAll ? "Show fewer people" : `Show all ${found.length} people`}</button>
+                <button type="button" onClick={() => setShowAll((v) => !v)} className="mt-3 h-10 w-full rounded-xl bg-[#ece5ff] text-[13px] font-semibold text-[#5a34cb] transition hover:bg-[#dfd4ff] active:scale-[0.99]">{showAll ? "Show fewer people" : `Show all ${found.length} people`}</button>
               ) : null}
             </HomeCard>
 
             <div className={`grid min-w-0 grid-cols-1 gap-x-[14px] gap-y-4 lg:max-xl:grid-cols-2 ${view === "team" ? "max-lg:hidden" : ""}`}>
               <Link href={mapHref} className="group relative flex min-h-[112px] items-center overflow-hidden rounded-[18px] bg-gradient-to-br from-[#2a1f6b] to-[#6b42e0] p-4 text-white shadow-[0_8px_18px_rgba(88,70,140,0.25)] sm:px-5 lg:max-xl:col-span-2 max-lg:hidden">
                 <img src="/portal/employee/art-people.svg" alt="" className="pointer-events-none absolute -bottom-3 right-4 h-[108px] w-auto transition group-hover:scale-105" />
-                <span className="relative pr-28"><span className="flex items-center gap-2 text-[17px] font-bold tracking-[-0.03em]"><FaSitemap aria-hidden /> Team map</span><span className="mt-0.5 block text-[13px] leading-[18px] text-[#ddd5ff]">See who works with whom</span><span className="mt-2 inline-flex items-center gap-2 text-[13.5px] font-semibold">Open the map <FaArrowRight className="text-[11px] transition group-hover:translate-x-1" aria-hidden /></span></span>
+                <span className="relative pr-28"><span className="flex items-center gap-2 text-[15px] font-bold tracking-[-0.03em]"><FaSitemap aria-hidden /> Team map</span><span className="mt-0.5 block text-[12px] leading-[18px] text-[#ddd5ff]">See who works with whom</span><span className="mt-2 inline-flex items-center gap-2 text-[12.5px] font-semibold">Open the map <FaArrowRight className="text-[11px] transition group-hover:translate-x-1" aria-hidden /></span></span>
               </Link>
 
               <HomeCard className={`min-w-0 ${show("leave")}`} icon={<FaLeaf />} iconClassName={`${headIcon} bg-[#dcf1de] text-[#0a9f55]`} title="My leave requests" subtitle={team ? "Sent for this team" : "Sent through a team"}
-                action={<Link href={`/user-dashboard/${orgParam}/my-leaves`} className="text-[13.5px] font-semibold text-[#5a34cb] hover:underline">All leaves</Link>}>
+                action={<Link href={`/user-dashboard/${orgParam}/my-leaves`} className="text-[12.5px] font-semibold text-[#5a34cb] hover:underline">All leaves</Link>}>
                 {leaves.length ? (
                   <ul className="grid xl:max-h-[272px] gap-2 overflow-y-auto sm:max-lg:grid-cols-2">
                     {leaves.map((r) => (
                       <li key={r.id} className="rounded-xl border border-[#e9e0e6] bg-white/60 p-3">
-                        <div className="flex items-center justify-between gap-2"><p className="truncate text-[14px] font-semibold capitalize">{(r.leave_type_name || r.leave_type || "Leave").replace(/_/g, " ")}</p><StatusChip status={r.status} /></div>
-                        <p className="mt-1 flex items-center gap-1.5 text-[13px] text-[#4a4d78]"><FaCalendarDays className="text-[#5a34cb]" aria-hidden />{localDate(r.start_date, DATE)}{r.end_date && r.end_date !== r.start_date ? ` – ${localDate(r.end_date, DATE)}` : ""}</p>
-                        {r.reason ? <p className="mt-1 line-clamp-2 text-[13px] leading-[18px] text-[#4a4d78]">{r.reason}</p> : null}
+                        <div className="flex items-center justify-between gap-2"><p className="truncate text-[13px] font-semibold capitalize">{(r.leave_type_name || r.leave_type || "Leave").replace(/_/g, " ")}</p><StatusChip status={r.status} /></div>
+                        <p className="mt-1 flex items-center gap-1.5 text-[12px] text-[#4a4d78]"><FaCalendarDays className="text-[#5a34cb]" aria-hidden />{localDate(r.start_date, DATE)}{r.end_date && r.end_date !== r.start_date ? ` – ${localDate(r.end_date, DATE)}` : ""}</p>
+                        {r.reason ? <p className="mt-1 line-clamp-2 text-[12px] leading-[18px] text-[#4a4d78]">{r.reason}</p> : null}
                         {/* the API returns the reviewer's name in approved_by */}
-                        {r.approved_by_name || (r.approved_by && Number.isNaN(Number(r.approved_by))) ? <p className="mt-1 text-[12.5px] text-[#4a4d78]">Reviewed by {r.approved_by_name || String(r.approved_by)}</p> : null}
+                        {r.approved_by_name || (r.approved_by && Number.isNaN(Number(r.approved_by))) ? <p className="mt-1 text-[11.5px] text-[#4a4d78]">Reviewed by {r.approved_by_name || String(r.approved_by)}</p> : null}
                       </li>
                     ))}
                   </ul>
@@ -275,18 +275,18 @@ function MyTeamContent() {
               </HomeCard>
 
               <HomeCard className={`min-w-0 ${show("corrections")}`} icon={<FaClipboardCheck />} iconClassName={`${headIcon} bg-[#deecfd] text-[#0b70e0]`} title="My corrections" subtitle="Missed or late punches"
-                action={<button type="button" onClick={() => setCorrection({ row: null })} className="text-[13.5px] font-semibold text-[#5a34cb] hover:underline">New</button>}>
+                action={<button type="button" onClick={() => setCorrection({ row: null })} className="text-[12.5px] font-semibold text-[#5a34cb] hover:underline">New</button>}>
                 {corrections.length ? (
                   <ul className="grid xl:max-h-[272px] gap-2 overflow-y-auto sm:max-lg:grid-cols-2">
                     {corrections.map((r: TeamAttendanceQueryRow) => (
                       <li key={r.id} className="rounded-xl border border-[#e9e0e6] bg-white/60 p-3">
-                        <div className="flex items-center justify-between gap-2"><p className="truncate text-[14px] font-semibold">{attendanceCategoryLabel(r.category)}</p><StatusChip status={r.query_status} /></div>
-                        <div className="mt-1 flex items-center justify-between gap-2 text-[13px] text-[#4a4d78]">
+                        <div className="flex items-center justify-between gap-2"><p className="truncate text-[13px] font-semibold">{attendanceCategoryLabel(r.category)}</p><StatusChip status={r.query_status} /></div>
+                        <div className="mt-1 flex items-center justify-between gap-2 text-[12px] text-[#4a4d78]">
                           <span className="flex items-center gap-1.5"><FaCalendarDays className="text-[#5a34cb]" aria-hidden />{localDate(r.attendance_date, DATE)}</span>
                           {statusOf(r.query_status) === "pending" ? <button type="button" onClick={() => setCorrection({ row: r as AttendanceQueryRow })} className="flex items-center gap-1.5 rounded-lg px-1.5 py-1 font-semibold text-[#5a34cb] hover:bg-[#ece5ff]"><FaPen className="text-[11px]" aria-hidden /> Edit</button> : null}
                         </div>
-                        <p className="mt-0.5 line-clamp-3 text-[13px] leading-[18px] text-[#4a4d78]">{r.query_message}</p>
-                        {r.admin_response ? <p className="mt-2 rounded-lg bg-[#f1ecff] px-2.5 py-2 text-[13px] leading-[18px]"><b className="font-semibold">Reply: </b>{r.admin_response}</p> : null}
+                        <p className="mt-0.5 line-clamp-3 text-[12px] leading-[18px] text-[#4a4d78]">{r.query_message}</p>
+                        {r.admin_response ? <p className="mt-2 rounded-lg bg-[#f1ecff] px-2.5 py-2 text-[12px] leading-[18px]"><b className="font-semibold">Reply: </b>{r.admin_response}</p> : null}
                       </li>
                     ))}
                   </ul>

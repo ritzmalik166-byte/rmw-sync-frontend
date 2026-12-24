@@ -133,19 +133,19 @@ function BgvEmployeeDetailSkeleton() {
     <div className="space-y-4" aria-busy="true" aria-label="Loading employee verification">
       <div className={`${dashCardCls} overflow-hidden lg:hidden`}>
         <div className="flex items-center gap-3 p-4">
-          <Shimmer className="h-9 w-9 rounded-xl" />
+          <Shimmer className="h-8 w-8 rounded-xl" />
           <div className="min-w-0 flex-1 space-y-2">
             <Shimmer className="h-3 w-28" />
             <Shimmer className="h-4 w-40" />
           </div>
-          <Shimmer className="h-9 w-9 rounded-xl" />
+          <Shimmer className="h-8 w-8 rounded-xl" />
         </div>
       </div>
 
       <div className={`${dashCardCls} hidden overflow-hidden lg:block`}>
         <div className="border-b border-slate-100 bg-gradient-to-r from-[#F8FAFC] via-white to-[#F0F9FF]/40 px-6 py-5">
           <div className="flex items-center gap-4">
-            <Shimmer className="h-10 w-10 rounded-xl" />
+            <Shimmer className="h-9 w-9 rounded-xl" />
             <div className="space-y-2">
               <Shimmer className="h-3 w-48" />
               <Shimmer className="h-6 w-64" />
@@ -157,14 +157,14 @@ function BgvEmployeeDetailSkeleton() {
 
       <div className={`${dashCardCls} p-5`}>
         <div className="flex flex-col gap-4 sm:flex-row sm:items-start">
-          <Shimmer className="h-16 w-16 shrink-0 rounded-2xl" />
+          <Shimmer className="h-14 w-14 shrink-0 rounded-2xl" />
           <div className="min-w-0 flex-1 space-y-3">
             <Shimmer className="h-5 w-48" />
             <Shimmer className="h-4 w-64 max-w-full" />
             <div className="grid gap-3 sm:grid-cols-3">
-              <Shimmer className="h-12" />
-              <Shimmer className="h-12" />
-              <Shimmer className="h-12" />
+              <Shimmer className="h-11" />
+              <Shimmer className="h-11" />
+              <Shimmer className="h-11" />
             </div>
           </div>
         </div>
@@ -208,11 +208,11 @@ function labelCls() {
 }
 
 function valueCls() {
-  return "mt-0.5 text-[14px] font-medium text-slate-900";
+  return "mt-0.5 text-[13px] font-medium text-slate-900";
 }
 
 function filterFieldCls() {
-  return "w-full rounded-xl border border-slate-200/90 bg-white px-3 py-2.5 text-[13px] text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-[#008CD3] focus:ring-2 focus:ring-[#008CD3]/15";
+  return "w-full rounded-xl border border-slate-200/90 bg-white px-3 py-2.5 text-[12px] text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-[#008CD3] focus:ring-2 focus:ring-[#008CD3]/15";
 }
 
 function editLabelCls() {
@@ -291,7 +291,7 @@ function ContactLink({
   return (
     <a
       href={href}
-      className="inline-flex items-center gap-1.5 text-[14px] font-medium text-[#008CD3] underline-offset-2 hover:underline"
+      className="inline-flex items-center gap-1.5 text-[13px] font-medium text-[#008CD3] underline-offset-2 hover:underline"
     >
       {icon === "mail" ? (
         <Mail className="h-3.5 w-3.5 shrink-0" aria-hidden />
@@ -567,7 +567,7 @@ function BackgroundVerificationEmployeeClientContent() {
           <span className={`${iconBadgeCls("blue")} mx-auto`}>
             <ShieldCheck className="h-4 w-4" aria-hidden />
           </span>
-          <p className="mt-4 text-[15px] font-semibold text-slate-900">
+          <p className="mt-4 text-[13.5px] font-semibold text-slate-900">
             Employee not specified
           </p>
           <p className={`mt-1 ${dashSectionMetaCls}`}>
@@ -598,7 +598,7 @@ function BackgroundVerificationEmployeeClientContent() {
             <p className="text-[10px] font-semibold uppercase tracking-wide text-slate-400">
               Background verification
             </p>
-            <h1 className="truncate text-[17px] font-semibold tracking-tight text-slate-900">
+            <h1 className="truncate text-[15px] font-semibold tracking-tight text-slate-900">
               {employee?.employee_name ?? "Employee detail"}
             </h1>
           </div>
@@ -633,7 +633,7 @@ function BackgroundVerificationEmployeeClientContent() {
                 <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-slate-400">
                   Organization · Background verification
                 </p>
-                <h1 className="text-[22px] font-semibold tracking-tight text-slate-900">
+                <h1 className="text-[18.5px] font-semibold tracking-tight text-slate-900">
                   Employee verification detail
                 </h1>
                 <p className={`mt-1 ${dashSectionMetaCls}`}>
@@ -671,7 +671,7 @@ function BackgroundVerificationEmployeeClientContent() {
         <BgvEmployeeDetailSkeleton />
       ) : error ? (
         <div className={`${dashCardCls} px-6 py-14 text-center`}>
-          <p className="text-[14px] font-medium text-rose-700">{error}</p>
+          <p className="text-[13px] font-medium text-rose-700">{error}</p>
           <button
             type="button"
             onClick={() => void loadDetails(true)}
@@ -682,10 +682,10 @@ function BackgroundVerificationEmployeeClientContent() {
         </div>
       ) : !employee ? (
         <div className={`${dashCardCls} px-6 py-14 text-center`}>
-          <span className={`${iconBadgeCls("blue")} mx-auto h-12 w-12`}>
+          <span className={`${iconBadgeCls("blue")} mx-auto h-10 w-10`}>
             <ShieldCheck className="h-5 w-5" aria-hidden />
           </span>
-          <p className="mt-4 text-[15px] font-semibold text-slate-900">No references found</p>
+          <p className="mt-4 text-[13.5px] font-semibold text-slate-900">No references found</p>
           <p className={`mt-1 ${dashSectionMetaCls}`}>
             This employee has not submitted any previous company references yet.
           </p>
@@ -698,7 +698,7 @@ function BackgroundVerificationEmployeeClientContent() {
           {/* Employee profile */}
           <div className={`${dashCardCls} p-4 sm:p-5`}>
             <div className="flex flex-col gap-4 sm:flex-row sm:items-start">
-              <div className="flex h-16 w-16 shrink-0 items-center justify-center overflow-hidden rounded-2xl bg-gradient-to-br from-sky-400 to-[#008CD3] text-[18px] font-semibold text-white shadow-sm">
+              <div className="flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-2xl bg-gradient-to-br from-sky-400 to-[#008CD3] text-[16px] font-semibold text-white shadow-sm">
                 {employee.employee_image ? (
                   // eslint-disable-next-line @next/next/no-img-element
                   <img
@@ -713,7 +713,7 @@ function BackgroundVerificationEmployeeClientContent() {
               <div className="min-w-0 flex-1">
                 <div className="flex flex-wrap items-start justify-between gap-2">
                   <div>
-                    <h2 className="text-[18px] font-semibold tracking-tight text-slate-900">
+                    <h2 className="text-[16px] font-semibold tracking-tight text-slate-900">
                       {employee.employee_name ?? `Employee #${employee.employee_id}`}
                     </h2>
                     <p className={`mt-0.5 ${dashSectionMetaCls}`}>
@@ -721,14 +721,14 @@ function BackgroundVerificationEmployeeClientContent() {
                     </p>
                   </div>
                   <div className="flex flex-wrap gap-2">
-                    <span className="inline-flex rounded-full bg-slate-100 px-2.5 py-1 text-[12px] font-semibold text-slate-600">
+                    <span className="inline-flex rounded-full bg-slate-100 px-2.5 py-1 text-[11.5px] font-semibold text-slate-600">
                       {statusSummary.total} reference{statusSummary.total === 1 ? "" : "s"}
                     </span>
-                    <span className="inline-flex rounded-full bg-emerald-50 px-2.5 py-1 text-[12px] font-semibold text-emerald-700 ring-1 ring-emerald-200/70">
+                    <span className="inline-flex rounded-full bg-emerald-50 px-2.5 py-1 text-[11.5px] font-semibold text-emerald-700 ring-1 ring-emerald-200/70">
                       {statusSummary.verified} verified
                     </span>
                     {statusSummary.pending > 0 ? (
-                      <span className="inline-flex rounded-full bg-amber-50 px-2.5 py-1 text-[12px] font-semibold text-amber-700 ring-1 ring-amber-200/70">
+                      <span className="inline-flex rounded-full bg-amber-50 px-2.5 py-1 text-[11.5px] font-semibold text-amber-700 ring-1 ring-amber-200/70">
                         {statusSummary.pending} pending / in progress
                       </span>
                     ) : null}
@@ -768,7 +768,7 @@ function BackgroundVerificationEmployeeClientContent() {
               <span className={iconBadgeCls("blue")}>
                 <Building2 className="h-4 w-4" aria-hidden />
               </span>
-              <h2 className="text-[15px] font-semibold tracking-tight text-slate-900">
+              <h2 className="text-[13.5px] font-semibold tracking-tight text-slate-900">
                 Previous company references
               </h2>
             </div>
@@ -778,7 +778,7 @@ function BackgroundVerificationEmployeeClientContent() {
                 <div className="flex flex-wrap items-start justify-between gap-3 border-b border-slate-200 pb-4">
                   <div className="min-w-0">
                     <div className="flex flex-wrap items-center gap-2">
-                      <h3 className="text-[16px] font-semibold text-slate-900">
+                      <h3 className="text-[14px] font-semibold text-slate-900">
                         {ref.previous_company_name}
                       </h3>
                       <span
@@ -788,7 +788,7 @@ function BackgroundVerificationEmployeeClientContent() {
                       </span>
                     </div>
                     {ref.designation ? (
-                      <p className="mt-0.5 flex items-center gap-1 text-[13px] text-slate-500">
+                      <p className="mt-0.5 flex items-center gap-1 text-[12px] text-slate-500">
                         <Briefcase className="h-3.5 w-3.5" aria-hidden />
                         {ref.designation}
                         {ref.employee_code ? ` · Code ${ref.employee_code}` : ""}
@@ -820,7 +820,7 @@ function BackgroundVerificationEmployeeClientContent() {
                 <div className="mt-4 grid gap-5 lg:grid-cols-2">
                   {/* Employment & company */}
                   <div className="space-y-4">
-                    <p className="flex items-center gap-1.5 text-[13px] font-semibold text-slate-700">
+                    <p className="flex items-center gap-1.5 text-[12px] font-semibold text-slate-700">
                       <Building2 className="h-4 w-4 text-[#008CD3]" aria-hidden />
                       Company details
                     </p>
@@ -852,7 +852,7 @@ function BackgroundVerificationEmployeeClientContent() {
 
                   {/* Reference contact */}
                   <div className="space-y-4">
-                    <p className="flex items-center gap-1.5 text-[13px] font-semibold text-slate-700">
+                    <p className="flex items-center gap-1.5 text-[12px] font-semibold text-slate-700">
                       <User className="h-4 w-4 text-[#008CD3]" aria-hidden />
                       Reference contact
                     </p>
@@ -903,7 +903,7 @@ function BackgroundVerificationEmployeeClientContent() {
 
                 {/* Verification block */}
                 <div className="mt-5 rounded-xl border border-slate-100 bg-slate-50/80 p-4">
-                  <p className="flex items-center gap-1.5 text-[13px] font-semibold text-slate-700">
+                  <p className="flex items-center gap-1.5 text-[12px] font-semibold text-slate-700">
                     <ShieldCheck className="h-4 w-4 text-[#008CD3]" aria-hidden />
                     Verification record
                   </p>
@@ -940,7 +940,7 @@ function BackgroundVerificationEmployeeClientContent() {
                   {ref.verification_notes ? (
                     <div className="mt-3 border-t border-slate-200 pt-3">
                       <p className={labelCls()}>Notes</p>
-                      <p className="mt-1 whitespace-pre-wrap text-[14px] text-slate-700">
+                      <p className="mt-1 whitespace-pre-wrap text-[13px] text-slate-700">
                         {ref.verification_notes}
                       </p>
                     </div>
@@ -975,11 +975,11 @@ function BackgroundVerificationEmployeeClientContent() {
               <div>
                 <h2
                   id="verify-detail-modal-title"
-                  className="text-[16px] font-semibold text-slate-900"
+                  className="text-[14px] font-semibold text-slate-900"
                 >
                   Update verification
                 </h2>
-                <p className="mt-0.5 text-[13px] text-slate-500">
+                <p className="mt-0.5 text-[12px] text-slate-500">
                   {verifyModal.previous_company_name}
                 </p>
               </div>
@@ -995,7 +995,7 @@ function BackgroundVerificationEmployeeClientContent() {
 
             <div className="space-y-4">
               <label className="block">
-                <span className="mb-1 block text-[12px] font-medium text-slate-700">
+                <span className="mb-1 block text-[11.5px] font-medium text-slate-700">
                   Verification status
                 </span>
                 <select
@@ -1003,7 +1003,7 @@ function BackgroundVerificationEmployeeClientContent() {
                   onChange={(e) =>
                     setVerifyStatus(e.target.value as BackgroundVerificationStatus)
                   }
-                  className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-[14px] outline-none focus:border-[#008CD3] focus:ring-2 focus:ring-[#008CD3]/15"
+                  className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-[13px] outline-none focus:border-[#008CD3] focus:ring-2 focus:ring-[#008CD3]/15"
                 >
                   {STATUS_OPTIONS.map((o) => (
                     <option key={o.value} value={o.value}>
@@ -1014,7 +1014,7 @@ function BackgroundVerificationEmployeeClientContent() {
               </label>
 
               <label className="block">
-                <span className="mb-1 block text-[12px] font-medium text-slate-700">
+                <span className="mb-1 block text-[11.5px] font-medium text-slate-700">
                   Verification notes
                 </span>
                 <textarea
@@ -1022,7 +1022,7 @@ function BackgroundVerificationEmployeeClientContent() {
                   onChange={(e) => setVerifyNotes(e.target.value)}
                   rows={4}
                   placeholder="Record outcome after contacting the reference…"
-                  className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-[14px] outline-none focus:border-[#008CD3] focus:ring-2 focus:ring-[#008CD3]/15"
+                  className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-[13px] outline-none focus:border-[#008CD3] focus:ring-2 focus:ring-[#008CD3]/15"
                 />
               </label>
             </div>
@@ -1062,11 +1062,11 @@ function BackgroundVerificationEmployeeClientContent() {
               <div>
                 <h2
                   id="edit-reference-modal-title"
-                  className="text-[16px] font-semibold text-slate-900"
+                  className="text-[14px] font-semibold text-slate-900"
                 >
                   Edit reference
                 </h2>
-                <p className="mt-0.5 text-[13px] text-slate-500">
+                <p className="mt-0.5 text-[12px] text-slate-500">
                   Correct company or contact details for this previous employer record.
                 </p>
               </div>
@@ -1085,13 +1085,13 @@ function BackgroundVerificationEmployeeClientContent() {
             </div>
 
             {editError ? (
-              <p className="mb-4 rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-[13px] text-slate-900">
+              <p className="mb-4 rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-[12px] text-slate-900">
                 {editError}
               </p>
             ) : null}
 
             <div className="space-y-4">
-              <p className="text-[13px] font-semibold text-slate-700">Company</p>
+              <p className="text-[12px] font-semibold text-slate-700">Company</p>
               <div className="grid gap-3 sm:grid-cols-2">
                 <label className="sm:col-span-2 block">
                   <span className={editLabelCls()}>Previous company name *</span>
@@ -1167,7 +1167,7 @@ function BackgroundVerificationEmployeeClientContent() {
                 </label>
               </div>
 
-              <p className="pt-1 text-[13px] font-semibold text-slate-700">Reference contact</p>
+              <p className="pt-1 text-[12px] font-semibold text-slate-700">Reference contact</p>
               <div className="grid gap-3 sm:grid-cols-2">
                 <label className="block">
                   <span className={editLabelCls()}>Contact name *</span>

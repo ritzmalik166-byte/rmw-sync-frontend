@@ -262,7 +262,7 @@ function ProfilePhotoZoomModal({
         <button
           type="button"
           onClick={onClose}
-          className="absolute -right-1 -top-1 z-[2] flex h-9 w-9 items-center justify-center rounded-full border border-[#E4E7EC] bg-white text-[#1F2937] shadow-lg active:scale-95"
+          className="absolute -right-1 -top-1 z-[2] flex h-8 w-8 items-center justify-center rounded-full border border-[#E4E7EC] bg-white text-[#1F2937] shadow-lg active:scale-95"
           aria-label="Close"
         >
           <X className="h-5 w-5" aria-hidden />
@@ -275,7 +275,7 @@ function ProfilePhotoZoomModal({
         />
         <p
           id="exit-employee-photo-zoom-title"
-          className="mt-2.5 text-center text-[13px] font-medium text-white"
+          className="mt-2.5 text-center text-[12px] font-medium text-white"
         >
           {alt}
         </p>
@@ -298,7 +298,7 @@ function UserAvatarButton({
   const profileUrl = profileImageUrlFromRow(userImage);
   const displayName = String(name ?? "User");
   const box =
-    size === "lg" ? "h-14 w-14" : size === "sm" ? "h-10 w-10" : "h-11 w-11";
+    size === "lg" ? "h-12 w-12" : size === "sm" ? "h-9 w-9" : "h-10 w-10";
   const textSize = size === "lg" ? "text-base" : size === "sm" ? "text-xs" : "text-sm";
 
   const img = (
@@ -341,23 +341,23 @@ function UserAvatarButton({
 }
 
 function searchFieldCls() {
-  return "w-full rounded-lg border border-[#E4E7EC] bg-white py-2 pl-9 pr-3 text-[13px] text-[#1F2937] outline-none transition placeholder:text-[#9CA3AF] focus:border-[#008CD3] focus:ring-2 focus:ring-[#008CD3]/15 lg:rounded-xl lg:py-2.5 lg:pl-10 lg:pr-4 lg:text-sm";
+  return "w-full rounded-lg border border-[#E4E7EC] bg-white py-2 pl-9 pr-3 text-[12px] text-[#1F2937] outline-none transition placeholder:text-[#9CA3AF] focus:border-[#008CD3] focus:ring-2 focus:ring-[#008CD3]/15 lg:rounded-xl lg:py-2.5 lg:pl-10 lg:pr-4 lg:text-sm";
 }
 
 function waFieldCls() {
-  return "mt-2 w-full rounded-lg border border-[#E4E7EC] bg-white px-3 py-2.5 text-[14px] text-[#1F2937] outline-none focus:border-[#008CD3] focus:ring-2 focus:ring-[#008CD3]/15 lg:rounded-xl lg:py-2 lg:text-sm";
+  return "mt-2 w-full rounded-lg border border-[#E4E7EC] bg-white px-3 py-2.5 text-[13px] text-[#1F2937] outline-none focus:border-[#008CD3] focus:ring-2 focus:ring-[#008CD3]/15 lg:rounded-xl lg:py-2 lg:text-sm";
 }
 
 function zohoPrimaryBtnCls() {
-  return "inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-lg bg-[#008CD3] px-4 py-2.5 text-[14px] font-semibold text-white shadow-sm transition active:scale-[0.98] disabled:pointer-events-none disabled:opacity-50 sm:w-auto lg:rounded-xl lg:bg-teal-600 lg:hover:bg-teal-700";
+  return "inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-lg bg-[#008CD3] px-4 py-2.5 text-[13px] font-semibold text-white shadow-sm transition active:scale-[0.98] disabled:pointer-events-none disabled:opacity-50 sm:w-auto lg:rounded-xl lg:bg-teal-600 lg:hover:bg-teal-700";
 }
 
 function zohoSecondaryBtnCls() {
-  return "inline-flex min-h-[44px] w-full items-center justify-center rounded-lg border border-[#E4E7EC] bg-white px-4 py-2.5 text-[14px] font-medium text-[#1F2937] transition active:scale-[0.98] disabled:opacity-50 sm:w-auto lg:rounded-xl lg:border-slate-200 lg:hover:bg-slate-50";
+  return "inline-flex min-h-[44px] w-full items-center justify-center rounded-lg border border-[#E4E7EC] bg-white px-4 py-2.5 text-[13px] font-medium text-[#1F2937] transition active:scale-[0.98] disabled:opacity-50 sm:w-auto lg:rounded-xl lg:border-slate-200 lg:hover:bg-slate-50";
 }
 
 function zohoDangerBtnCls() {
-  return "inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-lg bg-[#D93025] px-4 py-2.5 text-[14px] font-semibold text-white shadow-sm transition active:scale-[0.98] disabled:opacity-50 sm:w-auto lg:rounded-xl lg:bg-rose-600 lg:hover:bg-rose-700";
+  return "inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-lg bg-[#D93025] px-4 py-2.5 text-[13px] font-semibold text-white shadow-sm transition active:scale-[0.98] disabled:opacity-50 sm:w-auto lg:rounded-xl lg:bg-rose-600 lg:hover:bg-rose-700";
 }
 
 function waPrimaryBtnCls() {
@@ -988,7 +988,7 @@ function EmployeeExitDetailPageContent() {
           <div className="flex items-center gap-2">
             <Link
               href={teamHref}
-              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-white/15 active:bg-white/25"
+              className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-white/15 active:bg-white/25"
               aria-label="Back to team"
             >
               <ArrowLeft className="h-[18px] w-[18px]" />
@@ -997,12 +997,12 @@ function EmployeeExitDetailPageContent() {
               <p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-white/75">
                 Exit process
               </p>
-              <h1 className="truncate text-[16px] font-bold leading-tight">
+              <h1 className="truncate text-[14px] font-bold leading-tight">
                 {!data && loading
                   ? "Loading…"
                   : data?.employee_name ?? `Exit #${exitProcessId}`}
               </h1>
-              <p className="truncate text-[12px] text-white/80">
+              <p className="truncate text-[11.5px] text-white/80">
                 {data?.employee_email ?? "Exit process detail"}
                 {employeeProfileImage ? " · tap photo to enlarge" : ""}
               </p>
@@ -1072,7 +1072,7 @@ function EmployeeExitDetailPageContent() {
 
           <div className="mt-6 flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
             <div className="flex gap-4">
-              <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-white/10 ring-1 ring-white/15 backdrop-blur">
+              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-white/10 ring-1 ring-white/15 backdrop-blur">
                 <ShieldAlert className="h-6 w-6 text-rose-300" aria-hidden />
               </div>
               <div>
@@ -1172,13 +1172,13 @@ function EmployeeExitDetailPageContent() {
         <div className="lg:-mt-6">
 
           {correctionSavedMsg ? (
-            <div className="mx-3 mt-2 rounded-lg border border-[#C8E6C9] bg-[#E6F4EA] px-3 py-2.5 text-[12px] leading-snug text-[#0F9D58] lg:mx-0 lg:mb-6 lg:rounded-2xl lg:border lg:border-teal-200 lg:bg-teal-50 lg:text-sm lg:text-teal-950">
+            <div className="mx-3 mt-2 rounded-lg border border-[#C8E6C9] bg-[#E6F4EA] px-3 py-2.5 text-[11.5px] leading-snug text-[#0F9D58] lg:mx-0 lg:mb-6 lg:rounded-2xl lg:border lg:border-teal-200 lg:bg-teal-50 lg:text-sm lg:text-teal-950">
               {correctionSavedMsg}
             </div>
           ) : null}
 
           {teamMismatch ? (
-            <div className="mx-3 mt-2 rounded-lg border border-[#F9D4A5] bg-[#FFF8E1] px-3 py-2.5 text-[12px] leading-snug text-[#8D6E00] lg:mx-0 lg:mb-6 lg:rounded-2xl lg:border lg:border-amber-200 lg:bg-amber-50 lg:text-sm lg:text-amber-950">
+            <div className="mx-3 mt-2 rounded-lg border border-[#F9D4A5] bg-[#FFF8E1] px-3 py-2.5 text-[11.5px] leading-snug text-[#8D6E00] lg:mx-0 lg:mb-6 lg:rounded-2xl lg:border lg:border-amber-200 lg:bg-amber-50 lg:text-sm lg:text-amber-950">
               This record is linked to a different team in the organization than the URL
               you opened. You still have full details below.
             </div>
@@ -1186,12 +1186,12 @@ function EmployeeExitDetailPageContent() {
 
           {loading ? (
             <div className="flex min-h-[40vh] flex-col items-center justify-center gap-3 bg-[#F0F2F5] py-16 text-[#667781] lg:min-h-0 lg:rounded-[22px] lg:border lg:border-slate-200 lg:bg-white lg:py-0 lg:shadow-lg">
-              <Loader2 className="h-9 w-9 animate-spin text-[#128C7E] lg:text-teal-600" />
-              <p className="text-[15px] lg:text-sm lg:text-slate-600">Loading exit process…</p>
+              <Loader2 className="h-8 w-8 animate-spin text-[#128C7E] lg:text-teal-600" />
+              <p className="text-[13.5px] lg:text-sm lg:text-slate-600">Loading exit process…</p>
             </div>
           ) : error ? (
             <div className="mx-3 mt-3 rounded-lg bg-[#FFECEC] px-4 py-10 text-center lg:mx-0 lg:rounded-2xl lg:border lg:border-rose-200 lg:bg-white lg:px-6 lg:py-12 lg:shadow-lg">
-              <p className="text-[15px] text-[#8B1A1A] lg:text-rose-800">{error}</p>
+              <p className="text-[13.5px] text-[#8B1A1A] lg:text-rose-800">{error}</p>
               <button
                 type="button"
                 onClick={() => void load()}
@@ -1217,10 +1217,10 @@ function EmployeeExitDetailPageContent() {
                           onZoom={openPhotoZoom}
                         />
                         <div className="min-w-0 flex-1">
-                          <p className="truncate text-[14px] font-semibold text-[#1F2937]">
+                          <p className="truncate text-[13px] font-semibold text-[#1F2937]">
                             {data.employee_name ?? "—"}
                           </p>
-                          <p className="truncate text-[12px] text-[#6B7280]">
+                          <p className="truncate text-[11.5px] text-[#6B7280]">
                             {data.employee_email ?? "—"}
                           </p>
                           <span
@@ -1245,7 +1245,7 @@ function EmployeeExitDetailPageContent() {
                         >
                           <span className={mobileLabelCls}>{row.label}</span>
                           <span
-                            className={`text-[13px] font-semibold text-[#1F2937] ${"cap" in row && row.cap ? "capitalize" : ""}`}
+                            className={`text-[12px] font-semibold text-[#1F2937] ${"cap" in row && row.cap ? "capitalize" : ""}`}
                           >
                             {row.value}
                           </span>
@@ -1257,7 +1257,7 @@ function EmployeeExitDetailPageContent() {
                         <p className={mobileLabelCls}>Reason & response</p>
                       </div>
                       <div className="px-3 py-3">
-                        <p className="whitespace-pre-wrap text-[13px] leading-relaxed text-[#1F2937]">
+                        <p className="whitespace-pre-wrap text-[12px] leading-relaxed text-[#1F2937]">
                           {data.action_reason?.trim() || "—"}
                         </p>
                         {data.response_message?.trim() ? (
@@ -1274,14 +1274,14 @@ function EmployeeExitDetailPageContent() {
                   <div className="m-3 space-y-2">
                     {isInProgressExitStatus(data.application_status) &&
                     !handoversComplete ? (
-                      <div className="rounded-lg border border-amber-200 bg-amber-50 px-3 py-2.5 text-[12px] text-amber-950">
+                      <div className="rounded-lg border border-amber-200 bg-amber-50 px-3 py-2.5 text-[11.5px] text-amber-950">
                         Complete all handover tasks before you can confirm asset returns
                         and approve this exit.
                       </div>
                     ) : null}
                     {showReturnCheckpoints && assetsAwaitingReturn.length > 0 ? (
                       <div className="rounded-lg border border-teal-200 bg-teal-50 px-3 py-3">
-                        <p className="text-[12px] font-semibold text-teal-950">
+                        <p className="text-[11.5px] font-semibold text-teal-950">
                           Confirm physical return
                         </p>
                         <p className="mt-1 text-[11px] leading-snug text-teal-900/90">
@@ -1317,13 +1317,13 @@ function EmployeeExitDetailPageContent() {
                       </div>
                     ) : null}
                     {showReturnCheckpoints && allAssetsReturned ? (
-                      <div className="rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2 text-[12px] text-emerald-900">
+                      <div className="rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2 text-[11.5px] text-emerald-900">
                         All assets are marked returned. You can approve the application.
                       </div>
                     ) : null}
                   <ul className="overflow-hidden rounded-lg border border-[#E4E7EC] bg-white shadow-sm">
                     {data.employee_assets?.length === 0 ? (
-                      <li className="px-4 py-10 text-center text-[13px] text-[#6B7280]">
+                      <li className="px-4 py-10 text-center text-[12px] text-[#6B7280]">
                         No assets on file.
                       </li>
                     ) : (
@@ -1368,12 +1368,12 @@ function EmployeeExitDetailPageContent() {
                                     onChange={() => toggleReturnAssetSelection(a.id)}
                                     className="mt-0.5 h-4 w-4 shrink-0 rounded border-slate-300 text-teal-600 focus:ring-teal-500"
                                   />
-                                  <span className="text-[13px] font-semibold text-[#1F2937]">
+                                  <span className="text-[12px] font-semibold text-[#1F2937]">
                                     {a.asset_name ?? `#${a.id}`}
                                   </span>
                                 </label>
                               ) : (
-                              <p className="text-[13px] font-semibold text-[#1F2937]">
+                              <p className="text-[12px] font-semibold text-[#1F2937]">
                                 {a.asset_name ?? `#${a.id}`}
                               </p>
                               )}
@@ -1400,7 +1400,7 @@ function EmployeeExitDetailPageContent() {
                               <button
                                 type="button"
                                 onClick={() => void openEmployeePickerForAsset(a.id)}
-                                className="mt-2.5 w-full rounded-lg border border-[#E4E7EC] bg-[#F9FAFB] py-2 text-[13px] font-semibold text-[#008CD3] active:scale-[0.98]"
+                                className="mt-2.5 w-full rounded-lg border border-[#E4E7EC] bg-[#F9FAFB] py-2 text-[12px] font-semibold text-[#008CD3] active:scale-[0.98]"
                               >
                                 {hasAssignee ? "Change custodian" : "Assign custodian"}
                               </button>
@@ -1421,7 +1421,7 @@ function EmployeeExitDetailPageContent() {
                 {mobileMainTab === "tasks" ? (
                   <ul className="m-3 overflow-hidden rounded-lg border border-[#E4E7EC] bg-white shadow-sm">
                     {data.handover_queries?.length === 0 ? (
-                      <li className="px-4 py-10 text-center text-[13px] text-[#6B7280]">
+                      <li className="px-4 py-10 text-center text-[12px] text-[#6B7280]">
                         No handover tasks.
                       </li>
                     ) : (
@@ -1431,7 +1431,7 @@ function EmployeeExitDetailPageContent() {
                           className="border-b border-[#EEF2F6] px-3 py-2.5 last:border-b-0"
                         >
                           <div className="flex items-start justify-between gap-2">
-                            <p className="min-w-0 flex-1 text-[13px] font-semibold text-[#1F2937]">
+                            <p className="min-w-0 flex-1 text-[12px] font-semibold text-[#1F2937]">
                               {h.custom_task_name?.trim()
                                 ? h.custom_task_name
                                 : (h.asset_name ?? `Task #${h.handover_query_id}`)}
@@ -1446,7 +1446,7 @@ function EmployeeExitDetailPageContent() {
                             {h.manager_name ?? "—"} · Due {fmtDateOnly(h.handover_date)}
                           </p>
                           {h.remarks?.trim() ? (
-                            <p className="mt-1 text-[12px] text-[#1F2937]">{h.remarks}</p>
+                            <p className="mt-1 text-[11.5px] text-[#1F2937]">{h.remarks}</p>
                           ) : null}
                         </li>
                       ))
@@ -1495,7 +1495,7 @@ function EmployeeExitDetailPageContent() {
                       </button>
                     ) : null}
                     {isInProgressExitStatus(data.application_status) && approveBlockReason ? (
-                      <p className="rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-[12px] text-amber-950">
+                      <p className="rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-[11.5px] text-amber-950">
                         {approveBlockReason}
                       </p>
                     ) : null}
@@ -1510,7 +1510,7 @@ function EmployeeExitDetailPageContent() {
                       </button>
                     ) : null}
                     {forwardError ? (
-                      <p className="rounded-lg border border-[#F5C6C2] bg-[#FCE8E6] px-3 py-2 text-[12px] text-[#D93025]">
+                      <p className="rounded-lg border border-[#F5C6C2] bg-[#FCE8E6] px-3 py-2 text-[11.5px] text-[#D93025]">
                         {forwardError}
                       </p>
                     ) : null}
@@ -1867,11 +1867,11 @@ function EmployeeExitDetailPageContent() {
               <div className="min-w-0 flex-1 pr-2">
                 <h2
                   id="correction-dialog-title"
-                  className="text-[15px] font-semibold text-white sm:text-lg sm:font-bold sm:text-slate-900"
+                  className="text-[13.5px] font-semibold text-white sm:text-lg sm:font-bold sm:text-slate-900"
                 >
                   Correct termination
                 </h2>
-                <p className="mt-1 text-[12px] text-white/80 sm:text-sm sm:text-slate-500">
+                <p className="mt-1 text-[11.5px] text-white/80 sm:text-sm sm:text-slate-500">
                   Adjust termination reason, dates, or response message.
                 </p>
               </div>
@@ -1879,7 +1879,7 @@ function EmployeeExitDetailPageContent() {
                 type="button"
                 disabled={corrBusy}
                 onClick={() => setCorrectionOpen(false)}
-                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-white/25 bg-white/10 text-white active:bg-white/20 sm:border-slate-200 sm:bg-white sm:text-slate-700"
+                className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-white/25 bg-white/10 text-white active:bg-white/20 sm:border-slate-200 sm:bg-white sm:text-slate-700"
                 aria-label="Close"
               >
                 <X className="h-5 w-5" />
@@ -1910,7 +1910,7 @@ function EmployeeExitDetailPageContent() {
                 <div>
                   <label
                     htmlFor="corr-last-day"
-                    className="text-[13px] font-medium text-[#667781] sm:text-xs sm:font-semibold sm:uppercase sm:tracking-wide sm:text-slate-500"
+                    className="text-[12px] font-medium text-[#667781] sm:text-xs sm:font-semibold sm:uppercase sm:tracking-wide sm:text-slate-500"
                   >
                     Last working day
                   </label>
@@ -1925,7 +1925,7 @@ function EmployeeExitDetailPageContent() {
                 <div>
                   <label
                     htmlFor="corr-exit-date"
-                    className="text-[13px] font-medium text-[#667781] sm:text-xs sm:font-semibold sm:uppercase sm:tracking-wide sm:text-slate-500"
+                    className="text-[12px] font-medium text-[#667781] sm:text-xs sm:font-semibold sm:uppercase sm:tracking-wide sm:text-slate-500"
                   >
                     Exit date
                   </label>
@@ -1941,7 +1941,7 @@ function EmployeeExitDetailPageContent() {
               <div>
                 <label
                   htmlFor="corr-response"
-                  className="text-[13px] font-medium text-[#667781] sm:text-xs sm:font-semibold sm:uppercase sm:tracking-wide sm:text-slate-500"
+                  className="text-[12px] font-medium text-[#667781] sm:text-xs sm:font-semibold sm:uppercase sm:tracking-wide sm:text-slate-500"
                 >
                   Response message
                 </label>
@@ -2013,11 +2013,11 @@ function EmployeeExitDetailPageContent() {
               <div className="min-w-0 flex-1 pr-2">
                 <h2
                   id="assign-picker-title"
-                  className="text-[15px] font-semibold text-white sm:text-lg sm:font-bold sm:text-slate-900"
+                  className="text-[13.5px] font-semibold text-white sm:text-lg sm:font-bold sm:text-slate-900"
                 >
                   {assignPickerIsChange ? "Change handover manager" : "Assign to user"}
                 </h2>
-                <p className="mt-1 text-[12px] text-white/80 sm:text-sm sm:text-slate-500">
+                <p className="mt-1 text-[11.5px] text-white/80 sm:text-sm sm:text-slate-500">
                   Pick an organization member to receive custody of this asset.
                 </p>
               </div>
@@ -2028,7 +2028,7 @@ function EmployeeExitDetailPageContent() {
                   setAssignPickerOpen(false);
                   setAssignForAssetId(null);
                 }}
-                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-white/25 bg-white/10 text-white active:bg-white/20 sm:border-slate-200 sm:bg-white sm:text-slate-700"
+                className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-white/25 bg-white/10 text-white active:bg-white/20 sm:border-slate-200 sm:bg-white sm:text-slate-700"
                 aria-label="Close"
               >
                 <X className="h-5 w-5" />
@@ -2088,7 +2088,7 @@ function EmployeeExitDetailPageContent() {
                         onZoom={openPhotoZoom}
                       />
                       <div className="min-w-0 flex-1">
-                        <p className="truncate text-[13px] font-semibold text-[#1F2937] lg:text-sm">
+                        <p className="truncate text-[12px] font-semibold text-[#1F2937] lg:text-sm">
                           {row.user_name ?? `User #${row.user_id}`}
                         </p>
                         <p className={`truncate ${mobileCaptionCls}`}>
@@ -2099,7 +2099,7 @@ function EmployeeExitDetailPageContent() {
                         type="button"
                         disabled={assignHandoverSaving}
                         onClick={() => void assignCustodian(uid)}
-                        className="shrink-0 rounded-lg bg-[#008CD3] px-3 py-2 text-[12px] font-semibold text-white active:scale-[0.98] disabled:opacity-50 lg:bg-indigo-600 lg:hover:bg-indigo-700"
+                        className="shrink-0 rounded-lg bg-[#008CD3] px-3 py-2 text-[11.5px] font-semibold text-white active:scale-[0.98] disabled:opacity-50 lg:bg-indigo-600 lg:hover:bg-indigo-700"
                       >
                         {assignPickerIsChange ? "Update" : "Assign"}
                       </button>
@@ -2145,10 +2145,10 @@ function EmployeeExitDetailPageContent() {
           <div className={waModalPanelClass()}>
             <div className={waModalHeaderClass("rose")}>
               <div className="min-w-0 flex-1 pr-2">
-                <h2 id="reject-exit-title" className="text-[15px] font-semibold text-white sm:text-lg sm:font-bold sm:text-slate-900">
+                <h2 id="reject-exit-title" className="text-[13.5px] font-semibold text-white sm:text-lg sm:font-bold sm:text-slate-900">
                   Reject application
                 </h2>
-                <p className="mt-1 text-[12px] text-white/80 sm:text-sm sm:text-slate-500">
+                <p className="mt-1 text-[11.5px] text-white/80 sm:text-sm sm:text-slate-500">
                   Send a rejection message for this exit application.
                 </p>
               </div>
@@ -2156,7 +2156,7 @@ function EmployeeExitDetailPageContent() {
                 type="button"
                 disabled={rejectBusy}
                 onClick={() => setRejectModalOpen(false)}
-                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-white/25 bg-white/10 text-white active:bg-white/20 sm:border-slate-200 sm:bg-white sm:text-slate-700"
+                className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-white/25 bg-white/10 text-white active:bg-white/20 sm:border-slate-200 sm:bg-white sm:text-slate-700"
                 aria-label="Close"
               >
                 <X className="h-5 w-5" />
@@ -2239,11 +2239,11 @@ function EmployeeExitDetailPageContent() {
               <div className="min-w-0 flex-1 pr-2">
                 <h2
                   id="approve-exit-title"
-                  className="text-[15px] font-semibold text-white sm:text-lg sm:font-bold sm:text-slate-900"
+                  className="text-[13.5px] font-semibold text-white sm:text-lg sm:font-bold sm:text-slate-900"
                 >
                   Approve application
                 </h2>
-                <p className="mt-1 text-[12px] text-white/80 sm:text-sm sm:text-slate-500">
+                <p className="mt-1 text-[11.5px] text-white/80 sm:text-sm sm:text-slate-500">
                   Complete this exit after assets and handover tasks are done.
                 </p>
               </div>
@@ -2251,7 +2251,7 @@ function EmployeeExitDetailPageContent() {
                 type="button"
                 disabled={approveBusy}
                 onClick={() => setApproveModalOpen(false)}
-                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-white/25 bg-white/10 text-white active:bg-white/20 sm:border-slate-200 sm:bg-white sm:text-slate-700"
+                className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-white/25 bg-white/10 text-white active:bg-white/20 sm:border-slate-200 sm:bg-white sm:text-slate-700"
                 aria-label="Close"
               >
                 <X className="h-5 w-5" />

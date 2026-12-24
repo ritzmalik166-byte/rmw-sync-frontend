@@ -99,7 +99,7 @@ function formatStatusLabel(status: string | undefined): string {
 }
 
 function zohoSelectCls() {
-  return "w-full rounded-lg border border-[#E4E7EC] bg-white px-2.5 py-2 text-[13px] text-[#1F2937] outline-none transition focus:border-[#008CD3] focus:ring-2 focus:ring-[#008CD3]/15";
+  return "w-full rounded-lg border border-[#E4E7EC] bg-white px-2.5 py-2 text-[12px] text-[#1F2937] outline-none transition focus:border-[#008CD3] focus:ring-2 focus:ring-[#008CD3]/15";
 }
 
 type TeamMemberAttendancePanelProps = {
@@ -324,7 +324,7 @@ export default function TeamMemberAttendancePanel({
           <button
             type="button"
             onClick={onClose}
-            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-[#E4E7EC] bg-white text-[#6B7280] transition hover:bg-[#F5F7FA]"
+            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-[#E4E7EC] bg-white text-[#6B7280] transition hover:bg-[#F5F7FA]"
             aria-label="Close attendance history"
           >
             <ArrowLeft className="h-4 w-4" />
@@ -333,8 +333,8 @@ export default function TeamMemberAttendancePanel({
             <p className="text-[10px] font-semibold uppercase tracking-wide text-[#008CD3]">
               Attendance history
             </p>
-            <h3 className="truncate text-[15px] font-semibold text-[#1F2937]">{displayName}</h3>
-            <p className="truncate text-[12px] text-[#6B7280]">
+            <h3 className="truncate text-[13.5px] font-semibold text-[#1F2937]">{displayName}</h3>
+            <p className="truncate text-[11.5px] text-[#6B7280]">
               {profile?.user_email || "Team member"} · {profile?.user_role_name || "employee"}
             </p>
           </div>
@@ -342,7 +342,7 @@ export default function TeamMemberAttendancePanel({
             type="button"
             onClick={() => void loadHistory(true)}
             disabled={loading || refreshing}
-            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-[#E4E7EC] bg-white text-[#008CD3] transition hover:bg-[#F5F7FA] disabled:opacity-50"
+            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-[#E4E7EC] bg-white text-[#008CD3] transition hover:bg-[#F5F7FA] disabled:opacity-50"
             aria-label="Refresh"
           >
             <RefreshCw className={`h-4 w-4 ${refreshing ? "animate-spin" : ""}`} />
@@ -383,7 +383,7 @@ export default function TeamMemberAttendancePanel({
             type="button"
             onClick={applySelectedQuery}
             disabled={loading || refreshing}
-            className="inline-flex min-h-[38px] items-center justify-center rounded-lg bg-[#008CD3] px-3 text-[12px] font-semibold text-white transition hover:bg-[#0070AA] disabled:opacity-50"
+            className="inline-flex min-h-[38px] items-center justify-center rounded-lg bg-[#008CD3] px-3 text-[11.5px] font-semibold text-white transition hover:bg-[#0070AA] disabled:opacity-50"
           >
             Apply
           </button>
@@ -391,7 +391,7 @@ export default function TeamMemberAttendancePanel({
             type="button"
             onClick={resetFilters}
             disabled={loading || refreshing}
-            className="inline-flex min-h-[38px] items-center justify-center rounded-lg border border-[#E4E7EC] bg-white px-3 text-[12px] font-semibold text-[#374151] transition hover:bg-[#F5F7FA] disabled:opacity-50"
+            className="inline-flex min-h-[38px] items-center justify-center rounded-lg border border-[#E4E7EC] bg-white px-3 text-[11.5px] font-semibold text-[#374151] transition hover:bg-[#F5F7FA] disabled:opacity-50"
           >
             Reset
           </button>
@@ -417,7 +417,7 @@ export default function TeamMemberAttendancePanel({
             <p className="text-[9px] font-semibold uppercase tracking-wide text-[#9CA3AF]">
               {item.label}
             </p>
-            <p className={`text-[15px] font-bold tabular-nums ${item.cls}`}>{item.value}</p>
+            <p className={`text-[13.5px] font-bold tabular-nums ${item.cls}`}>{item.value}</p>
           </div>
         ))}
       </div>
@@ -427,7 +427,7 @@ export default function TeamMemberAttendancePanel({
           <button
             type="button"
             onClick={() => setPanelTab("log")}
-            className={`flex flex-1 items-center justify-center gap-1 rounded-lg px-2 py-2 text-[12px] font-semibold transition ${
+            className={`flex flex-1 items-center justify-center gap-1 rounded-lg px-2 py-2 text-[11.5px] font-semibold transition ${
               panelTab === "log"
                 ? "bg-white text-[#008CD3] shadow-sm ring-1 ring-[#E4E7EC]"
                 : "text-[#6B7280] hover:text-[#374151]"
@@ -439,7 +439,7 @@ export default function TeamMemberAttendancePanel({
           <button
             type="button"
             onClick={() => setPanelTab("insights")}
-            className={`flex flex-1 items-center justify-center gap-1 rounded-lg px-2 py-2 text-[12px] font-semibold transition ${
+            className={`flex flex-1 items-center justify-center gap-1 rounded-lg px-2 py-2 text-[11.5px] font-semibold transition ${
               panelTab === "insights"
                 ? "bg-white text-[#008CD3] shadow-sm ring-1 ring-[#E4E7EC]"
                 : "text-[#6B7280] hover:text-[#374151]"
@@ -453,7 +453,7 @@ export default function TeamMemberAttendancePanel({
 
       <div className="relative min-h-0 flex-1 overflow-y-auto">
         {error ? (
-          <div className="mx-3 mt-3 flex items-start gap-2 rounded-lg border border-[#F5C6C2] bg-[#FCE8E6] px-3 py-2.5 text-[12px] text-[#D93025]">
+          <div className="mx-3 mt-3 flex items-start gap-2 rounded-lg border border-[#F5C6C2] bg-[#FCE8E6] px-3 py-2.5 text-[11.5px] text-[#D93025]">
             <AlertCircle className="mt-0.5 h-3.5 w-3.5 shrink-0" />
             <span>{error}</span>
           </div>
@@ -462,15 +462,15 @@ export default function TeamMemberAttendancePanel({
         {loading ? (
           <div className="flex flex-col items-center justify-center gap-2 py-16 text-[#6B7280]">
             <Loader2 className="h-7 w-7 animate-spin text-[#008CD3]" />
-            <p className="text-[13px]">Loading attendance history…</p>
+            <p className="text-[12px]">Loading attendance history…</p>
           </div>
         ) : null}
 
         {!loading && !error && panelTab === "log" && !hasAttendance ? (
           <div className="mx-3 mt-3 rounded-xl border border-dashed border-[#E4E7EC] bg-[#FAFBFC] px-4 py-12 text-center">
             <CalendarDays className="mx-auto h-8 w-8 text-[#CBD5E1]" />
-            <p className="mt-3 text-[14px] font-semibold text-[#1F2937]">No records found</p>
-            <p className="mt-1 text-[12px] text-[#6B7280]">
+            <p className="mt-3 text-[13px] font-semibold text-[#1F2937]">No records found</p>
+            <p className="mt-1 text-[11.5px] text-[#6B7280]">
               Try another month or clear the day filter.
             </p>
           </div>
@@ -485,10 +485,10 @@ export default function TeamMemberAttendancePanel({
                 <li key={`${String(dateValue)}-${index}`} className="px-4 py-3">
                   <div className="flex items-start justify-between gap-2">
                     <div className="min-w-0">
-                      <p className="text-[13px] font-semibold text-[#1F2937]">
+                      <p className="text-[12px] font-semibold text-[#1F2937]">
                         {formatDate(dateValue)}
                       </p>
-                      <div className="mt-1 grid grid-cols-2 gap-x-3 text-[12px] text-[#6B7280]">
+                      <div className="mt-1 grid grid-cols-2 gap-x-3 text-[11.5px] text-[#6B7280]">
                         <p>
                           <span className="text-[#9CA3AF]">In </span>
                           {formatTime(row.check_in)}
@@ -519,11 +519,11 @@ export default function TeamMemberAttendancePanel({
             <div className="rounded-xl border border-[#E4E7EC] bg-white p-3">
               <div className="flex items-center gap-2">
                 <BarChart3 className="h-4 w-4 text-[#008CD3]" />
-                <h4 className="text-[13px] font-semibold text-[#1F2937]">Status distribution</h4>
+                <h4 className="text-[12px] font-semibold text-[#1F2937]">Status distribution</h4>
               </div>
               <div className="mt-3 space-y-2.5">
                 {statusDistribution.length === 0 ? (
-                  <p className="text-[12px] text-[#6B7280]">No data for this period.</p>
+                  <p className="text-[11.5px] text-[#6B7280]">No data for this period.</p>
                 ) : (
                   statusDistribution.map((item) => (
                     <div key={item.status}>
@@ -550,11 +550,11 @@ export default function TeamMemberAttendancePanel({
             <div className="rounded-xl border border-[#E4E7EC] bg-white p-3">
               <div className="flex items-center gap-2">
                 <CalendarDays className="h-4 w-4 text-[#008CD3]" />
-                <h4 className="text-[13px] font-semibold text-[#1F2937]">Monthly activity</h4>
+                <h4 className="text-[12px] font-semibold text-[#1F2937]">Monthly activity</h4>
               </div>
               <div className="mt-3 space-y-2.5">
                 {monthlyTrend.length === 0 ? (
-                  <p className="text-[12px] text-[#6B7280]">No trend data available.</p>
+                  <p className="text-[11.5px] text-[#6B7280]">No trend data available.</p>
                 ) : (
                   monthlyTrend.map((item) => {
                     const width = Math.max(8, Math.round((item.count / maxMonthlyTrend) * 100));

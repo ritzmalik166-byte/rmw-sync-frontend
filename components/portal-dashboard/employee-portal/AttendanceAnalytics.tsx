@@ -38,7 +38,7 @@ type View = "attendance" | "hours" | "patterns";
 
 function Legend({ items }: { items: { key: string; name: string; color: string }[] }) {
   return (
-    <ul className="mt-2 flex flex-wrap justify-center gap-x-4 gap-y-1 text-[12.5px] text-[#23265a]">
+    <ul className="mt-2 flex flex-wrap justify-center gap-x-4 gap-y-1 text-[11.5px] text-[#23265a]">
       {items.map((t) => (
         <li key={t.key} className="flex items-center gap-1.5"><span className="h-3 w-3 rounded-full" style={{ background: t.color }} aria-hidden />{t.name}</li>
       ))}
@@ -50,8 +50,8 @@ function Legend({ items }: { items: { key: string; name: string; color: string }
 function MiniChart({ title, note, children, legend }: { title: string; note: string; children: ReactNode; legend?: ReactNode }) {
   return (
     <section className="min-w-0">
-      <h3 className="text-[14px] font-bold leading-5 tracking-[-0.02em]">{title}</h3>
-      <p className="truncate text-[12.5px] leading-[18px] text-[#4a4d78]" title={note}>{note}</p>
+      <h3 className="text-[13px] font-bold leading-5 tracking-[-0.02em]">{title}</h3>
+      <p className="truncate text-[11.5px] leading-[18px] text-[#4a4d78]" title={note}>{note}</p>
       <div className="mt-2 h-[150px]">{children}</div>
       {legend}
     </section>
@@ -102,7 +102,7 @@ export default function AttendanceAnalytics({ person }: { person?: ViewedPerson 
           <div className="grid flex-1 grid-cols-3 gap-1 rounded-xl border border-[#ded8e6] bg-[#fbf7f8] p-1 shadow-[0_2px_5px_rgba(88,70,140,0.1)] md:flex-none" role="group" aria-label="Period">
             {RANGES.map((m) => (
               <button key={m} type="button" onClick={() => setMonths(m)} aria-pressed={months === m}
-                className={`h-9 whitespace-nowrap rounded-lg px-3.5 text-[14px] font-semibold transition md:h-8 ${months === m ? "bg-gradient-to-r from-[#6b42e0] to-[#5a34cb] text-white shadow-[0_3px_8px_rgba(90,52,203,0.3)]" : "hover:bg-[#ece5ff] hover:text-[#5a34cb]"}`}>
+                className={`h-9 whitespace-nowrap rounded-lg px-3.5 text-[13px] font-semibold transition md:h-8 ${months === m ? "bg-gradient-to-r from-[#6b42e0] to-[#5a34cb] text-white shadow-[0_3px_8px_rgba(90,52,203,0.3)]" : "hover:bg-[#ece5ff] hover:text-[#5a34cb]"}`}>
                 {m} months
               </button>
             ))}
@@ -125,10 +125,10 @@ export default function AttendanceAnalytics({ person }: { person?: ViewedPerson 
         </HistoryHero>
 
         <HomeCard className="flex h-full min-w-0 flex-col" bodyClassName="flex flex-1 flex-col justify-between gap-3 md:max-xl:flex-row md:max-xl:items-center md:max-xl:gap-6"
-          icon={<FaHourglassHalf />} iconClassName="max-sm:h-8 max-sm:w-8 max-sm:text-[15px] bg-[#eee1fd] text-[#6b2fd0]" title="Working hours" subtitle={`Last ${months} months`}
+          icon={<FaHourglassHalf />} iconClassName="max-sm:h-8 max-sm:w-8 max-sm:text-[13.5px] bg-[#eee1fd] text-[#6b2fd0]" title="Working hours" subtitle={`Last ${months} months`}
           action={
             <button type="button" onClick={reload} aria-label="Refresh analytics"
-              className="inline-flex h-10 items-center gap-2.5 rounded-xl border border-[#ded8e6] bg-[#fbf7f8] px-3.5 text-[14px] font-semibold shadow-[0_2px_5px_rgba(88,70,140,0.1)] transition hover:border-[#5a34cb] hover:text-[#5a34cb]">
+              className="inline-flex h-9 items-center gap-2.5 rounded-xl border border-[#ded8e6] bg-[#fbf7f8] px-3.5 text-[13px] font-semibold shadow-[0_2px_5px_rgba(88,70,140,0.1)] transition hover:border-[#5a34cb] hover:text-[#5a34cb]">
               <FaRotateRight className={loading ? "animate-spin" : ""} aria-hidden /> <span className="xl:max-[1499px]:hidden">Refresh</span>
             </button>
           }>
@@ -140,9 +140,9 @@ export default function AttendanceAnalytics({ person }: { person?: ViewedPerson 
                 { k: "Best month", v: best?.label ?? "—", icon: <FaTrophy />, bg: "bg-[#dcf1de]", fg: "text-[#0a9f55]" },
               ]} />
               <div className="flex items-center gap-3 md:max-xl:shrink-0">
-                <span className="shrink-0 [&>svg]:h-10 [&>svg]:w-10"><ProgressRing value={rate} /></span>
-                <p className="text-[14px] leading-5"><b className="text-[17px] tracking-[-0.02em] tabular-nums">{rate}%</b> attendance</p>
-                <p className="ml-auto text-right text-[13px] leading-5 text-[#4a4d78]">{plural(attended, "work day")}</p>
+                <span className="shrink-0 [&>svg]:h-9 [&>svg]:w-10"><ProgressRing value={rate} /></span>
+                <p className="text-[13px] leading-5"><b className="text-[15px] tracking-[-0.02em] tabular-nums">{rate}%</b> attendance</p>
+                <p className="ml-auto text-right text-[12px] leading-5 text-[#4a4d78]">{plural(attended, "work day")}</p>
               </div>
             </>
           ) : <div className="h-[140px]" />}
@@ -167,7 +167,7 @@ export default function AttendanceAnalytics({ person }: { person?: ViewedPerson 
 
           {/* Row 2: two-column grid of charts */}
           <div className={`grid gap-x-[14px] gap-y-4 transition-opacity md:grid-cols-2 ${loading ? "opacity-60" : ""}`}>
-            <HomeCard className={`${cardCls} ${show("attendance")}`} icon={<FaCalendarDays />} iconClassName="max-sm:h-8 max-sm:w-8 max-sm:text-[15px] bg-[#ffc9cd]" title="Monthly attendance" subtitle="Days in each month by status">
+            <HomeCard className={`${cardCls} ${show("attendance")}`} icon={<FaCalendarDays />} iconClassName="max-sm:h-8 max-sm:w-8 max-sm:text-[13.5px] bg-[#ffc9cd]" title="Monthly attendance" subtitle="Days in each month by status">
               <div className="h-[184px]">
                 <ResponsiveContainer width="100%" height="100%">
                   <BarChart data={monthly} margin={margin} barCategoryGap="22%">
@@ -182,7 +182,7 @@ export default function AttendanceAnalytics({ person }: { person?: ViewedPerson 
               <Legend items={DAY_SERIES} />
             </HomeCard>
 
-            <HomeCard className={`${cardCls} ${show("attendance")}`} icon={<FaChartLine />} iconClassName="max-sm:h-8 max-sm:w-8 max-sm:text-[15px] bg-[#e9e5f1] text-[#5a34cb]" title="Attendance rate" subtitle="Present days out of working days">
+            <HomeCard className={`${cardCls} ${show("attendance")}`} icon={<FaChartLine />} iconClassName="max-sm:h-8 max-sm:w-8 max-sm:text-[13.5px] bg-[#e9e5f1] text-[#5a34cb]" title="Attendance rate" subtitle="Present days out of working days">
               <div className="h-[184px]">
                 <ResponsiveContainer width="100%" height="100%">
                   <AreaChart data={monthly} margin={{ ...margin, right: 20 }}>
@@ -200,10 +200,10 @@ export default function AttendanceAnalytics({ person }: { person?: ViewedPerson 
                   </AreaChart>
                 </ResponsiveContainer>
               </div>
-              <p className="mt-2 text-center text-[12.5px] text-[#23265a]">A half day counts as ½{best ? <> · best month <b>{best.label}</b> at <b>{best.rate}%</b></> : null}</p>
+              <p className="mt-2 text-center text-[11.5px] text-[#23265a]">A half day counts as ½{best ? <> · best month <b>{best.label}</b> at <b>{best.rate}%</b></> : null}</p>
             </HomeCard>
 
-            <HomeCard className={`@container md:max-lg:col-span-2 ${cardCls} ${show("hours")}`} icon={<FaRegClock />} iconClassName="max-sm:h-8 max-sm:w-8 max-sm:text-[15px] bg-[#deecfd] text-[#0b70e0]" title="Hours and lates" subtitle="Month by month">
+            <HomeCard className={`@container md:max-lg:col-span-2 ${cardCls} ${show("hours")}`} icon={<FaRegClock />} iconClassName="max-sm:h-8 max-sm:w-8 max-sm:text-[13.5px] bg-[#deecfd] text-[#0b70e0]" title="Hours and lates" subtitle="Month by month">
               <div className="grid gap-x-5 gap-y-4 @min-[420px]:grid-cols-2">
                 <MiniChart title="Average hours" note="Per worked day">
                   <ResponsiveContainer width="100%" height="100%">
@@ -230,7 +230,7 @@ export default function AttendanceAnalytics({ person }: { person?: ViewedPerson 
               </div>
             </HomeCard>
 
-            <HomeCard className={`@container md:max-lg:col-span-2 ${cardCls} ${show("patterns")}`} icon={<FaFingerprint />} iconClassName="max-sm:h-8 max-sm:w-8 max-sm:text-[15px] bg-[#dcf1de] text-[#0a9f55]" title={person ? "Patterns" : "Your patterns"} subtitle="By weekday and arrival time">
+            <HomeCard className={`@container md:max-lg:col-span-2 ${cardCls} ${show("patterns")}`} icon={<FaFingerprint />} iconClassName="max-sm:h-8 max-sm:w-8 max-sm:text-[13.5px] bg-[#dcf1de] text-[#0a9f55]" title={person ? "Patterns" : "Your patterns"} subtitle="By weekday and arrival time">
               <div className="grid gap-x-5 gap-y-4 @min-[420px]:grid-cols-2">
                 <MiniChart title="Weekdays" note={lateDay?.late ? `Most lates on ${lateDay.day} (${lateDay.late})` : "No lates in this period"} legend={<Legend items={WEEKDAY_SERIES} />}>
                   <ResponsiveContainer width="100%" height="100%">

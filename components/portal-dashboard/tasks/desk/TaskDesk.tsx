@@ -109,14 +109,14 @@ function Desk({ orgId }: { orgId: string }) {
           }}>
           {TABS.map((t) => (
             <button key={t.id} id={`task-tab-${t.id}`} type="button" role="tab" aria-selected={tab === t.id} aria-controls="task-panel" tabIndex={tab === t.id ? 0 : -1} onClick={() => go({ tab: t.id })}
-              className={`flex min-h-[50px] min-w-0 flex-auto items-center sm:flex-1 justify-center gap-2.5 rounded-xl px-1 text-[14px] font-semibold transition max-sm:flex-col max-sm:gap-1 max-sm:text-[12px] max-sm:leading-[14px] max-[359px]:text-[11.5px] ${tab === t.id ? "bg-[#5f3ad0] text-white shadow" : "text-[#4a4d78] hover:bg-white/70"}`}>
-              <t.icon className="shrink-0 text-[15px]" aria-hidden />{t.label}
+              className={`flex min-h-[50px] min-w-0 flex-auto items-center sm:flex-1 justify-center gap-2.5 rounded-xl px-1 text-[13px] font-semibold transition max-sm:flex-col max-sm:gap-1 max-sm:text-[11.5px] max-sm:leading-[14px] max-[359px]:text-[11px] ${tab === t.id ? "bg-[#5f3ad0] text-white shadow" : "text-[#4a4d78] hover:bg-white/70"}`}>
+              <t.icon className="shrink-0 text-[13.5px]" aria-hidden />{t.label}
             </button>
           ))}
         </div>
         {data.departments.length > 1 ? (
           <label className="flex h-[52px] items-center gap-2.5 rounded-2xl border border-[#e0d6ea] bg-white/80 pl-4 pr-2 lg:w-[250px]"><FaBuilding className="shrink-0 text-[#5a34cb]" aria-hidden /><span className="sr-only">Department</span>
-            <select value={department ?? ""} onChange={(e) => setDepartment(Number(e.target.value) || null)} className="h-full min-w-0 flex-1 bg-transparent text-[14px] font-semibold outline-none"><option value="">All departments</option>{data.departments.map((d) => <option key={d.id} value={d.id}>{d.department_name}</option>)}</select></label>
+            <select value={department ?? ""} onChange={(e) => setDepartment(Number(e.target.value) || null)} className="h-full min-w-0 flex-1 bg-transparent text-[13px] font-semibold outline-none"><option value="">All departments</option>{data.departments.map((d) => <option key={d.id} value={d.id}>{d.department_name}</option>)}</select></label>
         ) : null}
       </div>
       {error ? <ErrorBlock message={`Could not refresh: ${error}`} onRetry={reload} /> : null}
@@ -131,7 +131,7 @@ function Desk({ orgId }: { orgId: string }) {
       {taskId && !popup ? <TaskSheet key={taskId} orgId={orgId} id={taskId} version={version} send={send} onClose={closeTask} onEdit={(task) => setPopup({ kind: "edit", task })} /> : null}
       {popup ? <TaskForm desk={data} department={department} task={popup.kind === "edit" ? popup.task : undefined} person={popup.kind === "assign" ? popup.person : undefined} send={send} onClose={close} onDone={() => { close(); closeTask(); }} /> : null}
       <div className="pointer-events-none fixed inset-x-0 bottom-[calc(5.25rem+env(safe-area-inset-bottom))] z-[100001] flex justify-center px-4 lg:bottom-28" role="status" aria-live="polite">
-        {toast ? <div className="success-banner-enter pointer-events-auto flex max-w-md items-center gap-3 rounded-2xl bg-[#221a59] py-2 pl-4 pr-2 text-[14px] font-medium leading-5 text-white shadow-[0_12px_30px_rgba(30,18,90,0.35)]"><FaCircleCheck className="shrink-0 text-[#6fe0a3]" aria-hidden /><span className="min-w-0 [overflow-wrap:anywhere]">{toast}</span><button type="button" onClick={() => setToast(null)} aria-label="Dismiss" className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl hover:bg-white/15"><FaXmark aria-hidden /></button></div> : null}
+        {toast ? <div className="success-banner-enter pointer-events-auto flex max-w-md items-center gap-3 rounded-2xl bg-[#221a59] py-2 pl-4 pr-2 text-[13px] font-medium leading-5 text-white shadow-[0_12px_30px_rgba(30,18,90,0.35)]"><FaCircleCheck className="shrink-0 text-[#6fe0a3]" aria-hidden /><span className="min-w-0 [overflow-wrap:anywhere]">{toast}</span><button type="button" onClick={() => setToast(null)} aria-label="Dismiss" className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl hover:bg-white/15"><FaXmark aria-hidden /></button></div> : null}
       </div>
     </div>
   );

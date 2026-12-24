@@ -67,7 +67,7 @@ const MODULE_ICON_COLORS = [
 ];
 
 const mobileCaptionCls = "text-[11px] leading-snug text-[#6B7280]";
-const mobileValueCls = "text-[13px] font-semibold text-[#1F2937]";
+const mobileValueCls = "text-[12px] font-semibold text-[#1F2937]";
 
 function avatarColorClass(name: string) {
   let hash = 0;
@@ -99,24 +99,24 @@ function featureInitials(name: string) {
 }
 
 function zohoSearchCls() {
-  return "w-full rounded-md border border-[#E4E7EC] bg-white py-2 pl-9 pr-3 text-[13px] text-[#1F2937] outline-none transition placeholder:text-[#9CA3AF] focus:border-[#008CD3] focus:ring-2 focus:ring-[#008CD3]/15 lg:rounded-lg lg:text-[14px]";
+  return "w-full rounded-md border border-[#E4E7EC] bg-white py-2 pl-9 pr-3 text-[12px] text-[#1F2937] outline-none transition placeholder:text-[#9CA3AF] focus:border-[#008CD3] focus:ring-2 focus:ring-[#008CD3]/15 lg:rounded-lg lg:text-[13px]";
 }
 
 function zohoPrimaryBtnCls(full = false, compact = false) {
   const size = compact
-    ? "min-h-[36px] px-3 py-1.5 text-[12px]"
-    : "min-h-[40px] px-4 py-2 text-[14px]";
+    ? "min-h-[36px] px-3 py-1.5 text-[11.5px]"
+    : "min-h-[40px] px-4 py-2 text-[13px]";
   return `inline-flex ${size} shrink-0 items-center justify-center rounded-lg bg-[#008CD3] font-medium text-white transition active:scale-[0.98] hover:bg-[#0070AA] disabled:pointer-events-none disabled:opacity-50 ${full ? "w-full" : ""}`;
 }
 
 function zohoSecondaryBtnCls(full = false) {
-  return `inline-flex min-h-[40px] items-center justify-center rounded-lg border border-[#E4E7EC] bg-white px-3 py-2 text-[13px] font-medium text-[#374151] transition hover:bg-[#F9FAFB] disabled:pointer-events-none disabled:opacity-50 ${full ? "w-full" : ""}`;
+  return `inline-flex min-h-[40px] items-center justify-center rounded-lg border border-[#E4E7EC] bg-white px-3 py-2 text-[12px] font-medium text-[#374151] transition hover:bg-[#F9FAFB] disabled:pointer-events-none disabled:opacity-50 ${full ? "w-full" : ""}`;
 }
 
 function zohoDangerBtnCls(compact = false) {
   const size = compact
-    ? "min-h-[36px] px-3 py-1.5 text-[12px]"
-    : "min-h-[40px] px-4 py-2 text-[14px]";
+    ? "min-h-[36px] px-3 py-1.5 text-[11.5px]"
+    : "min-h-[40px] px-4 py-2 text-[13px]";
   return `inline-flex ${size} shrink-0 items-center justify-center rounded-lg border border-[#F5C6C2] bg-[#FCE8E6] font-medium text-[#D93025] transition active:scale-[0.98] hover:bg-[#FCE8E6]/80 disabled:pointer-events-none disabled:opacity-50`;
 }
 
@@ -437,11 +437,11 @@ export default function AssignFeaturesRoleWisePage() {
       <div className="lg:hidden">
         <div className="sticky top-0 z-20 border-b border-[#E4E7EC] bg-white shadow-sm">
           <div className="flex items-center gap-2 px-3 py-2.5">
-            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#E8F4FB] text-[#008CD3]">
+            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#E8F4FB] text-[#008CD3]">
               <Shield className="h-4 w-4" aria-hidden />
             </div>
             <div className="min-w-0 flex-1">
-              <h1 className="truncate text-[15px] font-semibold text-[#1F2937]">
+              <h1 className="truncate text-[13.5px] font-semibold text-[#1F2937]">
                 Role module access
               </h1>
               <p className={`truncate ${mobileCaptionCls}`}>
@@ -455,7 +455,7 @@ export default function AssignFeaturesRoleWisePage() {
             <button
               type="button"
               onClick={() => void refreshAll()}
-              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md border border-[#E4E7EC] text-[#008CD3] active:bg-[#F5F7FA]"
+              className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md border border-[#E4E7EC] text-[#008CD3] active:bg-[#F5F7FA]"
               aria-label="Refresh"
             >
               <RefreshCw
@@ -471,7 +471,7 @@ export default function AssignFeaturesRoleWisePage() {
                   key={tab.id}
                   type="button"
                   onClick={() => setMobileMainTab(tab.id)}
-                  className={`flex min-w-0 flex-1 items-center justify-center gap-1 rounded-[5px] px-2 py-1.5 text-[12px] font-medium transition active:scale-[0.98] ${
+                  className={`flex min-w-0 flex-1 items-center justify-center gap-1 rounded-[5px] px-2 py-1.5 text-[11.5px] font-medium transition active:scale-[0.98] ${
                     mobileMainTab === tab.id
                       ? "bg-white text-[#008CD3] shadow-sm"
                       : "text-[#6B7280]"
@@ -496,13 +496,13 @@ export default function AssignFeaturesRoleWisePage() {
         </div>
 
         {pageError ? (
-          <div className="mx-3 mt-2 rounded-lg border border-[#F5C6C2] bg-[#FCE8E6] px-3 py-2 text-[12px] text-[#D93025]">
+          <div className="mx-3 mt-2 rounded-lg border border-[#F5C6C2] bg-[#FCE8E6] px-3 py-2 text-[11.5px] text-[#D93025]">
             {pageError}
           </div>
         ) : null}
 
         {actionMessage ? (
-          <div className="mx-3 mt-2 rounded-lg border border-[#A8DAB5] bg-[#E6F4EA] px-3 py-2 text-[12px] text-[#0F9D58]">
+          <div className="mx-3 mt-2 rounded-lg border border-[#A8DAB5] bg-[#E6F4EA] px-3 py-2 text-[11.5px] text-[#0F9D58]">
             {actionMessage}
           </div>
         ) : null}
@@ -510,7 +510,7 @@ export default function AssignFeaturesRoleWisePage() {
         {initialLoading ? (
           <div className="flex flex-col items-center justify-center gap-2 py-16 text-[#6B7280]">
             <Loader2 className="h-7 w-7 animate-spin text-[#008CD3]" aria-hidden />
-            <p className="text-[13px]">Loading roles and modules…</p>
+            <p className="text-[12px]">Loading roles and modules…</p>
           </div>
         ) : null}
 
@@ -537,7 +537,7 @@ export default function AssignFeaturesRoleWisePage() {
                       className="flex w-full items-center gap-2.5 px-3 py-3 text-left active:bg-[#F5F7FA]"
                     >
                       <span
-                        className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-[11px] font-semibold ${avatarColorClass(name)}`}
+                        className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-[11px] font-semibold ${avatarColorClass(name)}`}
                       >
                         {roleInitials(name)}
                       </span>
@@ -601,12 +601,12 @@ export default function AssignFeaturesRoleWisePage() {
                 {mappingsLoading ? (
                   <div className="flex flex-col items-center justify-center gap-2 py-14 text-[#6B7280]">
                     <Loader2 className="h-7 w-7 animate-spin text-[#008CD3]" aria-hidden />
-                    <p className="text-[13px]">Loading assignments…</p>
+                    <p className="text-[12px]">Loading assignments…</p>
                   </div>
                 ) : null}
 
                 {mappingsError ? (
-                  <div className="mx-3 mt-2 rounded-lg border border-[#F5C6C2] bg-[#FCE8E6] px-3 py-2 text-[12px] text-[#D93025]">
+                  <div className="mx-3 mt-2 rounded-lg border border-[#F5C6C2] bg-[#FCE8E6] px-3 py-2 text-[11.5px] text-[#D93025]">
                     {mappingsError}
                   </div>
                 ) : null}
@@ -624,7 +624,7 @@ export default function AssignFeaturesRoleWisePage() {
                 {!mappingsLoading && !mappingsError && features.length > 0 ? (
                   <ul className="divide-y divide-[#E4E7EC] bg-white">
                     {filteredFeatures.length === 0 ? (
-                      <li className="px-3 py-10 text-center text-[13px] text-[#6B7280]">
+                      <li className="px-3 py-10 text-center text-[12px] text-[#6B7280]">
                         No modules match your search.
                       </li>
                     ) : (
@@ -639,7 +639,7 @@ export default function AssignFeaturesRoleWisePage() {
                           <li key={String(feature.id)}>
                             <div className="flex items-start gap-2 px-3 py-3">
                               <span
-                                className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-md text-[11px] font-semibold ${
+                                className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-md text-[11px] font-semibold ${
                                   mapping
                                     ? "bg-[#E6F4EA] text-[#0F9D58]"
                                     : moduleColorClass(title)
@@ -682,21 +682,21 @@ export default function AssignFeaturesRoleWisePage() {
       <div className="mx-auto hidden max-w-6xl space-y-5 lg:block">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div className="flex items-start gap-3">
-            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-[#E8F4FB] text-[#008CD3]">
+            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#E8F4FB] text-[#008CD3]">
               <Shield className="h-5 w-5" aria-hidden />
             </span>
             <div>
-              <h1 className="text-[18px] font-semibold text-[#1F2937]">
+              <h1 className="text-[16px] font-semibold text-[#1F2937]">
                 Assign modules by role
               </h1>
-              <p className="max-w-xl text-[13px] text-[#6B7280]">
+              <p className="max-w-xl text-[12px] text-[#6B7280]">
                 Choose a role, then grant or remove organization module access for that role.
               </p>
               <div className="mt-2 flex flex-wrap gap-2">
-                <span className="inline-flex rounded-md bg-[#F5F7FA] px-2 py-0.5 text-[12px] font-medium text-[#374151]">
+                <span className="inline-flex rounded-md bg-[#F5F7FA] px-2 py-0.5 text-[11.5px] font-medium text-[#374151]">
                   {roles.length} role{roles.length === 1 ? "" : "s"}
                 </span>
-                <span className="inline-flex rounded-md bg-[#E8F4FB] px-2 py-0.5 text-[12px] font-medium text-[#008CD3]">
+                <span className="inline-flex rounded-md bg-[#E8F4FB] px-2 py-0.5 text-[11.5px] font-medium text-[#008CD3]">
                   {features.length} module{features.length === 1 ? "" : "s"}
                 </span>
               </div>
@@ -718,13 +718,13 @@ export default function AssignFeaturesRoleWisePage() {
         </div>
 
         {pageError ? (
-          <div className="rounded-lg border border-[#F5C6C2] bg-[#FCE8E6] px-4 py-3 text-[13px] text-[#D93025]">
+          <div className="rounded-lg border border-[#F5C6C2] bg-[#FCE8E6] px-4 py-3 text-[12px] text-[#D93025]">
             {pageError}
           </div>
         ) : null}
 
         {actionMessage ? (
-          <div className="rounded-lg border border-[#A8DAB5] bg-[#E6F4EA] px-4 py-3 text-[13px] text-[#0F9D58]">
+          <div className="rounded-lg border border-[#A8DAB5] bg-[#E6F4EA] px-4 py-3 text-[12px] text-[#0F9D58]">
             {actionMessage}
           </div>
         ) : null}
@@ -732,7 +732,7 @@ export default function AssignFeaturesRoleWisePage() {
         {initialLoading ? (
           <div className="flex flex-col items-center justify-center gap-2 rounded-lg border border-[#E4E7EC] bg-white py-16 text-[#6B7280]">
             <Loader2 className="h-7 w-7 animate-spin text-[#008CD3]" aria-hidden />
-            <p className="text-[13px]">Loading roles and modules…</p>
+            <p className="text-[12px]">Loading roles and modules…</p>
           </div>
         ) : null}
 
@@ -747,7 +747,7 @@ export default function AssignFeaturesRoleWisePage() {
               </p>
               <ul className="mt-3 space-y-1.5">
                 {roles.length === 0 ? (
-                  <li className="rounded-md border border-dashed border-[#E4E7EC] bg-[#F9FAFB] px-3 py-4 text-center text-[12px] text-[#6B7280]">
+                  <li className="rounded-md border border-dashed border-[#E4E7EC] bg-[#F9FAFB] px-3 py-4 text-center text-[11.5px] text-[#6B7280]">
                     No roles found for this organization.
                   </li>
                 ) : (
@@ -773,7 +773,7 @@ export default function AssignFeaturesRoleWisePage() {
                           >
                             {roleInitials(name)}
                           </span>
-                          <span className="min-w-0 flex-1 truncate text-[13px] font-medium">
+                          <span className="min-w-0 flex-1 truncate text-[12px] font-medium">
                             {name}
                           </span>
                           {active ? (
@@ -789,7 +789,7 @@ export default function AssignFeaturesRoleWisePage() {
 
             <div className="min-w-0 rounded-lg border border-[#E4E7EC] bg-white p-4 shadow-sm">
               {!selectedRole || roles.length === 0 ? (
-                <div className="rounded-lg border border-dashed border-[#E4E7EC] bg-[#F9FAFB] px-4 py-12 text-center text-[13px] text-[#6B7280]">
+                <div className="rounded-lg border border-dashed border-[#E4E7EC] bg-[#F9FAFB] px-4 py-12 text-center text-[12px] text-[#6B7280]">
                   Select a role from the list to configure modules.
                 </div>
               ) : (
@@ -799,7 +799,7 @@ export default function AssignFeaturesRoleWisePage() {
                       <p className="text-[10px] font-semibold uppercase tracking-wide text-[#9CA3AF]">
                         Modules for role
                       </p>
-                      <h2 className="mt-0.5 text-[16px] font-semibold text-[#1F2937]">
+                      <h2 className="mt-0.5 text-[14px] font-semibold text-[#1F2937]">
                         {displayRoleName(selectedRole)}
                       </h2>
                     </div>
@@ -821,18 +821,18 @@ export default function AssignFeaturesRoleWisePage() {
                   {mappingsLoading ? (
                     <div className="mt-4 flex flex-col items-center justify-center gap-2 rounded-lg border border-[#E4E7EC] bg-[#F9FAFB] py-10 text-[#6B7280]">
                       <Loader2 className="h-6 w-6 animate-spin text-[#008CD3]" aria-hidden />
-                      <p className="text-[13px]">Loading assignments…</p>
+                      <p className="text-[12px]">Loading assignments…</p>
                     </div>
                   ) : null}
 
                   {mappingsError ? (
-                    <div className="mt-3 rounded-lg border border-[#F5C6C2] bg-[#FCE8E6] px-3 py-2 text-[13px] text-[#D93025]">
+                    <div className="mt-3 rounded-lg border border-[#F5C6C2] bg-[#FCE8E6] px-3 py-2 text-[12px] text-[#D93025]">
                       {mappingsError}
                     </div>
                   ) : null}
 
                   {!mappingsLoading && !mappingsError && features.length === 0 ? (
-                    <div className="mt-4 rounded-lg border border-dashed border-[#E4E7EC] bg-[#F9FAFB] px-4 py-10 text-center text-[13px] text-[#6B7280]">
+                    <div className="mt-4 rounded-lg border border-dashed border-[#E4E7EC] bg-[#F9FAFB] px-4 py-10 text-center text-[12px] text-[#6B7280]">
                       No organization modules available. Add modules to the organization first.
                     </div>
                   ) : null}
@@ -840,7 +840,7 @@ export default function AssignFeaturesRoleWisePage() {
                   {!mappingsLoading && !mappingsError && features.length > 0 ? (
                     <ul className="mt-4 space-y-2">
                       {filteredFeatures.length === 0 ? (
-                        <li className="rounded-lg border border-dashed border-[#E4E7EC] bg-[#F9FAFB] px-4 py-8 text-center text-[13px] text-[#6B7280]">
+                        <li className="rounded-lg border border-dashed border-[#E4E7EC] bg-[#F9FAFB] px-4 py-8 text-center text-[12px] text-[#6B7280]">
                           No modules match your search.
                         </li>
                       ) : (
@@ -856,7 +856,7 @@ export default function AssignFeaturesRoleWisePage() {
                               <article className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-[#E4E7EC] bg-[#F9FAFB] p-3">
                                 <div className="flex min-w-0 flex-1 items-start gap-2.5">
                                   <span
-                                    className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-md text-[11px] font-semibold ${
+                                    className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-md text-[11px] font-semibold ${
                                       mapping
                                         ? "bg-[#E6F4EA] text-[#0F9D58]"
                                         : moduleColorClass(title)
@@ -869,10 +869,10 @@ export default function AssignFeaturesRoleWisePage() {
                                     )}
                                   </span>
                                   <div className="min-w-0 flex-1">
-                                    <p className="text-[14px] font-medium text-[#1F2937]">
+                                    <p className="text-[13px] font-medium text-[#1F2937]">
                                       {title}
                                     </p>
-                                    <p className="line-clamp-2 text-[12px] text-[#6B7280]">
+                                    <p className="line-clamp-2 text-[11.5px] text-[#6B7280]">
                                       {feature.feature_description || "No description."}
                                     </p>
                                     {mapping ? (

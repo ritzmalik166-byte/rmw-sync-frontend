@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useParams } from "next/navigation";
+import { useParams, usePathname } from "next/navigation";
 import { type ReactNode, useCallback, useRef, useState } from "react";
 import {
   FaAddressCard, FaArrowRotateRight, FaBriefcase, FaBuilding, FaCalendarCheck, FaCalendarDay, FaCamera, FaCheck, FaChevronRight, FaClock,
@@ -27,7 +27,7 @@ const CHANGE: Record<MyProfile["changes"][number]["field"], { label: string; ico
   permanent_address: { label: "Permanent address", icon: <FaHouse />, tone: "bg-[#fee0c0] text-[#a84a00]" },
 };
 const LEAVE_BARS = ["bg-[#0b9a55]", "bg-[#fb7a0a]", "bg-[#1487f5]", "bg-[#6b42e0]"];
-const quietBtn = "inline-flex h-10 items-center justify-center gap-2 whitespace-nowrap rounded-xl border border-[#e0d6ea] bg-white/80 px-3.5 text-[14px] font-semibold text-[#23265a] transition hover:bg-white hover:text-[#5a34cb] disabled:opacity-60";
+const quietBtn = "inline-flex h-9 items-center justify-center gap-2 whitespace-nowrap rounded-xl border border-[#e0d6ea] bg-white/80 px-3.5 text-[13px] font-semibold text-[#23265a] transition hover:bg-white hover:text-[#5a34cb] disabled:opacity-60";
 
 type View = "contact" | "work" | "activity";
 
@@ -35,10 +35,10 @@ type View = "contact" | "work" | "activity";
 function Fact({ icon, tone, label, value }: { icon: ReactNode; tone: string; label: string; value: ReactNode }) {
   return (
     <div className="flex min-w-0 items-center gap-2.5 rounded-xl border border-[#e9e0ee] bg-white/60 px-3 py-2.5">
-      <span className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-[15px] ${tone}`} aria-hidden>{icon}</span>
+      <span className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-xl text-[13.5px] ${tone}`} aria-hidden>{icon}</span>
       <div className="min-w-0">
-        <dt className="text-[12px] leading-4 text-[#4a4d78]">{label}</dt>
-        <dd className="mt-0.5 text-[14px] font-semibold leading-5 [overflow-wrap:anywhere]">{value}</dd>
+        <dt className="text-[11.5px] leading-4 text-[#4a4d78]">{label}</dt>
+        <dd className="mt-0.5 text-[13px] font-semibold leading-5 [overflow-wrap:anywhere]">{value}</dd>
       </div>
     </div>
   );
@@ -46,6 +46,10 @@ function Fact({ icon, tone, label, value }: { icon: ReactNode; tone: string; lab
 
 export default function MyInfoPage() {
   const orgId = String(useParams()?.org_id ?? "");
+  // also shown on the management dashboard, which has its own attendance and leave pages
+  const management = (usePathname() ?? "").startsWith("/dashboard/");
+  const attendanceHref = management ? `/dashboard/${orgId}/my-attendance-history` : `/user-dashboard/${orgId}/attendance-history`;
+  const leavesHref = `/${management ? "dashboard" : "user-dashboard"}/${orgId}/my-leaves`;
   const record = useEmployeePortal<ProfileData>(orgId, "profile");
   const mine = useEmployeePortal<MyProfile>(orgId, "/my-profile");
   const { reload: reloadHeader } = useEmployeeProfile();
@@ -118,10 +122,10 @@ export default function MyInfoPage() {
   const photoTile = (
     <button type="button" onClick={() => fileRef.current?.click()} disabled={photo.busy}
       className="group flex h-full min-h-[76px] w-full sm:min-h-[92px] items-center gap-3 rounded-2xl border border-dashed border-[#cdbff5] bg-[#f6f2ff] p-3.5 text-left transition hover:border-[#5a34cb] active:scale-[0.99] disabled:opacity-70">
-      <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-[#5a34cb] text-[17px] text-white" aria-hidden><FaCamera /></span>
+      <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-[#5a34cb] text-[15px] text-white" aria-hidden><FaCamera /></span>
       <span className="min-w-0 flex-1">
-        <span className="block text-[14.5px] font-semibold leading-5">{photo.busy ? "Uploading photo…" : image ? "Change profile photo" : "Add a profile photo"}</span>
-        <span className="block text-[12.5px] leading-[18px] text-[#4a4d78]">JPG, PNG or WebP. No password needed</span>
+        <span className="block text-[13px] font-semibold leading-5">{photo.busy ? "Uploading photo…" : image ? "Change profile photo" : "Add a profile photo"}</span>
+        <span className="block text-[11.5px] leading-[18px] text-[#4a4d78]">JPG, PNG or WebP. No password needed</span>
       </span>
     </button>
   );
@@ -137,20 +141,20 @@ export default function MyInfoPage() {
           art={(
             <button type="button" onClick={() => fileRef.current?.click()} disabled={photo.busy} aria-label="Change profile photo"
               className="relative shrink-0 rounded-full bg-gradient-to-br from-[#fba806] via-[#f3184a] to-[#6b42e0] p-[3px] shadow-[0_6px_14px_rgba(90,52,203,0.28)] transition active:scale-95">
-              <UserAvatar name={p.user_name} image={image} className={`h-[70px] w-[70px] rounded-full border-[3px] border-[#fbf0e6] text-[30px] sm:h-[92px] sm:w-[92px] sm:text-[40px] ${photo.busy ? "opacity-50" : ""}`} />
-              <span className="absolute -bottom-0.5 -right-0.5 flex h-8 w-8 items-center justify-center rounded-full border-[3px] border-[#fbf0e6] bg-[#5a34cb] text-[12px] text-white" aria-hidden><FaCamera /></span>
+              <UserAvatar name={p.user_name} image={image} className={`h-[62px] w-[62px] rounded-full border-[3px] border-[#fbf0e6] text-[25px] sm:h-[81px] sm:w-[81px] sm:text-[33.5px] ${photo.busy ? "opacity-50" : ""}`} />
+              <span className="absolute -bottom-0.5 -right-0.5 flex h-8 w-8 items-center justify-center rounded-full border-[3px] border-[#fbf0e6] bg-[#5a34cb] text-[11.5px] text-white" aria-hidden><FaCamera /></span>
             </button>
           )}
           actions={(
             <>
               <button type="button" onClick={reload} disabled={record.loading || mine.loading} aria-label="Refresh" className={`${quietBtn} w-10 px-0!`}><FaArrowRotateRight className={record.loading || mine.loading ? "animate-spin" : ""} aria-hidden /></button>
               <button type="button" onClick={() => setEdit("password")} disabled={!me}
-                className="inline-flex h-10 items-center justify-center gap-2 whitespace-nowrap rounded-xl bg-gradient-to-r from-[#6b42e0] to-[#5a34cb] px-4 text-[14px] font-semibold text-white shadow-[0_4px_10px_rgba(90,52,203,0.3)] transition hover:brightness-110 disabled:opacity-60 max-md:flex-1"><FaKey aria-hidden /> Change password</button>
+                className="inline-flex h-9 items-center justify-center gap-2 whitespace-nowrap rounded-xl bg-gradient-to-r from-[#6b42e0] to-[#5a34cb] px-4 text-[13px] font-semibold text-white shadow-[0_4px_10px_rgba(90,52,203,0.3)] transition hover:brightness-110 disabled:opacity-60 max-md:flex-1"><FaKey aria-hidden /> Change password</button>
             </>
           )}>
           <div className="relative">
             {photo.error || photo.done ? (
-              <p role={photo.error ? "alert" : "status"} className={`mb-3 flex items-center gap-2 rounded-xl px-3.5 py-2 text-[13px] ${photo.error ? "bg-[#fdd9de] text-[#a50e30]" : "bg-[#d9f3e0] text-[#0a6b3b]"}`}>
+              <p role={photo.error ? "alert" : "status"} className={`mb-3 flex items-center gap-2 rounded-xl px-3.5 py-2 text-[12px] ${photo.error ? "bg-[#fdd9de] text-[#a50e30]" : "bg-[#d9f3e0] text-[#0a6b3b]"}`}>
                 {photo.error ? <FaTriangleExclamation className="shrink-0" aria-hidden /> : <FaCheck className="shrink-0" aria-hidden />}{photo.error ?? "Your new photo is saved."}
               </p>
             ) : null}
@@ -161,7 +165,7 @@ export default function MyInfoPage() {
         </HistoryHero>
 
         <HomeCard icon={<FaCalendarCheck />} iconClassName="bg-[#d9f3e0] text-[#0a9f55]" title="Attendance so far" subtitle={lifetime.first_day ? `Since ${fmtDate(lifetime.first_day)}` : "No records yet"} className="flex h-full flex-col" bodyClassName="flex flex-1 flex-col pt-3.5"
-          action={<Link href={`/user-dashboard/${orgId}/attendance-history`} className="text-[13.5px] font-semibold text-[#5a34cb] hover:underline">History</Link>}>
+          action={<Link href={attendanceHref} className="text-[12.5px] font-semibold text-[#5a34cb] hover:underline">History</Link>}>
           <HistoryTiles items={[
             { k: "Present", v: lifetime.present ?? 0, icon: <FaCheck />, bg: "bg-[#d9f3e0]", fg: "text-[#0a9f55]" },
             { k: "Late", v: lifetime.late ?? 0, icon: <FaRegClock />, bg: "bg-[#fee0c0]", fg: "text-[#c25700]" },
@@ -170,8 +174,8 @@ export default function MyInfoPage() {
           <div className="mt-3 flex items-center gap-3.5 rounded-xl border border-[#d3ebdb] bg-[#eef9f0] px-3.5 py-2">
             <ProgressRing value={rate} label={`${rate}% attendance on record`} />
             <div>
-              <p className="text-[20px] font-bold leading-6 tracking-[-0.03em] tabular-nums">{rate}%</p>
-              <p className="text-[13px] leading-5 text-[#3b3f6b]">Attendance, {lifetime.absent ?? 0} days absent</p>
+              <p className="text-[17px] font-bold leading-6 tracking-[-0.03em] tabular-nums">{rate}%</p>
+              <p className="text-[12px] leading-5 text-[#3b3f6b]">Attendance, {lifetime.absent ?? 0} days absent</p>
             </div>
           </div>
         </HomeCard>
@@ -191,20 +195,20 @@ export default function MyInfoPage() {
                     <li key={c.id}>
                       <button type="button" onClick={() => setEdit(c.id)}
                         className={`group flex h-full min-h-[76px] w-full sm:min-h-[92px] items-center gap-3 rounded-2xl border p-3.5 text-left transition hover:-translate-y-0.5 hover:border-[#5a34cb]/50 hover:shadow-[0_6px_14px_rgba(88,70,140,0.14)] active:scale-[0.99] ${c.warn ? "border-[#f8d3ab] bg-[#fff6ea]" : "border-[#e9e0ee] bg-white/70"}`}>
-                        <span className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl text-[17px] ${CHANGE[c.id].tone}`} aria-hidden>{CHANGE[c.id].icon}</span>
+                        <span className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl text-[15px] ${CHANGE[c.id].tone}`} aria-hidden>{CHANGE[c.id].icon}</span>
                         <span className="min-w-0 flex-1">
-                          <span className="block text-[12.5px] leading-[18px] text-[#4a4d78]">{CHANGE[c.id].label}</span>
-                          <span className={`line-clamp-2 text-[14.5px] font-semibold leading-5 [overflow-wrap:anywhere] ${c.value ? "" : "text-[#5c5f82]"}`}>{c.value ?? "Not added yet"}</span>
-                          {c.hint ? <span className={`mt-0.5 block text-[12px] leading-4 ${c.warn ? "text-[#a84a00]" : "text-[#5c5f82]"}`}>{c.hint}</span> : null}
+                          <span className="block text-[11.5px] leading-[18px] text-[#4a4d78]">{CHANGE[c.id].label}</span>
+                          <span className={`line-clamp-2 text-[13px] font-semibold leading-5 [overflow-wrap:anywhere] ${c.value ? "" : "text-[#5c5f82]"}`}>{c.value ?? "Not added yet"}</span>
+                          {c.hint ? <span className={`mt-0.5 block text-[11.5px] leading-4 ${c.warn ? "text-[#a84a00]" : "text-[#5c5f82]"}`}>{c.hint}</span> : null}
                         </span>
-                        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#ece5ff] text-[13px] text-[#5a34cb] transition group-hover:bg-[#5a34cb] group-hover:text-white" aria-hidden><FaPen /></span>
+                        <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-[#ece5ff] text-[12px] text-[#5a34cb] transition group-hover:bg-[#5a34cb] group-hover:text-white" aria-hidden><FaPen /></span>
                       </button>
                     </li>
                   ))}
                   <li>{photoTile}</li>
                 </ul>
                 {me.informed.length ? (
-                  <p className="mt-3 flex items-start gap-2.5 rounded-xl bg-[#ece5ff] px-3.5 py-2.5 text-[13px] leading-5 text-[#3b2f86]">
+                  <p className="mt-3 flex items-start gap-2.5 rounded-xl bg-[#ece5ff] px-3.5 py-2.5 text-[12px] leading-5 text-[#3b2f86]">
                     <FaUserGroup className="mt-[3px] shrink-0 text-[#5a34cb]" aria-hidden />
                     <span>Every change is recorded and sent to {me.informed.map((w, i) => <span key={w.user_id}>{i ? (i === me.informed.length - 1 ? " and " : ", ") : ""}<b className="font-semibold">{w.user_name}</b> ({w.is_manager ? "your manager" : "HR"})</span>)}.</span>
                   </p>
@@ -219,7 +223,7 @@ export default function MyInfoPage() {
             <dl className="grid grid-cols-1 gap-2.5 min-[420px]:grid-cols-2 md:grid-cols-3">
               {filled.map((w) => <Fact key={w.label} {...w} />)}
             </dl>
-            {missing.length ? <p className="mt-3 text-[12.5px] leading-5 text-[#4a4d78]">Not added yet: {missing.join(", ")}. HR can add these.</p> : null}
+            {missing.length ? <p className="mt-3 text-[11.5px] leading-5 text-[#4a4d78]">Not added yet: {missing.join(", ")}. HR can add these.</p> : null}
           </HomeCard>
         </div>
 
@@ -229,12 +233,12 @@ export default function MyInfoPage() {
               <ul className="max-h-[272px] space-y-2 overflow-y-auto [scrollbar-width:thin]">
                 {me.changes.map((c) => (
                   <li key={c.id} className="flex items-center gap-3 rounded-xl border border-[#e9e0ee] bg-white/60 px-3 py-2">
-                    <span className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-[14px] ${CHANGE[c.field].tone}`} aria-hidden>{CHANGE[c.field].icon}</span>
+                    <span className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-xl text-[13px] ${CHANGE[c.field].tone}`} aria-hidden>{CHANGE[c.field].icon}</span>
                     <span className="min-w-0 flex-1">
-                      <span className="block text-[13.5px] font-semibold leading-5">{CHANGE[c.field].label}</span>
-                      <span className="block text-[12px] leading-4 text-[#4a4d78]">{fmtDate(c.changed_at)}, {fmtTime(c.changed_at)}</span>
+                      <span className="block text-[12.5px] font-semibold leading-5">{CHANGE[c.field].label}</span>
+                      <span className="block text-[11.5px] leading-4 text-[#4a4d78]">{fmtDate(c.changed_at)}, {fmtTime(c.changed_at)}</span>
                     </span>
-                    {c.confirmed_by ? <span className="shrink-0 rounded-lg bg-[#d9f3e0] px-2 py-0.5 text-[11.5px] font-semibold text-[#0a6b3b]">{c.confirmed_by === "code" ? "Email code" : "Password"}</span> : null}
+                    {c.confirmed_by ? <span className="shrink-0 rounded-lg bg-[#d9f3e0] px-2 py-0.5 text-[11px] font-semibold text-[#0a6b3b]">{c.confirmed_by === "code" ? "Email code" : "Password"}</span> : null}
                   </li>
                 ))}
               </ul>
@@ -242,14 +246,14 @@ export default function MyInfoPage() {
           </HomeCard>
 
           <HomeCard icon={<FaPlane />} iconClassName="bg-[#d9f3e0] text-[#0a9f55]" title="Leave balance" subtitle="Days left" className={show("work")} bodyClassName="pt-3.5"
-            action={<Link href={`/user-dashboard/${orgId}/my-leaves`} className="text-[13.5px] font-semibold text-[#5a34cb] hover:underline">Apply</Link>}>
+            action={<Link href={leavesHref} className="text-[12.5px] font-semibold text-[#5a34cb] hover:underline">Apply</Link>}>
             {leaves.length ? (
               <ul className="space-y-3">
                 {leaves.map((l, i) => (
                   <li key={l.leave_type_name}>
-                    <div className="flex items-baseline justify-between gap-3 text-[13.5px] leading-5">
+                    <div className="flex items-baseline justify-between gap-3 text-[12.5px] leading-5">
                       <span className="truncate text-[#23265a]">{l.leave_type_name}</span>
-                      <span className="shrink-0 tabular-nums text-[#4a4d78]"><b className="text-[15px] font-bold text-[#0b0b4f]">{l.remaining_leaves}</b> of {l.total_leaves}</span>
+                      <span className="shrink-0 tabular-nums text-[#4a4d78]"><b className="text-[13.5px] font-bold text-[#0b0b4f]">{l.remaining_leaves}</b> of {l.total_leaves}</span>
                     </div>
                     <div className="mt-1 h-[7px] overflow-hidden rounded-full bg-[#e6e2ee]"><div className={`h-full rounded-full ${LEAVE_BARS[i % LEAVE_BARS.length]}`} style={{ width: `${l.total_leaves ? Math.min(100, Math.max(0, (l.remaining_leaves / l.total_leaves) * 100)) : 0}%` }} /></div>
                   </li>
@@ -266,11 +270,11 @@ export default function MyInfoPage() {
             {biometric.machines.length ? (
               <ul className="mt-2.5 flex flex-wrap gap-2">
                 {biometric.machines.map((m) => (
-                  <li key={m.essl_device_id} className="inline-flex max-w-full items-center gap-2 rounded-lg bg-[#efe8f8] px-2.5 py-1.5 text-[12.5px] font-semibold capitalize leading-4 text-[#23265a]"><FaServer className="shrink-0 text-[#5a34cb]" aria-hidden /><span className="truncate">{m.device_name ?? `Machine ${m.essl_device_id}`}</span></li>
+                  <li key={m.essl_device_id} className="inline-flex max-w-full items-center gap-2 rounded-lg bg-[#efe8f8] px-2.5 py-1.5 text-[11.5px] font-semibold capitalize leading-4 text-[#23265a]"><FaServer className="shrink-0 text-[#5a34cb]" aria-hidden /><span className="truncate">{m.device_name ?? `Machine ${m.essl_device_id}`}</span></li>
                 ))}
               </ul>
-            ) : <p className="mt-2.5 text-[13px] text-[#4a4d78]">Not registered on any machine.</p>}
-            <Link href={`/user-dashboard/${orgId}/attendance-history/punches`} className="mt-3 inline-flex items-center gap-1.5 text-[13.5px] font-semibold text-[#5a34cb] hover:underline">See my punches <FaChevronRight className="text-[10px]" aria-hidden /></Link>
+            ) : <p className="mt-2.5 text-[12px] text-[#4a4d78]">Not registered on any machine.</p>}
+            <Link href={`${attendanceHref}/punches`} className="mt-3 inline-flex items-center gap-1.5 text-[12.5px] font-semibold text-[#5a34cb] hover:underline">See my punches <FaChevronRight className="text-[10px]" aria-hidden /></Link>
           </HomeCard>
         </div>
       </div>

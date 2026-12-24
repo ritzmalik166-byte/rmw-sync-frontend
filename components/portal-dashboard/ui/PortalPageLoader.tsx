@@ -78,7 +78,7 @@ export default function PortalPageLoader({
     <div className={`flex flex-col items-center gap-4 ${className}`}>
       <FoldingCircleLoader size={size} />
       {message ? (
-        <p className="max-w-[220px] text-center text-[14px] font-medium text-[#374151]">
+        <p className="max-w-[220px] text-center text-[13px] font-medium text-[#374151]">
           {message}
         </p>
       ) : null}

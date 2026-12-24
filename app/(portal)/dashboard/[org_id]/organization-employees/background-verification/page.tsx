@@ -66,7 +66,7 @@ const toChecks = (groups: BackgroundVerificationEmployeeGroup[]): Check[] => gro
 
 function StatusPill({ status }: { status: Status }) {
   const s = STATUS[status];
-  return <span className={`inline-flex h-6 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg px-2 text-[12px] font-semibold ${s.pill}`}><span className="text-[10px]" aria-hidden>{s.icon}</span>{s.short}</span>;
+  return <span className={`inline-flex h-6 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg px-2 text-[11.5px] font-semibold ${s.pill}`}><span className="text-[10px]" aria-hidden>{s.icon}</span>{s.short}</span>;
 }
 
 export default function BackgroundVerificationPage() {
@@ -136,27 +136,27 @@ export default function BackgroundVerificationPage() {
     const closed = isClosed(c.status);
     const href = `/dashboard/${orgId}/organization-employees/background-verification/0?employee_id=${encodeURIComponent(String(c.employeeId))}`;
     const checkedBy = c.verificator_name ?? c.verification_by_name;
-    const row = "flex min-w-0 items-center gap-2.5", glyph = "shrink-0 text-[13px] text-[#8a72d8]", link = "truncate hover:text-[#5a34cb] hover:underline";
+    const row = "flex min-w-0 items-center gap-2.5", glyph = "shrink-0 text-[12px] text-[#8a72d8]", link = "truncate hover:text-[#5a34cb] hover:underline";
     return (
       <li key={c.id} className="flex min-w-0 flex-col rounded-2xl border border-[#e9e0ee] bg-white/75 p-3.5 transition hover:border-[#5a34cb]/45 hover:shadow-[0_8px_18px_rgba(88,70,140,0.14)]">
         <div className="flex items-center gap-3">
-          <UserAvatar name={c.employee} image={null} className="h-11 w-11 rounded-2xl text-[18px]" />
+          <UserAvatar name={c.employee} image={null} className="h-10 w-10 rounded-2xl text-[16px]" />
           <div className="min-w-0 flex-1">
-            <Link href={href} title={c.employee} className="block truncate text-[15px] font-bold leading-[22px] tracking-[-0.01em] hover:text-[#5a34cb]">{c.employee}</Link>
-            <p className="truncate text-[12.5px] leading-[18px] text-[#4a4d78]">{c.of > 1 ? `Reference ${c.nth} of ${c.of}` : `Joined ${showDate(c.since) ?? "—"}`}</p>
+            <Link href={href} title={c.employee} className="block truncate text-[13.5px] font-bold leading-[22px] tracking-[-0.01em] hover:text-[#5a34cb]">{c.employee}</Link>
+            <p className="truncate text-[11.5px] leading-[18px] text-[#4a4d78]">{c.of > 1 ? `Reference ${c.nth} of ${c.of}` : `Joined ${showDate(c.since) ?? "—"}`}</p>
           </div>
           <StatusPill status={c.status} />
         </div>
 
         <div className="mt-3 flex items-center gap-2.5 rounded-xl bg-[#f4effc] px-3 py-2.5">
-          <FaBuilding className="shrink-0 text-[17px] text-[#5a34cb]" aria-hidden />
+          <FaBuilding className="shrink-0 text-[15px] text-[#5a34cb]" aria-hidden />
           <div className="min-w-0 flex-1">
-            <p className="truncate text-[14px] font-semibold leading-5" title={c.previous_company_name}>{c.previous_company_name}</p>
-            <p className="truncate text-[12.5px] leading-[18px] text-[#4a4d78]">{[c.designation, worked(c)].filter(Boolean).join(" · ")}</p>
+            <p className="truncate text-[13px] font-semibold leading-5" title={c.previous_company_name}>{c.previous_company_name}</p>
+            <p className="truncate text-[11.5px] leading-[18px] text-[#4a4d78]">{[c.designation, worked(c)].filter(Boolean).join(" · ")}</p>
           </div>
         </div>
 
-        <ul className="my-3 space-y-1.5 text-[13px] leading-5 text-[#2f3263]">
+        <ul className="my-3 space-y-1.5 text-[12px] leading-5 text-[#2f3263]">
           <li className={row}><FaUserTie className={glyph} aria-label="Contact" /><span className="truncate"><span className="font-semibold">{c.person_name}</span> · {roleLabel(c.person_role)}</span></li>
           <li className={row}><FaPhone className={glyph} aria-label="Phone" />{c.person_contact_number1 ? <a href={`tel:${c.person_contact_number1.replace(/[^\d+]/g, "")}`} className={link}>{c.person_contact_number1}</a> : <span className="text-[#6a6d8f]">No phone</span>}</li>
           <li className={row}><FaEnvelope className={glyph} aria-label="Email" />{c.person_contact_email ? <a href={`mailto:${c.person_contact_email}`} title={c.person_contact_email} className={link}>{c.person_contact_email}</a> : <span className="text-[#6a6d8f]">No email</span>}</li>
@@ -164,8 +164,8 @@ export default function BackgroundVerificationPage() {
         </ul>
 
         <div className="mt-auto grid auto-cols-fr grid-flow-col gap-2">
-          <Link href={href} className={`${BTN.plain} px-2! max-lg:h-11!`} aria-label={`Details of ${c.employee}`}>Details <FaArrowRight className="text-[11px]" aria-hidden /></Link>
-          {closed ? null : <button type="button" className={`${BTN.primary} px-2! max-lg:h-11!`} aria-label={`Verify ${c.employee} at ${c.previous_company_name}`} onClick={() => { setNotice(null); setTarget(c); }}><FaUserCheck aria-hidden /> Verify</button>}
+          <Link href={href} className={`${BTN.plain} px-2! max-lg:h-10!`} aria-label={`Details of ${c.employee}`}>Details <FaArrowRight className="text-[11px]" aria-hidden /></Link>
+          {closed ? null : <button type="button" className={`${BTN.primary} px-2! max-lg:h-10!`} aria-label={`Verify ${c.employee} at ${c.previous_company_name}`} onClick={() => { setNotice(null); setTarget(c); }}><FaUserCheck aria-hidden /> Verify</button>}
         </div>
       </li>
     );
@@ -181,14 +181,14 @@ export default function BackgroundVerificationPage() {
         <BackgroundCheckScene idPrefix="bgv" className="pointer-events-none absolute bottom-2 right-3 hidden h-[176px] md:block xl:right-10" />
         <BackgroundCheckScene idPrefix="bgvp" className="pointer-events-none relative -mt-1 mb-2 h-[116px] w-full md:hidden" />
         <div className="relative md:max-w-[48%] xl:max-w-[60%]">
-          <h2 className="text-[23px] font-bold leading-8 tracking-[-0.03em] sm:text-[27px] sm:leading-9">{first || !checks.length ? "Background checks" : open ? `${plural(open, "check")} still open` : "Every check is finished"}</h2>
-          <p className="mt-1 max-w-[520px] text-[14px] leading-[21px] text-[#e6e0ff]">Call the previous company, then record what they said.</p>
+          <h2 className="text-[19.5px] font-bold leading-8 tracking-[-0.03em] sm:text-[22.5px] sm:leading-9">{first || !checks.length ? "Background checks" : open ? `${plural(open, "check")} still open` : "Every check is finished"}</h2>
+          <p className="mt-1 max-w-[520px] text-[13px] leading-[21px] text-[#e6e0ff]">Call the previous company, then record what they said.</p>
           <div className="mt-4 flex max-w-[460px] items-end gap-3">
             <div className="min-w-0 flex-1">
-              <p className="flex justify-between gap-3 text-[13px] font-semibold"><span>{first ? "Loading…" : `${verified} of ${checks.length} verified`}</span><span className="tabular-nums text-[#d9d2fa]">{first ? "" : `${percent}%`}</span></p>
+              <p className="flex justify-between gap-3 text-[12px] font-semibold"><span>{first ? "Loading…" : `${verified} of ${checks.length} verified`}</span><span className="tabular-nums text-[#d9d2fa]">{first ? "" : `${percent}%`}</span></p>
               <div className="mt-2 h-2 overflow-hidden rounded-full bg-white/20" role="progressbar" aria-label="Verified" aria-valuemin={0} aria-valuemax={100} aria-valuenow={percent}><div className="h-full rounded-full bg-[#2fe39b] transition-[width] duration-500" style={{ width: `${percent}%` }} /></div>
             </div>
-            <button type="button" disabled={loading} onClick={() => void load(true)} aria-label="Refresh" title="Refresh" className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-white/15 ring-1 ring-white/25 transition hover:bg-white/25 disabled:opacity-50"><FaRotateRight className={loading ? "animate-spin" : ""} aria-hidden /></button>
+            <button type="button" disabled={loading} onClick={() => void load(true)} aria-label="Refresh" title="Refresh" className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white/15 ring-1 ring-white/25 transition hover:bg-white/25 disabled:opacity-50"><FaRotateRight className={loading ? "animate-spin" : ""} aria-hidden /></button>
           </div>
         </div>
       </section>
@@ -197,30 +197,30 @@ export default function BackgroundVerificationPage() {
         {TILES.map((t) => (
           <button key={t.id} type="button" aria-pressed={status === t.id} onClick={() => { setStatus(t.id); setLimit(PAGE); }}
             className={`flex min-w-0 items-center gap-3 rounded-[18px] border bg-gradient-to-br p-3 xl:max-2xl:gap-2 text-left shadow-[0_5px_14px_rgba(88,70,140,0.1),inset_0_1px_0_#fff] transition hover:-translate-y-0.5 max-sm:flex-col max-sm:gap-1.5 max-sm:px-1.5 max-sm:text-center sm:p-3.5 ${t.card} ${status === t.id ? "ring-2 ring-[#5a34cb]" : ""}`}>
-            <span className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-[15px] text-white sm:h-11 sm:w-11 sm:text-[18px] xl:max-2xl:h-9 xl:max-2xl:w-9 ${t.tone}`} aria-hidden>{t.icon}</span>
+            <span className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-xl text-[13.5px] text-white sm:h-10 sm:w-10 sm:text-[16px] xl:max-2xl:h-8 xl:max-2xl:w-8 ${t.tone}`} aria-hidden>{t.icon}</span>
             <span className="min-w-0 max-w-full">
-              <span className="block text-[22px] font-bold leading-6 tracking-[-0.03em] tabular-nums sm:text-[25px] sm:leading-7">{first ? "–" : count(t.id)}</span>
-              <span className="block truncate text-[12.5px] font-semibold leading-[18px] sm:text-[13px]">{t.short}</span>
+              <span className="block text-[18.5px] font-bold leading-6 tracking-[-0.03em] tabular-nums sm:text-[21px] sm:leading-7">{first ? "–" : count(t.id)}</span>
+              <span className="block truncate text-[11.5px] font-semibold leading-[18px] sm:text-[12px]">{t.short}</span>
             </span>
           </button>
         ))}
       </div>
 
       {notice ? (
-        <p role="status" className="success-banner-enter flex items-center gap-3 rounded-2xl border border-[#bfe6cb] bg-[#e2f6e6] px-4 py-3 text-[14px] font-medium text-[#0a5c36]">
+        <p role="status" className="success-banner-enter flex items-center gap-3 rounded-2xl border border-[#bfe6cb] bg-[#e2f6e6] px-4 py-3 text-[13px] font-medium text-[#0a5c36]">
           <FaCheck className="shrink-0" aria-hidden /><span className="min-w-0 flex-1">{notice}</span>
           <button type="button" onClick={() => setNotice(null)} aria-label="Dismiss" className="flex h-8 w-8 items-center justify-center rounded-full hover:bg-white/70"><FaXmark aria-hidden /></button>
         </p>
       ) : null}
       {error ? <div className="flex flex-wrap items-center gap-2.5 *:first:flex-1"><ErrorNote>{error}</ErrorNote><button type="button" className={BTN.plain} onClick={() => void load(true)}>Try again</button></div> : null}
 
-      <HomeCard icon={<FaShieldHalved />} iconClassName="bg-[#e2d8fb] text-[17px] text-[#5a34cb]" title={status === "all" ? "All checks" : STATUS[status].label}
+      <HomeCard icon={<FaShieldHalved />} iconClassName="bg-[#e2d8fb] text-[15px] text-[#5a34cb]" title={status === "all" ? "All checks" : STATUS[status].label}
         subtitle={first ? "Loading…" : `${plural(found.length, "reference")} from ${plural(new Set(found.map((c) => c.employeeId)).size, "employee")}`}
         action={filtered || oldest ? <button type="button" className={`${BTN.plain} h-9! px-3!`} onClick={reset}>Clear</button> : null}>
         <div className="mb-3.5 grid grid-cols-[minmax(0,1fr)_44px] gap-2.5 md:grid-cols-3 xl:grid-cols-[minmax(0,1fr)_190px_170px_160px]">
           <SearchBox className="md:col-span-3 xl:col-span-1" value={query} onChange={(v) => { setQuery(v); setLimit(PAGE); }} placeholder="Search employee, company or contact" />
           <button type="button" aria-expanded={more} aria-controls="bgv-filters" aria-label="More filters" onClick={() => setMore((v) => !v)}
-            className={`relative flex h-11 items-center justify-center rounded-xl border transition md:hidden ${more ? "border-[#5a34cb] bg-[#5a34cb] text-white" : "border-[#ddd3e8] bg-white text-[#5a34cb]"}`}>
+            className={`relative flex h-10 items-center justify-center rounded-xl border transition md:hidden ${more ? "border-[#5a34cb] bg-[#5a34cb] text-white" : "border-[#ddd3e8] bg-white text-[#5a34cb]"}`}>
             <FaSliders aria-hidden />{extra ? <span className="absolute -right-1.5 -top-1.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-[#d8123f] px-1 text-[11px] font-bold text-white">{extra}</span> : null}
           </button>
           <div id="bgv-filters" className={`${more ? "grid" : "hidden"} col-span-2 grid-cols-2 gap-2.5 md:contents`}>
@@ -241,14 +241,14 @@ export default function BackgroundVerificationPage() {
         ) : !found.length ? (error && !checks.length ? null : (
           <div className="flex flex-col items-center rounded-2xl border border-dashed border-[#ddd3e2] bg-white/40 px-4 py-10 text-center">
             <img src="/portal/employee/art-clipboard.svg" alt="" className="h-[96px] w-auto" />
-            <p className="mt-2 text-[15px] font-semibold">{!checks.length ? "No references yet" : "No checks match"}</p>
-            {!checks.length ? <p className="mt-1 max-w-[400px] text-[13.5px] leading-5 text-[#4a4d78]">They appear here once a previous company is added during onboarding.</p> : <button type="button" className={`${BTN.plain} mt-3`} onClick={reset}>Show all checks</button>}
+            <p className="mt-2 text-[13.5px] font-semibold">{!checks.length ? "No references yet" : "No checks match"}</p>
+            {!checks.length ? <p className="mt-1 max-w-[400px] text-[12.5px] leading-5 text-[#4a4d78]">They appear here once a previous company is added during onboarding.</p> : <button type="button" className={`${BTN.plain} mt-3`} onClick={reset}>Show all checks</button>}
           </div>
         )) : (
           <>
             <ul className={list}>{shown.map(card)}</ul>
             {found.length > shown.length ? (
-              <div className="mt-4 flex flex-wrap items-center justify-center gap-3 text-[13.5px] text-[#4a4d78]"><span>Showing {shown.length} of {found.length}</span><button type="button" className={BTN.plain} onClick={() => setLimit((n) => n + PAGE)}>Show more</button></div>
+              <div className="mt-4 flex flex-wrap items-center justify-center gap-3 text-[12.5px] text-[#4a4d78]"><span>Showing {shown.length} of {found.length}</span><button type="button" className={BTN.plain} onClick={() => setLimit((n) => n + PAGE)}>Show more</button></div>
             ) : null}
           </>
         )}
@@ -284,14 +284,14 @@ function VerifySheet({ orgId, check, onClose, onSaved }: { orgId: string; check:
     }
   }
 
-  const contact = "flex min-h-11 min-w-0 items-center gap-2.5 rounded-xl border border-[#e3d9f3] bg-white px-3 text-[13.5px] font-semibold text-[#4a29b0] transition hover:bg-[#f1ecff]";
+  const contact = "flex min-h-11 min-w-0 items-center gap-2.5 rounded-xl border border-[#e3d9f3] bg-white px-3 text-[12.5px] font-semibold text-[#4a29b0] transition hover:bg-[#f1ecff]";
   return (
     <LeaveSheet icon={<FaUserCheck />} title={check.employee} subtitle={check.previous_company_name} busy={busy} onClose={onClose}
       footer={<><button type="button" className={BTN.plain} disabled={busy} onClick={onClose}>Cancel</button><button type="button" className={BTN.primary} disabled={busy} onClick={() => void save()}>{busy ? <Spinner /> : <FaCheck aria-hidden />} Save</button></>}>
       <div className="space-y-4">
         <div className="rounded-2xl bg-[#f4effc] p-3.5">
-          <p className="text-[14.5px] font-semibold leading-5">{check.person_name}</p>
-          <p className="text-[12.5px] leading-[18px] text-[#4a4d78]">{roleLabel(check.person_role)} · {worked(check)}</p>
+          <p className="text-[13px] font-semibold leading-5">{check.person_name}</p>
+          <p className="text-[11.5px] leading-[18px] text-[#4a4d78]">{roleLabel(check.person_role)} · {worked(check)}</p>
           <div className="mt-2.5 grid grid-cols-1 gap-2 sm:grid-cols-2">
             {phones.map((p) => <a key={p} href={`tel:${p.replace(/[^\d+]/g, "")}`} className={contact}><FaPhone className="shrink-0" aria-hidden /><span className="truncate">{p}</span></a>)}
             {check.person_contact_email ? <a href={`mailto:${check.person_contact_email}`} className={`${contact} ${phones.length === 1 ? "" : "sm:col-span-2"}`}><FaEnvelope className="shrink-0" aria-hidden /><span className="truncate">{check.person_contact_email}</span></a> : null}
@@ -301,9 +301,9 @@ function VerifySheet({ orgId, check, onClose, onSaved }: { orgId: string; check:
           <legend className={LABEL}>Result</legend>
           <div className="grid grid-cols-2 gap-2">
             {STATUSES.map((s) => (
-              <label key={s} className={`flex min-h-11 cursor-pointer items-center gap-2.5 rounded-xl border px-2.5 py-1.5 text-[13.5px] font-semibold leading-[18px] transition last:col-span-2 has-focus-visible:ring-2 has-focus-visible:ring-[#6b42e0]/40 ${status === s ? "border-[#6b42e0] bg-[#f1ecff]" : "border-[#e9e0ee] bg-white hover:border-[#5a34cb]/50"}`}>
+              <label key={s} className={`flex min-h-11 cursor-pointer items-center gap-2.5 rounded-xl border px-2.5 py-1.5 text-[12.5px] font-semibold leading-[18px] transition last:col-span-2 has-focus-visible:ring-2 has-focus-visible:ring-[#6b42e0]/40 ${status === s ? "border-[#6b42e0] bg-[#f1ecff]" : "border-[#e9e0ee] bg-white hover:border-[#5a34cb]/50"}`}>
                 <input type="radio" name="bgv-status" className="sr-only" checked={status === s} onChange={() => setStatus(s)} />
-                <span className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-lg text-[12px] text-white ${STATUS[s].tone}`} aria-hidden>{STATUS[s].icon}</span>{STATUS[s].label}
+                <span className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-lg text-[11.5px] text-white ${STATUS[s].tone}`} aria-hidden>{STATUS[s].icon}</span>{STATUS[s].label}
               </label>
             ))}
           </div>

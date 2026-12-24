@@ -4,7 +4,7 @@ import { useCallback, useContext, useEffect, useMemo, useState, type ReactNode }
 import Link from "next/link";
 import {
   FaArrowRightFromBracket, FaArrowRightToBracket, FaBoxOpen, FaBriefcase, FaCalendarCheck, FaCalendarDays, FaChartColumn, FaCheck, FaChevronRight,
-  FaCommentDots, FaGift, FaListCheck, FaMagnifyingGlass, FaPaperPlane, FaPeopleGroup, FaPlane, FaRotateRight, FaTriangleExclamation, FaUserClock, FaUserPlus, FaUserXmark, FaUsers,
+  FaCommentDots, FaGift, FaListCheck, FaMagnifyingGlass, FaPaperPlane, FaPeopleGroup, FaPlane, FaRotateRight, FaTriangleExclamation, FaUser, FaUserClock, FaUserPlus, FaUserXmark, FaUsers,
 } from "react-icons/fa6";
 import type { RightMainSideOrganization, RightMainSideUser } from "@/components/portal-dashboard/Layout/RightMainSide";
 import { useManagementShell } from "@/components/portal-dashboard/Layout/ManagementShellContext";
@@ -26,8 +26,8 @@ import { countPendingHandoverItems, fetchHandoverAssignedToMe } from "@/services
 import { getCompanyHolidays } from "@/services/organizationSettings";
 
 const POLL_MS = 60_000;
-const linkCls = "whitespace-nowrap text-[14px] font-semibold text-[#0b7bea] hover:underline";
-const roundBtn = "inline-flex h-[38px] items-center justify-center gap-2.5 rounded-xl border border-[#e0dae6] bg-[#fcf8f8] px-3 text-[14px] font-medium shadow-[0_2px_4px_rgba(88,70,140,0.1)] transition hover:border-[#5a34cb] hover:text-[#5a34cb]";
+const linkCls = "whitespace-nowrap text-[13px] font-semibold text-[#0b7bea] hover:underline";
+const roundBtn = "inline-flex h-[38px] items-center justify-center gap-2.5 rounded-xl border border-[#e0dae6] bg-[#fcf8f8] px-3 text-[13px] font-medium shadow-[0_2px_4px_rgba(88,70,140,0.1)] transition hover:border-[#5a34cb] hover:text-[#5a34cb]";
 
 /** Loads once, then again on reload(); the last good data stays on screen while it does. */
 function useLoad<T>(load: (token: string) => Promise<T>) {
@@ -84,8 +84,8 @@ function Empty({ art, title, children }: { art: string; title: string; children?
   return (
     <div className="flex h-full min-h-[150px] flex-col items-center justify-center rounded-2xl border border-dashed border-[#ddd3e2] bg-white/40 px-4 py-5 text-center">
       <img src={art} alt="" className="h-[72px] w-auto" />
-      <p className="mt-2 text-[14.5px] font-semibold">{title}</p>
-      {children ? <p className="mt-0.5 max-w-[280px] text-[13px] leading-[18px] text-[#4a4d78]">{children}</p> : null}
+      <p className="mt-2 text-[13px] font-semibold">{title}</p>
+      {children ? <p className="mt-0.5 max-w-[280px] text-[12px] leading-[18px] text-[#4a4d78]">{children}</p> : null}
     </div>
   );
 }
@@ -94,12 +94,12 @@ function Rows({ count = 3 }: { count?: number }) {
   return <div className="space-y-2.5" aria-busy="true">{Array.from({ length: count }, (_, i) => <div key={i} className="h-[56px] animate-pulse rounded-2xl bg-[#efe8f3]" />)}</div>;
 }
 
-const Problem = ({ children }: { children: ReactNode }) => <p className="rounded-xl bg-[#fdd9de] px-3 py-2.5 text-[13.5px] font-medium text-[#b80f36]">{children}</p>;
+const Problem = ({ children }: { children: ReactNode }) => <p className="rounded-xl bg-[#fdd9de] px-3 py-2.5 text-[12.5px] font-medium text-[#b80f36]">{children}</p>;
 
-type HeroProps = { name: string; image: string | null; role: string; org: string; people: number | null; arrived: number | null; left: number; rate: number };
+type HeroProps = { name: string; image: string | null; role: string; org: string; people: number | null; arrived: number | null; left: number; rate: number; profileHref: string };
 
 /** Desktop: the same paper card as the employee home. */
-function DesktopHero({ name, image, role, org, people, arrived, left, rate, attendanceHref }: HeroProps & { attendanceHref?: string }) {
+function DesktopHero({ name, image, role, org, people, arrived, left, rate, profileHref, attendanceHref }: HeroProps & { attendanceHref?: string }) {
   const facts = [
     { k: "Today", v: fmtDate(getTodayLocalYmd(), { weekday: "short", day: "2-digit", month: "short" }), icon: <FaCalendarDays /> },
     { k: "Employees", v: people ?? "—", icon: <FaUsers /> },
@@ -114,31 +114,36 @@ function DesktopHero({ name, image, role, org, people, arrived, left, rate, atte
       </svg>
       <div className="relative flex flex-1 items-center justify-between gap-4 px-5 pb-4 pt-5 xl:px-6">
         <div className="flex min-w-0 items-center gap-4 xl:gap-6">
-          <UserAvatar name={name} image={image} className="h-[68px] w-[68px] rounded-[14px] text-[32px] ring-2 ring-white/80 xl:h-[74px] xl:w-[74px]" />
+          <UserAvatar name={name} image={image} className="h-[60px] w-[60px] rounded-[14px] text-[27px] ring-2 ring-white/80 xl:h-[65px] xl:w-[65px]" />
           <div className="min-w-0">
-            <span className="inline-flex h-6 items-center gap-1.5 rounded-lg bg-[#c9ecd0] px-2 text-[13px] font-medium text-[#0a7040]">
+            <span className="inline-flex h-6 items-center gap-1.5 rounded-lg bg-[#c9ecd0] px-2 text-[12px] font-medium text-[#0a7040]">
               <span className="flex h-3.5 w-3.5 items-center justify-center rounded-full bg-[#0b8f50] text-[8px] text-white"><FaCheck aria-hidden /></span>
               {greeting()}
             </span>
-            <h2 className="mt-1 truncate text-[25px] font-bold leading-8 tracking-[-0.03em] xl:text-[27px]">{name}</h2>
-            <p className="mt-1 flex min-w-0 items-center gap-2.5 text-[14px]">
+            <h2 className="mt-1 truncate text-[21px] font-bold leading-8 tracking-[-0.03em] xl:text-[22.5px]">{name}</h2>
+            <p className="mt-1 flex min-w-0 items-center gap-2.5 text-[13px]">
               <span className="shrink-0 rounded-lg bg-[#ece5ff] px-2.5 py-0.5 font-semibold text-[#5a34cb]">{role}</span>
               <span className="truncate text-[#4a4d78]">{org}</span>
             </p>
           </div>
         </div>
-        {attendanceHref ? (
-          <Link href={attendanceHref} className="hidden h-10 shrink-0 items-center gap-2.5 rounded-xl border border-[#ded8e6] bg-[#fbf7f8] px-4 text-[14.5px] font-semibold shadow-[0_2px_5px_rgba(88,70,140,0.1)] transition hover:border-[#5a34cb] hover:text-[#5a34cb] xl:inline-flex">
-            <FaCalendarDays aria-hidden /> Attendance
+        <div className="flex shrink-0 flex-col items-stretch gap-2 xl:flex-row">
+          <Link href={profileHref} className="h-9 shrink-0 items-center gap-2.5 rounded-xl border border-[#ded8e6] bg-[#fbf7f8] px-4 text-[13px] font-semibold shadow-[0_2px_5px_rgba(88,70,140,0.1)] transition hover:border-[#5a34cb] hover:text-[#5a34cb] inline-flex">
+            <FaUser aria-hidden /> View profile
           </Link>
-        ) : null}
+          {attendanceHref ? (
+            <Link href={attendanceHref} className="hidden h-9 shrink-0 items-center gap-2.5 rounded-xl border border-[#ded8e6] bg-[#fbf7f8] px-4 text-[13px] font-semibold shadow-[0_2px_5px_rgba(88,70,140,0.1)] transition hover:border-[#5a34cb] hover:text-[#5a34cb] xl:inline-flex">
+              <FaCalendarDays aria-hidden /> Attendance
+            </Link>
+          ) : null}
+        </div>
       </div>
       <dl className="relative mx-5 grid grid-cols-2 gap-y-3 border-t border-[#d9cfd2] py-3.5 xl:mx-6 xl:grid-cols-4">
         {facts.map((x, i) => (
           <div key={x.k} className={`flex min-w-0 items-center justify-between gap-1 ${i % 2 ? "border-l border-[#d9cfd2] pl-4" : ""} ${i === 2 ? "xl:border-l xl:border-[#d9cfd2] xl:pl-4" : ""}`}>
             <div className="min-w-0">
-              <dt className="whitespace-nowrap text-[11.5px] uppercase leading-4 text-[#4a4d78]">{x.k}</dt>
-              <dd className="mt-1.5 flex items-center gap-2 whitespace-nowrap text-[16px] font-bold leading-6 tracking-[-0.02em] tabular-nums"><span className="shrink-0 text-[17px] text-[#5a34cb]" aria-hidden>{x.icon}</span>{x.v}</dd>
+              <dt className="whitespace-nowrap text-[11px] uppercase leading-4 text-[#4a4d78]">{x.k}</dt>
+              <dd className="mt-1.5 flex items-center gap-2 whitespace-nowrap text-[14px] font-bold leading-6 tracking-[-0.02em] tabular-nums"><span className="shrink-0 text-[15px] text-[#5a34cb]" aria-hidden>{x.icon}</span>{x.v}</dd>
             </div>
             {x.ring && arrived != null ? <span className="hidden shrink-0 min-[1500px]:block"><ProgressRing value={rate} label={`${rate}% of employees came in today`} /></span> : null}
           </div>
@@ -149,7 +154,7 @@ function DesktopHero({ name, image, role, org, people, arrived, left, rate, atte
 }
 
 /** Phone and tablet: the purple app card. */
-function AppHero({ name, image, role, org, people, arrived, left, rate }: HeroProps) {
+function AppHero({ name, image, role, org, people, arrived, left, rate, profileHref }: HeroProps) {
   const facts = [
     { k: "Today", v: fmtDate(getTodayLocalYmd(), { weekday: "short", day: "2-digit", month: "short" }), icon: <FaCalendarDays /> },
     { k: "Came in", v: arrived == null ? "—" : `${arrived} of ${people}`, icon: <FaArrowRightToBracket /> },
@@ -160,28 +165,29 @@ function AppHero({ name, image, role, org, people, arrived, left, rate }: HeroPr
       <span className="pointer-events-none absolute -right-12 -top-16 h-44 w-44 rounded-full bg-[#ff8c6e]/25 blur-2xl" aria-hidden />
       <span className="pointer-events-none absolute -bottom-20 -left-10 h-44 w-44 rounded-full bg-[#8b5cf6]/30 blur-2xl" aria-hidden />
       <div className="relative flex min-w-0 items-center gap-3.5 sm:flex-1">
-        <UserAvatar name={name} image={image} className="h-[62px] w-[62px] rounded-[20px] text-[28px] ring-2 ring-white/70" />
+        <UserAvatar name={name} image={image} className="h-[55px] w-[55px] rounded-[20px] text-[23.5px] ring-2 ring-white/70" />
         <div className="min-w-0">
-          <p className="text-[13px] leading-5 text-[#d9d2fa]">{greeting()}</p>
-          <h2 className="truncate text-[21px] font-bold leading-7 tracking-[-0.03em] sm:text-[24px]">{name}</h2>
-          <p className="mt-1 flex min-w-0 items-center gap-2 text-[12.5px] text-[#e6e0ff]">
+          <p className="text-[12px] leading-5 text-[#d9d2fa]">{greeting()}</p>
+          <h2 className="truncate text-[17.5px] font-bold leading-7 tracking-[-0.03em] sm:text-[20px]">{name}</h2>
+          <p className="mt-1 flex min-w-0 items-center gap-2 text-[11.5px] text-[#e6e0ff]">
             <span className="shrink-0 rounded-full bg-white/20 px-2.5 py-0.5 font-semibold text-white">{role}</span>
             <span className="truncate">{org}</span>
+            <Link href={profileHref} className="ml-auto shrink-0 rounded-full bg-white px-2.5 py-0.5 font-semibold text-[#4a29b0]">View profile</Link>
           </p>
         </div>
       </div>
       <div className="relative mt-4 flex items-center gap-4 rounded-[20px] bg-white/10 p-3.5 ring-1 ring-white/15 sm:mt-0 sm:w-[330px] sm:shrink-0">
         <Ring value={arrived == null ? 0 : rate} size={92} stroke={9} color="#2fe39b" track="rgba(255,255,255,0.18)">
-          <b className="block text-[18px] leading-5 tracking-[-0.03em] tabular-nums">{arrived == null ? "—" : `${rate}%`}</b>
+          <b className="block text-[16px] leading-5 tracking-[-0.03em] tabular-nums">{arrived == null ? "—" : `${rate}%`}</b>
           <span className="block text-[10.5px] leading-3 text-[#d9d2fa]">came in</span>
         </Ring>
         <dl className="min-w-0 flex-1 space-y-2">
           {facts.map((f) => (
             <div key={f.k} className="flex items-center gap-2.5">
-              <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-white/15 text-[13px]" aria-hidden>{f.icon}</span>
+              <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-white/15 text-[12px]" aria-hidden>{f.icon}</span>
               <div className="min-w-0">
                 <dt className="text-[11px] leading-[14px] text-[#d9d2fa]">{f.k}</dt>
-                <dd className="truncate text-[13.5px] font-semibold leading-[18px] tabular-nums">{f.v}</dd>
+                <dd className="truncate text-[12.5px] font-semibold leading-[18px] tabular-nums">{f.v}</dd>
               </div>
             </div>
           ))}
@@ -212,13 +218,13 @@ function MyDayCard({ orgId, refreshKey }: { orgId: string; refreshKey: number })
           <div className={`grid grid-cols-3 gap-2 text-center ${loading && !data ? "animate-pulse" : ""}`}>
             {tiles.map((t) => (
               <div key={t.k} className={`min-w-0 rounded-xl px-1 pb-2 pt-3 ${t.bg}`}>
-                <span className={`flex justify-center text-[22px] ${t.fg}`} aria-hidden>{t.icon}</span>
-                <p className="mt-1.5 text-[11.5px] uppercase leading-5 text-[#3b3f6b]">{t.k}</p>
-                <p className="whitespace-nowrap text-[14.5px] font-bold leading-5 tracking-[-0.03em] tabular-nums">{t.v}</p>
+                <span className={`flex justify-center text-[18.5px] ${t.fg}`} aria-hidden>{t.icon}</span>
+                <p className="mt-1.5 text-[11px] uppercase leading-5 text-[#3b3f6b]">{t.k}</p>
+                <p className="whitespace-nowrap text-[13px] font-bold leading-5 tracking-[-0.03em] tabular-nums">{t.v}</p>
               </div>
             ))}
           </div>
-          <div className="mt-2.5 flex items-center justify-between text-[13.5px]">
+          <div className="mt-2.5 flex items-center justify-between text-[12.5px]">
             {today ? <HomeStatus status={today.check_in && today.status === "pending" ? "present" : today.status} /> : <span />}
             <span className="text-[#4a4d78]">{punches} punch{punches === 1 ? "" : "es"} today</span>
           </div>
@@ -255,17 +261,17 @@ function PeopleToday({ people, error, loading, refreshing, onRefresh, attendance
             if (!count && t.id !== tab && (t.id === "half" || t.id === "off")) return null;
             return (
               <button key={t.id} type="button" onClick={() => setTab(t.id)} aria-pressed={tab === t.id}
-                className={`inline-flex h-9 shrink-0 items-center gap-2 whitespace-nowrap rounded-xl px-3 text-[13px] font-semibold transition ${tab === t.id ? "bg-gradient-to-r from-[#6b42e0] to-[#5a34cb] text-white shadow-[0_3px_8px_rgba(90,52,203,0.3)]" : "bg-[#f1ecff] text-[#23265a] hover:bg-[#e6dcff]"}`}>
-                {t.label}<span className={`rounded-md px-1.5 text-[12px] tabular-nums ${tab === t.id ? "bg-white/20" : "bg-white"}`}>{count}</span>
+                className={`inline-flex h-9 shrink-0 items-center gap-2 whitespace-nowrap rounded-xl px-3 text-[12px] font-semibold transition ${tab === t.id ? "bg-gradient-to-r from-[#6b42e0] to-[#5a34cb] text-white shadow-[0_3px_8px_rgba(90,52,203,0.3)]" : "bg-[#f1ecff] text-[#23265a] hover:bg-[#e6dcff]"}`}>
+                {t.label}<span className={`rounded-md px-1.5 text-[11.5px] tabular-nums ${tab === t.id ? "bg-white/20" : "bg-white"}`}>{count}</span>
               </button>
             );
           })}
         </div>
         <label className="relative block min-[1500px]:w-[210px]">
           <span className="sr-only">Search by name or code</span>
-          <FaMagnifyingGlass className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-[13px] text-[#5c5f82]" aria-hidden />
+          <FaMagnifyingGlass className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-[12px] text-[#5c5f82]" aria-hidden />
           <input type="search" value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Name or code"
-            className="h-10 w-full rounded-xl border border-[#ddd3e8] bg-white pl-9 pr-3 text-[14px] outline-none placeholder:text-[#5c5f82] focus:border-[#6b42e0] focus:ring-2 focus:ring-[#6b42e0]/20" />
+            className="h-9 w-full rounded-xl border border-[#ddd3e8] bg-white pl-9 pr-3 text-[13px] outline-none placeholder:text-[#5c5f82] focus:border-[#6b42e0] focus:ring-2 focus:ring-[#6b42e0]/20" />
         </label>
       </div>
       {error ? <div className="mt-3"><Problem>{error}</Problem></div> : null}
@@ -276,14 +282,14 @@ function PeopleToday({ people, error, loading, refreshing, onRefresh, attendance
               const id = row.user_id ?? row.employee_id;
               const inner = (
                 <>
-                  <UserAvatar name={row.employee_name} image={row.employee_profile_img} className="h-10 w-10 rounded-full text-[17px]" />
+                  <UserAvatar name={row.employee_name} image={row.employee_profile_img} className="h-9 w-9 rounded-full text-[15px]" />
                   <span className="min-w-0 flex-1">
-                    <span className="block truncate text-[14.5px] font-semibold leading-5">{row.employee_name}</span>
-                    <span className="block truncate text-[12.5px] leading-[18px] tabular-nums text-[#4a4d78]">
+                    <span className="block truncate text-[13px] font-semibold leading-5">{row.employee_name}</span>
+                    <span className="block truncate text-[11.5px] leading-[18px] tabular-nums text-[#4a4d78]">
                       {row.attendance_check_in_time ? `In ${fmtTime(row.attendance_check_in_time)}${row.attendance_check_out_time ? ` · Out ${fmtTime(row.attendance_check_out_time)}` : ""}` : row.emp_code || row.employee_designation || "No punch yet"}
                     </span>
                   </span>
-                  <span className={`shrink-0 rounded-lg px-2 py-0.5 text-[12px] font-semibold ${BUCKETS[bucket].badge}`}>{BUCKETS[bucket].label}</span>
+                  <span className={`shrink-0 rounded-lg px-2 py-0.5 text-[11.5px] font-semibold ${BUCKETS[bucket].badge}`}>{BUCKETS[bucket].label}</span>
                 </>
               );
               const cls = "flex h-full items-center gap-3 rounded-2xl border border-[#ebe2ee] bg-white/70 px-3 py-2";
@@ -299,7 +305,7 @@ function PeopleToday({ people, error, loading, refreshing, onRefresh, attendance
         ) : error ? null : <Empty art="/portal/employee/art-people.svg" title={q ? "No one matches your search" : "No one in this list"}>{q ? "Try a different name or code." : "Choose another tab to see more people."}</Empty>}
       </div>
       {list.length > SHOWN_PHONE ? (
-        <p className={`mt-3 flex ${list.length > SHOWN ? "" : "md:hidden"} items-center justify-between gap-3 text-[13px] text-[#4a4d78]`}>
+        <p className={`mt-3 flex ${list.length > SHOWN ? "" : "md:hidden"} items-center justify-between gap-3 text-[12px] text-[#4a4d78]`}>
           <span>Showing <span className="md:hidden">{SHOWN_PHONE}</span><span className="max-md:hidden">{SHOWN}</span> of {list.length}</span>
           {attendanceHref ? <Link href={attendanceHref} className={linkCls}>See everyone →</Link> : null}
         </p>
@@ -321,14 +327,14 @@ function ApprovalsCard({ orgId, requests, loading, error, limit, canOpen }: {
             const days = Number(r.leave_days) || 1;
             const inner = (
               <>
-                <UserAvatar name={r.employee_name} image={null} className="h-9 w-9 rounded-full text-[15px]" />
+                <UserAvatar name={r.employee_name} image={null} className="h-8 w-8 rounded-full text-[13.5px]" />
                 <span className="min-w-0 flex-1">
-                  <span className="block truncate text-[14px] font-semibold leading-5">{r.employee_name || `Employee ${r.user_id}`}</span>
-                  <span className="block truncate text-[12.5px] leading-[18px] text-[#4a4d78]">
+                  <span className="block truncate text-[13px] font-semibold leading-5">{r.employee_name || `Employee ${r.user_id}`}</span>
+                  <span className="block truncate text-[11.5px] leading-[18px] text-[#4a4d78]">
                     {fmtDate(r.start_date, { day: "2-digit", month: "short" })}{r.end_date?.slice(0, 10) !== r.start_date?.slice(0, 10) ? ` – ${fmtDate(r.end_date, { day: "2-digit", month: "short" })}` : ""} · {r.leave_type_name}
                   </span>
                 </span>
-                <span className="shrink-0 rounded-lg bg-[#ffe6c4] px-2 py-0.5 text-[12px] font-semibold text-[#94480a]">{days === 0.5 ? "Half day" : `${days} day${days === 1 ? "" : "s"}`}</span>
+                <span className="shrink-0 rounded-lg bg-[#ffe6c4] px-2 py-0.5 text-[11.5px] font-semibold text-[#94480a]">{days === 0.5 ? "Half day" : `${days} day${days === 1 ? "" : "s"}`}</span>
               </>
             );
             const cls = "flex h-full items-center gap-3 rounded-2xl bg-[#f8f5ff] px-3 py-2";
@@ -351,11 +357,11 @@ function HolidaysCard({ orgId, canManage }: { orgId: string; canManage: boolean 
         <ul className="flex h-full flex-col gap-2">
           {upcoming.map((h) => (
             <li key={String(h.id)} className="flex max-h-[92px] flex-1 items-center gap-3 rounded-2xl bg-[#f8f5ff] px-3 py-1.5">
-              <span className="flex h-11 w-11 shrink-0 flex-col items-center justify-center rounded-xl bg-[#eee1fd] text-[#6b2fd0]">
+              <span className="flex h-10 w-10 shrink-0 flex-col items-center justify-center rounded-xl bg-[#eee1fd] text-[#6b2fd0]">
                 <span className="text-[10px] font-semibold uppercase leading-none">{fmtDate(h.day, { month: "short" })}</span>
                 <span className="text-sm font-bold leading-tight">{h.day.slice(8)}</span>
               </span>
-              <span className="min-w-0"><span className="block truncate text-[14px] font-semibold">{h.holiday_name}</span><span className="block text-[12.5px] text-[#4a4d78]">{fmtDate(h.day, { weekday: "long" })}</span></span>
+              <span className="min-w-0"><span className="block truncate text-[13px] font-semibold">{h.holiday_name}</span><span className="block text-[11.5px] text-[#4a4d78]">{fmtDate(h.day, { weekday: "long" })}</span></span>
             </li>
           ))}
         </ul>
@@ -377,10 +383,10 @@ function OnlineCard({ orgId, myId }: { orgId: string; myId: string }) {
             <li key={String(u.user_id)}>
               <Link href={`${chat}?user=${u.user_id}`} className="flex flex-col items-center rounded-2xl px-1 py-2 text-center transition hover:bg-[#f1ecff]">
                 <span className="relative">
-                  <UserAvatar name={u.user_name} image={u.user_profile} className="h-11 w-11 rounded-full text-[18px]" />
+                  <UserAvatar name={u.user_name} image={u.user_profile} className="h-10 w-10 rounded-full text-[16px]" />
                   <span className="absolute bottom-0 right-0 h-3 w-3 rounded-full border-2 border-white bg-[#0ba968]" aria-hidden />
                 </span>
-                <span className="mt-1 w-full truncate text-[12.5px] font-medium">{u.user_name?.split(/\s+/)[0]}</span>
+                <span className="mt-1 w-full truncate text-[11.5px] font-medium">{u.user_name?.split(/\s+/)[0]}</span>
               </Link>
             </li>
           ))}
@@ -400,12 +406,12 @@ function TeamsCard({ orgId, myName }: { orgId: string; myName: string }) {
           {teams.map((t) => (
             <li key={String(t.id ?? t.team_id)} className="min-w-0">
               <Link href={teamGroupHref(orgId, t.team_id)} className="flex items-center gap-3 rounded-2xl border border-[#ebe2ee] bg-white/70 px-3 py-2.5 transition hover:border-[#5a34cb]/50 hover:bg-[#f8f5ff]">
-                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#deecfd] text-[17px] text-[#0b62c8]" aria-hidden><FaUsers /></span>
+                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#deecfd] text-[15px] text-[#0b62c8]" aria-hidden><FaUsers /></span>
                 <span className="min-w-0 flex-1">
-                  <span className="block truncate text-[14.5px] font-semibold">{displayTeamTitle(t.team_name)}</span>
-                  <span className="block truncate text-[12.5px] text-[#4a4d78]">{Number(t.total_number_of_members ?? 0) || "—"} members · {isTeamReportingManager(myName, t.team_admin_name) ? "you lead this team" : `led by ${t.team_admin_name?.trim() || "—"}`}</span>
+                  <span className="block truncate text-[13px] font-semibold">{displayTeamTitle(t.team_name)}</span>
+                  <span className="block truncate text-[11.5px] text-[#4a4d78]">{Number(t.total_number_of_members ?? 0) || "—"} members · {isTeamReportingManager(myName, t.team_admin_name) ? "you lead this team" : `led by ${t.team_admin_name?.trim() || "—"}`}</span>
                 </span>
-                <FaChevronRight className="shrink-0 text-[12px] text-[#8c88a8]" aria-hidden />
+                <FaChevronRight className="shrink-0 text-[11.5px] text-[#8c88a8]" aria-hidden />
               </Link>
             </li>
           ))}
@@ -458,7 +464,7 @@ export default function ManagementHome({ organization, user, orgId }: { organiza
   const arrived = n("in") + n("late") + n("half");
   const left = people.filter((p) => p.row.attendance_check_in_time && p.row.attendance_check_out_time).length;
   const hero: HeroProps = {
-    name, image: profile.image, role: roleLabel(user.user_role_name), org: organization.org_name?.trim() || "Your organization",
+    profileHref: `${base}/my-info`, name, image: profile.image, role: roleLabel(user.user_role_name), org: organization.org_name?.trim() || "Your organization",
     people: known ? people.length : null, arrived: known ? arrived : null, left, rate: people.length ? Math.round((arrived / people.length) * 100) : 0,
   };
   const show = (v: number) => (known ? v : "—");
@@ -479,8 +485,8 @@ export default function ManagementHome({ organization, user, orgId }: { organiza
   return (
     <div className="space-y-4 text-[#0b0b4f]">
       {handover.data ? (
-        <Link href={`${base}/asset-management`} className="flex items-center gap-3 rounded-2xl border border-[#f8d3ab] bg-[#fff1de] px-4 py-2.5 text-[14px] font-medium text-[#94480a] transition hover:brightness-[0.98]">
-          <FaBoxOpen className="shrink-0 text-[18px]" aria-hidden />
+        <Link href={`${base}/asset-management`} className="flex items-center gap-3 rounded-2xl border border-[#f8d3ab] bg-[#fff1de] px-4 py-2.5 text-[13px] font-medium text-[#94480a] transition hover:brightness-[0.98]">
+          <FaBoxOpen className="shrink-0 text-[16px]" aria-hidden />
           <span className="min-w-0 flex-1">{handover.data} asset item{handover.data === 1 ? " needs" : "s need"} your attention</span>
           <span className="whitespace-nowrap font-semibold">Open →</span>
         </Link>
@@ -494,8 +500,8 @@ export default function ManagementHome({ organization, user, orgId }: { organiza
         <nav className="hrms-card grid gap-1 p-3 lg:hidden" style={{ gridTemplateColumns: `repeat(${shortcuts.length}, minmax(0, 1fr))` }} aria-label="Shortcuts">
           {shortcuts.map((i) => (
             <Link key={i.label} href={base + i.path} className="flex flex-col items-center gap-1.5 rounded-2xl py-1 text-center transition active:scale-95">
-              <span className={`flex h-12 w-12 items-center justify-center rounded-[17px] bg-gradient-to-br text-[19px] text-white shadow-[0_5px_12px_rgba(60,40,140,0.22)] ${i.tile}`} aria-hidden>{i.icon}</span>
-              <span className="text-[12px] font-medium leading-4 sm:text-[13px]">{i.label}</span>
+              <span className={`flex h-10 w-10 items-center justify-center rounded-[17px] bg-gradient-to-br text-[16.5px] text-white shadow-[0_5px_12px_rgba(60,40,140,0.22)] ${i.tile}`} aria-hidden>{i.icon}</span>
+              <span className="text-[11.5px] font-medium leading-4 sm:text-[12px]">{i.label}</span>
             </Link>
           ))}
         </nav>

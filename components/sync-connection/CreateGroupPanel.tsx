@@ -166,7 +166,7 @@ export default function CreateGroupPanel({
           <button
             type="button"
             onClick={() => (step === "details" ? setStep("select") : handleClose())}
-            className="flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-full border-0 bg-white/15 text-white outline-none transition hover:bg-white/25"
+            className="flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-full border-0 bg-white/15 text-white outline-none transition hover:bg-white/25"
             aria-label={step === "details" ? "Back to member selection" : "Close"}
           >
             {step === "details" ? (
@@ -192,7 +192,7 @@ export default function CreateGroupPanel({
               type="button"
               disabled={!canProceed}
               onClick={() => setStep("details")}
-              className="flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-full border-0 bg-white text-[#5a34cb] outline-none transition enabled:hover:bg-white/90 disabled:cursor-not-allowed disabled:opacity-40"
+              className="flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-full border-0 bg-white text-[#5a34cb] outline-none transition enabled:hover:bg-white/90 disabled:cursor-not-allowed disabled:opacity-40"
               aria-label="Continue to group details"
             >
               <MdCheck className="text-xl" />
@@ -260,10 +260,10 @@ export default function CreateGroupPanel({
                     >
                       <UserAvatar user={user} />
                       <div className="min-w-0 flex-1">
-                        <p className="truncate text-[15px] font-medium text-[#0b0b4f]">
+                        <p className="truncate text-[13.5px] font-medium text-[#0b0b4f]">
                           {user.user_name}
                         </p>
-                        <p className="truncate text-[13px] text-[#4a4d78]">
+                        <p className="truncate text-[12px] text-[#4a4d78]">
                           {user.user_email}
                         </p>
                       </div>
@@ -323,7 +323,7 @@ export default function CreateGroupPanel({
             </label>
 
             <div className="mt-5 rounded-lg border border-[#e9e0ee] bg-[#faf7ff] p-3">
-              <p className="mb-2 text-[13px] font-semibold">
+              <p className="mb-2 text-[12px] font-semibold">
                 Members
               </p>
               <div className="flex flex-wrap gap-2">
@@ -375,8 +375,8 @@ function UserAvatar({
     size === "xs"
       ? "h-6 w-6 text-[11px]"
       : size === "sm"
-        ? "h-10 w-10 text-[16px]"
-        : "h-11 w-11 text-[17px]";
+        ? "h-9 w-9 text-[14px]"
+        : "h-10 w-10 text-[15px]";
 
   return <PersonAvatar name={user.user_name} image={user.user_profile} className={`${sizeClass} rounded-full`} />;
 }

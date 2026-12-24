@@ -68,23 +68,23 @@ export default function PayslipView({ slip, orgId, userId }: { slip: Payslip; or
     <div className="space-y-4">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <p className="text-[12px] font-semibold uppercase tracking-wide text-[#008CD3]">Salary slip</p>
+          <p className="text-[11.5px] font-semibold uppercase tracking-wide text-[#008CD3]">Salary slip</p>
           <h2 className="text-xl font-semibold text-slate-900">{slip.period_label}</h2>
-          <p className="text-[12.5px] text-slate-500">
+          <p className="text-[11.5px] text-slate-500">
             {slip.employee?.name} · {slip.employee?.emp_code ?? "—"} · {slip.payslip_no}
           </p>
         </div>
         <div className="flex items-center gap-2">
-          <span className={`px-2 py-1 text-[11.5px] font-semibold ${slip.status === "finalized" ? "bg-emerald-50 text-emerald-700" : "bg-amber-50 text-amber-700"}`}>
+          <span className={`px-2 py-1 text-[11px] font-semibold ${slip.status === "finalized" ? "bg-emerald-50 text-emerald-700" : "bg-amber-50 text-amber-700"}`}>
             {slip.status === "finalized" ? "Final" : "Provisional — not yet finalized by HR"}
           </span>
           <button type="button" onClick={download} disabled={downloading}
-            className="inline-flex h-9 items-center gap-1.5 bg-[#008CD3] px-3 text-[13px] font-semibold text-white transition hover:bg-[#0077b3] disabled:opacity-60">
+            className="inline-flex h-9 items-center gap-1.5 bg-[#008CD3] px-3 text-[12px] font-semibold text-white transition hover:bg-[#0077b3] disabled:opacity-60">
             <MdDownload className="text-base" /> {downloading ? "Preparing…" : "Download PDF"}
           </button>
         </div>
       </div>
-      {error ? <p className="border border-rose-200 bg-rose-50 px-3 py-2 text-[12.5px] text-rose-700">{error}</p> : null}
+      {error ? <p className="border border-rose-200 bg-rose-50 px-3 py-2 text-[11.5px] text-rose-700">{error}</p> : null}
 
       <div className="grid grid-cols-3 gap-2 sm:grid-cols-6">
         <Tile label="Days in month" value={slip.days_in_month} />
@@ -107,19 +107,19 @@ export default function PayslipView({ slip, orgId, userId }: { slip: Payslip; or
             <span>Earnings</span><span className="w-24 text-right">Fixed</span><span className="w-24 text-right">Earned</span>
           </header>
           {earnings.map(([label, fixed, earned]) => (
-            <div key={label} className="grid grid-cols-[1fr_auto_auto] gap-4 border-b border-slate-100 px-4 py-2 text-[13px]">
+            <div key={label} className="grid grid-cols-[1fr_auto_auto] gap-4 border-b border-slate-100 px-4 py-2 text-[12px]">
               <span className="text-slate-700">{label}</span>
               <span className="w-24 text-right tabular-nums text-slate-400">{inr(fixed)}</span>
               <span className="w-24 text-right tabular-nums text-slate-900">{inr(earned)}</span>
             </div>
           ))}
-          <div className="grid grid-cols-[1fr_auto_auto] gap-4 px-4 py-2.5 text-[13.5px] font-semibold">
+          <div className="grid grid-cols-[1fr_auto_auto] gap-4 px-4 py-2.5 text-[12.5px] font-semibold">
             <span>Gross earnings</span>
             <span className="w-24 text-right tabular-nums text-slate-500">{inr(slip.fixed_gross)}</span>
             <span className="w-24 text-right tabular-nums">{inr(slip.gross_earned)}</span>
           </div>
           {slip.lop_amount ? (
-            <p className="border-t border-slate-100 px-4 py-2 text-[12px] text-rose-600">
+            <p className="border-t border-slate-100 px-4 py-2 text-[11.5px] text-rose-600">
               Loss of pay {inr(slip.lop_amount)} — earned = fixed × {fmtDays(slip.payable_days)} ÷ {slip.pay_basis_days} days
             </p>
           ) : null}
@@ -132,13 +132,13 @@ export default function PayslipView({ slip, orgId, userId }: { slip: Payslip; or
           {deductions.map(([label, hint, amount]) => (
             <div key={label} className="flex items-baseline justify-between gap-4 border-b border-slate-100 px-4 py-2">
               <div>
-                <p className="text-[13px] text-slate-700">{label}</p>
-                <p className="text-[11.5px] text-slate-400">{hint}</p>
+                <p className="text-[12px] text-slate-700">{label}</p>
+                <p className="text-[11px] text-slate-400">{hint}</p>
               </div>
-              <span className="text-[13px] tabular-nums text-slate-900">{inr(amount)}</span>
+              <span className="text-[12px] tabular-nums text-slate-900">{inr(amount)}</span>
             </div>
           ))}
-          <div className="flex justify-between px-4 py-2.5 text-[13.5px] font-semibold">
+          <div className="flex justify-between px-4 py-2.5 text-[12.5px] font-semibold">
             <span>Total deductions</span><span className="tabular-nums">{inr(slip.total_deductions)}</span>
           </div>
         </section>
@@ -146,15 +146,15 @@ export default function PayslipView({ slip, orgId, userId }: { slip: Payslip; or
 
       <div className="flex flex-wrap items-center justify-between gap-3 border border-sky-200 bg-sky-50 px-4 py-3">
         <div>
-          <p className="text-[13px] font-semibold text-sky-900">Net pay (take home)</p>
-          <p className="text-[12px] text-sky-800/80">Gross earned {inr(slip.gross_earned)} − deductions {inr(slip.total_deductions)}</p>
+          <p className="text-[12px] font-semibold text-sky-900">Net pay (take home)</p>
+          <p className="text-[11.5px] text-sky-800/80">Gross earned {inr(slip.gross_earned)} − deductions {inr(slip.total_deductions)}</p>
         </div>
         <p className="text-2xl font-bold tabular-nums text-[#008CD3]">{inr(slip.net_pay)}</p>
       </div>
 
       <section className="border border-slate-200 bg-white px-4 py-3">
-        <h3 className="text-[11.5px] font-semibold uppercase tracking-wide text-slate-500">Employer contributions (not deducted from salary)</h3>
-        <dl className="mt-2 grid grid-cols-2 gap-x-6 gap-y-1.5 text-[13px] sm:grid-cols-3">
+        <h3 className="text-[11px] font-semibold uppercase tracking-wide text-slate-500">Employer contributions (not deducted from salary)</h3>
+        <dl className="mt-2 grid grid-cols-2 gap-x-6 gap-y-1.5 text-[12px] sm:grid-cols-3">
           {([
             ["EPS — pension 8.33%", slip.employer_eps], ["EPF — employer 3.67%", slip.employer_epf], ["EDLI 0.5%", slip.employer_edli],
             ["PF admin 0.5%", slip.employer_pf_admin], ["ESI 3.25%", slip.employer_esi], ["Cost to company", slip.ctc_month],
@@ -164,12 +164,12 @@ export default function PayslipView({ slip, orgId, userId }: { slip: Payslip; or
             </div>
           ))}
         </dl>
-        <p className="mt-2 text-[11.5px] text-slate-500">
+        <p className="mt-2 text-[11px] text-slate-500">
           PF account credit this month: {inr(slip.employee_pf + slip.employer_epf)} (employee {inr(slip.employee_pf)} + employer {inr(slip.employer_epf)}); pension (EPS) {inr(slip.employer_eps)}.
         </p>
       </section>
 
-      <ul className="space-y-1 text-[12px] leading-relaxed text-slate-500">
+      <ul className="space-y-1 text-[11.5px] leading-relaxed text-slate-500">
         <li>• Loss-of-pay days = absent days + {String(r.half_day_lop ?? 0.5)} per half day + unpaid leave + {String(r.late_deduction_days ?? 1)} day for every {String(r.lates_per_deduction ?? 3)} late marks. Approved regularizations count as present; approved paid leave is paid.</li>
         <li>• EPF is {String(r.pf_employee_rate ?? 12)}% of earned basic{s?.pf_wage_mode === "actual" ? "" : `, capped at ${inr(Number(r.pf_wage_ceiling ?? 15000))} PF wages`}. The employer adds 12%: EPS 8.33% (pension) on wages up to {inr(Number(r.pf_wage_ceiling ?? 15000))} and the rest to EPF.</li>
         {slip.attendance?.late_leave_days ? <li>• {fmtDays(slip.attendance.late_leave_days)} day(s) of leave from late marks were covered by casual leave, so they are not deducted here.</li> : null}
@@ -181,12 +181,12 @@ export default function PayslipView({ slip, orgId, userId }: { slip: Payslip; or
       {days.length ? (
         <section className="border border-slate-200 bg-white">
           <button type="button" onClick={() => setShowDays((v) => !v)} className="flex w-full items-center justify-between px-4 py-3 text-left">
-            <span className="text-[13.5px] font-semibold text-slate-900">Day-by-day attendance used for this payslip</span>
+            <span className="text-[12.5px] font-semibold text-slate-900">Day-by-day attendance used for this payslip</span>
             {showDays ? <MdExpandLess className="text-xl text-slate-500" /> : <MdExpandMore className="text-xl text-slate-500" />}
           </button>
           {showDays ? (
             <div className="max-h-[420px] overflow-auto border-t border-slate-100">
-              <table className="w-full text-[12.5px]">
+              <table className="w-full text-[11.5px]">
                 <thead className="sticky top-0 bg-slate-50 text-left text-[11px] uppercase tracking-wide text-slate-500">
                   <tr><th className="px-4 py-2">Date</th><th className="px-2 py-2">Counted as</th><th className="px-2 py-2">In</th><th className="px-2 py-2">Out</th><th className="px-2 py-2 text-right">LOP</th><th className="px-4 py-2">Note</th></tr>
                 </thead>
@@ -197,8 +197,8 @@ export default function PayslipView({ slip, orgId, userId }: { slip: Payslip; or
                       <tr key={d.date} className="border-t border-slate-100">
                         <td className="whitespace-nowrap px-4 py-1.5 tabular-nums text-slate-700">{d.date.slice(8)} {d.weekday ?? ""}</td>
                         <td className="px-2 py-1.5">
-                          <span className={`px-1.5 py-0.5 text-[11.5px] font-medium ${meta.cls}`}>{meta.label}</span>
-                          {d.late ? <span className="ml-1 bg-orange-50 px-1.5 py-0.5 text-[11.5px] font-medium text-orange-700">Late {d.late_by_min ? `${d.late_by_min}m` : ""}</span> : null}
+                          <span className={`px-1.5 py-0.5 text-[11px] font-medium ${meta.cls}`}>{meta.label}</span>
+                          {d.late ? <span className="ml-1 bg-orange-50 px-1.5 py-0.5 text-[11px] font-medium text-orange-700">Late {d.late_by_min ? `${d.late_by_min}m` : ""}</span> : null}
                         </td>
                         <td className="px-2 py-1.5 tabular-nums text-slate-600">{time(d.check_in)}</td>
                         <td className="px-2 py-1.5 tabular-nums text-slate-600">{time(d.check_out)}</td>

@@ -38,17 +38,17 @@ export function HistoryStatGroup({ title, note, items }: {
   return (
     <section className="@container min-w-0 rounded-xl border border-[#e4d8dc] bg-white/55 px-3.5 pb-3 pt-2.5 md:px-4 md:pb-4 md:pt-3.5">
       <header className="flex items-baseline justify-between gap-2">
-        <h3 className="whitespace-nowrap text-[15.5px] font-bold leading-6 tracking-[-0.02em]">{title}</h3>
-        <p className="truncate text-[12.5px] leading-5 text-[#4a4d78]">{note}</p>
+        <h3 className="whitespace-nowrap text-[14px] font-bold leading-6 tracking-[-0.02em]">{title}</h3>
+        <p className="truncate text-[11.5px] leading-5 text-[#4a4d78]">{note}</p>
       </header>
       <dl className={`mt-2 grid md:mt-3.5 ${wide ? "grid-cols-[1.35fr_1fr_1fr]" : "grid-cols-3"}`}>
         {items.map((x, i) => (
           <div key={x.label} className={`min-w-0 ${i ? "border-l border-[#d9cfd2] pl-3" : ""}`}>
-            <dd className={`flex items-center gap-1.5 font-bold leading-10 tracking-[-0.03em] tabular-nums ${tight ? "text-[19px] @min-[285px]:text-[22px] @min-[380px]:text-[27px]" : compact ? "text-[21px] @min-[285px]:gap-2 @min-[285px]:text-[25px] @min-[380px]:text-[29px]" : "text-[23px] @min-[285px]:gap-2.5 @min-[285px]:text-[29px]"}`}>
-              <span className={`flex shrink-0 items-center justify-center rounded-xl max-sm:h-[26px]! max-sm:w-[26px]! max-sm:rounded-lg max-sm:text-[12px]! ${tight ? "h-7 w-7 text-[13px] @min-[380px]:h-9 @min-[380px]:w-9 @min-[380px]:text-[16px]" : compact ? "h-7 w-7 text-[13px] @min-[285px]:h-9 @min-[285px]:w-9 @min-[285px]:text-[16px]" : "h-8 w-8 text-[15px] @min-[285px]:h-10 @min-[285px]:w-10 @min-[285px]:text-[18px]"} ${DAY_STYLE[x.kind].solid}`} aria-hidden>{x.icon ?? DAY_STYLE[x.kind].icon}</span>
+            <dd className={`flex items-center gap-1.5 font-bold leading-10 tracking-[-0.03em] tabular-nums ${tight ? "text-[16.5px] @min-[285px]:text-[18.5px] @min-[380px]:text-[22.5px]" : compact ? "text-[17.5px] @min-[285px]:gap-2 @min-[285px]:text-[21px] @min-[380px]:text-[24.5px]" : "text-[19.5px] @min-[285px]:gap-2.5 @min-[285px]:text-[24.5px]"}`}>
+              <span className={`flex shrink-0 items-center justify-center rounded-xl max-sm:h-[26px]! max-sm:w-[26px]! max-sm:rounded-lg max-sm:text-[11.5px]! ${tight ? "h-7 w-7 text-[12px] @min-[380px]:h-9 @min-[380px]:w-9 @min-[380px]:text-[14px]" : compact ? "h-7 w-7 text-[12px] @min-[285px]:h-9 @min-[285px]:w-9 @min-[285px]:text-[14px]" : "h-8 w-8 text-[13.5px] @min-[285px]:h-9 @min-[285px]:w-10 @min-[285px]:text-[16px]"} ${DAY_STYLE[x.kind].solid}`} aria-hidden>{x.icon ?? DAY_STYLE[x.kind].icon}</span>
               {x.value}
             </dd>
-            <dt className="mt-0.5 truncate text-[13px] md:mt-1.5 leading-5 @min-[285px]:text-[14px] text-[#23265a]">{x.label}</dt>
+            <dt className="mt-0.5 truncate text-[12px] md:mt-1.5 leading-5 @min-[285px]:text-[13px] text-[#23265a]">{x.label}</dt>
           </div>
         ))}
       </dl>
@@ -74,8 +74,8 @@ export function HistoryHero({ art, title, subtitle, actions, children }: {
           <div className={`flex min-w-0 items-center gap-3.5 ${typeof art === "string" ? "" : "md:min-w-[320px] md:flex-1"}`}>
             {typeof art === "string" ? <img src={art} alt="" className="h-[50px] w-auto shrink-0 sm:h-[68px] xl:max-[1399px]:hidden" /> : art}
             <div className="min-w-0">
-              <h2 className={`text-[27px] font-bold tracking-[-0.03em] xl:max-[1399px]:text-[24px] ${typeof art === "string" ? "whitespace-nowrap leading-9" : "leading-8 [overflow-wrap:anywhere]"}`}>{title}</h2>
-              <p className="text-[14px] leading-5 text-[#4a4d78]">{subtitle}</p>
+              <h2 className={`text-[22.5px] font-bold tracking-[-0.03em] xl:max-[1399px]:text-[20px] ${typeof art === "string" ? "whitespace-nowrap leading-9" : "leading-8 [overflow-wrap:anywhere]"}`}>{title}</h2>
+              <p className="text-[13px] leading-5 text-[#4a4d78]">{subtitle}</p>
             </div>
           </div>
           <div className="flex flex-wrap items-center gap-2 md:shrink-0 md:justify-end">{actions}</div>
@@ -92,9 +92,9 @@ export function HistoryTiles({ items, light }: { light?: boolean; items: { k: st
     <div className="grid flex-1 grid-cols-3 gap-2 text-center sm:gap-3">
       {items.map((x) => (
         <div key={x.k} className={`flex flex-col justify-center rounded-xl px-1 py-2.5 ${x.bg}`}>
-          <span className={`flex justify-center text-[18px] sm:text-[25px] ${x.fg}`} aria-hidden>{x.icon}</span>
-          <p className="mt-1 text-[12px] uppercase leading-5 text-[#3b3f6b]">{x.k}</p>
-          <p className={`whitespace-nowrap leading-5 tabular-nums ${light ? "text-[14px] font-medium" : "text-[15.5px] font-bold tracking-[-0.02em]"}`}>{x.v}</p>
+          <span className={`flex justify-center text-[16px] sm:text-[21px] ${x.fg}`} aria-hidden>{x.icon}</span>
+          <p className="mt-1 text-[11.5px] uppercase leading-5 text-[#3b3f6b]">{x.k}</p>
+          <p className={`whitespace-nowrap leading-5 tabular-nums ${light ? "text-[13px] font-medium" : "text-[14px] font-bold tracking-[-0.02em]"}`}>{x.v}</p>
         </div>
       ))}
     </div>
@@ -109,7 +109,7 @@ export function HistoryViewSwitch<T extends string>({ value, onChange, options }
     <div className="grid auto-cols-fr grid-flow-col gap-1 rounded-2xl border border-[#e0d6ea] bg-white/80 p-1.5 shadow-[0_4px_12px_rgba(88,70,140,0.1)] lg:hidden" role="group" aria-label="Choose view">
       {options.map((o) => (
         <button key={o.id} type="button" onClick={() => onChange(o.id)} aria-pressed={value === o.id}
-          className={`flex items-center justify-center rounded-xl font-semibold ${options.length > 3 ? "h-11 gap-1.5 text-[13.5px] max-sm:h-[52px] max-sm:flex-col max-sm:gap-1 max-sm:text-[12px]" : "h-11 gap-1.5 text-[13.5px]"} transition active:scale-[0.98] sm:gap-2.5 sm:text-[14.5px] ${value === o.id ? "bg-gradient-to-r from-[#6b42e0] to-[#5a34cb] text-white shadow-[0_3px_8px_rgba(90,52,203,0.3)]" : "text-[#4a4d78]"}`}>
+          className={`flex items-center justify-center rounded-xl font-semibold ${options.length > 3 ? "h-10 gap-1.5 text-[12.5px] max-sm:h-[52px] max-sm:flex-col max-sm:gap-1 max-sm:text-[11.5px]" : "h-10 gap-1.5 text-[12.5px]"} transition active:scale-[0.98] sm:gap-2.5 sm:text-[13px] ${value === o.id ? "bg-gradient-to-r from-[#6b42e0] to-[#5a34cb] text-white shadow-[0_3px_8px_rgba(90,52,203,0.3)]" : "text-[#4a4d78]"}`}>
           <span aria-hidden>{o.icon}</span>{o.label}
         </button>
       ))}
@@ -139,7 +139,7 @@ export function HistoryCalendar({ year, month, days, today, onSelect, matches }:
             aria-current={d.date === today ? "date" : undefined}
             className={`flex min-h-[62px] min-w-0 flex-col rounded-xl border p-1 @min-[480px]:p-1.5 text-left transition hover:-translate-y-0.5 hover:shadow-[0_5px_12px_rgba(88,70,140,0.18)] focus-visible:outline-2 focus-visible:outline-[#5a34cb] ${s.cell} ${d.date === today ? "ring-2 ring-[#5a34cb]" : ""} ${matches && !matches(d) ? "opacity-30" : ""}`}>
             <span className="flex w-full flex-col items-center justify-between gap-1 @min-[400px]:flex-row">
-              <span className={`text-[14.5px] font-bold leading-6 tabular-nums @min-[400px]:text-[13.5px] @min-[400px]:leading-5 ${kind === "upcoming" ? "text-[#5c5f82]" : ""}`}>{Number(d.date.slice(8))}</span>
+              <span className={`text-[13px] font-bold leading-6 tabular-nums @min-[400px]:text-[12.5px] @min-[400px]:leading-5 ${kind === "upcoming" ? "text-[#5c5f82]" : ""}`}>{Number(d.date.slice(8))}</span>
               {s.icon ? <span className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-[10px] max-sm:h-4 max-sm:w-4 max-sm:text-[8px] @min-[400px]:h-[18px] @min-[400px]:w-[18px] @min-[400px]:text-[9px] ${s.solid}`} aria-hidden>{s.icon}</span> : null}
             </span>
             {kind !== "upcoming" ? (
@@ -172,19 +172,19 @@ export function HistoryDayRow({ day: d, longest, regularization, onOpen, onRegul
         aria-label={`Details for ${fmtDate(d.date, { weekday: "long", day: "numeric", month: "long" })}`}
         className="flex min-w-0 flex-1 items-center gap-2.5 rounded-xl p-1.5 @min-[400px]:gap-3 text-left focus-visible:outline-2 focus-visible:outline-[#5a34cb]">
         <span className={`flex h-[42px] w-[44px] shrink-0 flex-col items-center justify-center rounded-xl border ${s.cell}`}>
-          <span className="text-[16px] font-bold leading-5 tabular-nums">{d.date.slice(8)}</span>
+          <span className="text-[14px] font-bold leading-5 tabular-nums">{d.date.slice(8)}</span>
           <span className="text-[10.5px] font-semibold uppercase leading-3 text-[#4a4d78]">{d.weekday.slice(0, 3)}</span>
         </span>
         <span className="min-w-0 flex-1">
-          <span className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[12px] leading-5">
-            <span className={`inline-flex min-w-0 items-center gap-1.5 text-[13.5px] font-semibold ${s.text}`}>
+          <span className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[11.5px] leading-5">
+            <span className={`inline-flex min-w-0 items-center gap-1.5 text-[12.5px] font-semibold ${s.text}`}>
               <span className="text-[11px]" aria-hidden>{s.icon}</span><span className="truncate">{d.holiday_name || s.label}</span>
             </span>
             {d.late_by_min > 0 ? <span className="rounded-md bg-[#ffdcb5] px-1.5 font-semibold tabular-nums text-[#a84a00]">+{d.late_by_min}m late</span> : null}
             {early ? <span className="rounded-md bg-[#fdd9de] px-1.5 font-semibold tabular-nums text-[#b80f36]">{d.early_by_min}m early out</span> : null}
           </span>
           {d.check_in || d.check_out ? (
-            <span className="mt-0.5 flex flex-wrap items-center gap-x-2.5 text-[12px] tracking-[-0.01em] @min-[340px]:gap-x-3 @min-[340px]:text-[12.5px] @min-[340px]:tracking-normal leading-5 tabular-nums text-[#23265a]">
+            <span className="mt-0.5 flex flex-wrap items-center gap-x-2.5 text-[11.5px] tracking-[-0.01em] @min-[340px]:gap-x-3 @min-[340px]:text-[11.5px] @min-[340px]:tracking-normal leading-5 tabular-nums text-[#23265a]">
               <span className="inline-flex items-center gap-1 whitespace-nowrap @min-[340px]:gap-1.5"><FaArrowRightToBracket className="text-[#0a9f55]" aria-label="In" />{fmtTime(d.check_in)}</span>
               <span className="inline-flex items-center gap-1 whitespace-nowrap @min-[340px]:gap-1.5"><FaArrowRightFromBracket className="text-[#f3184a]" aria-label="Out" />{fmtTime(d.check_out)}</span>
               {d.punch_count ? <span className="hidden items-center gap-1.5 whitespace-nowrap text-[#4a4d78] @min-[400px]:inline-flex"><FaFingerprint className="text-[#5a34cb]" aria-hidden />{d.punch_count}<span className="sr-only"> punches</span></span> : null}
@@ -193,7 +193,7 @@ export function HistoryDayRow({ day: d, longest, regularization, onOpen, onRegul
         </span>
         {d.duration_min ? (
           <span className="w-[56px] shrink-0 text-right @min-[340px]:w-[62px]">
-            <span className="block text-[13.5px] font-bold leading-5 tracking-[-0.02em] tabular-nums">{fmtDuration(d.duration_min)}</span>
+            <span className="block text-[12.5px] font-bold leading-5 tracking-[-0.02em] tabular-nums">{fmtDuration(d.duration_min)}</span>
             <span className="mt-1 block h-[5px] overflow-hidden rounded-full bg-[#e3e6f2]" title="Compared with your longest day this month">
               <span className="block h-full rounded-full bg-[#1487f5]" style={{ width: `${longest ? Math.min(100, (d.duration_min / longest) * 100) : 0}%` }} />
             </span>
@@ -203,7 +203,7 @@ export function HistoryDayRow({ day: d, longest, regularization, onOpen, onRegul
       {regularization ?? (onRegularize ? (
         <button type="button" onClick={onRegularize} title="Regularize this day"
           aria-label={`Regularize ${fmtDate(d.date, { day: "numeric", month: "long" })}`}
-          className="hidden h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#ece5ff] @min-[400px]:flex text-[14px] text-[#5a34cb] transition hover:bg-[#5a34cb] hover:text-white">
+          className="hidden h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-[#ece5ff] @min-[400px]:flex text-[13px] text-[#5a34cb] transition hover:bg-[#5a34cb] hover:text-white">
           <FaPenToSquare aria-hidden />
         </button>
       ) : <span className="hidden w-9 shrink-0 @min-[400px]:block" aria-hidden />)}

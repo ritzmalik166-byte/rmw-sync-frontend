@@ -36,13 +36,13 @@ export default function AssetManagement() {
 }
 
 const Problem = ({ children, onRetry }: { children: ReactNode; onRetry: () => void }) => (
-  <p role="alert" className="flex items-center justify-between gap-3 rounded-xl bg-[#fdd9de] px-4 py-3 text-[13.5px] text-[#9c0d2e]">{children}<button type="button" onClick={onRetry} className="shrink-0 font-semibold underline">Try again</button></p>
+  <p role="alert" className="flex items-center justify-between gap-3 rounded-xl bg-[#fdd9de] px-4 py-3 text-[12.5px] text-[#9c0d2e]">{children}<button type="button" onClick={onRetry} className="shrink-0 font-semibold underline">Try again</button></p>
 );
 
 const Nothing = ({ children }: { children: ReactNode }) => (
   <div className="flex flex-col items-center justify-center gap-3 rounded-2xl border border-dashed border-[#ddd3e2] px-4 py-12 text-center">
-    <span className="flex h-14 w-14 items-center justify-center rounded-2xl bg-[#dcf1de] text-[24px] text-[#0a9f55]" aria-hidden><FaClipboardCheck /></span>
-    <p className="text-[14px] text-[#4a4d78]">{children}</p>
+    <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#dcf1de] text-[20px] text-[#0a9f55]" aria-hidden><FaClipboardCheck /></span>
+    <p className="text-[13px] text-[#4a4d78]">{children}</p>
   </div>
 );
 
@@ -83,11 +83,11 @@ function Console({ orgId, onMine }: { orgId: string; onMine: () => void }) {
         facts={[{ label: "In use", value: used, icon: <FaUserCheck /> }, { label: "In stock", value: stock.length, icon: <FaBoxesStacked /> }, { label: "Handovers", value: openRequests.length + exits.length, icon: <FaHandHoldingHand /> }, { label: "Tickets", value: openTickets.length, icon: <FaTicket /> }]}
         actions={<>
           <HeroButton icon={<FaPlus />} onClick={() => start("assign")}><span className="whitespace-nowrap">Assign asset</span></HeroButton>
-          <button type="button" onClick={onMine} aria-label="My own assets" title="My own assets" className="flex h-11 min-w-11 shrink-0 items-center justify-center gap-2.5 rounded-xl bg-white/15 text-[14px] font-semibold ring-1 ring-white/25 transition hover:bg-white/25 md:px-4"><FaUser aria-hidden /><span className="max-md:hidden">My assets</span></button>
+          <button type="button" onClick={onMine} aria-label="My own assets" title="My own assets" className="flex h-10 min-w-11 shrink-0 items-center justify-center gap-2.5 rounded-xl bg-white/15 text-[13px] font-semibold ring-1 ring-white/25 transition hover:bg-white/25 md:px-4"><FaUser aria-hidden /><span className="max-md:hidden">My assets</span></button>
           <HeroRefresh busy={loading} onClick={reload} />
         </>} />
 
-      {notice ? <p ref={noticeRef} role="status" className="success-banner-enter flex items-center justify-between gap-3 rounded-xl bg-[#c9ecd0] px-4 py-2.5 text-[13.5px] font-medium text-[#0a7040]">{notice}<button type="button" onClick={() => setNotice(null)} className="font-semibold underline">Dismiss</button></p> : null}
+      {notice ? <p ref={noticeRef} role="status" className="success-banner-enter flex items-center justify-between gap-3 rounded-xl bg-[#c9ecd0] px-4 py-2.5 text-[12.5px] font-medium text-[#0a7040]">{notice}<button type="button" onClick={() => setNotice(null)} className="font-semibold underline">Dismiss</button></p> : null}
       {error ? <Problem onRetry={reload}>{error}</Problem> : null}
 
       {form?.kind === "assign" ? <AssignForm key={form.no} {...shared} items={data.items} people={data.people} itemId={form.itemId} />
@@ -103,8 +103,8 @@ function Console({ orgId, onMine }: { orgId: string; onMine: () => void }) {
       {tab === "assets" ? (
         <AssetRegister orgId={orgId} me={data.me} items={data.items} requests={data.requests} onAdd={() => start("add")} onAssign={(id) => start("assign", id)} onHandOver={(id) => start("handover", id)} onEdit={(id) => start("edit", id)} onDone={done} />
       ) : tab === "handovers" ? (
-        <HomeCard icon={<FaHandHoldingHand />} iconClassName="bg-[#ffdcb5] text-[17px]! text-[#d95f00]" title="Handovers" subtitle="To a colleague or back to stock" action={toggle}>
-          <button type="button" onClick={() => start("handover")} className={`${BTN.primary} mb-3.5 max-sm:h-11 max-sm:w-full`}><FaPlus aria-hidden /> Start a handover</button>
+        <HomeCard icon={<FaHandHoldingHand />} iconClassName="bg-[#ffdcb5] text-[15px]! text-[#d95f00]" title="Handovers" subtitle="To a colleague or back to stock" action={toggle}>
+          <button type="button" onClick={() => start("handover")} className={`${BTN.primary} mb-3.5 max-sm:h-10 max-sm:w-full`}><FaPlus aria-hidden /> Start a handover</button>
           {requests.length || shownExits.length ? (
             <ul className={cards}>
               {shownExits.map((x) => <ExitItem key={`x${x.id}`} item={x} orgId={orgId} onDone={done} />)}
@@ -113,7 +113,7 @@ function Console({ orgId, onMine }: { orgId: string; onMine: () => void }) {
           ) : <Nothing>{closed ? "No handovers yet." : "No open handovers."}</Nothing>}
         </HomeCard>
       ) : (
-        <HomeCard icon={<FaHeadset />} iconClassName="bg-[#deecfd] text-[17px]! text-[#0b62c8]" title="Tickets" subtitle="What employees asked for" action={toggle}>
+        <HomeCard icon={<FaHeadset />} iconClassName="bg-[#deecfd] text-[15px]! text-[#0b62c8]" title="Tickets" subtitle="What employees asked for" action={toggle}>
           <select aria-label="Kind of ticket" value={need} onChange={(e) => setNeed(e.target.value as typeof need)} className={`${FIELD} mb-3.5 sm:max-w-[240px]`}>
             <option value="">All tickets</option><option value="repair">Repairs</option><option value="replacement">Replacements</option><option value="new_asset">New items</option><option value="question">Questions</option>
           </select>

@@ -34,7 +34,7 @@ export default function RecentActivity({ history }: RecentActivityProps) {
           <p className={sectionLabel}>Activity</p>
           <h2 className={`${cardTitle} mt-1`}>Recent attendance</h2>
         </div>
-        <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-teal-50 text-teal-600">
+        <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-teal-50 text-teal-600">
           <Activity className="h-5 w-5" aria-hidden />
         </div>
       </div>
@@ -64,7 +64,7 @@ export default function RecentActivity({ history }: RecentActivityProps) {
                 key={String(row.id ?? row.attendance_date ?? index)}
                 className="flex items-center gap-3 py-3 first:pt-0 last:pb-0"
               >
-                <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-slate-50 text-slate-500">
+                <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-slate-50 text-slate-500">
                   <Clock className="h-4 w-4" aria-hidden />
                 </div>
                 <div className="min-w-0 flex-1">

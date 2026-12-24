@@ -9,12 +9,12 @@ import { monthName, salaryOn } from "./salaryChange";
 
 type Mode = "percent" | "amount" | "total" | "parts";
 const PARTS = [
-  { key: "basic", label: "Basic" }, { key: "hra", label: "House rent allowance" }, { key: "conveyance", label: "Conveyance" },
-  { key: "medical", label: "Medical" }, { key: "special_allowance", label: "Special allowance" },
+  { key: "basic", label: "Basic" }, { key: "hra", label: "House rent allowance" }, { key: "special_allowance", label: "Special allowance" },
 ] as const;
 type Parts = Record<(typeof PARTS)[number]["key"], number>;
 
-const partsOf = (s: SalaryStructure): Parts => ({ basic: s.basic, hra: s.hra, conveyance: s.conveyance, medical: s.medical, special_allowance: s.special_allowance });
+/** Older salaries can hold conveyance and medical; they count as special allowance now. */
+const partsOf = (s: SalaryStructure): Parts => ({ basic: s.basic, hra: s.hra, special_allowance: s.special_allowance + s.conveyance + s.medical });
 const sumOf = (p: Parts) => PARTS.reduce((n, { key }) => n + (Number(p[key]) || 0), 0);
 
 /** A hand-set split keeps its proportions when the total changes. */
@@ -46,7 +46,7 @@ export default function SalaryForm({ orgId, userId, name, history, onClose, onSa
   const base = salaryOn(history, from);
   const [mode, setMode] = useState<Mode>(history.length ? "percent" : "total");
   const [value, setValue] = useState("");
-  const [parts, setParts] = useState<Record<string, string>>(() => Object.fromEntries(PARTS.map(({ key }) => [key, base ? String(base[key]) : ""])));
+  const [parts, setParts] = useState<Record<string, string>>(() => Object.fromEntries(PARTS.map(({ key }) => [key, base ? String(partsOf(base)[key]) : ""])));
   const [remarks, setRemarks] = useState("");
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -108,7 +108,8 @@ export default function SalaryForm({ orgId, userId, name, history, onClose, onSa
   }
 
   const rows: [string, (b: SalaryBreakup) => number][] = [
-    ["Fixed salary", (b) => b.components.gross], ["Basic", (b) => b.components.basic], ["Deductions", (b) => b.deductions.total], ["Take-home", (b) => b.net_take_home], ["Cost to company", (b) => b.monthly_ctc],
+    ["Fixed salary", (b) => b.components.gross], ["Basic", (b) => b.components.basic], ["House rent allowance", (b) => b.components.hra], ["Special allowance", (b) => b.components.special],
+    ["Provident fund", (b) => b.deductions.employee_pf], ["ESI", (b) => b.deductions.esi_employee], ["Take-home", (b) => b.net_take_home], ["Cost to company", (b) => b.monthly_ctc],
   ];
   const notes = [
     startsIn.ahead < 0 && `Open payslips from ${startsIn.label} are recalculated. Closed months stay as they are.`,
@@ -147,18 +148,18 @@ export default function SalaryForm({ orgId, userId, name, history, onClose, onSa
             <label htmlFor="salary-value" className={LABEL}>{shownMode === "percent" ? "Raise (%)" : shownMode === "amount" ? "Raise a month (₹)" : "Fixed salary a month (₹)"}</label>
             <input id="salary-value" type="number" inputMode="decimal" step={shownMode === "percent" ? "any" : 1} className={FIELD} value={value} disabled={saving} onChange={(e) => setValue(e.target.value)}
               placeholder={shownMode === "percent" ? "For example 10" : shownMode === "amount" ? "For example 3000" : "For example 30000"} />
-            {base?.split_mode === "custom" && shownMode !== "total" ? null : <p className="mt-1.5 text-[12.5px] leading-[18px] text-[#4a4d78]">{base?.split_mode === "custom" ? "The current split between basic and allowances is kept." : "Basic and allowances are split by the company payroll rules."}</p>}
+            {base?.split_mode === "custom" && shownMode !== "total" ? null : <p className="mt-1.5 text-[11.5px] leading-[18px] text-[#4a4d78]">{base?.split_mode === "custom" ? "The current split between basic and allowances is kept." : "Basic and allowances are split by the company payroll rules."}</p>}
           </div>
         )}
 
         {ready ? (
           <div aria-live="polite" className={`overflow-hidden rounded-2xl border border-[#e9e0ee] bg-white/70 transition-opacity ${result ? "" : "opacity-60"}`}>
-            <p className="flex items-baseline justify-between gap-3 bg-[#ece5ff] px-3.5 py-2.5 text-[13.5px] font-semibold">
+            <p className="flex items-baseline justify-between gap-3 bg-[#ece5ff] px-3.5 py-2.5 text-[12.5px] font-semibold">
               <span>{base ? (change === 0 ? "No change" : `${change > 0 ? "Increase" : "Decrease"} of ${inr(Math.abs(change))}`) : "New salary"}</span>
               {base && change ? <span className={change > 0 ? "text-[#0a7f45]" : "text-[#b80f36]"}>{change > 0 ? "+" : "−"}{Math.abs((change / base.monthly_gross) * 100).toFixed(1).replace(/\.0$/, "")}%</span> : null}
             </p>
-            <table className="w-full text-[13.5px] tabular-nums">
-              <thead className="text-[12.5px] text-[#4a4d78]"><tr className="*:px-3.5 *:pb-1 *:pt-2.5 *:font-medium"><th className="text-left">A month, full attendance</th>{base ? <th className="text-right">Now</th> : null}<th className="text-right">New</th></tr></thead>
+            <table className="w-full text-[12.5px] tabular-nums">
+              <thead className="text-[11.5px] text-[#4a4d78]"><tr className="*:px-3.5 *:pb-1 *:pt-2.5 *:font-medium"><th className="text-left">A month, full attendance</th>{base ? <th className="text-right">Now</th> : null}<th className="text-right">New</th></tr></thead>
               <tbody className="divide-y divide-[#f0e8f0]">
                 {rows.map(([label, get]) => (
                   <tr key={label} className="*:px-3.5 *:py-2">
@@ -172,7 +173,7 @@ export default function SalaryForm({ orgId, userId, name, history, onClose, onSa
           </div>
         ) : null}
 
-        {notes.length ? <ul className="space-y-1.5 rounded-xl bg-[#fff3e2] px-3.5 py-2.5 text-[13px] leading-5 text-[#7a3a00]">{notes.map((x) => <li key={x} className="flex gap-2"><FaCircleInfo className="mt-[3px] shrink-0" aria-hidden />{x}</li>)}</ul> : null}
+        {notes.length ? <ul className="space-y-1.5 rounded-xl bg-[#fff3e2] px-3.5 py-2.5 text-[12px] leading-5 text-[#7a3a00]">{notes.map((x) => <li key={x} className="flex gap-2"><FaCircleInfo className="mt-[3px] shrink-0" aria-hidden />{x}</li>)}</ul> : null}
         <div>
           <label htmlFor="salary-remarks" className={LABEL}>Note (optional)</label>
           <input id="salary-remarks" className={FIELD} maxLength={255} value={remarks} disabled={saving} onChange={(e) => setRemarks(e.target.value)} placeholder="For example yearly increment" />

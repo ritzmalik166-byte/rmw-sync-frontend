@@ -80,7 +80,7 @@ function orgRolesKey(orgId: number | string): string {
 }
 
 function orgUsersKey(orgId: number | string): string {
-  return `manage_org_users_v1_${orgId}`;
+  return `manage_org_users_v2_${orgId}`;
 }
 
 function employeeDetailKey(orgId: number | string, userId: number | string): string {

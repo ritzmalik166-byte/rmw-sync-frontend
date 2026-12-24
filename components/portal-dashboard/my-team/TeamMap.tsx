@@ -12,7 +12,7 @@ const panel = "rounded-2xl border border-[#e0d6ea] bg-white/90 shadow-[0_6px_18p
 function Tool({ label, onClick, disabled, children }: { label: string; onClick: () => void; disabled?: boolean; children: ReactNode }) {
   return (
     <button type="button" onClick={onClick} disabled={disabled} aria-label={label} title={label}
-      className="flex h-10 w-10 items-center justify-center rounded-xl text-[15px] text-[#23265a] transition hover:bg-[#ece5ff] hover:text-[#5a34cb] active:scale-95 disabled:opacity-40">
+      className="flex h-9 w-9 items-center justify-center rounded-xl text-[13.5px] text-[#23265a] transition hover:bg-[#ece5ff] hover:text-[#5a34cb] active:scale-95 disabled:opacity-40">
       {children}
     </button>
   );
@@ -98,10 +98,10 @@ export default function TeamMap({ data, meId, focusId }: { data: TeamMapData; me
 
       {/* search */}
       <div className="absolute left-3 top-3 w-[min(300px,calc(100%-76px))]">
-        <label className={`${panel} flex h-11 items-center gap-2.5 px-3.5 focus-within:border-[#5a34cb]`}>
-          <FaMagnifyingGlass className="shrink-0 text-[13px] text-[#5a34cb]" aria-hidden />
+        <label className={`${panel} flex h-10 items-center gap-2.5 px-3.5 focus-within:border-[#5a34cb]`}>
+          <FaMagnifyingGlass className="shrink-0 text-[12px] text-[#5a34cb]" aria-hidden />
           <span className="sr-only">Find a person on the map</span>
-          <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Find a person" className="min-w-0 flex-1 bg-transparent text-[14px] font-medium text-[#0b0b4f] outline-none placeholder:text-[#5c5f82]" />
+          <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Find a person" className="min-w-0 flex-1 bg-transparent text-[13px] font-medium text-[#0b0b4f] outline-none placeholder:text-[#5c5f82]" />
           {query ? <button type="button" onClick={() => setQuery("")} aria-label="Clear search" className="text-[#5c5f82] hover:text-[#5a34cb]"><FaXmark aria-hidden /></button> : null}
         </label>
         {q ? (
@@ -109,13 +109,13 @@ export default function TeamMap({ data, meId, focusId }: { data: TeamMapData; me
             {found.slice(0, 20).map((p) => (
               <li key={p.user_id} className="flex items-center rounded-xl transition hover:bg-[#f1ecff]">
                 <button type="button" onClick={() => pick(p.user_id)} className="flex min-w-0 flex-1 items-center gap-2.5 p-1.5 text-left">
-                  <UserAvatar name={p.user_name} image={p.user_image} className="h-9 w-9 rounded-full text-[15px]" />
-                  <span className="min-w-0"><span className="block truncate text-[13.5px] font-semibold leading-[18px] text-[#0b0b4f]">{p.user_name}{p.user_id === meId ? " (you)" : ""}</span><span className="block truncate text-[12px] leading-4 text-[#4a4d78]">{personNote(p)}</span></span>
+                  <UserAvatar name={p.user_name} image={p.user_image} className="h-8 w-8 rounded-full text-[13.5px]" />
+                  <span className="min-w-0"><span className="block truncate text-[12.5px] font-semibold leading-[18px] text-[#0b0b4f]">{p.user_name}{p.user_id === meId ? " (you)" : ""}</span><span className="block truncate text-[11.5px] leading-4 text-[#4a4d78]">{personNote(p)}</span></span>
                 </button>
-                <button type="button" onClick={() => openProfile(p)} className="mr-1.5 shrink-0 rounded-lg bg-[#ece5ff] px-2 py-1 text-[12px] font-semibold text-[#5a34cb] hover:bg-[#dfd4ff]" aria-label={`View ${p.user_name}’s profile`}>Profile</button>
+                <button type="button" onClick={() => openProfile(p)} className="mr-1.5 shrink-0 rounded-lg bg-[#ece5ff] px-2 py-1 text-[11.5px] font-semibold text-[#5a34cb] hover:bg-[#dfd4ff]" aria-label={`View ${p.user_name}’s profile`}>Profile</button>
               </li>
             ))}
-            {!found.length ? <li className="px-3 py-2.5 text-[13px] text-[#4a4d78]">No one matches “{query.trim()}”.</li> : null}
+            {!found.length ? <li className="px-3 py-2.5 text-[12px] text-[#4a4d78]">No one matches “{query.trim()}”.</li> : null}
           </ul>
         ) : null}
       </div>
@@ -125,7 +125,7 @@ export default function TeamMap({ data, meId, focusId }: { data: TeamMapData; me
       </div>
 
       {/* what the colours mean */}
-      <ul className={`${panel} absolute bottom-3 left-3 flex flex-col gap-1.5 px-3 py-2 text-[12px] font-medium leading-4 text-[#23265a] sm:flex-row sm:gap-4`} aria-label="Map key">
+      <ul className={`${panel} absolute bottom-3 left-3 flex flex-col gap-1.5 px-3 py-2 text-[11.5px] font-medium leading-4 text-[#23265a] sm:flex-row sm:gap-4`} aria-label="Map key">
         {onMap ? <li className="flex items-center gap-2"><span className="h-3 w-5 rounded bg-gradient-to-r from-[#7a50ee] to-[#5a34cb]" aria-hidden />You</li> : null}
         {onMap ? <li className="flex items-center gap-2"><span className="h-1 w-5 rounded-full bg-[#5a34cb]" aria-hidden />Your line</li> : null}
         <li className="flex items-center gap-2"><span className="h-3 w-5 rounded bg-[#2a1f6b]" aria-hidden />Owner</li>
@@ -136,7 +136,7 @@ export default function TeamMap({ data, meId, focusId }: { data: TeamMapData; me
         <canvas ref={minimap} className={`${panel} hidden h-[118px] w-[190px] cursor-pointer touch-none md:block`} aria-hidden />
         <div className={`${panel} flex flex-col items-center p-0.5 sm:flex-row`} role="group" aria-label="Zoom">
           <Tool label="Zoom out" onClick={() => map.current?.zoomBy(1 / 1.4)}><FaMinus aria-hidden /></Tool>
-          <span className="w-12 text-center text-[12.5px] font-semibold tabular-nums text-[#0b0b4f] max-sm:order-first max-sm:py-1">{zoomPercent}%</span>
+          <span className="w-12 text-center text-[11.5px] font-semibold tabular-nums text-[#0b0b4f] max-sm:order-first max-sm:py-1">{zoomPercent}%</span>
           <Tool label="Zoom in" onClick={() => map.current?.zoomBy(1.4)}><FaPlus aria-hidden /></Tool>
           <span className="bg-[#e4dcea] max-sm:my-0.5 max-sm:h-px max-sm:w-7 sm:mx-1 sm:h-6 sm:w-px" aria-hidden />
           <Tool label="Show the whole tree" onClick={() => map.current?.fit()}><FaSitemap aria-hidden /></Tool>

@@ -34,7 +34,7 @@ export default function AssetRegister({ orgId, me, items, requests, onAdd, onAss
   const change = <T,>(set: (v: T) => void) => (v: T) => { set(v); setLimit(PAGE); };
 
   return (
-    <HomeCard icon={<FaBoxesStacked />} iconClassName="bg-[#e4d2fb] text-[17px]! text-[#5a34cb]" title="Company assets" subtitle={`${found.length} shown`}
+    <HomeCard icon={<FaBoxesStacked />} iconClassName="bg-[#e4d2fb] text-[15px]! text-[#5a34cb]" title="Company assets" subtitle={`${found.length} shown`}
       action={<button type="button" onClick={onAdd} className={`${BTN.plain} h-9! px-3!`}><FaPlus aria-hidden /> Add to stock</button>}>
       <div className="grid gap-2.5 sm:grid-cols-2 xl:grid-cols-[minmax(0,1fr)_300px_200px]">
         <SearchBox value={search} onChange={change(setSearch)} placeholder="Search asset, serial number or person" className="sm:col-span-2 xl:col-span-1" />
@@ -51,18 +51,18 @@ export default function AssetRegister({ orgId, me, items, requests, onAdd, onAss
               return (
                 <li key={i.id} className="flex min-w-0 flex-col rounded-2xl border border-[#e9e0ee] bg-white/70 transition hover:border-[#5a34cb]/45 hover:shadow-[0_6px_16px_rgba(88,70,140,0.13)]">
                   <button type="button" onClick={() => setOpenId(i.id)} aria-label={`Details of ${i.asset_name}`} className="flex flex-1 items-start gap-3 rounded-t-2xl p-3 text-left">
-                    <AssetPicture type={i.asset_type} url={i.asset_image_url} name="" className="h-16 w-16 shrink-0 rounded-xl" iconClassName="text-[26px]" />
+                    <AssetPicture type={i.asset_type} url={i.asset_image_url} name="" className="h-14 w-14 shrink-0 rounded-xl" iconClassName="text-[22px]" />
                     <span className="min-w-0 flex-1">
-                      <span className="line-clamp-2 break-words text-[14.5px] font-bold leading-5">{i.asset_name}</span>
-                      <span className="block truncate text-[12.5px] leading-[18px] text-[#4a4d78]">{[assetType(i.asset_type).label, i.serial_number].filter(Boolean).join(" · ")}</span>
+                      <span className="line-clamp-2 break-words text-[13px] font-bold leading-5">{i.asset_name}</span>
+                      <span className="block truncate text-[11.5px] leading-[18px] text-[#4a4d78]">{[assetType(i.asset_type).label, i.serial_number].filter(Boolean).join(" · ")}</span>
                       <span className="mt-1.5 flex flex-wrap gap-1.5"><StatePill pill={STATUS[i.status]} />
                         {expiry ? <StatePill pill={{ label: expiry === "expired" ? "Expired" : "Ends soon", icon: <FaClock />, cls: expiry === "expired" ? "bg-[#fdd9de] text-[#b80f36]" : "bg-[#ffe6c4] text-[#94480a]" }} /> : null}
                       </span>
                     </span>
                   </button>
                   <div className="flex min-h-[52px] items-center justify-between gap-2 border-t border-[#efe7ec] px-3 py-2">
-                    {i.holder_name ? <span className="flex min-w-0 items-center gap-2"><UserAvatar name={i.holder_name} image={i.holder_image} className="h-8 w-8 shrink-0 rounded-full text-[13px]" /><span className="min-w-0"><span className="block truncate text-[13px] font-semibold leading-[18px]">{i.holder_name}</span><span className="block truncate text-[12px] leading-4 text-[#4a4d78]">{going ? "Handover in progress" : `Since ${fmtDate(i.assigned_at)}`}</span></span></span>
-                      : <span className="min-w-0 truncate text-[12.5px] text-[#4a4d78]">{i.last_holder_name ? `Last with ${i.last_holder_name}` : "Not used yet"}</span>}
+                    {i.holder_name ? <span className="flex min-w-0 items-center gap-2"><UserAvatar name={i.holder_name} image={i.holder_image} className="h-8 w-8 shrink-0 rounded-full text-[12px]" /><span className="min-w-0"><span className="block truncate text-[12px] font-semibold leading-[18px]">{i.holder_name}</span><span className="block truncate text-[11.5px] leading-4 text-[#4a4d78]">{going ? "Handover in progress" : `Since ${fmtDate(i.assigned_at)}`}</span></span></span>
+                      : <span className="min-w-0 truncate text-[11.5px] text-[#4a4d78]">{i.last_holder_name ? `Last with ${i.last_holder_name}` : "Not used yet"}</span>}
                     {i.status === "available" ? <button type="button" onClick={() => onAssign(i.id)} className={`${BTN.primary} h-9! shrink-0 px-3!`}><FaUserPlus aria-hidden /> Assign</button>
                       : i.status === "assigned" && !going ? <button type="button" onClick={() => onHandOver(i.id)} className={`${BTN.plain} h-9! shrink-0 px-3!`}><FaHandHoldingHand aria-hidden /> Hand over</button> : null}
                   </div>
@@ -103,27 +103,27 @@ function ItemSheet({ orgId, me, item: i, handover, onClose, onAssign, onHandOver
       <div className="space-y-4">
         {taking ? (
           <>
-            <p className="text-[14px] leading-[21px]">Record that you have received this from <b>{i.holder_name}</b>. They are told in their bell.</p>
+            <p className="text-[13px] leading-[21px]">Record that you have received this from <b>{i.holder_name}</b>. They are told in their bell.</p>
             <div><span className={LABEL}>How is it?</span><Choice label="Condition" value={condition} onChange={setCondition} disabled={busy} options={[{ id: "good", label: "Good" }, { id: "damaged", label: "Damaged" }, { id: "missing", label: "Missing" }]} /></div>
             <label className="block"><span className={LABEL}>Note <span className="font-normal text-[#4a4d78]">(optional)</span></span><input value={note} maxLength={500} disabled={busy} onChange={(e) => setNote(e.target.value)} className={FIELD} /></label>
           </>
         ) : (
           <>
-            <AssetPicture type={i.asset_type} url={i.asset_image_url} name={i.asset_name} className="h-[180px] w-full rounded-2xl object-contain!" iconClassName="text-[76px]" />
+            <AssetPicture type={i.asset_type} url={i.asset_image_url} name={i.asset_name} className="h-[180px] w-full rounded-2xl object-contain!" iconClassName="text-[64px]" />
             {i.holder_name ? (
               <div className="flex flex-wrap items-center gap-3 rounded-2xl border border-[#d9cdf6] bg-[#f8f5ff] p-3">
-                <UserAvatar name={i.holder_name} image={i.holder_image} className="h-11 w-11 shrink-0 rounded-full text-[17px]" />
-                <div className="min-w-0 flex-1"><p className="truncate text-[14.5px] font-bold leading-5">{i.holder_name}</p><p className="text-[12.5px] leading-[18px] text-[#4a4d78]">Since {when(i.assigned_at)}</p></div>
+                <UserAvatar name={i.holder_name} image={i.holder_image} className="h-10 w-10 shrink-0 rounded-full text-[15px]" />
+                <div className="min-w-0 flex-1"><p className="truncate text-[13px] font-bold leading-5">{i.holder_name}</p><p className="text-[11.5px] leading-[18px] text-[#4a4d78]">Since {when(i.assigned_at)}</p></div>
                 {i.holder_id !== me && !handover?.receiver_id ? <button type="button" onClick={() => setTaking(true)} className={`${BTN.plain} h-9! px-3!`}><FaRotateLeft aria-hidden /> Take back now</button> : null}
               </div>
             ) : null}
-            {handover ? <p className="rounded-xl bg-[#ffefdd] px-3 py-2 text-[13px] leading-[19px] text-[#7d3a00]">Handover in progress{handover.receiver_name ? ` to ${handover.receiver_name}` : ""}, due {when(handover.due_at)}.</p> : null}
-            <dl className="grid grid-cols-2 gap-2.5">{facts.map(([k, v]) => <div key={k} className="min-w-0 rounded-xl bg-[#f1ecff] px-3 py-2"><dt className="text-[12.5px] text-[#4a4d78]">{k}</dt><dd className="break-words text-[14.5px] font-bold leading-5">{v}</dd></div>)}</dl>
-            {i.notes ? <div><h3 className="text-[13px] font-semibold text-[#4a4d78]">Notes</h3><p className="mt-1 whitespace-pre-wrap break-words text-[14px] leading-[21px]">{i.notes}</p></div> : null}
+            {handover ? <p className="rounded-xl bg-[#ffefdd] px-3 py-2 text-[12px] leading-[19px] text-[#7d3a00]">Handover in progress{handover.receiver_name ? ` to ${handover.receiver_name}` : ""}, due {when(handover.due_at)}.</p> : null}
+            <dl className="grid grid-cols-2 gap-2.5">{facts.map(([k, v]) => <div key={k} className="min-w-0 rounded-xl bg-[#f1ecff] px-3 py-2"><dt className="text-[11.5px] text-[#4a4d78]">{k}</dt><dd className="break-words text-[13px] font-bold leading-5">{v}</dd></div>)}</dl>
+            {i.notes ? <div><h3 className="text-[12px] font-semibold text-[#4a4d78]">Notes</h3><p className="mt-1 whitespace-pre-wrap break-words text-[13px] leading-[21px]">{i.notes}</p></div> : null}
             {isPdf(i.asset_image_url) ? <a href={i.asset_image_url!} target="_blank" rel="noreferrer" className={`${BTN.plain} w-full`}><FaFilePdf className="text-[#d3123f]" aria-hidden /> Open the attached document</a> : null}
             {i.status !== "assigned" ? (
               <div><span className={LABEL}>Mark as</span>
-                <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">{(["available", "repair", "lost", "retired"] as const).filter((s) => s !== i.status).map((s) => <button key={s} type="button" disabled={busy} onClick={() => setStatus(s)} className={`${BTN.plain} px-2!`}><span className="text-[12px]" aria-hidden>{STATUS[s].icon}</span>{STATUS[s].label}</button>)}</div>
+                <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">{(["available", "repair", "lost", "retired"] as const).filter((s) => s !== i.status).map((s) => <button key={s} type="button" disabled={busy} onClick={() => setStatus(s)} className={`${BTN.plain} px-2!`}><span className="text-[11.5px]" aria-hidden>{STATUS[s].icon}</span>{STATUS[s].label}</button>)}</div>
               </div>
             ) : null}
           </>

@@ -46,7 +46,7 @@ export default function ActivityTab({ orgId }: { orgId: string }) {
   return (
     <section className="hrms-card p-4 sm:p-6">
       <header className="flex flex-col gap-3 sm:flex-row sm:items-center">
-        <h3 className="flex-1 text-[18px] font-bold tracking-[-0.02em]">Who changed what</h3>
+        <h3 className="flex-1 text-[16px] font-bold tracking-[-0.02em]">Who changed what</h3>
         <select value={by} onChange={(e) => choose(e.target.value)} aria-label="Changed by" className={`${FIELD} sm:w-64!`}>
           <option value="">Everyone</option>
           {first.data.people.map((p) => <option key={p.user_id} value={p.user_id}>{p.user_name} ({p.changes})</option>)}
@@ -55,15 +55,15 @@ export default function ActivityTab({ orgId }: { orgId: string }) {
       <div className={first.loading ? "opacity-60" : ""}>
         {days.map((day) => (
           <div key={day} className="mt-5">
-            <h4 className="text-[13px] font-semibold text-[#4a4d78]">{day === today ? "Today" : fmtDate(day)}</h4>
+            <h4 className="text-[12px] font-semibold text-[#4a4d78]">{day === today ? "Today" : fmtDate(day)}</h4>
             <ul className="mt-2 divide-y divide-[#ebe2e8]">
               {items.filter((i) => i.created_at.startsWith(day)).map((i) => {
                 const [icon, solid] = LOOK[i.action_type] ?? [<FaPen key="i" />, "bg-[#5c5f82]"];
                 return (
                   <li key={i.id} className="flex items-start gap-3 py-3 sm:items-center">
-                    <span className="relative shrink-0"><UserAvatar name={i.user_name} image={i.user_image} className="h-11 w-11 rounded-full text-[18px]" /><span className={`absolute -bottom-1 -right-1 flex h-6 w-6 items-center justify-center rounded-full border-2 border-white text-[10px] text-white ${solid}`} aria-hidden>{icon}</span></span>
-                    <p className="min-w-0 flex-1 text-[14px] leading-5 [overflow-wrap:anywhere]"><b className="font-semibold">{i.user_name ?? "Someone who left"}</b><span className="block text-[#33366b]">{i.text}</span></p>
-                    <time className="shrink-0 text-[12.5px] leading-5 tabular-nums text-[#4a4d78]">{timeOf(i.created_at)}</time>
+                    <span className="relative shrink-0"><UserAvatar name={i.user_name} image={i.user_image} className="h-10 w-10 rounded-full text-[16px]" /><span className={`absolute -bottom-1 -right-1 flex h-6 w-6 items-center justify-center rounded-full border-2 border-white text-[10px] text-white ${solid}`} aria-hidden>{icon}</span></span>
+                    <p className="min-w-0 flex-1 text-[13px] leading-5 [overflow-wrap:anywhere]"><b className="font-semibold">{i.user_name ?? "Someone who left"}</b><span className="block text-[#33366b]">{i.text}</span></p>
+                    <time className="shrink-0 text-[11.5px] leading-5 tabular-nums text-[#4a4d78]">{timeOf(i.created_at)}</time>
                   </li>
                 );
               })}

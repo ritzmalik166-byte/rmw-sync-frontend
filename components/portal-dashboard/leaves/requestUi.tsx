@@ -46,10 +46,10 @@ export function RequestPanel({ icon, title, items, loading, error, onRetry, onOp
   return (
     <section aria-label={title} className={`hrms-card @container flex min-w-0 flex-col p-3.5 sm:p-4 ${className}`}>
       <header className="flex items-center gap-2.5">
-        <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#e2d8fb] text-[17px] text-[#5a34cb]" aria-hidden>{icon}</span>
+        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#e2d8fb] text-[15px] text-[#5a34cb]" aria-hidden>{icon}</span>
         <div className="min-w-0 flex-1">
-          <h2 className="truncate text-[16.5px] font-bold leading-6 tracking-[-0.02em]">{title}</h2>
-          <p className="truncate text-[12.5px] leading-[18px] text-[#4a4d78]">{first ? "Loading…" : waiting ? `${waiting} waiting for you` : plural(items.length, "request")}</p>
+          <h2 className="truncate text-[14.5px] font-bold leading-6 tracking-[-0.02em]">{title}</h2>
+          <p className="truncate text-[11.5px] leading-[18px] text-[#4a4d78]">{first ? "Loading…" : waiting ? `${waiting} waiting for you` : plural(items.length, "request")}</p>
         </div>
         {q || extra ? <button type="button" className={`${BTN.plain} h-9! px-3!`} onClick={reset}>Clear</button> : null}
       </header>
@@ -58,8 +58,8 @@ export function RequestPanel({ icon, title, items, loading, error, onRetry, onOp
         {filters.map((f) => (
           <button key={f.id} type="button" aria-pressed={view.id === f.id} onClick={() => { setPicked(f.id); setLimit(PAGE); }}
             className={`min-w-0 rounded-lg px-0 py-1.5 text-center transition ${view.id === f.id ? "bg-[#5f3ad0] text-white shadow" : "text-[#4a4d78] hover:bg-white/70"}`}>
-            <span className="block text-[15px] font-bold leading-[18px] tabular-nums">{first ? "–" : items.filter(f.has).length}</span>
-            <span className="block truncate text-[12px] font-semibold leading-4">{f.label}</span>
+            <span className="block text-[13.5px] font-bold leading-[18px] tabular-nums">{first ? "–" : items.filter(f.has).length}</span>
+            <span className="block truncate text-[11.5px] font-semibold leading-4">{f.label}</span>
           </button>
         ))}
       </div>
@@ -67,7 +67,7 @@ export function RequestPanel({ icon, title, items, loading, error, onRetry, onOp
       <div className="mt-2.5 grid grid-cols-[minmax(0,1fr)_44px] gap-2">
         <SearchBox value={query} onChange={(v) => { setQuery(v); setLimit(PAGE); }} placeholder="Search" />
         <button type="button" aria-expanded={more} aria-label={`${title}: more filters`} onClick={() => setMore((v) => !v)}
-          className={`relative flex h-11 items-center justify-center rounded-xl border transition ${more ? "border-[#5a34cb] bg-[#5a34cb] text-white" : "border-[#ddd3e8] bg-white text-[#5a34cb]"}`}>
+          className={`relative flex h-10 items-center justify-center rounded-xl border transition ${more ? "border-[#5a34cb] bg-[#5a34cb] text-white" : "border-[#ddd3e8] bg-white text-[#5a34cb]"}`}>
           <FaSliders aria-hidden />{extra ? <span className="absolute -right-1.5 -top-1.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-[#d8123f] px-1 text-[11px] font-bold text-white">{extra}</span> : null}
         </button>
         {more ? (
@@ -94,16 +94,16 @@ export function RequestPanel({ icon, title, items, loading, error, onRetry, onOp
               {found.slice(0, limit).map((r) => (
                 <li key={r.id}>
                   <button type="button" onClick={() => onOpen(r.id)} className="flex w-full min-w-0 items-start gap-3 rounded-xl px-1.5 py-3 text-left transition hover:bg-[#f4effc] focus-visible:outline-2 focus-visible:outline-[#5a34cb]">
-                    <UserAvatar name={r.name} image={r.image ?? null} className="h-10 w-10 shrink-0 rounded-xl text-[16px]" />
+                    <UserAvatar name={r.name} image={r.image ?? null} className="h-9 w-9 shrink-0 rounded-xl text-[14px]" />
                     <span className="min-w-0 flex-1">
                       <span className="flex items-center gap-2">
-                        <span className="min-w-0 flex-1 truncate text-[14.5px] font-bold leading-5">{r.name}</span>
-                        <span className={`inline-flex h-[22px] shrink-0 items-center rounded-md px-1.5 text-[11.5px] font-semibold ${STATUS_STYLE[r.status].pill}`}>{r.statusLabel ?? STATUS_STYLE[r.status].label}</span>
+                        <span className="min-w-0 flex-1 truncate text-[13px] font-bold leading-5">{r.name}</span>
+                        <span className={`inline-flex h-[22px] shrink-0 items-center rounded-md px-1.5 text-[11px] font-semibold ${STATUS_STYLE[r.status].pill}`}>{r.statusLabel ?? STATUS_STYLE[r.status].label}</span>
                       </span>
-                      <span className="mt-0.5 block text-[13px] font-medium leading-[18px] text-[#23265a]">{r.what}</span>
-                      <span className="block truncate text-[12.5px] leading-[18px] text-[#4a4d78]">{r.note}</span>
-                      {r.remark ? <span className="block truncate text-[12.5px] leading-[18px] text-[#4a4d78]">“{r.remark}”</span> : null}
-                      {r.mine ? <span className="mt-1 inline-flex items-center gap-1.5 text-[13px] font-bold leading-5 text-[#5a34cb]">Review <FaChevronRight className="text-[10px]" aria-hidden /></span> : null}
+                      <span className="mt-0.5 block text-[12px] font-medium leading-[18px] text-[#23265a]">{r.what}</span>
+                      <span className="block truncate text-[11.5px] leading-[18px] text-[#4a4d78]">{r.note}</span>
+                      {r.remark ? <span className="block truncate text-[11.5px] leading-[18px] text-[#4a4d78]">“{r.remark}”</span> : null}
+                      {r.mine ? <span className="mt-1 inline-flex items-center gap-1.5 text-[12px] font-bold leading-5 text-[#5a34cb]">Review <FaChevronRight className="text-[10px]" aria-hidden /></span> : null}
                     </span>
                   </button>
                 </li>
@@ -112,7 +112,7 @@ export function RequestPanel({ icon, title, items, loading, error, onRetry, onOp
           ) : error ? null : (
             <div className="flex h-full min-h-[180px] flex-col items-center justify-center text-center">
               <img src="/portal/employee/art-clipboard.svg" alt="" className="h-[76px] w-auto" />
-              <p className="mt-2 text-[14px] font-semibold">{q || extra ? "No requests match" : `Nothing under “${view.label}”`}</p>
+              <p className="mt-2 text-[13px] font-semibold">{q || extra ? "No requests match" : `Nothing under “${view.label}”`}</p>
             </div>
           )}
         {found.length > limit ? <button type="button" className={`${BTN.plain} mt-2 w-full`} onClick={() => setLimit((n) => n + PAGE)}>Show more ({found.length - limit})</button> : null}
@@ -151,22 +151,22 @@ export function RequestSheet<A extends string>({ icon, title, subtitle, status, 
     <LeaveSheet icon={icon} title={title} subtitle={subtitle} busy={busy} onClose={onClose}
       footer={decide ? <><button type="button" className={BTN.plain} disabled={busy} onClick={onClose}>Cancel</button><button type="button" className={action === "rejected" ? BTN.danger : BTN.primary} disabled={busy || !action} onClick={() => void save()}>{busy ? <Spinner /> : null}{decide.choices.find((c) => c.id === action)?.label ?? "Save decision"}</button></> : undefined}>
       <div className="space-y-4">
-        <div className="flex items-center justify-between gap-3">{status}<span className="text-[13px] text-[#4a4d78]">Sent {sent}</span></div>
+        <div className="flex items-center justify-between gap-3">{status}<span className="text-[12px] text-[#4a4d78]">Sent {sent}</span></div>
         <dl className="grid grid-cols-2 gap-2.5">
-          {facts.map(([k, v]) => <div key={k} className="min-w-0 rounded-xl bg-[#f1ecff] px-3 py-2"><dt className="text-[12.5px] text-[#4a4d78]">{k}</dt><dd className="break-words text-[14.5px] font-bold leading-5">{v}</dd></div>)}
+          {facts.map(([k, v]) => <div key={k} className="min-w-0 rounded-xl bg-[#f1ecff] px-3 py-2"><dt className="text-[11.5px] text-[#4a4d78]">{k}</dt><dd className="break-words text-[13px] font-bold leading-5">{v}</dd></div>)}
         </dl>
-        {text.map(([k, v]) => (v?.trim() ? <div key={k}><h3 className="text-[13px] font-semibold text-[#4a4d78]">{k}</h3><p className="mt-1 whitespace-pre-wrap break-words text-[14px] leading-[21px]">{v}</p></div> : null))}
+        {text.map(([k, v]) => (v?.trim() ? <div key={k}><h3 className="text-[12px] font-semibold text-[#4a4d78]">{k}</h3><p className="mt-1 whitespace-pre-wrap break-words text-[13px] leading-[21px]">{v}</p></div> : null))}
         {children}
         {decide ? (
           <div className="space-y-3 border-t border-[#e9e0ee] pt-4">
-            {decide.note ? <p className="rounded-xl bg-[#ffe6c4] px-3 py-2.5 text-[13.5px] leading-5 text-[#7a3a06]">{decide.note}</p> : null}
+            {decide.note ? <p className="rounded-xl bg-[#ffe6c4] px-3 py-2.5 text-[12.5px] leading-5 text-[#7a3a06]">{decide.note}</p> : null}
             <fieldset disabled={busy}>
               <legend className={LABEL}>{decide.legend}</legend>
               <div className={`grid grid-cols-2 gap-2 ${decide.choices.length === 3 ? "sm:grid-cols-3 max-sm:*:last:col-span-2" : ""}`}>
                 {decide.choices.map((c) => (
-                  <label key={c.id} className={`flex min-h-12 cursor-pointer items-center gap-2.5 rounded-xl border px-2.5 py-1.5 text-[13.5px] font-semibold leading-[18px] transition has-focus-visible:ring-2 has-focus-visible:ring-[#6b42e0]/40 ${action === c.id ? "border-[#6b42e0] bg-[#f1ecff]" : "border-[#e9e0ee] bg-white hover:border-[#5a34cb]/50"}`}>
+                  <label key={c.id} className={`flex min-h-12 cursor-pointer items-center gap-2.5 rounded-xl border px-2.5 py-1.5 text-[12.5px] font-semibold leading-[18px] transition has-focus-visible:ring-2 has-focus-visible:ring-[#6b42e0]/40 ${action === c.id ? "border-[#6b42e0] bg-[#f1ecff]" : "border-[#e9e0ee] bg-white hover:border-[#5a34cb]/50"}`}>
                     <input type="radio" name="request-decision" className="sr-only" checked={action === c.id} onChange={() => { setAction(c.id); setError(null); }} />
-                    <span className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-lg text-[12px] text-white ${c.tone}`} aria-hidden>{c.icon}</span>{c.label}
+                    <span className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-lg text-[11.5px] text-white ${c.tone}`} aria-hidden>{c.icon}</span>{c.label}
                   </label>
                 ))}
               </div>

@@ -69,7 +69,7 @@ export default function UpcomingMeetings({ shiftStart }: UpcomingMeetingsProps) 
           <p className={sectionLabel}>Meetings</p>
           <h2 className={`${cardTitle} mt-1`}>Upcoming today</h2>
         </div>
-        <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-rose-50 text-rose-600">
+        <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-rose-50 text-rose-600">
           <Video className="h-5 w-5" aria-hidden />
         </div>
       </div>
@@ -80,7 +80,7 @@ export default function UpcomingMeetings({ shiftStart }: UpcomingMeetingsProps) 
             key={meeting.id}
             className="flex items-center gap-3 rounded-xl border border-slate-100 p-3 transition hover:border-indigo-100 hover:bg-slate-50/50"
           >
-            <div className="flex h-10 w-10 shrink-0 flex-col items-center justify-center rounded-lg bg-indigo-50 text-indigo-700">
+            <div className="flex h-9 w-9 shrink-0 flex-col items-center justify-center rounded-lg bg-indigo-50 text-indigo-700">
               <span className="text-[10px] font-bold uppercase leading-none">Today</span>
               <span className="text-xs font-bold tabular-nums">{meeting.time}</span>
             </div>

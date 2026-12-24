@@ -61,7 +61,7 @@ export default function AssetHandoverCard({
                 {handoverPendingCount}
               </p>
             </div>
-            <span className="text-[13px] font-medium text-amber-800 group-hover:underline">
+            <span className="text-[12px] font-medium text-amber-800 group-hover:underline">
               Review items →
             </span>
           </div>

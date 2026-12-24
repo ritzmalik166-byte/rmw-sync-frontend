@@ -5,7 +5,7 @@ import { useParams, usePathname } from "next/navigation";
 import {
   FaAddressBook, FaBoxOpen, FaBuilding, FaBusinessTime, FaCalendarCheck, FaCalendarDays, FaChartColumn, FaClipboardList, FaClock, FaClockRotateLeft, FaCoins, FaCommentDots, FaFingerprint, FaGift, FaHouse,
   FaKey, FaLeaf, FaListCheck, FaMoneyBillWave, FaPaperPlane, FaScaleBalanced, FaSitemap, FaTableColumns,
-  FaUmbrellaBeach, FaUserCheck, FaUserPlus, FaUserShield, FaUserTie, FaUsers,
+  FaUmbrellaBeach, FaUser, FaUserCheck, FaUserPlus, FaUserShield, FaUserTie, FaUsers, FaWallet,
 } from "react-icons/fa6";
 import PortalSidebar, { readTokenUser, subscribeNoop, type SidebarIcon, type SidebarLink } from "@/components/portal-dashboard/PortalSidebar";
 import { useEmployeeProfile } from "@/components/portal-dashboard/user-layout/EmployeeProfileContext";
@@ -106,8 +106,12 @@ const MY_ATTENDANCE: NavItem = { id: "my-attendance", label: "My Attendance", de
 ] };
 const MY_LEAVES: NavItem = { id: "my-leaves", label: "My Leaves", description: "Your leave balance and requests", icon: FaLeaf, path: "/my-leaves", features: [] };
 
+/** Opens only after the login password is entered again (my-salary/SalaryGate). */
+const MY_SALARY: NavItem = { id: "my-salary", label: "My Salary", description: "Your own payslips, PF and salary, behind your password", icon: FaWallet, path: "/my-salary", features: [] };
+const MY_PROFILE: NavItem = { id: "my-info", label: "My Profile", description: "Your details, contact and password", icon: FaUser, path: "/my-info", features: [] };
+
 /** Their own pages that HR can switch off (lib/featureAccess.ts). */
-const OWN_FEATURES: Record<string, string> = { "my-attendance": "my-attendance", "my-leaves": "my-leaves", assets: "my-assets", chat: "my-chat" };
+const OWN_FEATURES: Record<string, string> = { "my-attendance": "my-attendance", "my-leaves": "my-leaves", "my-salary": "my-salary", assets: "my-assets", chat: "my-chat" };
 
 /** Phone tabs in order of importance; the first five a person may open are shown. */
 const ADMIN_TABS = ["home", "employee-management", "company-attendance-management", "payroll-management", "chat"];
@@ -174,7 +178,8 @@ export default function LeftSideBar() {
       home: visible([HOME])[0] as NavItem | undefined,
       groups: [
         ...main,
-        { title: "Workspace", items: isAdmin ? [CHAT, assets] : [MY_ATTENDANCE, MY_LEAVES, assets, CHAT].filter((i) => !off?.includes(OWN_FEATURES[i.id])) },
+        { title: "My account", items: [MY_PROFILE, MY_SALARY, ...(isAdmin ? [] : [MY_ATTENDANCE, MY_LEAVES])].filter((i) => !off?.includes(OWN_FEATURES[i.id])) },
+        { title: "Workspace", items: isAdmin ? [CHAT, assets] : [assets, CHAT].filter((i) => !off?.includes(OWN_FEATURES[i.id])) },
       ].filter((g) => g.items.length > 0),
     };
   }, [isAdmin, loaded, granted, off]);
@@ -223,7 +228,7 @@ export default function LeftSideBar() {
       account={{
         name: profile.name ?? ctx?.user?.user_name, image: profile.image, loading: profile.loading && Boolean(ctx?.loading),
         email: ctx?.user?.user_email ?? tokenUser?.user_email, role: role ?? "management",
-        links: organization ? [{ label: "Organization", icon: FaBuilding, href: base + organization.path }] : [{ label: "My Leaves", icon: FaLeaf, href: `${base}/my-leaves` }],
+        links: [{ label: "View profile", icon: FaUser, href: `${base}/my-info` }, ...(off?.includes("my-salary") ? [] : [{ label: "My Salary", icon: FaWallet, href: `${base}/my-salary` }]), ...(organization ? [{ label: "Organization", icon: FaBuilding, href: base + organization.path }] : [{ label: "My Leaves", icon: FaLeaf, href: `${base}/my-leaves` }])],
       }}
       dimScene
     />

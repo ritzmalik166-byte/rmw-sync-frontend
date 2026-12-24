@@ -64,7 +64,7 @@ export default function AttendanceMonthCalendar({ year, month, days, onSelect, c
   const pills = (
     <ul className="flex flex-wrap gap-1.5">
       {LEGEND.map((k) => (
-        <li key={k} className="inline-flex h-7 items-center gap-1.5 rounded-full border border-[#e9e0ee] bg-white/80 px-2.5 text-[12px] text-[#4a4d78]">
+        <li key={k} className="inline-flex h-7 items-center gap-1.5 rounded-full border border-[#e9e0ee] bg-white/80 px-2.5 text-[11.5px] text-[#4a4d78]">
           <span className={`h-2 w-2 rounded-full ${KIND[k].swatch}`} aria-hidden />
           {KIND[k].label}
           <b className="tabular-nums text-[#0b0b4f]">{counts[k] ?? 0}</b>
@@ -77,7 +77,7 @@ export default function AttendanceMonthCalendar({ year, month, days, onSelect, c
     <div>
       {appStyle ? (
         <div className="sm:hidden">
-          <div className="grid grid-cols-7 gap-1.5 text-center text-[11.5px] font-semibold text-[#7a7c9c]">
+          <div className="grid grid-cols-7 gap-1.5 text-center text-[11px] font-semibold text-[#7a7c9c]">
             {["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"].map((d) => <span key={d} className="pb-0.5">{d}</span>)}
             {cells.map((d, i) => {
               if (!d) return <span key={`e${i}`} />;
@@ -86,7 +86,7 @@ export default function AttendanceMonthCalendar({ year, month, days, onSelect, c
               return (
                 <button key={d.date} type="button" disabled={!clickable} onClick={() => onSelect?.(d)}
                   aria-label={`${Number(d.date.slice(8))}, ${d.holiday_name || KIND[k].label || "Upcoming"}`}
-                  className={`relative flex aspect-square items-center justify-center rounded-[14px] text-[14.5px] font-semibold tabular-nums transition active:scale-90 ${APP_CELL[k]} ${
+                  className={`relative flex aspect-square items-center justify-center rounded-[14px] text-[13px] font-semibold tabular-nums transition active:scale-90 ${APP_CELL[k]} ${
                     d.date === todayStr ? "ring-2 ring-[#5a34cb] ring-offset-2 ring-offset-[#fdf8f7]" : ""
                   }`}>
                   {Number(d.date.slice(8))}
@@ -105,8 +105,8 @@ export default function AttendanceMonthCalendar({ year, month, days, onSelect, c
         {LEGEND.map((k) => (
           <div key={k} className="flex items-center gap-2 bg-white px-3 py-2">
             <span className={`h-2.5 w-2.5 ${KIND[k].swatch}`} />
-            <span className="text-[11.5px] text-slate-500">{KIND[k].label}</span>
-            <span className="ml-auto text-[13px] font-semibold tabular-nums text-slate-900">{counts[k] ?? 0}</span>
+            <span className="text-[11px] text-slate-500">{KIND[k].label}</span>
+            <span className="ml-auto text-[12px] font-semibold tabular-nums text-slate-900">{counts[k] ?? 0}</span>
           </div>
         ))}
       </div>
@@ -129,7 +129,7 @@ export default function AttendanceMonthCalendar({ year, month, days, onSelect, c
               className={`group relative flex ${cellH} flex-col items-start gap-0.5 border-b border-r border-slate-200 p-1.5 text-left transition sm:p-2 ${clickable ? "cursor-pointer hover:z-10 hover:shadow-[inset_0_0_0_2px_#7145e2]" : "cursor-default"} ${future && k !== "upcoming" ? "opacity-60" : ""}`}>
               <span className={`absolute inset-[3px] -z-0 border ${meta.cell}`} />
               <span className="relative flex w-full items-center justify-between">
-                <span className={`text-[12.5px] font-semibold tabular-nums ${k === "upcoming" ? "text-slate-300" : "text-slate-800"}`}>{Number(d.date.slice(8))}</span>
+                <span className={`text-[11.5px] font-semibold tabular-nums ${k === "upcoming" ? "text-slate-300" : "text-slate-800"}`}>{Number(d.date.slice(8))}</span>
                 {isLateDay(d) ? <span className="bg-amber-500 px-1 text-[9.5px] font-bold uppercase leading-4 text-white">+{d.late_by_min}m</span> : null}
               </span>
               <span className={`relative hidden text-[10.5px] font-semibold sm:block ${meta.chip}`}>{d.holiday_name || meta.label}</span>

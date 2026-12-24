@@ -61,10 +61,10 @@ export default function ProfileCard({
             <img
               src={imageUrl}
               alt=""
-              className="h-16 w-16 rounded-2xl border-2 border-white/20 object-cover shadow-lg"
+              className="h-14 w-14 rounded-2xl border-2 border-white/20 object-cover shadow-lg"
             />
           ) : (
-            <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-white/15 text-xl font-bold backdrop-blur-sm">
+            <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-white/15 text-xl font-bold backdrop-blur-sm">
               {initials || <UserRound className="h-8 w-8" />}
             </div>
           )}

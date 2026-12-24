@@ -23,19 +23,19 @@ import type { RegularizationAssignEmployee } from "@/components/portal-dashboard
 type WizardStep = "select" | "edit";
 
 function labelCls() {
-  return "mb-1 block text-[12px] font-medium text-[#374151]";
+  return "mb-1 block text-[11.5px] font-medium text-[#374151]";
 }
 
 function inputCls() {
-  return "w-full border border-[#E4E7EC] bg-white px-3 py-2 text-[14px] text-[#1F2937] outline-none transition placeholder:text-[#9CA3AF] focus:border-[#008CD3] focus:ring-2 focus:ring-[#008CD3]/15";
+  return "w-full border border-[#E4E7EC] bg-white px-3 py-2 text-[13px] text-[#1F2937] outline-none transition placeholder:text-[#9CA3AF] focus:border-[#008CD3] focus:ring-2 focus:ring-[#008CD3]/15";
 }
 
 function primaryBtnCls() {
-  return "inline-flex min-h-[40px] items-center justify-center gap-1.5 bg-[#008CD3] px-4 py-2 text-[14px] font-medium text-white transition hover:bg-[#0070AA] disabled:pointer-events-none disabled:opacity-50";
+  return "inline-flex min-h-[40px] items-center justify-center gap-1.5 bg-[#008CD3] px-4 py-2 text-[13px] font-medium text-white transition hover:bg-[#0070AA] disabled:pointer-events-none disabled:opacity-50";
 }
 
 function secondaryBtnCls() {
-  return "inline-flex min-h-[40px] items-center justify-center gap-1.5 border border-[#E4E7EC] bg-white px-4 py-2 text-[14px] font-medium text-[#374151] transition hover:bg-[#F9FAFB] disabled:pointer-events-none disabled:opacity-50";
+  return "inline-flex min-h-[40px] items-center justify-center gap-1.5 border border-[#E4E7EC] bg-white px-4 py-2 text-[13px] font-medium text-[#374151] transition hover:bg-[#F9FAFB] disabled:pointer-events-none disabled:opacity-50";
 }
 
 function formatYmdLabel(ymd: string): string {
@@ -255,17 +255,17 @@ export default function UpdateRegularizationTokensModal({
         <div className="border-b border-[#E4E7EC] px-4 py-4 sm:px-5">
           <div className="flex items-start justify-between gap-3">
             <div className="flex gap-3">
-              <span className="flex h-10 w-10 shrink-0 items-center justify-center bg-[#FEF3E6] text-[#E8710A]">
+              <span className="flex h-9 w-9 shrink-0 items-center justify-center bg-[#FEF3E6] text-[#E8710A]">
                 <Pencil className="h-5 w-5" aria-hidden />
               </span>
               <div>
                 <h2
                   id="update-reg-tokens-title"
-                  className="text-[16px] font-semibold text-[#1F2937] sm:text-[17px]"
+                  className="text-[16px] font-semibold text-[#1F2937] sm:text-[15px]"
                 >
                   Update regularization tokens
                 </h2>
-                <p className="mt-0.5 text-[12px] text-[#6B7280] sm:text-[13px]">
+                <p className="mt-0.5 text-[11.5px] text-[#6B7280] sm:text-[12px]">
                   Correct balance or validity for one employee&apos;s token record.
                 </p>
               </div>
@@ -312,13 +312,13 @@ export default function UpdateRegularizationTokensModal({
 
         <div className="flex-1 overflow-y-auto px-4 py-4 sm:px-5">
           {error ? (
-            <div className="mb-3 flex items-start gap-2 border border-[#F5C6C2] bg-[#FCE8E6] px-3 py-2.5 text-[13px] text-[#1F2937]">
+            <div className="mb-3 flex items-start gap-2 border border-[#F5C6C2] bg-[#FCE8E6] px-3 py-2.5 text-[12px] text-[#1F2937]">
               <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-[#D93025]" aria-hidden />
               <span>{error}</span>
             </div>
           ) : null}
           {success ? (
-            <div className="mb-3 flex items-start gap-2 border border-[#A8DAB5] bg-[#E6F4EA] px-3 py-2.5 text-[13px] text-[#1F2937]">
+            <div className="mb-3 flex items-start gap-2 border border-[#A8DAB5] bg-[#E6F4EA] px-3 py-2.5 text-[12px] text-[#1F2937]">
               <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#0F9D58]" aria-hidden />
               <span>{success}</span>
             </div>
@@ -329,7 +329,7 @@ export default function UpdateRegularizationTokensModal({
               <div className=" border border-[#FDE68A] bg-gradient-to-br from-[#FFFBEB] via-white to-[#F9FAFB] p-3.5">
                 <div className="flex items-start gap-2.5">
                   <Sparkles className="mt-0.5 h-4 w-4 shrink-0 text-[#E8710A]" aria-hidden />
-                  <p className="text-[12px] leading-relaxed text-[#6B7280]">
+                  <p className="text-[11.5px] leading-relaxed text-[#6B7280]">
                     Pick one active employee who already has a regularization token record.
                     You can adjust the balance and the period the tickets are valid for (up to 12 months).
                   </p>
@@ -346,12 +346,12 @@ export default function UpdateRegularizationTokensModal({
                   value={search}
                   onChange={(e) => setSearch(e.target.value)}
                   placeholder="Search name, email, code, role…"
-                  className="w-full border border-[#E4E7EC] bg-white py-2 pl-9 pr-3 text-[14px] text-[#1F2937] outline-none placeholder:text-[#9CA3AF] focus:border-[#008CD3] focus:ring-2 focus:ring-[#008CD3]/15"
+                  className="w-full border border-[#E4E7EC] bg-white py-2 pl-9 pr-3 text-[13px] text-[#1F2937] outline-none placeholder:text-[#9CA3AF] focus:border-[#008CD3] focus:ring-2 focus:ring-[#008CD3]/15"
                   disabled={loadingRecord}
                 />
               </div>
 
-              <p className="text-[12px] text-[#6B7280]">
+              <p className="text-[11.5px] text-[#6B7280]">
                 {filteredEmployees.length} active employee
                 {filteredEmployees.length === 1 ? "" : "s"}
                 {selectedEmployee ? (
@@ -368,7 +368,7 @@ export default function UpdateRegularizationTokensModal({
               {filteredEmployees.length === 0 ? (
                 <div className=" border border-dashed border-[#E4E7EC] bg-[#F9FAFB] px-4 py-8 text-center">
                   <UserRound className="mx-auto mb-2 h-7 w-7 text-[#9CA3AF]" aria-hidden />
-                  <p className="text-[14px] font-medium text-[#374151]">No employees found</p>
+                  <p className="text-[13px] font-medium text-[#374151]">No employees found</p>
                 </div>
               ) : (
                 <ul className="max-h-[min(42vh,360px)] space-y-2 overflow-y-auto pr-0.5">
@@ -399,14 +399,14 @@ export default function UpdateRegularizationTokensModal({
                           </span>
                           <span className="min-w-0 flex-1">
                             <span className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
-                              <span className="text-[14px] font-semibold text-[#1F2937]">
+                              <span className="text-[13px] font-semibold text-[#1F2937]">
                                 {emp.name}
                               </span>
                               <span className=" bg-[#F3F4F6] px-1.5 py-0.5 text-[10px] font-medium text-[#6B7280]">
                                 {emp.empCode}
                               </span>
                             </span>
-                            <span className="mt-0.5 block truncate text-[12px] text-[#6B7280]">
+                            <span className="mt-0.5 block truncate text-[11.5px] text-[#6B7280]">
                               {emp.email}
                             </span>
                           </span>
@@ -424,10 +424,10 @@ export default function UpdateRegularizationTokensModal({
                   <p className="text-[10px] font-semibold uppercase tracking-wide text-[#9CA3AF]">
                     Updating for
                   </p>
-                  <p className="mt-1 text-[15px] font-semibold text-[#1F2937]">
+                  <p className="mt-1 text-[13.5px] font-semibold text-[#1F2937]">
                     {selectedEmployee.name}
                   </p>
-                  <p className="text-[12px] text-[#6B7280]">{selectedEmployee.empCode}</p>
+                  <p className="text-[11.5px] text-[#6B7280]">{selectedEmployee.empCode}</p>
                 </div>
               ) : null}
 
@@ -436,13 +436,13 @@ export default function UpdateRegularizationTokensModal({
                   <p className="text-[10px] font-semibold uppercase tracking-wide text-[#9CA3AF]">
                     Used
                   </p>
-                  <p className="mt-1 text-[18px] font-semibold text-[#1F2937]">{usedTokens}</p>
+                  <p className="mt-1 text-[16px] font-semibold text-[#1F2937]">{usedTokens}</p>
                 </div>
                 <div className=" border border-[#E4E7EC] bg-white px-3 py-2.5 sm:col-span-2">
                   <p className="text-[10px] font-semibold uppercase tracking-wide text-[#9CA3AF]">
                     Minimum balance
                   </p>
-                  <p className="mt-1 text-[13px] text-[#6B7280]">
+                  <p className="mt-1 text-[12px] text-[#6B7280]">
                     Balance must be at least {usedTokens} (already used this period).
                   </p>
                 </div>

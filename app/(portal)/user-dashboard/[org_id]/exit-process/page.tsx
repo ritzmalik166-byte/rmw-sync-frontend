@@ -22,15 +22,15 @@ import {
 import { fetchMyOrgTeam } from "@/services/orgTeams";
 
 function zohoPrimaryBtnCls(full = false) {
-  return `inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-lg bg-[#008CD3] px-4 py-2.5 text-[14px] font-medium text-white transition active:scale-[0.98] hover:bg-[#0070AA] disabled:pointer-events-none disabled:opacity-50 ${full ? "w-full flex-1" : ""}`;
+  return `inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-lg bg-[#008CD3] px-4 py-2.5 text-[13px] font-medium text-white transition active:scale-[0.98] hover:bg-[#0070AA] disabled:pointer-events-none disabled:opacity-50 ${full ? "w-full flex-1" : ""}`;
 }
 
 function zohoSecondaryBtnCls(full = false) {
-  return `inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-lg border border-[#E4E7EC] bg-white px-4 py-2.5 text-[14px] font-medium text-[#374151] transition active:scale-[0.98] hover:bg-[#F5F7FA] disabled:pointer-events-none disabled:opacity-50 ${full ? "w-full flex-1" : ""}`;
+  return `inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-lg border border-[#E4E7EC] bg-white px-4 py-2.5 text-[13px] font-medium text-[#374151] transition active:scale-[0.98] hover:bg-[#F5F7FA] disabled:pointer-events-none disabled:opacity-50 ${full ? "w-full flex-1" : ""}`;
 }
 
 function zohoInputCls() {
-  return "mt-1.5 w-full rounded-lg border border-[#E4E7EC] bg-white px-3.5 py-2.5 text-[15px] text-[#1F2937] outline-none transition placeholder:text-[#9CA3AF] focus:border-[#008CD3] focus:ring-2 focus:ring-[#008CD3]/15 lg:text-sm";
+  return "mt-1.5 w-full rounded-lg border border-[#E4E7EC] bg-white px-3.5 py-2.5 text-[13.5px] text-[#1F2937] outline-none transition placeholder:text-[#9CA3AF] focus:border-[#008CD3] focus:ring-2 focus:ring-[#008CD3]/15 lg:text-sm";
 }
 
 function formatDate(value: string | null | undefined): string {
@@ -108,7 +108,7 @@ function ReadOnlyField({
       <dt className="text-[11px] font-semibold uppercase tracking-wide text-[#6B7280]">
         {label}
       </dt>
-      <dd className="mt-1 text-[15px] font-medium text-[#111827]">{value}</dd>
+      <dd className="mt-1 text-[13.5px] font-medium text-[#111827]">{value}</dd>
     </div>
   );
 }
@@ -123,15 +123,15 @@ function ExitProcessView({ data }: { data: EmployeeExitProcessDetail }) {
               <p className="text-[11px] font-bold uppercase tracking-wide text-[#008CD3]">
                 Exit application
               </p>
-              <h2 className="mt-1 text-[18px] font-semibold text-[#111827] lg:text-xl">
+              <h2 className="mt-1 text-[16px] font-semibold text-[#111827] lg:text-xl">
                 {data.employee_name ?? "Your exit process"}
               </h2>
-              <p className="mt-1 text-[13px] text-[#6B7280]">
+              <p className="mt-1 text-[12px] text-[#6B7280]">
                 Reference #{data.id} · Submitted {formatDateTime(data.created_at)}
               </p>
             </div>
             <span
-              className={`inline-flex rounded-full px-3 py-1 text-[12px] font-semibold ring-1 ${statusChipClass(data.application_status)}`}
+              className={`inline-flex rounded-full px-3 py-1 text-[11.5px] font-semibold ring-1 ${statusChipClass(data.application_status)}`}
             >
               {statusLabel(data.application_status)}
             </span>
@@ -164,7 +164,7 @@ function ExitProcessView({ data }: { data: EmployeeExitProcessDetail }) {
       {data.response_message || data.response_by_name || data.resolved_at ? (
         <section className="overflow-hidden rounded-xl border border-[#E4E7EC] bg-white shadow-sm lg:rounded-2xl">
           <div className="border-b border-[#E4E7EC] px-4 py-3 lg:px-6">
-            <h3 className="flex items-center gap-2 text-[15px] font-semibold text-[#111827]">
+            <h3 className="flex items-center gap-2 text-[13.5px] font-semibold text-[#111827]">
               <ShieldAlert className="h-4 w-4 text-[#008CD3]" />
               Organization response
             </h3>
@@ -190,7 +190,7 @@ function ExitProcessView({ data }: { data: EmployeeExitProcessDetail }) {
 
       <section className="overflow-hidden rounded-xl border border-[#E4E7EC] bg-white shadow-sm lg:rounded-2xl">
         <div className="border-b border-[#E4E7EC] px-4 py-3 lg:px-6">
-          <h3 className="flex items-center gap-2 text-[15px] font-semibold text-[#111827]">
+          <h3 className="flex items-center gap-2 text-[13.5px] font-semibold text-[#111827]">
             <Package className="h-4 w-4 text-[#008CD3]" />
             Assigned assets
             <span className="rounded-full bg-[#E8F4FB] px-2 py-0.5 text-[11px] font-semibold text-[#008CD3]">
@@ -199,7 +199,7 @@ function ExitProcessView({ data }: { data: EmployeeExitProcessDetail }) {
           </h3>
         </div>
         {data.employee_assets.length === 0 ? (
-          <p className="px-4 py-8 text-center text-[14px] text-[#6B7280] lg:px-6">
+          <p className="px-4 py-8 text-center text-[13px] text-[#6B7280] lg:px-6">
             No assets recorded for this exit.
           </p>
         ) : (
@@ -208,15 +208,15 @@ function ExitProcessView({ data }: { data: EmployeeExitProcessDetail }) {
               <li key={asset.id} className="px-4 py-4 lg:px-6">
                 <div className="flex flex-wrap items-start justify-between gap-3">
                   <div>
-                    <p className="text-[15px] font-medium text-[#111827]">
+                    <p className="text-[13.5px] font-medium text-[#111827]">
                       {asset.asset_name ?? "Asset"}
                     </p>
-                    <p className="mt-0.5 text-[13px] text-[#6B7280]">
+                    <p className="mt-0.5 text-[12px] text-[#6B7280]">
                       {asset.asset_type ?? "—"}
                       {asset.asset_summary ? ` · ${asset.asset_summary}` : ""}
                     </p>
                     {asset.returned_to_name ? (
-                      <p className="mt-1 text-[12px] text-[#6B7280]">
+                      <p className="mt-1 text-[11.5px] text-[#6B7280]">
                         Returned to {asset.returned_to_name}
                       </p>
                     ) : null}
@@ -239,7 +239,7 @@ function ExitProcessView({ data }: { data: EmployeeExitProcessDetail }) {
 
       <section className="overflow-hidden rounded-xl border border-[#E4E7EC] bg-white shadow-sm lg:rounded-2xl">
         <div className="border-b border-[#E4E7EC] px-4 py-3 lg:px-6">
-          <h3 className="flex items-center gap-2 text-[15px] font-semibold text-[#111827]">
+          <h3 className="flex items-center gap-2 text-[13.5px] font-semibold text-[#111827]">
             <ClipboardList className="h-4 w-4 text-[#008CD3]" />
             Handover tasks
             <span className="rounded-full bg-[#E8F4FB] px-2 py-0.5 text-[11px] font-semibold text-[#008CD3]">
@@ -248,7 +248,7 @@ function ExitProcessView({ data }: { data: EmployeeExitProcessDetail }) {
           </h3>
         </div>
         {data.handover_queries.length === 0 ? (
-          <p className="px-4 py-8 text-center text-[14px] text-[#6B7280] lg:px-6">
+          <p className="px-4 py-8 text-center text-[13px] text-[#6B7280] lg:px-6">
             No handover tasks yet.
           </p>
         ) : (
@@ -257,19 +257,19 @@ function ExitProcessView({ data }: { data: EmployeeExitProcessDetail }) {
               <li key={task.handover_query_id} className="px-4 py-4 lg:px-6">
                 <div className="flex flex-wrap items-start justify-between gap-3">
                   <div>
-                    <p className="text-[15px] font-medium text-[#111827]">
+                    <p className="text-[13.5px] font-medium text-[#111827]">
                       {task.custom_task_name ??
                         task.asset_name ??
                         `Task #${task.handover_query_id}`}
                     </p>
-                    <p className="mt-0.5 text-[13px] text-[#6B7280]">
+                    <p className="mt-0.5 text-[12px] text-[#6B7280]">
                       Manager: {task.manager_name ?? "—"}
                       {task.handover_date
                         ? ` · Due ${formatDate(task.handover_date)}`
                         : ""}
                     </p>
                     {task.remarks ? (
-                      <p className="mt-2 text-[13px] text-[#4B5563]">
+                      <p className="mt-2 text-[12px] text-[#4B5563]">
                         {task.remarks}
                       </p>
                     ) : null}
@@ -286,7 +286,7 @@ function ExitProcessView({ data }: { data: EmployeeExitProcessDetail }) {
         )}
       </section>
 
-      <p className="rounded-lg border border-[#E8F4FB] bg-[#F5FAFD] px-4 py-3 text-[13px] text-[#4B5563]">
+      <p className="rounded-lg border border-[#E8F4FB] bg-[#F5FAFD] px-4 py-3 text-[12px] text-[#4B5563]">
         This page is read-only. Contact your manager or HR if you need changes
         to your exit request.
       </p>
@@ -378,10 +378,10 @@ function ResignationForm({
         <p className="text-[11px] font-bold uppercase tracking-wide text-[#008CD3]">
           New request
         </p>
-        <h2 className="mt-1 text-[18px] font-semibold text-[#111827] lg:text-xl">
+        <h2 className="mt-1 text-[16px] font-semibold text-[#111827] lg:text-xl">
           Submit resignation
         </h2>
-        <p className="mt-1 text-[13px] text-[#6B7280]">
+        <p className="mt-1 text-[12px] text-[#6B7280]">
           Share your reason and preferred dates. HR or your manager will review
           the request.
         </p>
@@ -390,7 +390,7 @@ function ResignationForm({
       <div className="space-y-4 p-4 lg:p-6">
         {formError ? (
           <div
-            className="rounded-lg border border-[#FFCDD2] bg-[#FFECEC] px-4 py-3 text-[14px] text-[#C62828]"
+            className="rounded-lg border border-[#FFCDD2] bg-[#FFECEC] px-4 py-3 text-[13px] text-[#C62828]"
             role="alert"
           >
             {formError}
@@ -398,7 +398,7 @@ function ResignationForm({
         ) : null}
 
         <label className="block">
-          <span className="text-[13px] font-semibold text-[#374151]">
+          <span className="text-[12px] font-semibold text-[#374151]">
             Reason for resignation <span className="text-[#C62828]">*</span>
           </span>
           <textarea
@@ -412,7 +412,7 @@ function ResignationForm({
 
         <div className="grid gap-4 sm:grid-cols-2">
           <label className="block">
-            <span className="text-[13px] font-semibold text-[#374151]">
+            <span className="text-[12px] font-semibold text-[#374151]">
               Last working day
             </span>
             <input
@@ -423,7 +423,7 @@ function ResignationForm({
             />
           </label>
           <label className="block">
-            <span className="text-[13px] font-semibold text-[#374151]">
+            <span className="text-[12px] font-semibold text-[#374151]">
               Exit date
             </span>
             <input
@@ -522,7 +522,7 @@ export default function ExitProcessPage() {
         <div className="mx-auto flex max-w-3xl items-center gap-2 px-4 py-3 lg:max-w-4xl lg:px-0 lg:py-0 lg:pt-2">
           <Link
             href={homeHref}
-            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-[#E4E7EC] text-[#374151] transition hover:bg-[#F5F7FA] lg:hidden"
+            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-[#E4E7EC] text-[#374151] transition hover:bg-[#F5F7FA] lg:hidden"
             aria-label="Back to home"
           >
             <ArrowLeft className="h-5 w-5" />
@@ -533,10 +533,10 @@ export default function ExitProcessPage() {
                 <p className="hidden text-[11px] font-bold uppercase tracking-wide text-[#008CD3] lg:block">
                   Employee services
                 </p>
-                <h1 className="text-[18px] font-semibold text-[#111827] lg:text-2xl">
+                <h1 className="text-[16px] font-semibold text-[#111827] lg:text-2xl">
                   Exit process
                 </h1>
-                <p className="mt-0.5 text-[13px] text-[#6B7280] lg:mt-1 lg:text-sm">
+                <p className="mt-0.5 text-[12px] text-[#6B7280] lg:mt-1 lg:text-sm">
                   View your resignation status or submit a new request.
                 </p>
               </div>
@@ -560,12 +560,12 @@ export default function ExitProcessPage() {
       <div className="mx-auto max-w-3xl px-4 pt-4 lg:max-w-4xl lg:px-0 lg:pt-6">
         {loading ? (
           <div className="flex flex-col items-center justify-center gap-3 py-20 text-[#6B7280]">
-            <Loader2 className="h-9 w-9 animate-spin text-[#008CD3]" />
-            <p className="text-[15px]">Loading your exit process…</p>
+            <Loader2 className="h-8 w-8 animate-spin text-[#008CD3]" />
+            <p className="text-[13.5px]">Loading your exit process…</p>
           </div>
         ) : loadError ? (
           <div className="rounded-xl border border-[#FFCDD2] bg-[#FFECEC] px-4 py-8 text-center">
-            <p className="text-[15px] font-medium text-[#C62828]">{loadError}</p>
+            <p className="text-[13.5px] font-medium text-[#C62828]">{loadError}</p>
             <button
               type="button"
               onClick={() => void load()}
@@ -579,14 +579,14 @@ export default function ExitProcessPage() {
         ) : showApplyForm ? (
           <div className="space-y-4">
             <div className="flex items-start gap-3 rounded-xl border border-[#E8F4FB] bg-[#F5FAFD] px-4 py-4">
-              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-[#E8F4FB] text-[#008CD3]">
+              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#E8F4FB] text-[#008CD3]">
                 <Briefcase className="h-5 w-5" />
               </span>
               <div>
-                <p className="text-[15px] font-semibold text-[#111827]">
+                <p className="text-[13.5px] font-semibold text-[#111827]">
                   No active exit process
                 </p>
-                <p className="mt-1 text-[13px] text-[#6B7280]">
+                <p className="mt-1 text-[12px] text-[#6B7280]">
                   You have not submitted a resignation yet. Complete the form
                   below to start your exit request.
                 </p>

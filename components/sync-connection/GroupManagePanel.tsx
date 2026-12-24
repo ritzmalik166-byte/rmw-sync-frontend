@@ -303,7 +303,7 @@ export default function GroupManagePanel({
           <button
             type="button"
             onClick={handleBack}
-            className="flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-full border-0 bg-white/15 text-white outline-none transition hover:bg-white/25"
+            className="flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-full border-0 bg-white/15 text-white outline-none transition hover:bg-white/25"
             aria-label={view === "menu" ? "Close" : "Back"}
           >
             {view === "menu" ? (
@@ -327,7 +327,7 @@ export default function GroupManagePanel({
               type="button"
               disabled={submitting}
               onClick={() => void handleAddMembers()}
-              className="flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-full border-0 bg-white text-[#5a34cb] outline-none transition enabled:hover:bg-white/90 disabled:cursor-not-allowed disabled:opacity-40"
+              className="flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-full border-0 bg-white text-[#5a34cb] outline-none transition enabled:hover:bg-white/90 disabled:cursor-not-allowed disabled:opacity-40"
               aria-label="Add selected members"
             >
               <MdCheck className="text-xl" />
@@ -409,20 +409,20 @@ function MenuView({ isAdmin, onSelectView, onDeactivate, submitting }: {
     <div className="mt-4 w-full">
       <div className="grid grid-cols-4 gap-2">
         {items.map((item) => (
-          <button key={item.view} type="button" onClick={() => onSelectView(item.view)} className="flex flex-col items-center gap-1 rounded-xl border border-[#ddd3e8] bg-white py-2.5 text-[12.5px] font-semibold transition hover:bg-[#f1ecff]">
-            <span className="text-[20px] text-[#5a34cb]" aria-hidden>{item.icon}</span>{item.label}
+          <button key={item.view} type="button" onClick={() => onSelectView(item.view)} className="flex flex-col items-center gap-1 rounded-xl border border-[#ddd3e8] bg-white py-2.5 text-[11.5px] font-semibold transition hover:bg-[#f1ecff]">
+            <span className="text-[17px] text-[#5a34cb]" aria-hidden>{item.icon}</span>{item.label}
           </button>
         ))}
-        <button type="button" aria-expanded={confirming} onClick={() => setConfirming(!confirming)} className="flex flex-col items-center gap-1 rounded-xl border border-[#f6cdd4] bg-white py-2.5 text-[12.5px] font-semibold text-[#b80f36] transition hover:bg-[#fdeaed]">
-          <span className="text-[20px]" aria-hidden><MdBlock /></span>Close
+        <button type="button" aria-expanded={confirming} onClick={() => setConfirming(!confirming)} className="flex flex-col items-center gap-1 rounded-xl border border-[#f6cdd4] bg-white py-2.5 text-[11.5px] font-semibold text-[#b80f36] transition hover:bg-[#fdeaed]">
+          <span className="text-[17px]" aria-hidden><MdBlock /></span>Close
         </button>
       </div>
       {confirming ? (
-        <div className="mt-2.5 rounded-xl bg-[#fdeaed] p-3 text-[13.5px] leading-5">
+        <div className="mt-2.5 rounded-xl bg-[#fdeaed] p-3 text-[12.5px] leading-5">
           <p><b className="font-semibold">Close this group?</b> Nobody will be able to send messages in it.</p>
           <div className="mt-2.5 grid grid-cols-2 gap-2">
-            <button type="button" onClick={() => setConfirming(false)} className="h-10 rounded-xl border border-[#ddd3e8] bg-white font-semibold">Keep it</button>
-            <button type="button" disabled={submitting} onClick={onDeactivate} className="h-10 rounded-xl bg-[#d8123f] font-semibold text-white disabled:opacity-50">{submitting ? "Closing…" : "Close group"}</button>
+            <button type="button" onClick={() => setConfirming(false)} className="h-9 rounded-xl border border-[#ddd3e8] bg-white font-semibold">Keep it</button>
+            <button type="button" disabled={submitting} onClick={onDeactivate} className="h-9 rounded-xl bg-[#d8123f] font-semibold text-white disabled:opacity-50">{submitting ? "Closing…" : "Close group"}</button>
           </div>
         </div>
       ) : null}
@@ -458,14 +458,14 @@ function InfoView({ groupData, children }: { groupData: GroupMembersData | null;
             {group.group_description}
           </p>
         ) : null}
-        <p className="mt-2 text-[13px] text-[#4a4d78]">
+        <p className="mt-2 text-[12px] text-[#4a4d78]">
           {group.member_count} members
         </p>
         {children}
       </div>
 
       <div className="px-4 py-3">
-        <p className="mb-1 text-[14.5px] font-bold">
+        <p className="mb-1 text-[13px] font-bold">
           Members
         </p>
         {members.map((member) => (
@@ -485,13 +485,13 @@ function MemberRow({ member }: { member: GroupMemberRecord }) {
         size="sm"
       />
       <div className="min-w-0 flex-1">
-        <p className="truncate text-[15px] font-medium text-[#0b0b4f]">
+        <p className="truncate text-[13.5px] font-medium text-[#0b0b4f]">
           {member.name}
           {member.is_you ? (
             <span className="ml-1 text-xs font-normal text-[#4a4d78]">(You)</span>
           ) : null}
         </p>
-        <p className="truncate text-[13px] text-[#4a4d78]">{member.email}</p>
+        <p className="truncate text-[12px] text-[#4a4d78]">{member.email}</p>
       </div>
       {member.is_admin ? (
         <span className="shrink-0 rounded-full bg-[#ece5ff] px-2 py-0.5 text-[10px] font-medium text-[#5a34cb]">
@@ -562,10 +562,10 @@ function AddMembersView({
                   interactive={false}
                 />
                 <div className="min-w-0 flex-1">
-                  <p className="truncate text-[15px] font-medium text-[#0b0b4f]">
+                  <p className="truncate text-[13.5px] font-medium text-[#0b0b4f]">
                     {user.user_name}
                   </p>
-                  <p className="truncate text-[13px] text-[#4a4d78]">
+                  <p className="truncate text-[12px] text-[#4a4d78]">
                     {user.user_email}
                   </p>
                 </div>
@@ -635,10 +635,10 @@ function RemoveMembersView({
               interactive={false}
             />
             <div className="min-w-0 flex-1">
-              <p className="truncate text-[15px] font-medium text-[#0b0b4f]">
+              <p className="truncate text-[13.5px] font-medium text-[#0b0b4f]">
                 {member.name}
               </p>
-              <p className="truncate text-[13px] text-[#4a4d78]">
+              <p className="truncate text-[12px] text-[#4a4d78]">
                 {member.email}
               </p>
             </div>

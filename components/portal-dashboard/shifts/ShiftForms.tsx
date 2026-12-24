@@ -58,29 +58,29 @@ export function ShiftForm({ orgId, shift, save, onClose }: Omit<FormProps, "data
           <div className="mb-2 flex flex-wrap gap-1.5">
             {PRESETS.map((p) => {
               const on = p.days.join() === f.working_days.join();
-              return <button key={p.label} type="button" aria-pressed={on} onClick={() => set({ working_days: p.days })} className={`h-9 rounded-lg px-3 text-[13px] font-semibold transition ${on ? "bg-[#5a34cb] text-white" : "bg-[#f1ecff] text-[#5a34cb] hover:bg-[#e2d8ff]"}`}>{p.label}</button>;
+              return <button key={p.label} type="button" aria-pressed={on} onClick={() => set({ working_days: p.days })} className={`h-9 rounded-lg px-3 text-[12px] font-semibold transition ${on ? "bg-[#5a34cb] text-white" : "bg-[#f1ecff] text-[#5a34cb] hover:bg-[#e2d8ff]"}`}>{p.label}</button>;
             })}
           </div>
           <div className="grid grid-cols-7 gap-1">
             {WEEK.map((d) => {
               const on = f.working_days.includes(d);
-              return <button key={d} type="button" aria-pressed={on} aria-label={`${DAY_NAME[d]}, ${on ? "working day" : "weekly off"}`} onClick={() => toggle(d)} className={`flex h-12 min-w-0 flex-col items-center justify-center rounded-lg text-[12.5px] font-semibold leading-4 transition ${on ? "bg-[#5a34cb] text-white" : "border border-dashed border-[#f0b98a] bg-[#fff3e6] text-[#a84a00]"}`}>{d[0] + d.slice(1).toLowerCase()}<span className="text-[10px] font-medium leading-3">{on ? "Work" : "Off"}</span></button>;
+              return <button key={d} type="button" aria-pressed={on} aria-label={`${DAY_NAME[d]}, ${on ? "working day" : "weekly off"}`} onClick={() => toggle(d)} className={`flex h-11 min-w-0 flex-col items-center justify-center rounded-lg text-[11.5px] font-semibold leading-4 transition ${on ? "bg-[#5a34cb] text-white" : "border border-dashed border-[#f0b98a] bg-[#fff3e6] text-[#a84a00]"}`}>{d[0] + d.slice(1).toLowerCase()}<span className="text-[10px] font-medium leading-3">{on ? "Work" : "Off"}</span></button>;
             })}
           </div>
-          <p className="mt-1.5 text-[13px] text-[#4a4d78]">Weekly off: <b className="font-semibold text-[#0b0b4f]">{offLabel(f.working_days)}</b></p>
+          <p className="mt-1.5 text-[12px] text-[#4a4d78]">Weekly off: <b className="font-semibold text-[#0b0b4f]">{offLabel(f.working_days)}</b></p>
         </fieldset>
         <fieldset>
           <legend className={LABEL}>Limits, in minutes</legend>
           <div className="grid gap-2.5 min-[420px]:grid-cols-3">
             {limits.map((x) => (
               <div key={x.key} className="max-[419px]:grid max-[419px]:grid-cols-[1fr_96px] max-[419px]:items-center">
-                <label htmlFor={`shift-${x.key}`} className="mb-1 block text-[13px] leading-4 text-[#23265a]">{x.label}<span className="block text-[12.5px] font-semibold text-[#5a34cb] tabular-nums">{x.note}</span></label>
+                <label htmlFor={`shift-${x.key}`} className="mb-1 block text-[12px] leading-4 text-[#23265a]">{x.label}<span className="block text-[11.5px] font-semibold text-[#5a34cb] tabular-nums">{x.note}</span></label>
                 <input id={`shift-${x.key}`} type="number" inputMode="numeric" min={0} max={180} className={FIELD} value={f[x.key]} onChange={(e) => set({ [x.key]: Number(e.target.value) })} />
               </div>
             ))}
           </div>
         </fieldset>
-        {shift?.people ? <p className="rounded-xl bg-[#fff3e2] px-3.5 py-2.5 text-[13px] leading-5 text-[#7a3a00]">This changes every day already calculated with this shift, including past months. If the timing changes from a certain date, add a new shift and move people to it from that date.</p> : null}
+        {shift?.people ? <p className="rounded-xl bg-[#fff3e2] px-3.5 py-2.5 text-[12px] leading-5 text-[#7a3a00]">This changes every day already calculated with this shift, including past months. If the timing changes from a certain date, add a new shift and move people to it from that date.</p> : null}
         {error ? <ErrorNote>{error}</ErrorNote> : null}
       </form>
     </Dialog>
@@ -122,7 +122,7 @@ export function AssignForm({ orgId, data, to, save, onClose }: FormProps & { to:
             {options.map((o) => (
               <label key={o.id ?? "department"} className={`flex min-h-14 cursor-pointer items-center gap-3 rounded-xl border px-3 py-2 transition focus-within:ring-2 focus-within:ring-[#6b42e0]/40 ${shiftId === o.id ? "border-[#5a34cb] bg-[#f1ecff]" : "border-[#e2d8ee] bg-white hover:border-[#5a34cb]/50"}`}>
                 <input type="radio" name="shift" checked={shiftId === o.id} onChange={() => setShiftId(o.id)} className="h-4 w-4 shrink-0 accent-[#5a34cb]" />
-                <span className="min-w-0"><span className="block text-[14px] font-semibold leading-5 [overflow-wrap:anywhere]">{o.title}</span><span className="block text-[12.5px] leading-[18px] text-[#4a4d78]">{o.note}</span></span>
+                <span className="min-w-0"><span className="block text-[13px] font-semibold leading-5 [overflow-wrap:anywhere]">{o.title}</span><span className="block text-[11.5px] leading-[18px] text-[#4a4d78]">{o.note}</span></span>
               </label>
             ))}
           </div>
@@ -130,9 +130,9 @@ export function AssignForm({ orgId, data, to, save, onClose }: FormProps & { to:
         <div>
           <label className={LABEL} htmlFor="assign-from">Starts from</label>
           <input id="assign-from" type="date" required className={FIELD} value={from} onChange={(e) => setFrom(e.target.value)} />
-          <p className="mt-1.5 text-[13px] leading-[18px] text-[#4a4d78]">{from && from < data.today ? "The date is in the past: days since then are calculated again with this shift." : "Earlier days keep the shift they had."}</p>
+          <p className="mt-1.5 text-[12px] leading-[18px] text-[#4a4d78]">{from && from < data.today ? "The date is in the past: days since then are calculated again with this shift." : "Earlier days keep the shift they had."}</p>
         </div>
-        {ownShift ? <p className="rounded-xl bg-[#f1ecff] px-3.5 py-2.5 text-[13px] leading-5 text-[#3b2a86]">{ownShift === 1 ? "1 person has their own shift and keeps it." : `${ownShift} people have their own shift and keep it.`}</p> : null}
+        {ownShift ? <p className="rounded-xl bg-[#f1ecff] px-3.5 py-2.5 text-[12px] leading-5 text-[#3b2a86]">{ownShift === 1 ? "1 person has their own shift and keeps it." : `${ownShift} people have their own shift and keep it.`}</p> : null}
         {error ? <ErrorNote>{error}</ErrorNote> : null}
       </form>
     </Dialog>
@@ -146,7 +146,7 @@ export function Confirm({ title, text, action, work, done, save, onClose }: { ti
   const run = async () => { setBusy(true); const problem = await save(work(), done); if (problem) { setError(problem); setBusy(false); } };
   return (
     <Dialog title={title} onClose={onClose} footer={<><button type="button" className={plainBtn} onClick={onClose}>Cancel</button><button type="button" className={dangerBtn} onClick={run} disabled={busy}>{busy ? "Working…" : action}</button></>}>
-      <p className="text-[14px] leading-[21px]">{text}</p>{error ? <div className="mt-3"><ErrorNote>{error}</ErrorNote></div> : null}
+      <p className="text-[13px] leading-[21px]">{text}</p>{error ? <div className="mt-3"><ErrorNote>{error}</ErrorNote></div> : null}
     </Dialog>
   );
 }

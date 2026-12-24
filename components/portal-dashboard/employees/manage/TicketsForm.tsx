@@ -84,7 +84,7 @@ export default function TicketsForm({ orgId, people, onClose, onDone }: { orgId:
     <FormPanel icon={<FaTicket />} title="Regularization tickets" subtitle="Each ticket lets a person ask for one attendance correction" busy={busy} onClose={onClose}>
       <div role="group" aria-label="What to do" className="grid grid-cols-2 gap-1 rounded-xl bg-[#ece5f5] p-1 sm:max-w-[420px]">
         {([["give", "Give tickets"], ["change", "Change one person"]] as const).map(([id, label]) => (
-          <button key={id} type="button" aria-pressed={mode === id} disabled={busy} onClick={() => switchMode(id)} className={`h-9 rounded-lg px-2 text-[13px] font-semibold transition ${mode === id ? "bg-[#5f3ad0] text-white shadow" : "text-[#4a4d78] hover:bg-white/70"}`}>{label}</button>
+          <button key={id} type="button" aria-pressed={mode === id} disabled={busy} onClick={() => switchMode(id)} className={`h-9 rounded-lg px-2 text-[12px] font-semibold transition ${mode === id ? "bg-[#5f3ad0] text-white shadow" : "text-[#4a4d78] hover:bg-white/70"}`}>{label}</button>
         ))}
       </div>
       {error ? <ErrorNote>{error}</ErrorNote> : null}
@@ -92,21 +92,21 @@ export default function TicketsForm({ orgId, people, onClose, onDone }: { orgId:
         <div className="min-w-0 rounded-2xl border border-[#e9e0ee] bg-white/50 p-3">
           <div className="flex gap-2">
             <SearchBox value={q} onChange={setQ} placeholder="Search name, code or role" className="min-w-0 flex-1" />
-            {give ? <button type="button" className={`${BTN.plain} h-11!`} disabled={busy || !shown.length} onClick={() => setPicked((p) => { const n = new Set(p); shown.forEach((x) => (allShown ? n.delete(x.id) : n.add(x.id))); return n; })}>{allShown ? "Clear" : "Select all"}</button> : null}
+            {give ? <button type="button" className={`${BTN.plain} h-10!`} disabled={busy || !shown.length} onClick={() => setPicked((p) => { const n = new Set(p); shown.forEach((x) => (allShown ? n.delete(x.id) : n.add(x.id))); return n; })}>{allShown ? "Clear" : "Select all"}</button> : null}
           </div>
           <ul role={give ? "group" : "radiogroup"} aria-label="People" className="mt-3 grid max-h-[300px] grid-cols-1 gap-2 overflow-y-auto pr-1 sm:grid-cols-2 2xl:grid-cols-3">
             {shown.map((p) => <PickRow key={p.key} person={p} on={picked.has(p.id)} many={give} onPick={() => pick(p.id)} />)}
           </ul>
-          {!shown.length ? <p className="py-8 text-center text-[13.5px] text-[#4a4d78]">No one matches your search.</p> : null}
+          {!shown.length ? <p className="py-8 text-center text-[12.5px] text-[#4a4d78]">No one matches your search.</p> : null}
         </div>
 
         <div className="flex min-w-0 flex-col rounded-2xl border border-[#e2d8f5] bg-[#f6f2ff] p-4">
-          <p className="text-[15px] font-bold leading-5">{give ? `${picked.size} ${picked.size === 1 ? "person" : "people"} selected` : one ? one.name : "Choose a person"}</p>
-          {!give && !record ? <p className="mt-1 text-[13px] leading-[18px] text-[#4a4d78]">{loading ? "Loading their tickets…" : one ? "" : "Their tickets and dates will show here."}</p> : (
+          <p className="text-[13.5px] font-bold leading-5">{give ? `${picked.size} ${picked.size === 1 ? "person" : "people"} selected` : one ? one.name : "Choose a person"}</p>
+          {!give && !record ? <p className="mt-1 text-[12px] leading-[18px] text-[#4a4d78]">{loading ? "Loading their tickets…" : one ? "" : "Their tickets and dates will show here."}</p> : (
             <div className="mt-3 space-y-3">
-              {record ? <p className="rounded-xl bg-white px-3 py-2 text-[13.5px]"><b className="tabular-nums">{record.used}</b> already used</p> : null}
+              {record ? <p className="rounded-xl bg-white px-3 py-2 text-[12.5px]"><b className="tabular-nums">{record.used}</b> already used</p> : null}
               <label className="block"><span className={LABEL}>{give ? "Tickets for each person" : "Total tickets"}</span><input type="number" min={record?.used ?? 0} step={1} inputMode="numeric" className={FIELD} value={count} disabled={busy} onChange={(e) => setCount(e.target.value)} /></label>
-              {give ? <p className="text-[13px] leading-[19px] text-[#4a4d78]">Valid for 6 months:<b className="block font-semibold text-[#0b0b4f]">{long(from)} – {long(to)}</b><span className="mt-2.5 block rounded-xl bg-[#ffe6c4] px-3 py-2 font-medium text-[#7d3c05]">This replaces the tickets they have now and sets used tickets back to 0.</span></p> : record ? (
+              {give ? <p className="text-[12px] leading-[19px] text-[#4a4d78]">Valid for 6 months:<b className="block font-semibold text-[#0b0b4f]">{long(from)} – {long(to)}</b><span className="mt-2.5 block rounded-xl bg-[#ffe6c4] px-3 py-2 font-medium text-[#7d3c05]">This replaces the tickets they have now and sets used tickets back to 0.</span></p> : record ? (
                 <div className="grid grid-cols-1 gap-3 min-[420px]:grid-cols-2 lg:grid-cols-1">
                   <label className="block"><span className={LABEL}>Valid from</span><input type="date" className={FIELD} value={record.from} disabled={busy} onChange={(e) => { const v = e.target.value; setRecord({ ...record, from: v, to: v && (record.to < v || record.to > endAfter(v, 12)) ? endAfter(v, 6) : record.to }); }} /></label>
                   <label className="block"><span className={LABEL}>Valid to</span><input type="date" className={FIELD} min={record.from || undefined} max={record.from ? endAfter(record.from, 12) : undefined} value={record.to} disabled={busy || !record.from} onChange={(e) => setRecord({ ...record, to: e.target.value })} /></label>

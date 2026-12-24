@@ -34,7 +34,7 @@ export default function LeaveSummary({ balances, summary }: LeaveSummaryProps) {
           <p className={sectionLabel}>Leave balance</p>
           <h2 className={`${cardTitle} mt-1`}>Your entitlements</h2>
         </div>
-        <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-amber-50 text-amber-600">
+        <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-amber-50 text-amber-600">
           <Palmtree className="h-5 w-5" aria-hidden />
         </div>
       </div>

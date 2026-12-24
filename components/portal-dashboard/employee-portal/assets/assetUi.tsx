@@ -51,7 +51,7 @@ export const TICKET_PILL: Record<TicketStatus, Pill> = {
   resolved: { label: "Solved", icon: <FaCheck />, cls: GOOD }, rejected: { label: "Declined", icon: <FaXmark />, cls: BAD }, cancelled: { label: "Cancelled", icon: <FaXmark />, cls: GREY },
 };
 export function StatePill({ pill }: { pill: Pill }) {
-  return <span className={`inline-flex h-6 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg px-2 text-[12.5px] font-semibold ${pill.cls}`}><span className="text-[10px]" aria-hidden>{pill.icon}</span>{pill.label}</span>;
+  return <span className={`inline-flex h-6 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg px-2 text-[11.5px] font-semibold ${pill.cls}`}><span className="text-[10px]" aria-hidden>{pill.icon}</span>{pill.label}</span>;
 }
 
 /** Three-step progress line. `done` counts finished steps; `failed` marks the last one as stopped. */
@@ -64,7 +64,7 @@ export function Steps({ labels, done, failed = false }: { labels: string[]; done
           <li key={l} className="relative flex flex-col items-center gap-1 text-center">
             {i ? <span className={`absolute right-[calc(50%+14px)] top-[9px] h-0.5 w-[calc(100%-28px)] rounded-full ${on ? "bg-[#6b42e0]" : "bg-[#e0d8ec]"}`} aria-hidden /> : null}
             <span className={`relative flex h-5 w-5 items-center justify-center rounded-full text-[9px] ${stop ? "bg-[#d8123f] text-white" : on ? "bg-[#5a34cb] text-white" : "border-2 border-[#d5cbe6] bg-white"}`} aria-hidden>{stop ? <FaXmark /> : on ? <FaCheck /> : null}</span>
-            <span className={`text-[12px] leading-4 ${on ? "font-semibold" : "text-[#4a4d78]"}`}>{l}</span>
+            <span className={`text-[11.5px] leading-4 ${on ? "font-semibold" : "text-[#4a4d78]"}`}>{l}</span>
           </li>
         );
       })}
@@ -72,9 +72,9 @@ export function Steps({ labels, done, failed = false }: { labels: string[]; done
   );
 }
 
-export const FIELD = "h-11 w-full rounded-xl border border-[#ddd3e8] bg-white px-3 text-[14px] outline-none transition focus:border-[#6b42e0] focus:ring-2 focus:ring-[#6b42e0]/20 disabled:bg-[#f3eff5] disabled:text-[#6a6d8f]";
+export const FIELD = "h-10 w-full rounded-xl border border-[#ddd3e8] bg-white px-3 text-[13px] outline-none transition focus:border-[#6b42e0] focus:ring-2 focus:ring-[#6b42e0]/20 disabled:bg-[#f3eff5] disabled:text-[#6a6d8f]";
 export const AREA = `${FIELD} h-auto min-h-[72px] resize-none py-2.5`;
-export const LABEL = "mb-1.5 block text-[13px] font-semibold text-[#23265a]";
+export const LABEL = "mb-1.5 block text-[12px] font-semibold text-[#23265a]";
 
 /** Two or more large buttons where one is chosen. */
 export function Choice<T extends string>({ label, options, value, onChange, disabled = false }: { label: string; options: { id: T; label: string }[]; value: T; onChange: (v: T) => void; disabled?: boolean }) {
@@ -82,7 +82,7 @@ export function Choice<T extends string>({ label, options, value, onChange, disa
     <div role="group" aria-label={label} className="grid auto-cols-fr grid-flow-col gap-1 rounded-xl bg-[#ece5f5] p-1">
       {options.map((o) => (
         <button key={o.id} type="button" aria-pressed={value === o.id} disabled={disabled} onClick={() => onChange(o.id)}
-          className={`min-h-9 rounded-lg px-1.5 py-1 text-[13px] font-semibold leading-4 transition disabled:opacity-60 ${value === o.id ? "bg-[#5f3ad0] text-white shadow" : "text-[#4a4d78] hover:bg-white/70"}`}>{o.label}</button>
+          className={`min-h-9 rounded-lg px-1.5 py-1 text-[12px] font-semibold leading-4 transition disabled:opacity-60 ${value === o.id ? "bg-[#5f3ad0] text-white shadow" : "text-[#4a4d78] hover:bg-white/70"}`}>{o.label}</button>
       ))}
     </div>
   );
@@ -103,11 +103,11 @@ export function PhotoInput({ photo, onPick, onProblem, label = "Photo" }: { phot
       <span className={LABEL}>{label} <span className="font-normal text-[#4a4d78]">(optional)</span></span>
       {photo && preview ? (
         <div className="flex items-center gap-3 rounded-xl border border-[#ddd3e8] bg-white p-2">
-          <img src={preview} alt="Selected photo" className="h-11 w-14 rounded-lg object-cover" /><span className="min-w-0 flex-1 truncate text-[13px]">{photo.name}</span>
-          <button type="button" onClick={() => onPick(null)} aria-label="Remove photo" className="flex h-9 w-9 items-center justify-center rounded-lg text-[#b80f36] transition hover:bg-[#fdd9de]"><FaTrashCan aria-hidden /></button>
+          <img src={preview} alt="Selected photo" className="h-10 w-14 rounded-lg object-cover" /><span className="min-w-0 flex-1 truncate text-[12px]">{photo.name}</span>
+          <button type="button" onClick={() => onPick(null)} aria-label="Remove photo" className="flex h-8 w-8 items-center justify-center rounded-lg text-[#b80f36] transition hover:bg-[#fdd9de]"><FaTrashCan aria-hidden /></button>
         </div>
       ) : (
-        <label className="flex h-[60px] cursor-pointer items-center justify-center gap-2.5 rounded-xl border border-dashed border-[#bfaee6] bg-[#f8f5ff] text-[13.5px] font-semibold text-[#5a34cb] transition focus-within:ring-2 focus-within:ring-[#6b42e0]/40 hover:bg-[#f1ecff]">
+        <label className="flex h-[60px] cursor-pointer items-center justify-center gap-2.5 rounded-xl border border-dashed border-[#bfaee6] bg-[#f8f5ff] text-[12.5px] font-semibold text-[#5a34cb] transition focus-within:ring-2 focus-within:ring-[#6b42e0]/40 hover:bg-[#f1ecff]">
           <FaCamera aria-hidden /> Add a photo<input type="file" accept="image/png,image/jpeg,image/webp" className="sr-only" onChange={(e) => choose(e.target.files?.[0] ?? null)} />
         </label>
       )}
@@ -116,7 +116,7 @@ export function PhotoInput({ photo, onPick, onProblem, label = "Photo" }: { phot
 }
 
 export function ErrorNote({ children }: { children: ReactNode }) {
-  return <p role="alert" className="rounded-xl bg-[#fdd9de] px-3 py-2.5 text-[13.5px] font-medium text-[#9c0d2e]">{children}</p>;
+  return <p role="alert" className="rounded-xl bg-[#fdd9de] px-3 py-2.5 text-[12.5px] font-medium text-[#9c0d2e]">{children}</p>;
 }
 
 export function Tabs<T extends string>({ label, value, onChange, options }: { label: string; value: T; onChange: (v: T) => void; options: { id: T; label: string; count: number; alert?: boolean }[] }) {
@@ -124,9 +124,9 @@ export function Tabs<T extends string>({ label, value, onChange, options }: { la
     <div role="group" aria-label={label} className="grid shrink-0 auto-cols-fr grid-flow-col gap-1 rounded-xl bg-[#ece5f5] p-1">
       {options.map((o) => (
         <button key={o.id} type="button" aria-pressed={value === o.id} onClick={() => onChange(o.id)}
-          className={`flex min-h-9 min-w-0 items-center justify-center gap-1.5 rounded-lg px-1 py-1 text-[13px] max-[359px]:flex-col max-[359px]:gap-0.5 max-[359px]:py-1.5 sm:px-2 font-semibold leading-4 transition ${value === o.id ? "bg-[#5f3ad0] text-white shadow" : "text-[#4a4d78] hover:bg-white/70"}`}>
+          className={`flex min-h-9 min-w-0 items-center justify-center gap-1.5 rounded-lg px-1 py-1 text-[12px] max-[359px]:flex-col max-[359px]:gap-0.5 max-[359px]:py-1.5 sm:px-2 font-semibold leading-4 transition ${value === o.id ? "bg-[#5f3ad0] text-white shadow" : "text-[#4a4d78] hover:bg-white/70"}`}>
           {o.label}
-          <span className={`flex h-5 min-w-5 items-center justify-center rounded-md px-1 text-[11.5px] font-bold tabular-nums ${o.alert ? "bg-[#fb7a0a] text-white" : value === o.id ? "bg-white/20" : "bg-white"}`}>{o.count}</span>
+          <span className={`flex h-5 min-w-5 items-center justify-center rounded-md px-1 text-[11px] font-bold tabular-nums ${o.alert ? "bg-[#fb7a0a] text-white" : value === o.id ? "bg-white/20" : "bg-white"}`}>{o.count}</span>
         </button>
       ))}
     </div>

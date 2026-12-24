@@ -72,7 +72,7 @@ export function DepartmentForm({ s, department, busy, save, onDone, secondary }:
           <PeopleField label="Manager" single choices={managerChoices(s, department?.id ?? null)} value={manager} onChange={setManager} empty="No manager yet" />
           {department ? null : <PeopleField label="People" choices={departmentChoices(s, null)} value={members} onChange={setMembers} empty="You can add people later" />}
         </>
-      ) : department ? null : <p className="rounded-xl bg-[#f1ecff] px-3.5 py-3 text-[13.5px] leading-5 text-[#3d2596]">You will be the manager. HR adds the people.</p>}
+      ) : department ? null : <p className="rounded-xl bg-[#f1ecff] px-3.5 py-3 text-[12.5px] leading-5 text-[#3d2596]">You will be the manager. HR adds the people.</p>}
     </Shell>
   );
 }
@@ -92,7 +92,7 @@ export function TeamForm({ s, team, departmentId, busy, save, onDone, secondary 
       : await save([to.createTeam({ department_id: department!, name, info, lead_id: leadId, member_ids: members.filter((m) => m !== leadId) })], `${name.trim()} created`);
     if (ok) onDone();
   };
-  if (!team && !open.length) return <p className="rounded-xl bg-[#f1ecff] px-3.5 py-3 text-[13.5px] leading-5 text-[#3d2596]">Create a department first. Teams live inside departments.</p>;
+  if (!team && !open.length) return <p className="rounded-xl bg-[#f1ecff] px-3.5 py-3 text-[12.5px] leading-5 text-[#3d2596]">Create a department first. Teams live inside departments.</p>;
   return (
     <Shell onSubmit={submit} busy={busy} action={team ? "Save" : "Create team"} secondary={secondary}>
       <label className="block"><span className={LABEL}>Department</span>

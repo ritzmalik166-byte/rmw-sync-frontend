@@ -10,7 +10,7 @@ export function ManageEmployeesHeaderSkeleton() {
       <div className="border-b border-slate-100 bg-gradient-to-r from-[#F8FAFC] via-white to-[#F0F9FF]/40 px-5 py-5">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div className="flex items-center gap-3">
-            <Shimmer className="h-11 w-11 shrink-0" />
+            <Shimmer className="h-10 w-10 shrink-0" />
             <div className="space-y-2">
               <Shimmer className="h-3 w-24" />
               <Shimmer className="h-6 w-40" />
@@ -18,8 +18,8 @@ export function ManageEmployeesHeaderSkeleton() {
             </div>
           </div>
           <div className="flex gap-2">
-            <Shimmer className="h-10 w-36" />
-            <Shimmer className="h-10 w-36" />
+            <Shimmer className="h-9 w-36" />
+            <Shimmer className="h-9 w-36" />
           </div>
         </div>
       </div>
@@ -30,7 +30,7 @@ export function ManageEmployeesHeaderSkeleton() {
       </div>
       <div className="flex flex-col gap-3 px-4 py-4 sm:flex-row sm:items-center sm:justify-between">
         <Shimmer className="h-4 w-40" />
-        <Shimmer className="h-10 w-full max-w-xs" />
+        <Shimmer className="h-9 w-full max-w-xs" />
       </div>
     </div>
   );
@@ -40,7 +40,7 @@ function EmployeeCardSkeleton({ variant = "grid" }: { variant?: "grid" | "list" 
   if (variant === "list") {
     return (
       <div className={`${dashCardCls} flex gap-3 p-4 lg:hidden`}>
-        <Shimmer className="h-14 w-14 shrink-0 rounded-full" />
+        <Shimmer className="h-12 w-12 shrink-0 rounded-full" />
         <div className="min-w-0 flex-1 space-y-2">
           <Shimmer className="h-4 w-3/5" />
           <Shimmer className="h-3 w-1/3" />

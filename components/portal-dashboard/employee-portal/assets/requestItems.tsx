@@ -14,10 +14,10 @@ export function ItemShell({ type, url, name, line, pill, children }: { type: str
   return (
     <li className="flex min-w-0 flex-col gap-3 rounded-2xl border border-[#e9e0ee] bg-white/60 p-3 sm:p-3.5">
       <div className="flex items-start gap-3">
-        <AssetPicture type={type} url={url} name="" className="h-12 w-12 shrink-0 rounded-xl" iconClassName="text-[20px]" />
+        <AssetPicture type={type} url={url} name="" className="h-10 w-10 shrink-0 rounded-xl" iconClassName="text-[17px]" />
         <div className="min-w-0 flex-1">
-          <div className="flex flex-wrap items-start justify-between gap-x-2 gap-y-1"><h3 className="min-w-0 break-words text-[14.5px] font-bold leading-5">{name}</h3>{pill}</div>
-          <p className="mt-0.5 text-[13px] leading-[18px] text-[#4a4d78]">{line}</p>
+          <div className="flex flex-wrap items-start justify-between gap-x-2 gap-y-1"><h3 className="min-w-0 break-words text-[13px] font-bold leading-5">{name}</h3>{pill}</div>
+          <p className="mt-0.5 text-[12px] leading-[18px] text-[#4a4d78]">{line}</p>
         </div>
       </div>
       {children}
@@ -25,7 +25,7 @@ export function ItemShell({ type, url, name, line, pill, children }: { type: str
   );
 }
 
-export const Note = ({ from, children }: { from: string; children: ReactNode }) => <p className="break-words rounded-xl bg-[#f1ecff] px-3 py-2 text-[13px] leading-[19px]"><b className="font-semibold">{from}:</b> {children}</p>;
+export const Note = ({ from, children }: { from: string; children: ReactNode }) => <p className="break-words rounded-xl bg-[#f1ecff] px-3 py-2 text-[12px] leading-[19px]"><b className="font-semibold">{from}:</b> {children}</p>;
 
 /** Runs one change, keeping the button busy and showing the server's message when it is refused. */
 export function useSend(orgId: string, onDone: (message: string) => void) {
@@ -62,14 +62,14 @@ export function HandoverItem({ item: r, orgId, manage = false, receiver = false,
   return (
     <ItemShell type={r.asset_type} url={r.asset_image_url} name={r.asset_name} pill={<StatePill pill={HANDOVER_PILL[r.status]} />}
       line={confirms ? <>With <b className="font-semibold text-[#0b0b4f]">{r.employee_name}</b> · asked by {r.requested_by_name}</> : <>Asked by <b className="font-semibold text-[#0b0b4f]">{r.requested_by_name}</b> on {when(r.created_at)}</>}>
-      <p className="break-words text-[13.5px] leading-5">{r.reason}</p>
-      {r.receiver_name ? <p className="flex items-center gap-x-2 rounded-xl bg-[#e4f0fe] px-3 py-2 text-[13px] leading-[18px] text-[#0b4c98]"><FaArrowRight className="shrink-0" aria-hidden /><span>{receiver ? <b className="font-semibold">You</b> : <b className="font-semibold">{r.receiver_name}</b>} {receiver ? (transfer ? "take it over and keep it" : "collect it for the company") : transfer ? "takes it over and keeps it" : "collects it for the company"}</span></p> : null}
-      {isOpenRequest(r) ? <p className={`flex items-center gap-2 rounded-xl px-3 py-2 text-[13px] font-semibold leading-[18px] ${late ? "bg-[#fdd9de] text-[#9c0d2e]" : "bg-[#ffefdd] text-[#7d3a00]"}`}>{late ? <FaTriangleExclamation className="shrink-0" aria-hidden /> : <FaHandHoldingHand className="shrink-0" aria-hidden />}{late ? "Was due" : "Hand over by"} {when(r.due_at)}</p> : null}
+      <p className="break-words text-[12.5px] leading-5">{r.reason}</p>
+      {r.receiver_name ? <p className="flex items-center gap-x-2 rounded-xl bg-[#e4f0fe] px-3 py-2 text-[12px] leading-[18px] text-[#0b4c98]"><FaArrowRight className="shrink-0" aria-hidden /><span>{receiver ? <b className="font-semibold">You</b> : <b className="font-semibold">{r.receiver_name}</b>} {receiver ? (transfer ? "take it over and keep it" : "collect it for the company") : transfer ? "takes it over and keeps it" : "collects it for the company"}</span></p> : null}
+      {isOpenRequest(r) ? <p className={`flex items-center gap-2 rounded-xl px-3 py-2 text-[12px] font-semibold leading-[18px] ${late ? "bg-[#fdd9de] text-[#9c0d2e]" : "bg-[#ffefdd] text-[#7d3a00]"}`}>{late ? <FaTriangleExclamation className="shrink-0" aria-hidden /> : <FaHandHoldingHand className="shrink-0" aria-hidden />}{late ? "Was due" : "Hand over by"} {when(r.due_at)}</p> : null}
       {r.status !== "cancelled" ? <Steps labels={["Asked", "Handed over", transfer ? "Taken over" : "Received"]} done={{ pending: 1, handed_over: 2, completed: 3 }[r.status]} /> : null}
       {r.employee_note ? <Note from={confirms ? r.employee_name : "You"}>{r.employee_note}</Note> : null}
       {r.closing_note ? <Note from="Closing note">{r.closing_note}</Note> : null}
-      {r.status === "completed" && r.closed_at ? <p className="text-[12.5px] text-[#4a4d78]">{r.received_condition ? `Received ${r.received_condition === "good" ? "in good condition" : r.received_condition}` : "Closed"} on {when(r.closed_at)}</p> : null}
-      {!confirms && r.status === "handed_over" ? <p className="text-[13px] leading-[18px] text-[#4a4d78]">Waiting for {r.receiver_name ?? r.requested_by_name} to confirm.</p> : null}
+      {r.status === "completed" && r.closed_at ? <p className="text-[11.5px] text-[#4a4d78]">{r.received_condition ? `Received ${r.received_condition === "good" ? "in good condition" : r.received_condition}` : "Closed"} on {when(r.closed_at)}</p> : null}
+      {!confirms && r.status === "handed_over" ? <p className="text-[12px] leading-[18px] text-[#4a4d78]">Waiting for {r.receiver_name ?? r.requested_by_name} to confirm.</p> : null}
       {!confirms && r.status === "pending" ? (
         <div className="mt-auto space-y-2.5">
           <input value={note} maxLength={500} onChange={(e) => setNote(e.target.value)} aria-label="Handover note" placeholder="Note, e.g. given with charger (optional)" className={FIELD} />
@@ -82,10 +82,10 @@ export function HandoverItem({ item: r, orgId, manage = false, receiver = false,
             <>
               {mode === "receive" ? (
                 <div role="group" aria-label="Condition" className="grid grid-cols-3 gap-1 rounded-xl bg-[#ece5f5] p-1">
-                  {[["good", "Good"], ["damaged", "Damaged"], ["missing", "Missing"]].map(([id, l]) => <button key={id} type="button" aria-pressed={condition === id} onClick={() => setCondition(id)} className={`h-9 rounded-lg text-[13px] font-semibold transition ${condition === id ? "bg-[#5f3ad0] text-white shadow" : "text-[#4a4d78] hover:bg-white/70"}`}>{l}</button>)}
+                  {[["good", "Good"], ["damaged", "Damaged"], ["missing", "Missing"]].map(([id, l]) => <button key={id} type="button" aria-pressed={condition === id} onClick={() => setCondition(id)} className={`h-9 rounded-lg text-[12px] font-semibold transition ${condition === id ? "bg-[#5f3ad0] text-white shadow" : "text-[#4a4d78] hover:bg-white/70"}`}>{l}</button>)}
                 </div>
               ) : null}
-              {mode === "receive" && transfer && condition !== "good" ? <p className="text-[12.5px] leading-[18px] text-[#94480a]">It will be recorded as {condition} and will not be given to {receiver ? "you" : r.receiver_name}.</p> : null}
+              {mode === "receive" && transfer && condition !== "good" ? <p className="text-[11.5px] leading-[18px] text-[#94480a]">It will be recorded as {condition} and will not be given to {receiver ? "you" : r.receiver_name}.</p> : null}
               {mode === "assign" ? (
                 <>
                   <label className="block"><span className={LABEL}>Who takes it over?</span>
@@ -131,16 +131,16 @@ function Conversation({ ticket: t, mine, busy, onSend }: { ticket: AssetTicket; 
       {t.messages.length ? (
         <ul className="max-h-[220px] space-y-1.5 overflow-y-auto pr-1 [scrollbar-color:#cdbff5_transparent] [scrollbar-width:thin]" aria-label="Messages">
           {t.messages.map((m) => (
-            <li key={m.id} className={`w-fit max-w-[88%] rounded-2xl px-3 py-2 text-[13px] leading-[18px] ${mine(m.author_id) ? "ml-auto rounded-br-md bg-[#e4dbff]" : "rounded-bl-md bg-[#f3eff5]"}`}>
-              <p className="whitespace-pre-wrap break-words">{m.message}</p><p className="mt-0.5 text-[11.5px] leading-4 text-[#4a4d78]">{m.author_name} · {when(m.created_at)}</p>
+            <li key={m.id} className={`w-fit max-w-[88%] rounded-2xl px-3 py-2 text-[12px] leading-[18px] ${mine(m.author_id) ? "ml-auto rounded-br-md bg-[#e4dbff]" : "rounded-bl-md bg-[#f3eff5]"}`}>
+              <p className="whitespace-pre-wrap break-words">{m.message}</p><p className="mt-0.5 text-[11px] leading-4 text-[#4a4d78]">{m.author_name} · {when(m.created_at)}</p>
             </li>
           ))}
         </ul>
       ) : null}
       {open ? (
         <form className="flex gap-2" onSubmit={(e) => { e.preventDefault(); if (message.trim()) onSend(message.trim()); }}>
-          <input value={message} maxLength={1000} onChange={(e) => setMessage(e.target.value)} aria-label="Reply" placeholder="Write a reply…" className={`${FIELD} h-10!`} />
-          <button type="submit" disabled={busy || !message.trim()} aria-label="Send reply" className={`${BTN.plain} w-11 shrink-0 px-0! text-[#5a34cb]`}><FaPaperPlane aria-hidden /></button>
+          <input value={message} maxLength={1000} onChange={(e) => setMessage(e.target.value)} aria-label="Reply" placeholder="Write a reply…" className={`${FIELD} h-9!`} />
+          <button type="submit" disabled={busy || !message.trim()} aria-label="Send reply" className={`${BTN.plain} w-10 shrink-0 px-0! text-[#5a34cb]`}><FaPaperPlane aria-hidden /></button>
         </form>
       ) : null}
     </div>
@@ -170,16 +170,16 @@ export function TicketItem({ item: t, orgId, manage = false, stock = [], onDone 
   return (
     <ItemShell type={type} url={t.asset_image_url} name={ticketTitle(t)} pill={<StatePill pill={TICKET_PILL[t.status]} />}
       line={manage ? <><b className="font-semibold text-[#0b0b4f]">{t.employee_name}</b> · {when(t.created_at)}</> : <>Sent to <b className="font-semibold text-[#0b0b4f]">{t.reviewer_name}</b> on {when(t.created_at)}</>}>
-      <div className="flex flex-wrap gap-1.5 text-[12.5px] font-semibold leading-6">
+      <div className="flex flex-wrap gap-1.5 text-[11.5px] font-semibold leading-6">
         <span className="rounded-lg bg-[#deecfd] px-2 text-[#0b57b0]">{NEED[t.need]}</span>{t.need === "repair" || replace ? <span className="rounded-lg bg-[#e9e5f1] px-2 text-[#4a4d78]">{problemLabel(t.problem)}</span> : null}
         {t.urgent ? <span className="rounded-lg bg-[#fdd9de] px-2 text-[#b80f36]">Urgent</span> : null}
         {t.photo_url ? <a href={t.photo_url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1.5 rounded-lg bg-[#f1ecff] px-2 text-[#5a34cb] hover:underline"><FaImage aria-hidden /> Photo</a> : null}
       </div>
-      <p className="break-words text-[13.5px] leading-5">{t.description}</p>
+      <p className="break-words text-[12.5px] leading-5">{t.description}</p>
       {t.status !== "cancelled" ? <Steps labels={t.status === "rejected" ? ["Sent", "Declined"] : ["Sent", "Accepted", replace ? "Replaced" : question ? "Answered" : gives ? "Given" : "Solved"]} failed={t.status === "rejected"} done={{ open: 1, in_progress: 2, resolved: 3, rejected: 2 }[t.status]} /> : null}
       <Conversation key={t.messages.length} ticket={t} busy={busy} mine={(id) => (id === t.employee_id) !== manage} onSend={(message) => void patch(path, { action: "reply", note: message }, "Your reply was sent.")} />
       {t.response_note ? <Note from={t.responded_by_name ?? "Note"}>{t.response_note}</Note> : null}
-      {t.new_asset_name ? <p className="text-[13px] leading-[18px]">New asset: <b className="font-semibold">{t.new_asset_name}</b></p> : null}
+      {t.new_asset_name ? <p className="text-[12px] leading-[18px]">New asset: <b className="font-semibold">{t.new_asset_name}</b></p> : null}
       {manage && isOpenTicket(t) ? (
         <div className="mt-auto space-y-2.5">
           {mode ? (

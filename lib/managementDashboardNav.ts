@@ -226,6 +226,20 @@ function templatesForOrg(orgId: string | number): NavTemplate[] {
       icon: MdOutlineEventNote,
     },
     {
+      id: "my-salary",
+      label: "My salary",
+      description: "Your own payslips and PF, behind your password",
+      path: "/my-salary",
+      icon: MdPayments,
+    },
+    {
+      id: "my-info",
+      label: "My profile",
+      description: "Your details, contact and password",
+      path: "/my-info",
+      icon: MdOutlineManageAccounts,
+    },
+    {
       id: "sync-connection",
       label: "Chat",
       description: "Messages & calls",

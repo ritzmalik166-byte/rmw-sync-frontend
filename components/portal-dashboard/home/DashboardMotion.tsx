@@ -41,7 +41,7 @@ export function SuccessBanner({ message, onDismiss }: SuccessBannerProps) {
   return (
     <div
       role="status"
-      className="success-banner-enter mt-3 flex items-center gap-2.5 border border-emerald-200/80 bg-emerald-50 px-3.5 py-2.5 text-[13px] text-emerald-800"
+      className="success-banner-enter mt-3 flex items-center gap-2.5 border border-emerald-200/80 bg-emerald-50 px-3.5 py-2.5 text-[12px] text-emerald-800"
     >
       <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-emerald-500 text-[10px] font-bold text-white">
         ✓
@@ -51,7 +51,7 @@ export function SuccessBanner({ message, onDismiss }: SuccessBannerProps) {
         <button
           type="button"
           onClick={onDismiss}
-          className="shrink-0 px-2 py-1 text-[12px] text-emerald-700 hover:bg-emerald-100"
+          className="shrink-0 px-2 py-1 text-[11.5px] text-emerald-700 hover:bg-emerald-100"
           aria-label="Dismiss"
         >
           ×

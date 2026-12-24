@@ -47,7 +47,7 @@ export function StructurePopup({ popup, s, busy, save, onClose, open }: { popup:
   if (popup.kind === "confirm") {
     return (
       <Dialog title={popup.title} onClose={onClose} footer={<>{cancel}<button type="button" disabled={busy} data-autofocus onClick={async () => { if (await save(popup.changes, popup.done)) onClose(); }} className={popup.danger ? dangerBtn : primaryBtn}>{busy ? "Saving…" : popup.action}</button></>}>
-        <p className="text-[14.5px] leading-[22px] text-[#23265a]">{popup.body}</p>
+        <p className="text-[13px] leading-[22px] text-[#23265a]">{popup.body}</p>
       </Dialog>
     );
   }
@@ -116,8 +116,8 @@ function MembersPopup({ unit, id, s, busy, save, onClose, open }: Unit & Shared 
         {people.filter((p) => matches(p, query)).map((p) => (
           <li key={p.user_id} className="flex items-center gap-1 rounded-xl border border-[#e9e0e6] bg-white/70 p-1.5 pr-2">
             <button type="button" onClick={() => open({ kind: "person", id: p.user_id })} className="flex min-w-0 flex-1 items-center gap-3 rounded-lg p-0.5 text-left hover:text-[#5a34cb]">
-              <UserAvatar name={p.user_name} image={p.user_image} className="h-10 w-10 rounded-full text-[16px]" />
-              <span className="min-w-0"><span className="block truncate text-[14px] font-semibold leading-5">{p.user_name}</span><span className="block truncate text-[12.5px] leading-4 text-[#4a4d78]">{p.user_id === head ? (d ? "Manager" : "Team lead") : d ? s.teamOf(p.user_id)?.team_name ?? "Not in a team yet" : personNote(p)}</span></span>
+              <UserAvatar name={p.user_name} image={p.user_image} className="h-9 w-9 rounded-full text-[14px]" />
+              <span className="min-w-0"><span className="block truncate text-[13px] font-semibold leading-5">{p.user_name}</span><span className="block truncate text-[11.5px] leading-4 text-[#4a4d78]">{p.user_id === head ? (d ? "Manager" : "Team lead") : d ? s.teamOf(p.user_id)?.team_name ?? "Not in a team yet" : personNote(p)}</span></span>
             </button>
             {p.user_id === head ? <span className="px-3 text-[#c27c00]"><FaCrown aria-hidden /></span> : mayEdit ? (
               <button type="button" disabled={busy} title={`Remove from ${name}`} aria-label={`Remove ${p.user_name} from ${name}`} className={`${iconBtn} hover:bg-[#fdeaee] hover:text-[#b80f36]`}
@@ -125,7 +125,7 @@ function MembersPopup({ unit, id, s, busy, save, onClose, open }: Unit & Shared 
             ) : null}
           </li>
         ))}
-        {!people.length ? <li className="py-8 text-center text-[14px] text-[#4a4d78]">No one here yet</li> : null}
+        {!people.length ? <li className="py-8 text-center text-[13px] text-[#4a4d78]">No one here yet</li> : null}
       </ul>
     </Dialog>
   );
@@ -152,12 +152,12 @@ function PersonPopup({ id, s, busy, save, onClose, open }: Shared & { id: number
   return (
     <Dialog title={p.user_name} subtitle={personNote(p)} onClose={onClose}>
       <div className="flex items-center gap-4">
-        <UserAvatar name={p.user_name} image={p.user_image} className="h-16 w-16 rounded-full text-[27px]" />
+        <UserAvatar name={p.user_name} image={p.user_image} className="h-14 w-14 rounded-full text-[22.5px]" />
         <div className="min-w-0 flex-1">
-          <p className="text-[15px] font-semibold leading-5 [overflow-wrap:anywhere]">{p.is_owner && !d ? "Organization owner" : s.placeOf(id)}</p>
-          {isManager || isLead ? <p className="mt-1 inline-flex items-center gap-1.5 rounded-lg bg-[#fdedbd] px-2 text-[12.5px] font-semibold leading-6 text-[#855400]">{isManager ? <FaCrown aria-hidden /> : <FaStar aria-hidden />}{isManager ? "Department manager" : "Team lead"}</p> : null}
+          <p className="text-[13.5px] font-semibold leading-5 [overflow-wrap:anywhere]">{p.is_owner && !d ? "Organization owner" : s.placeOf(id)}</p>
+          {isManager || isLead ? <p className="mt-1 inline-flex items-center gap-1.5 rounded-lg bg-[#fdedbd] px-2 text-[11.5px] font-semibold leading-6 text-[#855400]">{isManager ? <FaCrown aria-hidden /> : <FaStar aria-hidden />}{isManager ? "Department manager" : "Team lead"}</p> : null}
         </div>
-        <button type="button" onClick={() => openProfile(p)} className="inline-flex h-10 shrink-0 items-center gap-2 rounded-xl bg-[#ece5ff] px-3 text-[13.5px] font-semibold text-[#5a34cb] hover:bg-[#dfd4ff]">Profile <FaArrowRight className="text-[11px]" aria-hidden /></button>
+        <button type="button" onClick={() => openProfile(p)} className="inline-flex h-9 shrink-0 items-center gap-2 rounded-xl bg-[#ece5ff] px-3 text-[12.5px] font-semibold text-[#5a34cb] hover:bg-[#dfd4ff]">Profile <FaArrowRight className="text-[11px]" aria-hidden /></button>
       </div>
 
       <div className="mt-5 grid gap-4 sm:grid-cols-2">
@@ -172,7 +172,7 @@ function PersonPopup({ id, s, busy, save, onClose, open }: Shared & { id: number
           </select>
         </label>
       </div>
-      {isManager && s.me.full ? <p className="mt-2 text-[13px] leading-[18px] text-[#4a4d78]">Choose another manager to move this person.</p> : null}
+      {isManager && s.me.full ? <p className="mt-2 text-[12px] leading-[18px] text-[#4a4d78]">Choose another manager to move this person.</p> : null}
 
       <div className="mt-5 flex flex-wrap gap-2.5 max-sm:[&>*]:flex-1">
         {t && mayTeam ? <button type="button" disabled={busy} className={plainBtn} onClick={() => void save([to.updateTeam(t.id, { lead_id: isLead ? null : id })], isLead ? `${t.team_name} has no lead now` : `${p.user_name} now leads ${t.team_name}`)}><FaStar className="text-[#c27c00]" aria-hidden />{isLead ? "Remove as lead" : "Make team lead"}</button> : null}

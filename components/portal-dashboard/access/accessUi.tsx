@@ -34,14 +34,14 @@ export const LEVEL_TEXT: Record<Level, { label: string; meaning: string }> = {
 
 export function DashboardPill({ type, small = false }: { type: Category; small?: boolean }) {
   const c = CATEGORY[type];
-  return <span className={`inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg font-semibold ${small ? "h-6 px-2 text-[11.5px]" : "h-7 px-2.5 text-[12.5px]"} ${c.pill}`}><span aria-hidden>{c.icon}</span>{small ? c.short : c.name}</span>;
+  return <span className={`inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg font-semibold ${small ? "h-6 px-2 text-[11px]" : "h-7 px-2.5 text-[11.5px]"} ${c.pill}`}><span aria-hidden>{c.icon}</span>{small ? c.short : c.name}</span>;
 }
 
 /** An on/off switch. The visible part is small, the part to tap is 44px high. */
 export function Switch({ on, onChange, label, disabled }: { on: boolean; onChange: () => void; label: string; disabled?: boolean }) {
   return (
     <button type="button" role="switch" aria-checked={on} aria-label={label} disabled={disabled} onClick={onChange}
-      className="group -my-2 flex h-11 w-[52px] shrink-0 items-center justify-end rounded-xl outline-none disabled:cursor-not-allowed disabled:opacity-50">
+      className="group -my-2 flex h-10 w-[52px] shrink-0 items-center justify-end rounded-xl outline-none disabled:cursor-not-allowed disabled:opacity-50">
       <span className={`flex h-[26px] w-[46px] items-center rounded-full p-[3px] transition-colors group-focus-visible:ring-2 group-focus-visible:ring-[#5a34cb]/50 group-focus-visible:ring-offset-2 ${on ? "bg-gradient-to-r from-[#6b42e0] to-[#5a34cb]" : "bg-[#c3bcd3] group-enabled:group-hover:bg-[#aaa1c0]"}`}>
         <span className={`h-5 w-5 rounded-full bg-white shadow-[0_1px_4px_rgba(20,13,64,.35)] transition-transform ${on ? "translate-x-5" : ""}`} />
       </span>
@@ -54,7 +54,7 @@ export function LevelPicker({ levels, value, onChange, max, disabled, label }: {
     <div role="radiogroup" aria-label={`What they can do in ${label}`} className="grid auto-cols-fr grid-flow-col gap-1 rounded-xl bg-[#ece5f5] p-1">
       {levels.map((l) => (
         <button key={l} type="button" role="radio" aria-checked={value === l} disabled={disabled || !max(l)} title={max(l) ? LEVEL_TEXT[l].meaning : "You do not have this yourself"} onClick={() => onChange(l)}
-          className={`h-9 min-w-0 rounded-lg px-2 text-[13px] font-semibold transition disabled:cursor-not-allowed ${value === l ? "bg-white text-[#5a34cb] shadow-sm" : "text-[#4a4d78] enabled:hover:bg-white/60 disabled:opacity-45"}`}>
+          className={`h-9 min-w-0 rounded-lg px-2 text-[12px] font-semibold transition disabled:cursor-not-allowed ${value === l ? "bg-white text-[#5a34cb] shadow-sm" : "text-[#4a4d78] enabled:hover:bg-white/60 disabled:opacity-45"}`}>
           {LEVEL_TEXT[l].label}
         </button>
       ))}

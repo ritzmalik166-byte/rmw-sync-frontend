@@ -56,8 +56,8 @@ function TeamRow({
     <li className="rounded-xl border border-slate-100 bg-white px-3 py-3 transition hover:border-[#008CD3]/20 hover:bg-[#F8FCFF] hover:shadow-sm">
       <div className="flex items-start justify-between gap-2">
         <div className="min-w-0 flex-1">
-          <p className="truncate text-[13px] font-semibold text-slate-900">{title}</p>
-          <p className="mt-0.5 text-[12px] text-slate-500">
+          <p className="truncate text-[12px] font-semibold text-slate-900">{title}</p>
+          <p className="mt-0.5 text-[11.5px] text-slate-500">
             {managerName} · {memberCount || "—"} members
           </p>
         </div>
@@ -70,7 +70,7 @@ function TeamRow({
       <Link
         href={href}
         onClick={onEnter}
-        className={`mt-2.5 ${btnBrandCls(true)} !min-h-[36px] !text-[12px]`}
+        className={`mt-2.5 ${btnBrandCls(true)} !min-h-[36px] !text-[11.5px]`}
       >
         Enter team
         <ChevronRight className="h-3.5 w-3.5" aria-hidden />
@@ -213,19 +213,19 @@ export default function HeaderTeamsPanel() {
 
         <div className="min-h-0 flex-1 overflow-y-auto px-3 py-3">
           {loading && teams.length === 0 ? (
-            <div className="flex items-center justify-center gap-2 py-12 text-[13px] text-slate-500">
+            <div className="flex items-center justify-center gap-2 py-12 text-[12px] text-slate-500">
               <Loader2 className="h-4 w-4 animate-spin text-[#008CD3]" aria-hidden />
               Loading teams…
             </div>
           ) : error && activeTeams.length === 0 ? (
-            <div className="flex items-start gap-2 rounded-xl border border-rose-100 bg-rose-50 px-3 py-4 text-[13px] text-rose-800">
+            <div className="flex items-start gap-2 rounded-xl border border-rose-100 bg-rose-50 px-3 py-4 text-[12px] text-rose-800">
               <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden />
               <span>{error}</span>
             </div>
           ) : activeTeams.length === 0 ? (
             <div className="rounded-xl border border-dashed border-slate-200 bg-slate-50/80 px-4 py-10 text-center">
               <UsersRound className="mx-auto h-8 w-8 text-slate-300" aria-hidden />
-              <p className="mt-2 text-[14px] font-medium text-slate-800">No team assigned</p>
+              <p className="mt-2 text-[13px] font-medium text-slate-800">No team assigned</p>
               <p className={`mt-1 ${dashSectionMetaCls}`}>
                 Your reporting manager or HR will add you to a team.
               </p>
@@ -281,7 +281,7 @@ export default function HeaderTeamsPanel() {
         ref={buttonRef}
         type="button"
         onClick={() => setOpen((v) => !v)}
-        className={`relative inline-flex h-10 w-10 items-center justify-center rounded-xl border transition-all duration-200 active:scale-95 ${
+        className={`relative inline-flex h-9 w-9 items-center justify-center rounded-xl border transition-all duration-200 active:scale-95 ${
           open
             ? "border-[#008CD3]/30 bg-[#E8F4FB] text-[#008CD3]"
             : "border-slate-200/90 bg-white text-slate-600 hover:border-[#008CD3]/25 hover:bg-sky-50/50 hover:text-[#008CD3]"

@@ -130,7 +130,7 @@ export default function TeamDetailDesktopLayout({
             <div className="flex shrink-0 flex-wrap items-center gap-3">
               <span className="h-7 w-1 shrink-0 rounded-full bg-[#008CD3]" aria-hidden />
               <div className="min-w-0 flex-1">
-                <h2 className="text-[15px] font-semibold tracking-tight text-[#1F2937]">
+                <h2 className="text-[13.5px] font-semibold tracking-tight text-[#1F2937]">
                   Team management
                 </h2>
                 <p className="text-[11px] text-[#6B7280]">
@@ -168,12 +168,12 @@ export default function TeamDetailDesktopLayout({
 
             <div className={`${zohoCardCls()} shrink-0`}>
               <div className="flex flex-wrap items-center gap-4 px-5 py-3.5">
-                <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#008CD3] text-white shadow-sm">
+                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#008CD3] text-white shadow-sm">
                   <Users className="h-5 w-5" aria-hidden />
                 </span>
                 <div className="min-w-0 flex-1">
-                  <h1 className="text-[22px] font-semibold tracking-tight text-[#1F2937]">{title}</h1>
-                  <p className="mt-0.5 line-clamp-2 text-[13px] text-[#6B7280]">
+                  <h1 className="text-[18.5px] font-semibold tracking-tight text-[#1F2937]">{title}</h1>
+                  <p className="mt-0.5 line-clamp-2 text-[12px] text-[#6B7280]">
                     {detail.team_info?.trim() ||
                       "Manage roster, attendance history, and exit records in one view."}
                   </p>
@@ -182,25 +182,25 @@ export default function TeamDetailDesktopLayout({
               <div className="grid grid-cols-2 divide-x divide-y divide-[#E4E7EC] border-t border-[#E4E7EC] xl:grid-cols-4 xl:divide-y-0">
                 <div className="px-4 py-2.5">
                   <p className={mobileLabelCls}>Members</p>
-                  <p className="mt-0.5 text-[18px] font-bold tabular-nums text-[#008CD3]">
+                  <p className="mt-0.5 text-[16px] font-bold tabular-nums text-[#008CD3]">
                     {detail.total_number_of_members}
                   </p>
                 </div>
                 <div className="px-4 py-2.5">
                   <p className={mobileLabelCls}>Admin</p>
-                  <p className="mt-0.5 truncate text-[13px] font-semibold text-[#1F2937]">
+                  <p className="mt-0.5 truncate text-[12px] font-semibold text-[#1F2937]">
                     {detail.admin_name ?? "—"}
                   </p>
                 </div>
                 <div className="px-4 py-2.5">
                   <p className={mobileLabelCls}>Created</p>
-                  <p className="mt-0.5 text-[13px] font-semibold text-[#1F2937]">
+                  <p className="mt-0.5 text-[12px] font-semibold text-[#1F2937]">
                     {fmtLong(detail.created_at)}
                   </p>
                 </div>
                 <div className="px-4 py-2.5">
                   <p className={mobileLabelCls}>Updated</p>
-                  <p className="mt-0.5 text-[13px] font-semibold text-[#1F2937]">
+                  <p className="mt-0.5 text-[12px] font-semibold text-[#1F2937]">
                     {fmtLong(detail.updated_at)}
                   </p>
                 </div>
@@ -211,7 +211,7 @@ export default function TeamDetailDesktopLayout({
               <div className="flex items-center gap-2.5">
                 <span className="h-7 w-1 shrink-0 rounded-full bg-[#008CD3]" aria-hidden />
                 <div>
-                  <h2 className="text-[15px] font-semibold text-[#1F2937]">Team roster</h2>
+                  <h2 className="text-[13.5px] font-semibold text-[#1F2937]">Team roster</h2>
                   <p className="text-[11px] text-[#6B7280]">
                     {attendancePanelMember
                       ? `Viewing ${attendancePanelMember.user_name}'s attendance on the right`
@@ -234,7 +234,7 @@ export default function TeamDetailDesktopLayout({
             <div className={`${zohoCardCls()} flex min-h-[240px] shrink-0 flex-col`}>
               <div className="flex shrink-0 items-center gap-2 border-b border-[#E4E7EC] bg-[#F9FAFB] px-4 py-2.5">
                 <Users className="h-4 w-4 shrink-0 text-[#008CD3]" aria-hidden />
-                <h3 className="text-[13px] font-semibold text-[#1F2937]">
+                <h3 className="text-[12px] font-semibold text-[#1F2937]">
                   All members ({filteredMembers.length})
                 </h3>
               </div>
@@ -268,7 +268,7 @@ export default function TeamDetailDesktopLayout({
                             <td className="px-4 py-2">
                               <div className="flex items-center gap-2">
                                 <span
-                                  className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-xs font-bold ${
+                                  className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-xs font-bold ${
                                     isAdmin
                                       ? "bg-[#FFF8E1] text-[#8D6E00]"
                                       : "bg-[#E8F4FB] text-[#008CD3]"
@@ -332,7 +332,7 @@ export default function TeamDetailDesktopLayout({
               <div className="flex shrink-0 items-center gap-2 border-b border-[#E4E7EC] bg-[#F9FAFB] px-4 py-2.5">
                 <ClipboardList className="h-4 w-4 shrink-0 text-[#008CD3]" aria-hidden />
                 <div className="min-w-0 flex-1">
-                  <h3 className="text-[13px] font-semibold text-[#1F2937]">Exit & offboarding</h3>
+                  <h3 className="text-[12px] font-semibold text-[#1F2937]">Exit & offboarding</h3>
                   <p className={mobileCaptionCls}>
                     {exitTotalRecords ?? exitProcesses.length} record
                     {(exitTotalRecords ?? exitProcesses.length) !== 1 ? "s" : ""}
@@ -341,11 +341,11 @@ export default function TeamDetailDesktopLayout({
               </div>
               <div className="min-h-0 flex-1 overflow-auto p-3">
                 {exitListError ? (
-                  <p className="rounded-lg border border-[#F5C6C2] bg-[#FCE8E6] px-3 py-2 text-[12px] text-[#D93025]">
+                  <p className="rounded-lg border border-[#F5C6C2] bg-[#FCE8E6] px-3 py-2 text-[11.5px] text-[#D93025]">
                     {exitListError}
                   </p>
                 ) : exitProcesses.length === 0 ? (
-                  <p className="py-8 text-center text-[12px] text-[#6B7280]">
+                  <p className="py-8 text-center text-[11.5px] text-[#6B7280]">
                     No exit processes for this team yet.
                   </p>
                 ) : (
@@ -356,7 +356,7 @@ export default function TeamDetailDesktopLayout({
                         className="flex items-center justify-between gap-2 rounded-lg border border-[#E4E7EC] bg-[#FAFBFC] px-3 py-2"
                       >
                         <div className="min-w-0">
-                          <p className="truncate text-[12px] font-semibold text-[#1F2937]">
+                          <p className="truncate text-[11.5px] font-semibold text-[#1F2937]">
                             {row.employee_name ?? `Employee #${row.employee_id}`}
                           </p>
                           <p className="text-[10px] capitalize text-[#6B7280]">{row.action_type}</p>
@@ -390,11 +390,11 @@ export default function TeamDetailDesktopLayout({
               <div
                 className={`${zohoCardCls()} team-detail-panel-in flex min-h-0 flex-1 flex-col items-center justify-center p-8 text-center`}
               >
-                <span className="flex h-14 w-14 items-center justify-center rounded-2xl bg-[#E8F4FB] text-[#008CD3]">
+                <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#E8F4FB] text-[#008CD3]">
                   <BarChart3 className="h-7 w-7" aria-hidden />
                 </span>
-                <h3 className="mt-4 text-[16px] font-semibold text-[#1F2937]">Attendance history</h3>
-                <p className="mt-2 max-w-xs text-[13px] leading-relaxed text-[#6B7280]">
+                <h3 className="mt-4 text-[14px] font-semibold text-[#1F2937]">Attendance history</h3>
+                <p className="mt-2 max-w-xs text-[12px] leading-relaxed text-[#6B7280]">
                   Select a team member and click{" "}
                   <span className="font-semibold text-[#0070AA]">View attendance</span> to see
                   monthly KPIs, charts, and check-in logs here without scrolling the whole page.

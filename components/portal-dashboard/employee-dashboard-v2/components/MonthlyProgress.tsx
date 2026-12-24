@@ -36,7 +36,7 @@ export default function MonthlyProgress({ stats }: MonthlyProgressProps) {
           <p className={sectionLabel}>Progress</p>
           <h2 className={`${cardTitle} mt-1`}>Monthly goals</h2>
         </div>
-        <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-violet-50 text-violet-600">
+        <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-violet-50 text-violet-600">
           <Target className="h-5 w-5" aria-hidden />
         </div>
       </div>

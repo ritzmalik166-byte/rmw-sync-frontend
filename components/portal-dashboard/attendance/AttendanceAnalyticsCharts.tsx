@@ -113,7 +113,7 @@ export function AttendanceDonutChart({
       </div>
       <ul className="w-full min-w-0 space-y-2 sm:flex-1">
         {active.map((seg) => (
-          <li key={seg.key} className="flex items-center justify-between gap-2 text-[13px]">
+          <li key={seg.key} className="flex items-center justify-between gap-2 text-[12px]">
             <span className="flex min-w-0 items-center gap-2">
               <span
                 className="h-2.5 w-2.5 shrink-0 rounded-full"
@@ -195,7 +195,7 @@ export function MonthCalendarHeatmap({
           ),
         )}
       </div>
-      <p className="mt-3 text-[12px] font-medium text-[#1F2937]">
+      <p className="mt-3 text-[11.5px] font-medium text-[#1F2937]">
         {formatMonthYearLabel(year, month)}
       </p>
     </div>
@@ -204,13 +204,13 @@ export function MonthCalendarHeatmap({
 
 export function EnhancedStatusBars({ items }: { items: StatusDistributionItem[] }) {
   if (items.length === 0) {
-    return <p className="text-[13px] text-[#6B7280]">No status data for this period.</p>;
+    return <p className="text-[12px] text-[#6B7280]">No status data for this period.</p>;
   }
   return (
     <div className="space-y-3">
       {items.map((item) => (
         <div key={item.status}>
-          <div className="mb-1 flex items-center justify-between gap-2 text-[13px]">
+          <div className="mb-1 flex items-center justify-between gap-2 text-[12px]">
             <span className="flex min-w-0 items-center gap-2 font-medium text-[#1F2937]">
               <span
                 className="h-2.5 w-2.5 shrink-0 rounded-full"

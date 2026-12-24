@@ -66,7 +66,7 @@ function MonitorSkeleton() {
           <Shimmer key={i} className="h-[76px]" />
         ))}
       </div>
-      <Shimmer className="h-10 w-full max-w-sm" />
+      <Shimmer className="h-9 w-full max-w-sm" />
       <div className="space-y-2">
         {Array.from({ length: 4 }).map((_, i) => (
           <Shimmer key={i} className="h-[72px]" />
@@ -259,7 +259,7 @@ export default function HomeTodayAttendanceMonitor({ orgId }: HomeTodayAttendanc
       </div>
 
       {error ? (
-        <div className="flex items-start gap-2 border border-rose-200/80 bg-rose-50 px-4 py-3 text-[13px] text-rose-800">
+        <div className="flex items-start gap-2 border border-rose-200/80 bg-rose-50 px-4 py-3 text-[12px] text-rose-800">
           <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden />
           <span>{error}</span>
         </div>
@@ -308,7 +308,7 @@ export default function HomeTodayAttendanceMonitor({ orgId }: HomeTodayAttendanc
               key={opt.id}
               type="button"
               onClick={() => setActiveFilter(opt.id)}
-              className={` px-3 py-1.5 text-[12px] font-semibold transition ${
+              className={` px-3 py-1.5 text-[11.5px] font-semibold transition ${
                 activeFilter === opt.id
                   ? "bg-[#008CD3] text-white shadow-sm"
                   : "bg-slate-100 text-slate-600 hover:bg-slate-200/80"
@@ -326,15 +326,15 @@ export default function HomeTodayAttendanceMonitor({ orgId }: HomeTodayAttendanc
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Search employee…"
-            className="w-full border border-slate-200/80 bg-white py-2.5 pl-10 pr-3 text-[14px] text-slate-900 outline-none placeholder:text-slate-400 focus:border-[#008CD3] focus:ring-2 focus:ring-[#008CD3]/15"
+            className="w-full border border-slate-200/80 bg-white py-2.5 pl-10 pr-3 text-[13px] text-slate-900 outline-none placeholder:text-slate-400 focus:border-[#008CD3] focus:ring-2 focus:ring-[#008CD3]/15"
           />
         </div>
       </div>
 
       {filteredEmployees.length === 0 ? (
         <div className={`${dashCardCls} px-6 py-12 text-center`}>
-          <Users className="mx-auto h-9 w-9 text-slate-300" aria-hidden />
-          <p className="mt-2 text-[14px] font-medium text-slate-900">No employees in this view</p>
+          <Users className="mx-auto h-8 w-8 text-slate-300" aria-hidden />
+          <p className="mt-2 text-[13px] font-medium text-slate-900">No employees in this view</p>
           <p className={`mt-1 ${dashSectionMetaCls}`}>
             Try another filter or clear your search.
           </p>
@@ -363,15 +363,15 @@ export default function HomeTodayAttendanceMonitor({ orgId }: HomeTodayAttendanc
                       <img
                         src={emp.employee_profile_img}
                         alt=""
-                        className="h-10 w-10 shrink-0 rounded-full object-cover ring-2 ring-white"
+                        className="h-9 w-9 shrink-0 rounded-full object-cover ring-2 ring-white"
                       />
                     ) : (
-                      <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-sky-50 text-[12px] font-bold text-[#008CD3]">
+                      <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-sky-50 text-[11.5px] font-bold text-[#008CD3]">
                         {userInitials(emp.employee_name)}
                       </span>
                     )}
                     <div className="min-w-0">
-                      <p className="truncate text-[14px] font-semibold text-slate-900">
+                      <p className="truncate text-[13px] font-semibold text-slate-900">
                         {emp.employee_name}
                       </p>
                       <p className={dashSectionMetaCls}>
@@ -382,7 +382,7 @@ export default function HomeTodayAttendanceMonitor({ orgId }: HomeTodayAttendanc
                   </div>
 
                   <div className="flex flex-wrap items-center gap-3 sm:justify-end">
-                    <div className="flex items-center gap-3 text-[12px] text-slate-600">
+                    <div className="flex items-center gap-3 text-[11.5px] text-slate-600">
                       <span className="inline-flex items-center gap-1">
                         <LogIn className="h-3.5 w-3.5 text-emerald-600" aria-hidden />
                         {formatAttendanceRowTime(emp.attendance_check_in_time)}

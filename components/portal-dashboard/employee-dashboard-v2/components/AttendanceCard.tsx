@@ -52,7 +52,7 @@ export default function AttendanceCard({
           <p className={sectionLabel}>Attendance</p>
           <h2 className={`${cardTitle} mt-1`}>Today&apos;s overview</h2>
         </div>
-        <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-indigo-50 text-indigo-600">
+        <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-indigo-50 text-indigo-600">
           <Fingerprint className="h-5 w-5" aria-hidden />
         </div>
       </div>
@@ -147,7 +147,7 @@ export default function AttendanceCard({
               <div key={day.ymd} className="text-center">
                 <p className="text-[10px] font-medium text-slate-400">{day.label}</p>
                 <div
-                  className={`mt-1 flex h-10 items-center justify-center rounded-lg border text-[11px] font-bold transition ${visual.boxClass} ${day.isToday ? "ring-2 ring-indigo-400 ring-offset-1" : ""}`}
+                  className={`mt-1 flex h-9 items-center justify-center rounded-lg border text-[11px] font-bold transition ${visual.boxClass} ${day.isToday ? "ring-2 ring-indigo-400 ring-offset-1" : ""}`}
                   title={visual.meaning}
                 >
                   {day.ymd.slice(8)}

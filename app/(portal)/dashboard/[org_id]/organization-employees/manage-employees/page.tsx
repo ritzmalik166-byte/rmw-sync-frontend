@@ -21,7 +21,7 @@ import { clearManageOrgUsersCache, readManageOrgUsersCache, shouldRefreshManageO
 import { fmtDate } from "@/lib/employeePortal";
 import { dedupeOrgUserRows, getAllOrgUsers, type OrgUserRow } from "@/services/adminUser";
 
-type Group = "all" | Person["group"];
+type Group = "active" | "inactive" | "management" | "all";
 type FormKind = "edit" | "role" | "documents" | "leave" | "assets" | "tickets";
 
 const PAGE = 24;
@@ -40,24 +40,27 @@ function toPerson(row: OrgUserRow): Person {
     email: String(row.user_email ?? "").trim(), phone: phone.replace(/[^\d+]/g, "").length >= 6 ? phone : "",
     joined: row.created_at ? fmtDate(String(row.created_at), { day: "numeric", month: "short", year: "numeric" }) : "—",
     image: String((row as { user_image?: unknown }).user_image ?? "").trim() || null,
-    group: isOff(row.is_active) ? "left" : isManagement(role) ? "management" : "employees",
+    active: Boolean(Number(row.active_in_november ?? 0)) && !isOff(row.is_active), management: isManagement(role), left: isOff(row.is_active),
+    lastSeen: row.last_attendance ? fmtDate(String(row.last_attendance), { day: "numeric", month: "short", year: "numeric" }) : null,
     leaving: action && status ? `${roleName(action)} · ${roleName(status)}` : null,
   };
 }
 
+const inside = (g: Group, p: Person) => g === "all" || (g === "management" ? p.management : p.active === (g === "active"));
+
 const TILES = [
-  { id: "all", label: "Everyone", hint: "All people", icon: <FaUsers />, card: "from-[#f6ebfe] to-[#ead9fb] border-[#dcc6f3]", tone: "bg-[#6b2fd0]" },
-  { id: "employees", label: "Employees", hint: "Working now", icon: <FaUserCheck />, card: "from-[#e8f8e8] to-[#d9f3e0] border-[#bfe6cb]", tone: "bg-[#0b9a55]" },
+  { id: "active", label: "Active", hint: "Attendance in November", icon: <FaUserCheck />, card: "from-[#e8f8e8] to-[#d9f3e0] border-[#bfe6cb]", tone: "bg-[#0b9a55]" },
+  { id: "inactive", label: "Inactive", hint: "None in November", icon: <FaUserXmark />, card: "from-[#ffecee] to-[#fdd9de] border-[#f9c0c9]", tone: "bg-[#d8123f]" },
   { id: "management", label: "Management", hint: "Admin, HR, managers", icon: <FaUserShield />, card: "from-[#e8f2fe] to-[#d5e8fd] border-[#b7d5f7]", tone: "bg-[#0b62c8]" },
-  { id: "left", label: "Left", hint: "No longer active", icon: <FaUserXmark />, card: "from-[#ffecee] to-[#fdd9de] border-[#f9c0c9]", tone: "bg-[#d8123f]" },
+  { id: "all", label: "Everyone", hint: "Active people first", icon: <FaUsers />, card: "from-[#f6ebfe] to-[#ead9fb] border-[#dcc6f3]", tone: "bg-[#6b2fd0]" },
 ] as const satisfies { id: Group; label: string; hint: string; icon: ReactNode; card: string; tone: string }[];
 
 function StatusBadge({ person }: { person: Person }) {
-  const [label, cls, dot] = person.group === "left" ? ["Left", "bg-[#fdd9de] text-[#b80f36]", "bg-[#d8123f]"] : person.leaving ? ["Leaving", "bg-[#ffe6c4] text-[#94480a]", "bg-[#fb7a0a]"] : ["Active", "bg-[#c9ecd0] text-[#0a7040]", "bg-[#0a9f55]"];
-  return <span className={`inline-flex h-6 shrink-0 items-center gap-1.5 rounded-lg px-2 text-[12px] font-semibold ${cls}`}><span className={`h-1.5 w-1.5 rounded-full ${dot}`} aria-hidden />{label}</span>;
+  const [label, cls, dot] = person.left ? ["Left", "bg-[#fdd9de] text-[#b80f36]", "bg-[#d8123f]"] : person.leaving ? ["Leaving", "bg-[#ffe6c4] text-[#94480a]", "bg-[#fb7a0a]"] : !person.active ? ["Inactive", "bg-[#e7e8f0] text-[#4a4d78]", "bg-[#7a7d9c]"] : ["Active", "bg-[#c9ecd0] text-[#0a7040]", "bg-[#0a9f55]"];
+  return <span className={`inline-flex h-6 shrink-0 items-center gap-1.5 rounded-lg px-2 text-[11.5px] font-semibold ${cls}`}><span className={`h-1.5 w-1.5 rounded-full ${dot}`} aria-hidden />{label}</span>;
 }
 
-const RoleBadge = ({ role }: { role: string }) => <span className="inline-flex min-h-6 min-w-0 items-center rounded-lg bg-[#ece5ff] px-2 text-[12px] font-semibold text-[#4a29b0]"><span className="truncate">{role}</span></span>;
+const RoleBadge = ({ role }: { role: string }) => <span className="inline-flex min-h-6 min-w-0 items-center rounded-lg bg-[#ece5ff] px-2 text-[11.5px] font-semibold text-[#4a29b0]"><span className="truncate">{role}</span></span>;
 
 export default function ManageEmployeesPage() {
   const params = useParams();
@@ -71,7 +74,7 @@ export default function ManageEmployeesPage() {
   const [rows, setRows] = useState<OrgUserRow[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const [group, setGroup] = useState<Group>("employees");
+  const [group, setGroup] = useState<Group>("active");
   const [role, setRole] = useState("");
   const [query, setQuery] = useState("");
   const [limit, setLimit] = useState(PAGE);
@@ -120,10 +123,10 @@ export default function ManageEmployeesPage() {
     return () => { document.removeEventListener("mousedown", close); document.removeEventListener("keydown", close); };
   }, [menu]);
 
-  const people = useMemo(() => rows.map(toPerson).sort((a, b) => a.name.localeCompare(b.name)), [rows]);
-  const count = (g: Group) => (g === "all" ? people.length : people.filter((p) => p.group === g).length);
-  const working = people.length - count("left");
-  const inGroup = useMemo(() => (group === "all" ? people : people.filter((p) => p.group === group)), [people, group]);
+  const people = useMemo(() => rows.map(toPerson).sort((a, b) => Number(b.active) - Number(a.active) || a.name.localeCompare(b.name)), [rows]);
+  const count = (g: Group) => people.filter((p) => inside(g, p)).length;
+  const working = count("active");
+  const inGroup = useMemo(() => people.filter((p) => inside(group, p)), [people, group]);
   const roles = useMemo(() => [...new Set(inGroup.map((p) => p.role))].sort(), [inGroup]);
   const found = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -148,62 +151,62 @@ export default function ManageEmployeesPage() {
   const seesAttendance = can("/attendance-management/manage-attendance");
 
   const actions = (p: Person) => {
-    const locked = p.group === "left" || Boolean(p.leaving);
+    const locked = p.left || Boolean(p.leaving);
     return ([
       { kind: "edit", label: "Edit details", icon: <FaUserPen />, off: locked }, { kind: "role", label: "Role & designation", icon: <FaUserShield />, off: locked || !can("/organization-employees/roles-designations") },
       { kind: "documents", label: "Add documents", icon: <FaFileArrowUp /> }, { kind: "leave", label: "Schedule leave", icon: <FaCalendarPlus /> }, { kind: "assets", label: "Assign assets", icon: <FaBoxOpen /> },
     ] as { kind: FormKind; label: string; icon: ReactNode; off?: boolean }[]).filter((a) => !a.off);
   };
   const actionList = (p: Person) => actions(p).map((a) => (
-    <button key={a.kind} type="button" role="menuitem" onClick={() => open(a.kind, p.id)} className="flex w-full items-center gap-3 rounded-xl px-2.5 py-2 text-left text-[14px] font-medium transition hover:bg-[#f1ecff] max-lg:py-2.5">
-      <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#ece5ff] text-[14px] text-[#5a34cb]" aria-hidden>{a.icon}</span>{a.label}
+    <button key={a.kind} type="button" role="menuitem" onClick={() => open(a.kind, p.id)} className="flex w-full items-center gap-3 rounded-xl px-2.5 py-2 text-left text-[13px] font-medium transition hover:bg-[#f1ecff] max-lg:py-2.5">
+      <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#ece5ff] text-[13px] text-[#5a34cb]" aria-hidden>{a.icon}</span>{a.label}
     </button>
   ));
   const moreButton = (p: Person) => (
     <div className="relative shrink-0" data-person-menu>
       <button type="button" aria-haspopup="menu" aria-expanded={menu === p.key} aria-label={`More for ${p.name}`} onClick={() => setMenu(menu === p.key ? null : p.key)}
-        className={`flex h-9 w-9 items-center justify-center rounded-full transition ${menu === p.key ? "bg-[#5a34cb] text-white" : "text-[#4a4d78] hover:bg-[#ece5ff] hover:text-[#5a34cb]"}`}><FaEllipsis aria-hidden /></button>
+        className={`flex h-8 w-8 items-center justify-center rounded-full transition ${menu === p.key ? "bg-[#5a34cb] text-white" : "text-[#4a4d78] hover:bg-[#ece5ff] hover:text-[#5a34cb]"}`}><FaEllipsis aria-hidden /></button>
       {menu === p.key ? <div role="menu" aria-label={`Actions for ${p.name}`} className="hrms-popup absolute right-0 top-full z-30 mt-1.5 hidden w-[218px] p-1.5 lg:block">{actionList(p)}</div> : null}
     </div>
   );
 
-  const linkBtn = "flex h-[52px] min-w-0 flex-col items-center justify-center gap-1 rounded-xl bg-[#f1ecff] px-1 text-[12.5px] font-semibold leading-4 text-[#4a29b0] transition hover:bg-[#5a34cb] hover:text-white";
+  const linkBtn = "flex h-[52px] min-w-0 flex-col items-center justify-center gap-1 rounded-xl bg-[#f1ecff] px-1 text-[11.5px] font-semibold leading-4 text-[#4a29b0] transition hover:bg-[#5a34cb] hover:text-white";
   const card = (p: Person) => (
     <li key={p.key} className={`relative flex min-w-0 flex-col rounded-2xl border bg-white/75 p-3.5 transition hover:border-[#5a34cb]/45 hover:shadow-[0_8px_18px_rgba(88,70,140,0.14)] ${menu === p.key ? "z-20 border-[#5a34cb]/45" : "border-[#e9e0ee]"}`}>
       <div className="flex items-start gap-3">
-        <Link href={profileHref(p)} tabIndex={-1} aria-hidden><UserAvatar name={p.name} image={p.image} className="h-[54px] w-[54px] rounded-2xl text-[23px]" /></Link>
+        <Link href={profileHref(p)} tabIndex={-1} aria-hidden><UserAvatar name={p.name} image={p.image} className="h-[48px] w-[48px] rounded-2xl text-[19.5px]" /></Link>
         <div className="min-w-0 flex-1">
-          <Link href={profileHref(p)} title={p.name} className="block truncate text-[15.5px] font-bold leading-6 tracking-[-0.01em] hover:text-[#5a34cb]">{p.name}</Link>
-          <p className="text-[12.5px] leading-[18px] text-[#4a4d78]">{p.code}</p>
+          <Link href={profileHref(p)} title={p.name} className="block truncate text-[14px] font-bold leading-6 tracking-[-0.01em] hover:text-[#5a34cb]">{p.name}</Link>
+          <p className="text-[11.5px] leading-[18px] text-[#4a4d78]">{p.code}</p>
         </div>
         {moreButton(p)}
       </div>
       <div className="mt-2.5 flex min-w-0 items-center gap-1.5"><RoleBadge role={p.role} /><StatusBadge person={p} /></div>
-      <ul className="mb-3 mt-3 space-y-1.5 border-t border-[#ece4f0] pt-3 text-[13px] leading-5 text-[#2f3263]">
-        <li className="flex min-w-0 items-center gap-2.5"><FaEnvelope className="shrink-0 text-[13px] text-[#8a72d8]" aria-label="Email" />{p.email ? <a href={`mailto:${p.email}`} className="truncate hover:text-[#5a34cb] hover:underline">{p.email}</a> : <span className="text-[#6a6d8f]">No email</span>}</li>
-        <li className="flex min-w-0 items-center gap-2.5"><FaPhone className="shrink-0 text-[13px] text-[#8a72d8]" aria-label="Phone" />{p.phone ? <a href={`tel:${p.phone.replace(/[^\d+]/g, "")}`} className="truncate hover:text-[#5a34cb] hover:underline">{p.phone}</a> : <span className="text-[#6a6d8f]">No phone</span>}</li>
-        <li className="flex min-w-0 items-center gap-2.5"><FaCalendarDays className="shrink-0 text-[13px] text-[#8a72d8]" aria-hidden /><span className="truncate">{p.leaving ?? `Added ${p.joined}`}</span></li>
+      <ul className="mb-3 mt-3 space-y-1.5 border-t border-[#ece4f0] pt-3 text-[12px] leading-5 text-[#2f3263]">
+        <li className="flex min-w-0 items-center gap-2.5"><FaEnvelope className="shrink-0 text-[12px] text-[#8a72d8]" aria-label="Email" />{p.email ? <a href={`mailto:${p.email}`} className="truncate hover:text-[#5a34cb] hover:underline">{p.email}</a> : <span className="text-[#6a6d8f]">No email</span>}</li>
+        <li className="flex min-w-0 items-center gap-2.5"><FaPhone className="shrink-0 text-[12px] text-[#8a72d8]" aria-label="Phone" />{p.phone ? <a href={`tel:${p.phone.replace(/[^\d+]/g, "")}`} className="truncate hover:text-[#5a34cb] hover:underline">{p.phone}</a> : <span className="text-[#6a6d8f]">No phone</span>}</li>
+        <li className="flex min-w-0 items-center gap-2.5"><FaCalendarDays className="shrink-0 text-[12px] text-[#8a72d8]" aria-hidden /><span className="truncate">{p.leaving ?? (p.active ? `Added ${p.joined}` : p.lastSeen ? `Last attendance ${p.lastSeen}` : "No attendance yet")}</span></li>
       </ul>
       <div className="mt-auto grid auto-cols-fr grid-flow-col gap-1.5">
-        <Link href={profileHref(p)} className={linkBtn}><FaIdBadge className="shrink-0 text-[15px]" aria-hidden /> Profile</Link>
-        {seesAttendance ? <Link href={attendanceHref(p)} className={linkBtn} title="Attendance" aria-label={`Attendance of ${p.name}`}><FaCalendarCheck className="shrink-0 text-[15px]" aria-hidden /> Attendance</Link> : null}
-        <Link href={chatHref(p)} className={linkBtn} aria-label={`Message ${p.name}`}><FaCommentDots className="shrink-0 text-[15px]" aria-hidden /> Chat</Link>
+        <Link href={profileHref(p)} className={linkBtn}><FaIdBadge className="shrink-0 text-[13.5px]" aria-hidden /> Profile</Link>
+        {seesAttendance ? <Link href={attendanceHref(p)} className={linkBtn} title="Attendance" aria-label={`Attendance of ${p.name}`}><FaCalendarCheck className="shrink-0 text-[13.5px]" aria-hidden /> Attendance</Link> : null}
+        <Link href={chatHref(p)} className={linkBtn} aria-label={`Message ${p.name}`}><FaCommentDots className="shrink-0 text-[13.5px]" aria-hidden /> Chat</Link>
       </div>
     </li>
   );
 
-  const iconBtn = "flex h-9 w-9 items-center justify-center rounded-full text-[#4a4d78] transition hover:bg-[#ece5ff] hover:text-[#5a34cb]";
+  const iconBtn = "flex h-8 w-8 items-center justify-center rounded-full text-[#4a4d78] transition hover:bg-[#ece5ff] hover:text-[#5a34cb]";
   const table = (
     <div className="hidden rounded-2xl border border-[#e9e0ee] bg-white/60 lg:block">
-      <table className="w-full table-fixed text-left text-[13.5px]">
-        <thead className="text-[12.5px] text-[#4a4d78]"><tr className="border-b border-[#e9e0ee] *:px-4 *:py-3 *:font-semibold"><th className="w-[29%]">Name</th><th className="w-[16%]">Role</th><th>Contact</th><th className="w-[11%]">Status</th><th className="w-[158px]"><span className="sr-only">Actions</span></th></tr></thead>
+      <table className="w-full table-fixed text-left text-[12.5px]">
+        <thead className="text-[11.5px] text-[#4a4d78]"><tr className="border-b border-[#e9e0ee] *:px-4 *:py-3 *:font-semibold"><th className="w-[29%]">Name</th><th className="w-[16%]">Role</th><th>Contact</th><th className="w-[11%]">Status</th><th className="w-[158px]"><span className="sr-only">Actions</span></th></tr></thead>
         <tbody className="divide-y divide-[#efe8f3]">
           {shown.map((p) => (
             <tr key={p.key} className="transition *:px-4 *:py-2.5 hover:bg-[#f6f2ff]">
-              <td><span className="flex min-w-0 items-center gap-3"><UserAvatar name={p.name} image={p.image} className="h-10 w-10 rounded-xl text-[17px]" /><span className="min-w-0"><Link href={profileHref(p)} title={p.name} className="block truncate font-semibold hover:text-[#5a34cb]">{p.name}</Link><span className="block truncate text-[12.5px] text-[#4a4d78]">{p.code}</span></span></span></td>
+              <td><span className="flex min-w-0 items-center gap-3"><UserAvatar name={p.name} image={p.image} className="h-9 w-9 rounded-xl text-[15px]" /><span className="min-w-0"><Link href={profileHref(p)} title={p.name} className="block truncate font-semibold hover:text-[#5a34cb]">{p.name}</Link><span className="block truncate text-[11.5px] text-[#4a4d78]">{p.code}</span></span></span></td>
               <td><RoleBadge role={p.role} /></td>
-              <td><span className="block truncate" title={p.email}>{p.email || "No email"}</span><span className="block truncate text-[12.5px] text-[#4a4d78]">{p.phone || "No phone"}</span></td>
-              <td><StatusBadge person={p} /></td>
+              <td><span className="block truncate" title={p.email}>{p.email || "No email"}</span><span className="block truncate text-[11.5px] text-[#4a4d78]">{p.phone || "No phone"}</span></td>
+              <td><StatusBadge person={p} />{p.active ? null : <span className="mt-1 block truncate text-[11.5px] text-[#4a4d78]">{p.lastSeen ?? "No attendance"}</span>}</td>
               <td><span className="flex justify-end gap-0.5">{seesAttendance ? <Link href={attendanceHref(p)} className={iconBtn} title="Attendance" aria-label={`Attendance of ${p.name}`}><FaCalendarCheck aria-hidden /></Link> : null}<Link href={chatHref(p)} className={iconBtn} title="Message" aria-label={`Message ${p.name}`}><FaCommentDots aria-hidden /></Link>{moreButton(p)}</span></td>
             </tr>
           ))}
@@ -216,7 +219,7 @@ export default function ManageEmployeesPage() {
   const targetRow = target ? rows.find((r) => String(r.id) === target.id) : undefined;
   const common = target ? { orgId, person: target, onClose: close, onDone: done } : null;
   const menuPerson = menu ? people.find((p) => p.key === menu) : undefined;
-  const heroBtn = "inline-flex h-11 items-center justify-center gap-2 whitespace-nowrap rounded-xl px-2.5 text-[13.5px] sm:text-[14px] font-semibold transition disabled:opacity-50 sm:px-4";
+  const heroBtn = "inline-flex h-10 items-center justify-center gap-2 whitespace-nowrap rounded-xl px-2.5 text-[12.5px] sm:text-[13px] font-semibold transition disabled:opacity-50 sm:px-4";
 
   return (
     <div className="space-y-[14px] pb-2 text-[#0b0b4f]">
@@ -226,11 +229,11 @@ export default function ManageEmployeesPage() {
         <TeamScene className="pointer-events-none absolute bottom-2 right-3 hidden h-[176px] md:block xl:right-10" />
         <TeamScene className="pointer-events-none relative -mt-1 mb-2 h-[116px] w-full md:hidden" idPrefix="emp" />
         <div className="relative md:max-w-[52%] xl:max-w-[60%]">
-          <h2 className="text-[23px] font-bold leading-8 tracking-[-0.03em] sm:text-[27px] sm:leading-9">{first ? "Your team" : `${working} people make up your team`}</h2>
-          <p className="mt-1 max-w-[520px] text-[14px] leading-[21px] text-[#e6e0ff]">Find anyone, open their profile, or give them a role, leave, assets and tickets.</p>
+          <h2 className="text-[19.5px] font-bold leading-8 tracking-[-0.03em] sm:text-[22.5px] sm:leading-9">{first ? "Your team" : `${working} active ${working === 1 ? "person" : "people"} in your team`}</h2>
+          <p className="mt-1 max-w-[520px] text-[13px] leading-[21px] text-[#e6e0ff]">Find anyone, open their profile, or give them a role, leave, assets and tickets.</p>
           <div className="mt-4 flex gap-2 sm:gap-2.5">
             {can("/organization-employees/employee-onboarding") ? <Link href={`${base}/organization-employees/employee-onboarding`} className={`${heroBtn} bg-white text-[#4a29b0] hover:bg-[#f1ecff] max-sm:flex-auto`}><FaUserPlus aria-hidden /> Add employee</Link> : null}
-            <button type="button" disabled={!working} onClick={() => open("tickets")} className={`${heroBtn} bg-white/15 ring-1 ring-white/25 hover:bg-white/25 max-sm:flex-1`}><FaTicket aria-hidden /> Tickets</button>
+            <button type="button" disabled={!people.length} onClick={() => open("tickets")} className={`${heroBtn} bg-white/15 ring-1 ring-white/25 hover:bg-white/25 max-sm:flex-1`}><FaTicket aria-hidden /> Tickets</button>
             <button type="button" disabled={loading} onClick={() => void load(true)} aria-label="Refresh" title="Refresh" className={`${heroBtn} w-11 shrink-0 bg-white/15 px-0! ring-1 ring-white/25 hover:bg-white/25`}><FaRotateRight className={loading ? "animate-spin" : ""} aria-hidden /></button>
           </div>
         </div>
@@ -240,11 +243,11 @@ export default function ManageEmployeesPage() {
         {TILES.map((t) => (
           <button key={t.id} type="button" aria-pressed={group === t.id} onClick={() => choose(t.id)}
             className={`relative flex min-w-0 items-center gap-3 rounded-[18px] border bg-gradient-to-br p-3.5 text-left shadow-[0_5px_14px_rgba(88,70,140,0.1),inset_0_1px_0_#fff] transition hover:-translate-y-0.5 sm:p-4 ${t.card} ${group === t.id ? "ring-2 ring-[#5a34cb]" : ""}`}>
-            <span className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-[17px] text-white sm:h-12 sm:w-12 sm:text-[21px] ${t.tone}`} aria-hidden>{t.icon}</span>
+            <span className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-[15px] text-white sm:h-10 sm:w-10 sm:text-[17.5px] ${t.tone}`} aria-hidden>{t.icon}</span>
             <span className="min-w-0">
-              <span className="block text-[24px] font-bold leading-7 tracking-[-0.03em] tabular-nums sm:text-[27px] sm:leading-8">{first ? "–" : count(t.id)}</span>
-              <span className="block text-[13.5px] font-semibold leading-[18px]">{t.label}</span>
-              <span className="hidden truncate text-[12.5px] leading-[18px] text-[#3b3f6b] sm:block lg:hidden xl:block">{t.hint}</span>
+              <span className="block text-[20px] font-bold leading-7 tracking-[-0.03em] tabular-nums sm:text-[22.5px] sm:leading-8">{first ? "–" : count(t.id)}</span>
+              <span className="block text-[12.5px] font-semibold leading-[18px]">{t.label}</span>
+              <span className="hidden truncate text-[11.5px] leading-[18px] text-[#3b3f6b] sm:block lg:hidden xl:block">{t.hint}</span>
             </span>
             {group === t.id ? <span className="absolute right-2.5 top-2.5 flex h-5 w-5 items-center justify-center rounded-full bg-[#5a34cb] text-[10px] text-white" aria-hidden><FaCheck /></span> : null}
           </button>
@@ -252,25 +255,25 @@ export default function ManageEmployeesPage() {
       </div>
 
       {notice ? (
-        <p role="status" className="success-banner-enter flex items-center gap-3 rounded-2xl border border-[#bfe6cb] bg-[#e2f6e6] px-4 py-3 text-[14px] font-medium text-[#0a5c36]">
+        <p role="status" className="success-banner-enter flex items-center gap-3 rounded-2xl border border-[#bfe6cb] bg-[#e2f6e6] px-4 py-3 text-[13px] font-medium text-[#0a5c36]">
           <FaCheck className="shrink-0" aria-hidden /><span className="min-w-0 flex-1">{notice}</span>
           <button type="button" onClick={() => setNotice(null)} aria-label="Dismiss" className="flex h-8 w-8 items-center justify-center rounded-full hover:bg-white/70"><FaXmark aria-hidden /></button>
         </p>
       ) : null}
       {error ? <div className="flex flex-wrap items-center gap-2.5 *:first:flex-1"><ErrorNote>{error}</ErrorNote><button type="button" className={BTN.plain} onClick={() => void load(true)}>Try again</button></div> : null}
 
-      {form?.kind === "tickets" ? <TicketsForm orgId={orgId} people={people.filter((p) => p.group !== "left" && !p.leaving)} onClose={close} onDone={done} /> : null}
+      {form?.kind === "tickets" ? <TicketsForm orgId={orgId} people={people.filter((p) => !p.left && !p.leaving)} onClose={close} onDone={done} /> : null}
       {common && targetRow && form?.kind === "edit" ? <EditPersonForm key={form.id} {...common} row={targetRow} /> : null}
       {target && form?.kind === "role" ? <PersonPositionDialog key={form.id} orgId={orgParam} userId={Number(target.id)} name={target.name} onClose={close} onDone={(message) => done(message, true)} /> : null}
       {common && form?.kind === "documents" ? <DocumentsForm key={form.id} {...common} /> : null}
       {common && form?.kind === "leave" ? <ScheduleLeaveForm key={form.id} {...common} leaveTypesHref={can("/organization-leave/manage-leave-types") ? `${base}/organization-leave/manage-leave-types` : undefined} /> : null}
       {common && form?.kind === "assets" ? <AssignAssetsForm key={form.id} {...common} /> : null}
 
-      <HomeCard icon={<FaUsers />} iconClassName="bg-[#e2d8fb] text-[17px] text-[#5a34cb]" title={TILES.find((t) => t.id === group)!.label} subtitle={first ? "Loading…" : `${found.length} ${found.length === 1 ? "person" : "people"}${query.trim() || role ? " found" : ""}`}
+      <HomeCard icon={<FaUsers />} iconClassName="bg-[#e2d8fb] text-[15px] text-[#5a34cb]" title={TILES.find((t) => t.id === group)!.label} subtitle={first ? "Loading…" : `${found.length} ${found.length === 1 ? "person" : "people"}${query.trim() || role ? " found" : ""}`}
         action={
           <div role="group" aria-label="Layout" className="hidden gap-1 rounded-xl bg-[#ece5f5] p-1 lg:flex">
             {([["cards", "Cards", <FaTableCellsLarge key="c" aria-hidden />], ["table", "List", <FaTableList key="t" aria-hidden />]] as const).map(([id, label, icon]) => (
-              <button key={id} type="button" aria-pressed={view === id} onClick={() => changeView(id)} className={`flex h-9 items-center gap-2 rounded-lg px-3 text-[13px] font-semibold transition ${view === id ? "bg-[#5f3ad0] text-white shadow" : "text-[#4a4d78] hover:bg-white/70"}`}>{icon}{label}</button>
+              <button key={id} type="button" aria-pressed={view === id} onClick={() => changeView(id)} className={`flex h-9 items-center gap-2 rounded-lg px-3 text-[12px] font-semibold transition ${view === id ? "bg-[#5f3ad0] text-white shadow" : "text-[#4a4d78] hover:bg-white/70"}`}>{icon}{label}</button>
             ))}
           </div>
         }>
@@ -283,7 +286,7 @@ export default function ManageEmployeesPage() {
         ) : !found.length ? (error && !people.length ? null : (
           <div className="flex flex-col items-center rounded-2xl border border-dashed border-[#ddd3e2] bg-white/40 px-4 py-10 text-center">
             <img src="/portal/employee/art-people.svg" alt="" className="h-[96px] w-auto" />
-            <p className="mt-2 text-[15px] font-semibold">{query.trim() || role ? "No one matches" : group === "left" ? "No one has left" : "No one here yet"}</p>
+            <p className="mt-2 text-[13.5px] font-semibold">{query.trim() || role ? "No one matches" : group === "inactive" ? "Everyone is active" : "No one here yet"}</p>
             {query.trim() || role ? <button type="button" className={`${BTN.plain} mt-3`} onClick={() => { setQuery(""); setRole(""); }}>Clear search</button> : null}
           </div>
         )) : (
@@ -291,7 +294,7 @@ export default function ManageEmployeesPage() {
             {view === "table" ? table : null}
             <ul className={`grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 ${view === "table" ? "lg:hidden" : ""}`}>{shown.map(card)}</ul>
             {found.length > shown.length ? (
-              <div className="mt-4 flex flex-wrap items-center justify-center gap-3 text-[13.5px] text-[#4a4d78]"><span>Showing {shown.length} of {found.length}</span><button type="button" className={BTN.plain} onClick={() => setLimit((n) => n + PAGE)}>Show more</button></div>
+              <div className="mt-4 flex flex-wrap items-center justify-center gap-3 text-[12.5px] text-[#4a4d78]"><span>Showing {shown.length} of {found.length}</span><button type="button" className={BTN.plain} onClick={() => setLimit((n) => n + PAGE)}>Show more</button></div>
             ) : null}
           </>
         )}

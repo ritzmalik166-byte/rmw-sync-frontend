@@ -71,10 +71,10 @@ function SmoothCollapse({ open, children }: { open: boolean; children: ReactNode
 function SidebarBrand({ onClick, iconOnly = false }: { onClick: () => void; iconOnly?: boolean }) {
   return (
     <button type="button" onClick={onClick} aria-label="Go to dashboard" className="flex items-center gap-2 text-left">
-      <img src="/portal/employee/logo-mark.webp" alt="" className="h-[60px] w-[54px] shrink-0 object-contain" />
+      <img src="/portal/employee/logo-mark.webp" alt="" className="h-[52px] w-[47px] shrink-0 object-contain" />
       <span className={`whitespace-nowrap leading-none text-white ${SLIDE} ${iconOnly ? "opacity-0" : ""}`}>
-        <span className="block text-[25px] font-bold tracking-tight">RMW</span>
-        <span className="mt-1 block text-[14.5px]">HRMS Portal</span>
+        <span className="block text-[21px] font-bold tracking-tight">RMW</span>
+        <span className="mt-1 block text-[13px]">HRMS Portal</span>
       </span>
     </button>
   );
@@ -97,19 +97,19 @@ function SidebarNav({ home, groups, note, onNavigate, iconOnly = false }: {
         onClick={() => onNavigate(home.href)}
         aria-current={homeActive ? "page" : undefined}
         title={iconOnly ? home.label : undefined}
-        className={`${rowCls} flex h-12 items-center gap-3.5 rounded-[20px] px-3 text-left text-[16px] font-semibold text-white ${
+        className={`${rowCls} flex h-11 items-center gap-3.5 rounded-[20px] px-3 text-left text-[14px] font-semibold text-white ${
           homeActive
             ? "bg-gradient-to-r from-[#6640d6] to-[#5a34cb] shadow-[inset_0_1px_0_rgba(255,255,255,0.18),0_6px_16px_rgba(8,4,48,0.35)]"
             : "hover:bg-white/10"
         }`}
       >
-        <span className={`flex h-[30px] w-[30px] shrink-0 items-center justify-center rounded-full ${homeActive ? "bg-white text-[#5a34cb]" : "text-white"}`}>
-          <HomeIcon className="text-[17px]" aria-hidden />
+        <span className={`flex h-[26px] w-[26px] shrink-0 items-center justify-center rounded-full ${homeActive ? "bg-white text-[#5a34cb]" : "text-white"}`}>
+          <HomeIcon className="text-[15px]" aria-hidden />
         </span>
         <span className={labelCls}>{home.label}</span>
       </button>
 
-      {note && !iconOnly ? <p className="px-[30px] pt-5 text-[13.5px] leading-5 text-[#d6d1f3]">{note}</p> : null}
+      {note && !iconOnly ? <p className="px-[30px] pt-5 text-[12.5px] leading-5 text-[#d6d1f3]">{note}</p> : null}
 
       {groups.map((group, index) => {
         const open = iconOnly || !(collapsed[group.title] ?? (group.folded && !group.items.some((i) => i.active)));
@@ -122,7 +122,7 @@ function SidebarNav({ home, groups, note, onNavigate, iconOnly = false }: {
               aria-expanded={open}
               disabled={iconOnly}
               aria-hidden={iconOnly || undefined}
-              className={`group flex w-full items-end justify-between overflow-hidden whitespace-nowrap pb-[7px] pl-[30px] pr-[27px] text-left text-[14.5px] font-semibold leading-5 text-white ${SLIDE} ${iconOnly ? "h-6 opacity-0" : "h-[47px]"}`}
+              className={`group flex w-full items-end justify-between overflow-hidden whitespace-nowrap pb-[7px] pl-[30px] pr-[27px] text-left text-[13px] font-semibold leading-5 text-white ${SLIDE} ${iconOnly ? "h-6 opacity-0" : "h-[47px]"}`}
             >
               {group.title}
               <FaChevronDown
@@ -141,11 +141,11 @@ function SidebarNav({ home, groups, note, onNavigate, iconOnly = false }: {
                     onClick={() => onNavigate(href)}
                     aria-current={isActive ? "page" : undefined}
                     title={iconOnly ? item.label : undefined}
-                    className={`${rowCls} flex h-[36.5px] items-center gap-3 rounded-xl pl-[16px] text-left text-[14.5px] text-white ${
+                    className={`${rowCls} flex h-[34px] items-center gap-3 rounded-xl pl-[16px] text-left text-[13px] text-white ${
                       isActive ? "bg-[#5f3ad0] font-semibold" : "hover:bg-white/10"
                     }`}
                   >
-                    <Icon className="w-[22px] shrink-0 text-[19px]" aria-hidden />
+                    <Icon className="w-[22px] shrink-0 text-[16.5px]" aria-hidden />
                     <span className={labelCls}>{item.label}</span>
                   </button>
                   {children.length ? (
@@ -160,11 +160,11 @@ function SidebarNav({ home, groups, note, onNavigate, iconOnly = false }: {
                             type="button"
                             onClick={() => onNavigate(child.href)}
                             aria-current={childActive ? "page" : undefined}
-                            className={`group/child flex h-8 w-full items-center gap-2.5 whitespace-nowrap rounded-xl px-1.5 text-left text-[13.5px] transition focus-visible:outline-2 focus-visible:outline-white ${
+                            className={`group/child flex h-8 w-full items-center gap-2.5 whitespace-nowrap rounded-xl px-1.5 text-left text-[12.5px] transition focus-visible:outline-2 focus-visible:outline-white ${
                               childActive ? "bg-white font-semibold text-[#2a1a78] shadow-[0_4px_12px_rgba(8,4,48,0.4)]" : "font-medium text-[#d6d1f3] hover:bg-white/10 hover:text-white"
                             }`}
                           >
-                            <span className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-lg text-[12.5px] transition ${
+                            <span className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-lg text-[11.5px] transition ${
                               childActive ? "bg-gradient-to-br from-[#7145e2] to-[#5a34cb] text-white" : "bg-white/10 text-[#c9bffb] group-hover/child:text-white"
                             }`} aria-hidden>
                               <ChildIcon />
@@ -194,9 +194,9 @@ function ActionButton({ action, onClick, iconOnly = false }: { action: SidebarAc
       type="button"
       onClick={onClick}
       title={iconOnly ? action.label : undefined}
-      className={`flex h-[47px] items-center justify-center overflow-hidden whitespace-nowrap rounded-[20px] bg-gradient-to-r from-[#6a40cf] to-[#7145e2] text-[15px] font-semibold text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.2),0_6px_16px_rgba(8,4,48,0.45)] hover:brightness-110 active:scale-[0.98] ${SLIDE} ${iconOnly ? "w-[54px]" : "w-[162px]"}`}
+      className={`flex h-[47px] items-center justify-center overflow-hidden whitespace-nowrap rounded-[20px] bg-gradient-to-r from-[#6a40cf] to-[#7145e2] text-[13.5px] font-semibold text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.2),0_6px_16px_rgba(8,4,48,0.45)] hover:brightness-110 active:scale-[0.98] ${SLIDE} ${iconOnly ? "w-[54px]" : "w-[162px]"}`}
     >
-      <Icon className="shrink-0 text-[16px]" aria-hidden />
+      <Icon className="shrink-0 text-[14px]" aria-hidden />
       <span className={`overflow-hidden ${SLIDE} ${iconOnly ? "ml-0 max-w-0 opacity-0" : "ml-2 max-w-[118px]"}`}>{action.label}</span>
     </button>
   );
@@ -343,7 +343,7 @@ export default function PortalSidebar({ home, groups, tabs, action, account, dim
           aria-expanded={!iconOnly}
           aria-label={iconOnly ? "Expand sidebar" : "Collapse sidebar"}
           title={iconOnly ? "Expand sidebar" : "Collapse sidebar"}
-          className="absolute -right-[17px] top-[48px] z-10 flex h-[34px] w-[34px] items-center justify-center rounded-full border-2 border-white bg-gradient-to-br from-[#8b5cf6] to-[#5a34cb] text-[13px] text-white shadow-[0_4px_12px_rgba(40,24,110,0.4)] transition hover:scale-110 active:scale-95"
+          className="absolute -right-[17px] top-[48px] z-10 flex h-[30px] w-[30px] items-center justify-center rounded-full border-2 border-white bg-gradient-to-br from-[#8b5cf6] to-[#5a34cb] text-[12px] text-white shadow-[0_4px_12px_rgba(40,24,110,0.4)] transition hover:scale-110 active:scale-95"
         >
           <FaChevronLeft className={`transition-transform duration-300 ${iconOnly ? "rotate-180" : ""}`} aria-hidden />
         </button>
@@ -371,12 +371,12 @@ export default function PortalSidebar({ home, groups, tabs, action, account, dim
               <div className="fixed inset-0" onClick={() => setAccountMenuOpen(false)} aria-hidden />
               <div id="sidebar-account-menu" className="hrms-popup absolute bottom-[calc(100%+6px)] left-4 w-[206px] p-1.5">
                 {account.links.map(({ label, icon: Icon, href }) => (
-                  <button key={href} type="button" onClick={() => pushNav(href)} className="flex h-10 w-full items-center gap-3 rounded-xl px-3 text-left text-[14px] font-medium text-[#0b0b4f] hover:bg-[#f1ecff]">
-                    <Icon className="text-[14px] text-[#5a34cb]" aria-hidden /> {label}
+                  <button key={href} type="button" onClick={() => pushNav(href)} className="flex h-9 w-full items-center gap-3 rounded-xl px-3 text-left text-[13px] font-medium text-[#0b0b4f] hover:bg-[#f1ecff]">
+                    <Icon className="text-[13px] text-[#5a34cb]" aria-hidden /> {label}
                   </button>
                 ))}
-                <button type="button" onClick={openLogoutFromMenu} className="flex h-10 w-full items-center gap-3 rounded-xl px-3 text-left text-[14px] font-medium text-rose-600 hover:bg-rose-50">
-                  <MdLogout className="text-[17px]" aria-hidden /> Sign out
+                <button type="button" onClick={openLogoutFromMenu} className="flex h-9 w-full items-center gap-3 rounded-xl px-3 text-left text-[13px] font-medium text-rose-600 hover:bg-rose-50">
+                  <MdLogout className="text-[15px]" aria-hidden /> Sign out
                 </button>
               </div>
             </>
@@ -387,14 +387,14 @@ export default function PortalSidebar({ home, groups, tabs, action, account, dim
             aria-expanded={accountMenuOpen}
             aria-controls="sidebar-account-menu"
             aria-label="Account menu"
-            className={`relative flex h-full w-full items-center gap-2.5 overflow-hidden whitespace-nowrap text-left ${SLIDE} ${iconOnly ? "pl-[13px]" : "pl-[21px] pr-5"}`}
+            className={`relative flex h-full w-full items-center gap-2.5 overflow-hidden whitespace-nowrap text-left ${SLIDE} ${iconOnly ? "pl-[16.5px]" : "pl-[21px] pr-5"}`}
           >
-            <UserAvatar name={account.name ?? account.email} image={account.image} loading={account.loading} className="h-[53px] w-[53px] rounded-full border-2 border-white text-[23px]" />
+            <UserAvatar name={account.name ?? account.email} image={account.image} loading={account.loading} className="h-[47px] w-[47px] rounded-full border-2 border-white text-[19.5px]" />
             <span className={`min-w-0 flex-1 leading-tight text-white ${SLIDE} ${iconOnly ? "opacity-0" : ""}`}>
-              <span className="block truncate text-[13px]" title={account.email ?? undefined}>{account.email ?? "Signed in"}</span>
-              <span className="mt-1 block truncate text-[12px] uppercase tracking-wide text-[#c9c3ea]">{account.role}</span>
+              <span className="block truncate text-[12px]" title={account.email ?? undefined}>{account.email ?? "Signed in"}</span>
+              <span className="mt-1 block truncate text-[11.5px] uppercase tracking-wide text-[#c9c3ea]">{account.role}</span>
             </span>
-            <FaChevronDown className={`shrink-0 text-[12px] text-white ${SLIDE} ${iconOnly ? "opacity-0" : ""} ${accountMenuOpen ? "rotate-180" : ""}`} aria-hidden />
+            <FaChevronDown className={`shrink-0 text-[11.5px] text-white ${SLIDE} ${iconOnly ? "opacity-0" : ""} ${accountMenuOpen ? "rotate-180" : ""}`} aria-hidden />
           </button>
         </div>
       </aside>
@@ -415,7 +415,7 @@ export default function PortalSidebar({ home, groups, tabs, action, account, dim
                 aria-current={isActive ? "page" : undefined}
                 className={`flex min-w-0 flex-1 flex-col items-center justify-center gap-1 transition-transform active:scale-95 ${isActive ? "text-[#5a34cb]" : "text-[#6a6d8f]"}`}
               >
-                <span className={`flex h-[30px] w-[52px] items-center justify-center rounded-full text-[18px] transition-all duration-300 ${
+                <span className={`flex h-[30px] w-[52px] items-center justify-center rounded-full text-[16px] transition-all duration-300 ${
                   isActive ? "bg-gradient-to-r from-[#7145e2] to-[#5a34cb] text-white shadow-[0_4px_10px_rgba(90,52,203,0.35)]" : ""
                 }`}>
                   <Icon aria-hidden />
@@ -454,7 +454,7 @@ export default function PortalSidebar({ home, groups, tabs, action, account, dim
             <button
               type="button"
               onClick={closeMobileMenu}
-              className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-white/10 text-white transition hover:bg-white/20 active:scale-95"
+              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-white/10 text-white transition hover:bg-white/20 active:scale-95"
               aria-label="Close menu"
             >
               <MdClose className="text-xl" />
@@ -468,7 +468,7 @@ export default function PortalSidebar({ home, groups, tabs, action, account, dim
             <button
               type="button"
               onClick={openLogoutFromMenu}
-              className="flex h-[47px] items-center gap-2 whitespace-nowrap rounded-[20px] px-1 text-[14px] font-medium text-white transition hover:bg-white/10"
+              className="flex h-[47px] items-center gap-2 whitespace-nowrap rounded-[20px] px-1 text-[13px] font-medium text-white transition hover:bg-white/10"
             >
               <MdLogout className="text-lg" aria-hidden />
               Sign out

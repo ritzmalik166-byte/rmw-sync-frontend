@@ -50,13 +50,13 @@ export default function ShiftAttendanceMonth({ orgId, userId, start, onBack }: {
               {changed.length ? (
                 <ul className="max-h-[420px] divide-y divide-[#f0e8f0] overflow-y-auto pr-2.5 [scrollbar-width:thin]">
                   {changed.map((d) => (
-                    <li key={d.date}><button type="button" onClick={() => setOpen(d)} className="w-full rounded-lg py-2 text-left text-[13.5px] leading-5 hover:bg-[#f6f2ff]">
-                      <span className="flex flex-wrap items-baseline justify-between gap-x-3"><b className="font-semibold">{fmtDate(d.date, { weekday: "short", day: "numeric", month: "short" })}</b><span className="text-[12.5px] text-[#4a4d78] tabular-nums">{d.check_in ? `${fmtTime(d.check_in)} – ${fmtTime(d.check_out)}${d.duration_min ? ` · ${fmtDuration(d.duration_min)}` : ""}` : "No punch"}</span></span>
+                    <li key={d.date}><button type="button" onClick={() => setOpen(d)} className="w-full rounded-lg py-2 text-left text-[12.5px] leading-5 hover:bg-[#f6f2ff]">
+                      <span className="flex flex-wrap items-baseline justify-between gap-x-3"><b className="font-semibold">{fmtDate(d.date, { weekday: "short", day: "numeric", month: "short" })}</b><span className="text-[11.5px] text-[#4a4d78] tabular-nums">{d.check_in ? `${fmtTime(d.check_in)} – ${fmtTime(d.check_out)}${d.duration_min ? ` · ${fmtDuration(d.duration_min)}` : ""}` : "No punch"}</span></span>
                       <span className="mt-0.5 flex flex-wrap items-center gap-x-2">{label(asNow(d))}<span aria-label="becomes">→</span>{label(d)}</span>
                     </button></li>
                   ))}
                 </ul>
-              ) : <p className="rounded-xl bg-[#eef9f0] px-3.5 py-3 text-[13.5px] leading-5 text-[#0a6b3b]">{compared ? "Nothing changes: both calculations give the same result this month." : "This month was judged by older rules, so the days cannot be compared."}</p>}
+              ) : <p className="rounded-xl bg-[#eef9f0] px-3.5 py-3 text-[12.5px] leading-5 text-[#0a6b3b]">{compared ? "Nothing changes: both calculations give the same result this month." : "This month was judged by older rules, so the days cannot be compared."}</p>}
             </HomeCard>
           </div>
         </div>

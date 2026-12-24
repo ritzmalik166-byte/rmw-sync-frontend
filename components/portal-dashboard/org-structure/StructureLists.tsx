@@ -16,9 +16,9 @@ type Props = { s: Structure; open: (p: Popup) => void };
 function Head({ person, role, missing, onClick, icon }: { person?: MapPerson; role: string; missing: string; onClick?: () => void; icon: ReactNode }) {
   const inner = (
     <>
-      {person ? <UserAvatar name={person.user_name} image={person.user_image} className="h-11 w-11 rounded-full text-[18px]" /> : <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border-2 border-dashed border-[#c3b3ea] text-[14px] text-[#5a34cb]" aria-hidden>{onClick ? <FaPlus /> : icon}</span>}
-      <span className="min-w-0 flex-1"><span className="block truncate text-[14.5px] font-semibold leading-5">{person?.user_name ?? (onClick ? missing : `No ${role.toLowerCase()} yet`)}</span><span className="block truncate text-[12.5px] leading-4 text-[#4a4d78]">{role}</span></span>
-      {person ? <span className="shrink-0 pr-1 text-[15px] text-[#c27c00]" aria-hidden>{icon}</span> : null}
+      {person ? <UserAvatar name={person.user_name} image={person.user_image} className="h-10 w-10 rounded-full text-[16px]" /> : <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border-2 border-dashed border-[#c3b3ea] text-[13px] text-[#5a34cb]" aria-hidden>{onClick ? <FaPlus /> : icon}</span>}
+      <span className="min-w-0 flex-1"><span className="block truncate text-[13px] font-semibold leading-5">{person?.user_name ?? (onClick ? missing : `No ${role.toLowerCase()} yet`)}</span><span className="block truncate text-[11.5px] leading-4 text-[#4a4d78]">{role}</span></span>
+      {person ? <span className="shrink-0 pr-1 text-[13.5px] text-[#c27c00]" aria-hidden>{icon}</span> : null}
     </>
   );
   const box = "flex w-full items-center gap-3 rounded-xl border border-[#e9e0e6] bg-white/75 p-2 text-left";
@@ -29,8 +29,8 @@ export function Empty({ title, note, action }: { title: string; note: string; ac
   return (
     <div className="flex flex-col items-center rounded-[18px] border border-dashed border-[#d6c9ea] bg-white/50 px-5 py-14 text-center">
       <img src="/portal/employee/art-people.svg" alt="" className="h-20 w-auto" />
-      <h3 className="mt-4 text-[18px] font-bold tracking-[-0.02em]">{title}</h3>
-      <p className="mt-1 max-w-sm text-[14px] leading-5 text-[#4a4d78]">{note}</p>
+      <h3 className="mt-4 text-[16px] font-bold tracking-[-0.02em]">{title}</h3>
+      <p className="mt-1 max-w-sm text-[13px] leading-5 text-[#4a4d78]">{note}</p>
       {action ? <div className="mt-5">{action}</div> : null}
     </div>
   );
@@ -52,8 +52,8 @@ function DepartmentCard({ d, s, open }: Props & { d: Department }) {
       <div className="p-4 sm:p-5">
         <header className="flex items-start gap-2">
           <div className="min-w-0 flex-1">
-            <h3 id={`department-${d.id}`} className="text-[18px] font-bold leading-6 tracking-[-0.02em] [overflow-wrap:anywhere]">{d.department_name}</h3>
-            {d.department_info ? <p className="mt-0.5 line-clamp-2 text-[13.5px] leading-[19px] text-[#4a4d78]">{d.department_info}</p> : null}
+            <h3 id={`department-${d.id}`} className="text-[16px] font-bold leading-6 tracking-[-0.02em] [overflow-wrap:anywhere]">{d.department_name}</h3>
+            {d.department_info ? <p className="mt-0.5 line-clamp-2 text-[12.5px] leading-[19px] text-[#4a4d78]">{d.department_info}</p> : null}
           </div>
           {mine ? <button type="button" onClick={() => open({ kind: "department", id: d.id })} aria-label={`Edit ${d.department_name}`} title="Edit" className={`${iconBtn} -mt-2`}><FaPen aria-hidden /></button> : null}
           {s.me.full ? <button type="button" onClick={() => open(askDelete(s, unit))} aria-label={`Delete ${d.department_name}`} title="Delete" className={`${iconBtn} -mr-2 -mt-2 hover:bg-[#fdeaee] hover:text-[#b80f36]`}><FaTrash aria-hidden /></button> : null}
@@ -62,21 +62,21 @@ function DepartmentCard({ d, s, open }: Props & { d: Department }) {
         <div className="mt-3.5"><Head person={s.person.get(d.manager_id ?? 0)} role="Manager" missing="Choose a manager" icon={<FaCrown />} onClick={s.me.full ? () => open({ kind: "head", ...unit }) : undefined} /></div>
 
         <button type="button" onClick={() => open({ kind: "members", ...unit })} aria-haspopup="dialog" className="mt-3 flex w-full items-center gap-3 rounded-xl px-1 py-1.5 text-left transition hover:bg-white">
-          <Faces people={people} /><span className="min-w-0 flex-1 truncate text-[14px] font-semibold">{count(people.length, "person", "people")}</span><FaArrowRight className="mr-1 shrink-0 text-[12px] text-[#5a34cb]" aria-hidden />
+          <Faces people={people} /><span className="min-w-0 flex-1 truncate text-[13px] font-semibold">{count(people.length, "person", "people")}</span><FaArrowRight className="mr-1 shrink-0 text-[11.5px] text-[#5a34cb]" aria-hidden />
         </button>
 
         <ul className="mt-2 space-y-1.5 border-t border-[#ebe2e8] pt-3">
           {teams.map((t) => (
             <li key={t.id}>
               <button type="button" onClick={() => open({ kind: "members", unit: "team", id: t.id })} aria-haspopup="dialog" className={`flex min-h-11 w-full items-center gap-3 rounded-xl px-3 py-1.5 text-left transition hover:brightness-[0.97] ${tone.soft}`}>
-                <span className="min-w-0 flex-1"><span className="block truncate text-[14px] font-semibold leading-[18px]">{t.team_name}</span><span className="block truncate text-[12.5px] leading-4 text-[#4a4d78]">{t.lead_id ? `Led by ${s.person.get(t.lead_id)?.user_name ?? "someone who left"}` : "No lead yet"}</span></span>
-                <span className={`shrink-0 text-[13px] font-bold tabular-nums ${tone.ink}`}><FaUsers className="mr-1.5 inline text-[12px]" aria-hidden />{s.teamPeople.get(t.id)!.length}<span className="sr-only"> people</span></span>
+                <span className="min-w-0 flex-1"><span className="block truncate text-[13px] font-semibold leading-[18px]">{t.team_name}</span><span className="block truncate text-[11.5px] leading-4 text-[#4a4d78]">{t.lead_id ? `Led by ${s.person.get(t.lead_id)?.user_name ?? "someone who left"}` : "No lead yet"}</span></span>
+                <span className={`shrink-0 text-[12px] font-bold tabular-nums ${tone.ink}`}><FaUsers className="mr-1.5 inline text-[11.5px]" aria-hidden />{s.teamPeople.get(t.id)!.length}<span className="sr-only"> people</span></span>
               </button>
             </li>
           ))}
-          {!teams.length ? <li className="px-1 text-[13.5px] leading-5 text-[#4a4d78]">No teams yet</li> : null}
+          {!teams.length ? <li className="px-1 text-[12.5px] leading-5 text-[#4a4d78]">No teams yet</li> : null}
         </ul>
-        {teams.length && loose.length ? <p className="mt-2 px-1 text-[13px] leading-[18px] text-[#a84a00]">{count(loose.length, "person is", "people are")} not in a team yet</p> : null}
+        {teams.length && loose.length ? <p className="mt-2 px-1 text-[12px] leading-[18px] text-[#a84a00]">{count(loose.length, "person is", "people are")} not in a team yet</p> : null}
 
         {mine ? (
           <div className="mt-4 flex gap-2.5 [&>*]:flex-1 [&>*]:px-2">
@@ -120,8 +120,8 @@ function TeamCard({ t, s, open, href }: Props & { t: Team; href?: string }) {
     <article className="hrms-card p-4 sm:p-5" aria-labelledby={`team-${t.id}`}>
       <header className="flex items-start gap-2">
         <div className="min-w-0 flex-1">
-          <h3 id={`team-${t.id}`} className="text-[17px] font-bold leading-6 tracking-[-0.02em] [overflow-wrap:anywhere]">{t.team_name}</h3>
-          <span className={`mt-1 inline-block max-w-full truncate rounded-lg px-2 text-[12.5px] font-semibold leading-6 ${tone.soft} ${tone.ink}`}>{s.department.get(t.department_id ?? 0)?.department_name ?? "No department"}</span>
+          <h3 id={`team-${t.id}`} className="text-[15px] font-bold leading-6 tracking-[-0.02em] [overflow-wrap:anywhere]">{t.team_name}</h3>
+          <span className={`mt-1 inline-block max-w-full truncate rounded-lg px-2 text-[11.5px] font-semibold leading-6 ${tone.soft} ${tone.ink}`}>{s.department.get(t.department_id ?? 0)?.department_name ?? "No department"}</span>
         </div>
         {mine ? (
           <>
@@ -130,10 +130,10 @@ function TeamCard({ t, s, open, href }: Props & { t: Team; href?: string }) {
           </>
         ) : null}
       </header>
-      {t.team_info ? <p className="mt-2 line-clamp-2 text-[13.5px] leading-[19px] text-[#4a4d78]">{t.team_info}</p> : null}
+      {t.team_info ? <p className="mt-2 line-clamp-2 text-[12.5px] leading-[19px] text-[#4a4d78]">{t.team_info}</p> : null}
       <div className="mt-3.5"><Head person={s.person.get(t.lead_id ?? 0)} role="Team lead" missing="Choose a team lead" icon={<FaStar />} onClick={mine ? () => open({ kind: "head", ...unit }) : undefined} /></div>
       <button type="button" onClick={() => open({ kind: "members", ...unit })} aria-haspopup="dialog" className="mt-3 flex w-full items-center gap-3 rounded-xl px-1 py-1.5 text-left transition hover:bg-white">
-        <Faces people={people} /><span className="min-w-0 flex-1 truncate text-[14px] font-semibold">{count(people.length, "person", "people")}</span><FaArrowRight className="mr-1 shrink-0 text-[12px] text-[#5a34cb]" aria-hidden />
+        <Faces people={people} /><span className="min-w-0 flex-1 truncate text-[13px] font-semibold">{count(people.length, "person", "people")}</span><FaArrowRight className="mr-1 shrink-0 text-[11.5px] text-[#5a34cb]" aria-hidden />
       </button>
       {mine || href ? (
         <div className="mt-3 flex gap-2.5 [&>*]:flex-1 [&>*]:px-2">

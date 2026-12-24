@@ -35,10 +35,10 @@ export default function ShiftSalaryView({ data, hr = false, actions }: { data: S
           <div className="grid items-start gap-[14px] md:max-xl:grid-cols-2">
             <HomeCard icon={<FaCodeCompare />} iconClassName="bg-[#deecfd] text-[#0b62c8]" title="Compared with now" subtitle="The same punches, both ways">
               {current ? (
-                <table className="w-full text-[13.5px] leading-5 tabular-nums">
-                  <thead><tr className="text-left text-[12.5px] text-[#4a4d78]"><th className="pb-1.5 font-medium"><span className="sr-only">Figure</span></th><th className="pb-1.5 text-right font-medium">Current</th><th className="pb-1.5 text-right font-medium">Shift based</th></tr></thead>
+                <table className="w-full text-[12.5px] leading-5 tabular-nums">
+                  <thead><tr className="text-left text-[11.5px] text-[#4a4d78]"><th className="pb-1.5 font-medium"><span className="sr-only">Figure</span></th><th className="pb-1.5 text-right font-medium">Current</th><th className="pb-1.5 text-right font-medium">Shift based</th></tr></thead>
                   <tbody>{rows.map(([k, a, b]) => <tr key={k} className="border-t border-[#f0e8f0]"><th scope="row" className="py-2 text-left font-medium">{k}</th><td className="py-2 text-right">{a}</td><td className="py-2 text-right font-semibold">{b}</td></tr>)}</tbody>
-                  <tfoot><tr className="border-t border-[#e9e0e6]"><th scope="row" className="pt-2.5 text-left font-semibold">Difference</th><td colSpan={2} className="pt-2.5 text-right text-[15px]"><Difference value={slip.net_pay - current.net_pay} /></td></tr></tfoot>
+                  <tfoot><tr className="border-t border-[#e9e0e6]"><th scope="row" className="pt-2.5 text-left font-semibold">Difference</th><td colSpan={2} className="pt-2.5 text-right text-[13.5px]"><Difference value={slip.net_pay - current.net_pay} /></td></tr></tfoot>
                 </table>
               ) : <HomeEmpty>There is no current payslip for this month.</HomeEmpty>}
             </HomeCard>
@@ -46,13 +46,13 @@ export default function ShiftSalaryView({ data, hr = false, actions }: { data: S
               {costly.length ? (
                 <ul className="max-h-[360px] divide-y divide-[#f0e8f0] overflow-y-auto pr-2.5 [scrollbar-width:thin]">
                   {costly.map((d) => (
-                    <li key={d.date} className="flex items-start justify-between gap-3 py-2 text-[13.5px] leading-5">
-                      <span className="min-w-0"><b className="font-semibold">{fmtDate(d.date, { weekday: "short", day: "numeric", month: "short" })}</b> · {REASON[d.kind] ?? d.kind}{d.note ? <span className="block text-[12.5px] leading-[18px] text-[#4a4d78]">{d.note}</span> : null}</span>
+                    <li key={d.date} className="flex items-start justify-between gap-3 py-2 text-[12.5px] leading-5">
+                      <span className="min-w-0"><b className="font-semibold">{fmtDate(d.date, { weekday: "short", day: "numeric", month: "short" })}</b> · {REASON[d.kind] ?? d.kind}{d.note ? <span className="block text-[11.5px] leading-[18px] text-[#4a4d78]">{d.note}</span> : null}</span>
                       <span className="shrink-0 font-semibold text-[#b80f36] tabular-nums">{d.lop ? `− ${fmtDays(d.lop)} day` : "Late"}</span>
                     </li>
                   ))}
                 </ul>
-              ) : <p className="rounded-xl bg-[#eef9f0] px-3.5 py-3 text-[13.5px] text-[#0a6b3b]">No pay was lost this month.</p>}
+              ) : <p className="rounded-xl bg-[#eef9f0] px-3.5 py-3 text-[12.5px] text-[#0a6b3b]">No pay was lost this month.</p>}
             </HomeCard>
             <HomeCard className="md:max-xl:col-span-2" icon={<FaClock />} iconClassName="bg-[#ffe6c4] text-[#94480a]" title="Shift" subtitle="What this month is judged by"><UsedShifts shifts={data.shifts} /></HomeCard>
           </div>

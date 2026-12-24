@@ -60,20 +60,20 @@ function Days({ orgId, query, version, onOpen }: { orgId: string; query: Record<
       {error ? <Problem onRetry={() => setRetry((n) => n + 1)}>{error}</Problem> : null}
       {!page ? error ? null : <Bars /> : page.items.length ? [...days].map(([d, items]) => (
         <section key={d} aria-label={localDate(items[0].created_at, { dateStyle: "full" })}>
-          <h3 className="mb-2 flex items-center gap-3 text-[14.5px] font-bold">{d === ymd(new Date()) ? "Today" : localDate(items[0].created_at, { weekday: "long", day: "numeric", month: "long" })}<span className="h-px flex-1 bg-[#e9e0e6]" aria-hidden /></h3>
+          <h3 className="mb-2 flex items-center gap-3 text-[13px] font-bold">{d === ymd(new Date()) ? "Today" : localDate(items[0].created_at, { weekday: "long", day: "numeric", month: "long" })}<span className="h-px flex-1 bg-[#e9e0e6]" aria-hidden /></h3>
           <ul className="grid gap-2 lg:grid-cols-2">
             {items.map((e) => {
               const inner = (
                 <>
                   <span className="relative shrink-0">
-                    <UserAvatar name={e.employee_name} image={e.employee_image} className="h-11 w-11 rounded-full text-[18px]" />
+                    <UserAvatar name={e.employee_name} image={e.employee_image} className="h-10 w-10 rounded-full text-[16px]" />
                     <span className={`absolute -bottom-1 -right-1 flex h-[22px] w-[22px] items-center justify-center rounded-full border-2 border-white text-[9px] ${EVENT[e.event].cls}`} aria-hidden>{EVENT[e.event].icon}</span>
                   </span>
                   <span className="min-w-0 flex-1">
-                    <span className="block truncate text-[14px] font-semibold leading-5">{e.task_title}</span>
-                    <span className="line-clamp-2 text-[12.5px] leading-[17px] text-[#4a4d78]"><b className="font-semibold text-[#23265a]">{EVENT[e.event].label}</b>{e.actor_id === e.employee_id ? ` by ${e.employee_name}` : ` · ${e.employee_name}, by ${e.actor_name ?? "someone"}`}{e.note ? ` · ${e.note}` : ""}</span>
+                    <span className="block truncate text-[13px] font-semibold leading-5">{e.task_title}</span>
+                    <span className="line-clamp-2 text-[11.5px] leading-[17px] text-[#4a4d78]"><b className="font-semibold text-[#23265a]">{EVENT[e.event].label}</b>{e.actor_id === e.employee_id ? ` by ${e.employee_name}` : ` · ${e.employee_name}, by ${e.actor_name ?? "someone"}`}{e.note ? ` · ${e.note}` : ""}</span>
                   </span>
-                  <span className="shrink-0 self-start text-[12px] leading-5 tabular-nums text-[#5c5f82]">{localDate(e.created_at, { hour: "numeric", minute: "2-digit" })}</span>
+                  <span className="shrink-0 self-start text-[11.5px] leading-5 tabular-nums text-[#5c5f82]">{localDate(e.created_at, { hour: "numeric", minute: "2-digit" })}</span>
                 </>
               );
               const cls = "flex h-full w-full items-center gap-3 rounded-2xl border border-[#ebe2ee] bg-white/70 px-3 py-2.5 text-left";
@@ -82,7 +82,7 @@ function Days({ orgId, query, version, onOpen }: { orgId: string; query: Record<
           </ul>
         </section>
       )) : <Blank title="Nothing happened in this period">Choose other dates to see earlier work.</Blank>}
-      {page?.more ? <button type="button" disabled={busy} onClick={more} className="h-11 w-full rounded-xl bg-[#ece5ff] text-[14px] font-semibold text-[#5a34cb] transition hover:bg-[#dfd4ff] disabled:opacity-60">{busy ? "Loading…" : "Show earlier activity"}</button> : null}
+      {page?.more ? <button type="button" disabled={busy} onClick={more} className="h-10 w-full rounded-xl bg-[#ece5ff] text-[13px] font-semibold text-[#5a34cb] transition hover:bg-[#dfd4ff] disabled:opacity-60">{busy ? "Loading…" : "Show earlier activity"}</button> : null}
     </div>
   );
 }

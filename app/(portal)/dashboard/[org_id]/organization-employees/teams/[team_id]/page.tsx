@@ -152,7 +152,7 @@ function ProfilePhotoZoomModal({
         <button
           type="button"
           onClick={onClose}
-          className="absolute -right-1 -top-1 z-[2] flex h-9 w-9 items-center justify-center rounded-full border border-[#E4E7EC] bg-white text-[#1F2937] shadow-lg active:scale-95"
+          className="absolute -right-1 -top-1 z-[2] flex h-8 w-8 items-center justify-center rounded-full border border-[#E4E7EC] bg-white text-[#1F2937] shadow-lg active:scale-95"
           aria-label="Close"
         >
           <X className="h-5 w-5" aria-hidden />
@@ -165,7 +165,7 @@ function ProfilePhotoZoomModal({
         />
         <p
           id="team-member-photo-zoom-title"
-          className="mt-2.5 text-center text-[13px] font-medium text-white"
+          className="mt-2.5 text-center text-[12px] font-medium text-white"
         >
           {alt}
         </p>
@@ -189,7 +189,7 @@ function TeamMemberAvatar({
 }) {
   const profileUrl = profileImageUrlFromRow(userImage);
   const displayName = String(name ?? "Member");
-  const box = size === "sm" ? "h-10 w-10" : "h-11 w-11";
+  const box = size === "sm" ? "h-9 w-9" : "h-10 w-10";
   const textSize = size === "sm" ? "text-xs" : "text-sm";
 
   const img = (
@@ -243,15 +243,15 @@ function TeamMemberAvatar({
 }
 
 function zohoPrimaryBtnCls() {
-  return "inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-lg bg-[#008CD3] px-4 py-2.5 text-[14px] font-semibold text-white shadow-sm transition active:scale-[0.98] disabled:pointer-events-none disabled:opacity-50 sm:w-auto";
+  return "inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-lg bg-[#008CD3] px-4 py-2.5 text-[13px] font-semibold text-white shadow-sm transition active:scale-[0.98] disabled:pointer-events-none disabled:opacity-50 sm:w-auto";
 }
 
 function zohoSecondaryBtnCls() {
-  return "inline-flex min-h-[44px] w-full items-center justify-center rounded-lg border border-[#E4E7EC] bg-white px-4 py-2.5 text-[14px] font-medium text-[#1F2937] transition active:scale-[0.98] disabled:opacity-50 sm:w-auto";
+  return "inline-flex min-h-[44px] w-full items-center justify-center rounded-lg border border-[#E4E7EC] bg-white px-4 py-2.5 text-[13px] font-medium text-[#1F2937] transition active:scale-[0.98] disabled:opacity-50 sm:w-auto";
 }
 
 function searchFieldCls() {
-  return "w-full rounded-lg border border-[#E4E7EC] bg-white py-2 pl-9 pr-3 text-[13px] text-[#1F2937] outline-none transition placeholder:text-[#9CA3AF] focus:border-[#008CD3] focus:ring-2 focus:ring-[#008CD3]/15 lg:rounded-xl lg:py-2.5 lg:pl-10 lg:pr-4 lg:text-sm lg:shadow-sm";
+  return "w-full rounded-lg border border-[#E4E7EC] bg-white py-2 pl-9 pr-3 text-[12px] text-[#1F2937] outline-none transition placeholder:text-[#9CA3AF] focus:border-[#008CD3] focus:ring-2 focus:ring-[#008CD3]/15 lg:rounded-xl lg:py-2.5 lg:pl-10 lg:pr-4 lg:text-sm lg:shadow-sm";
 }
 
 function zohoCardCls() {
@@ -271,19 +271,19 @@ function zohoDesktopDangerBtnCls() {
 }
 
 function waFieldCls() {
-  return "mt-2 w-full rounded-lg border border-[#E4E7EC] bg-white px-3 py-2.5 text-[14px] text-[#1F2937] outline-none focus:border-[#008CD3] focus:ring-2 focus:ring-[#008CD3]/15 lg:rounded-xl lg:py-2.5 lg:text-sm lg:shadow-sm";
+  return "mt-2 w-full rounded-lg border border-[#E4E7EC] bg-white px-3 py-2.5 text-[13px] text-[#1F2937] outline-none focus:border-[#008CD3] focus:ring-2 focus:ring-[#008CD3]/15 lg:rounded-xl lg:py-2.5 lg:text-sm lg:shadow-sm";
 }
 
 function waPrimaryBtnCls() {
-  return "inline-flex min-h-[44px] items-center justify-center gap-2 rounded-lg bg-[#25D366] px-4 py-2.5 text-[15px] font-medium text-white transition active:scale-[0.98] disabled:pointer-events-none disabled:opacity-50 lg:rounded-xl lg:bg-teal-600 lg:py-2.5 lg:text-sm lg:font-semibold lg:hover:bg-teal-700";
+  return "inline-flex min-h-[44px] items-center justify-center gap-2 rounded-lg bg-[#25D366] px-4 py-2.5 text-[13.5px] font-medium text-white transition active:scale-[0.98] disabled:pointer-events-none disabled:opacity-50 lg:rounded-xl lg:bg-teal-600 lg:py-2.5 lg:text-sm lg:font-semibold lg:hover:bg-teal-700";
 }
 
 function waSecondaryBtnCls() {
-  return "inline-flex min-h-[44px] items-center justify-center rounded-lg border border-[#E9EDEF] bg-white px-4 py-2.5 text-[15px] font-medium text-[#111B21] transition active:scale-[0.98] disabled:opacity-50 lg:rounded-xl lg:border-slate-200 lg:py-2.5 lg:text-sm lg:font-semibold lg:text-slate-700 lg:hover:bg-slate-50";
+  return "inline-flex min-h-[44px] items-center justify-center rounded-lg border border-[#E9EDEF] bg-white px-4 py-2.5 text-[13.5px] font-medium text-[#111B21] transition active:scale-[0.98] disabled:opacity-50 lg:rounded-xl lg:border-slate-200 lg:py-2.5 lg:text-sm lg:font-semibold lg:text-slate-700 lg:hover:bg-slate-50";
 }
 
 function waDangerBtnCls() {
-  return "inline-flex min-h-[40px] items-center justify-center gap-1.5 rounded-lg border border-[#FFCDD2] bg-[#FFECEC] px-3 py-2 text-[13px] font-medium text-[#C62828] active:scale-[0.98] lg:rounded-xl lg:border-rose-200/90 lg:bg-gradient-to-b lg:from-white lg:to-rose-50 lg:px-3.5 lg:py-2 lg:text-[11px] lg:font-semibold lg:uppercase lg:tracking-wide";
+  return "inline-flex min-h-[40px] items-center justify-center gap-1.5 rounded-lg border border-[#FFCDD2] bg-[#FFECEC] px-3 py-2 text-[12px] font-medium text-[#C62828] active:scale-[0.98] lg:rounded-xl lg:border-rose-200/90 lg:bg-gradient-to-b lg:from-white lg:to-rose-50 lg:px-3.5 lg:py-2 lg:text-[11px] lg:font-semibold lg:uppercase lg:tracking-wide";
 }
 
 function waExitStatusChip(status: string) {
@@ -397,14 +397,14 @@ function modalShell(
         <div className="flex shrink-0 items-center justify-between gap-2 border-b border-[#E4E7EC] bg-gradient-to-r from-[#008CD3] to-[#0070AA] px-4 py-3 sm:border-slate-100 sm:bg-white sm:px-5 sm:py-4 sm:[border-top:3px_solid_#0d9488]">
           <h2
             id="team-detail-modal"
-            className="min-w-0 flex-1 pr-2 text-[15px] font-semibold leading-snug text-white sm:text-lg sm:font-bold sm:text-slate-900"
+            className="min-w-0 flex-1 pr-2 text-[13.5px] font-semibold leading-snug text-white sm:text-lg sm:font-bold sm:text-slate-900"
           >
             {title}
           </h2>
           <button
             type="button"
             onClick={onClose}
-            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-white/25 bg-white/10 text-white active:bg-white/20 sm:border-slate-200 sm:bg-white sm:text-slate-700"
+            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-white/25 bg-white/10 text-white active:bg-white/20 sm:border-slate-200 sm:bg-white sm:text-slate-700"
             aria-label="Close"
           >
             <X className="h-5 w-5" />
@@ -653,8 +653,8 @@ function TeamDetailPageContent() {
   if (loading && !detail) {
     return (
       <div className="flex min-h-[60vh] flex-col items-center justify-center gap-3 bg-[#F0F2F5] text-[#667781] lg:bg-[#f4f6f9] lg:text-slate-600">
-        <Loader2 className="h-9 w-9 animate-spin text-[#128C7E] lg:h-10 lg:w-10 lg:text-teal-600" />
-        <p className="text-[15px] lg:text-base">Loading team…</p>
+        <Loader2 className="h-8 w-8 animate-spin text-[#128C7E] lg:h-9 lg:w-9 lg:text-teal-600" />
+        <p className="text-[13.5px] lg:text-base">Loading team…</p>
       </div>
     );
   }
@@ -662,13 +662,13 @@ function TeamDetailPageContent() {
   if (!detail) {
     return (
       <div className="mx-auto max-w-lg px-6 py-20 text-center">
-        <p className="text-[15px] text-[#111B21] lg:text-slate-700">Team could not be loaded.</p>
+        <p className="text-[13.5px] text-[#111B21] lg:text-slate-700">Team could not be loaded.</p>
         {banner?.type === "err" ? (
           <p className="mt-2 text-sm text-rose-600">{banner.text}</p>
         ) : null}
         <Link
           href={backHref}
-          className="mt-6 inline-flex min-h-[44px] items-center gap-2 rounded-lg bg-[#128C7E] px-4 py-2.5 text-[15px] font-medium text-white active:scale-[0.98] lg:bg-transparent lg:p-0 lg:text-sm lg:font-semibold lg:text-teal-700 lg:hover:text-teal-900"
+          className="mt-6 inline-flex min-h-[44px] items-center gap-2 rounded-lg bg-[#128C7E] px-4 py-2.5 text-[13.5px] font-medium text-white active:scale-[0.98] lg:bg-transparent lg:p-0 lg:text-sm lg:font-semibold lg:text-teal-700 lg:hover:text-teal-900"
         >
           <ArrowLeft className="h-4 w-4" />
           Back to team management
@@ -717,7 +717,7 @@ function TeamDetailPageContent() {
               <button
                 type="button"
                 onClick={() => router.push(backHref)}
-                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-white/15 active:bg-white/25"
+                className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-white/15 active:bg-white/25"
                 aria-label="Back to teams"
               >
                 <ArrowLeft className="h-[18px] w-[18px]" />
@@ -726,8 +726,8 @@ function TeamDetailPageContent() {
                 <p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-white/75">
                   Team
                 </p>
-                <h1 className="truncate text-[16px] font-bold leading-tight">{title}</h1>
-                <p className="truncate text-[12px] text-white/80">
+                <h1 className="truncate text-[14px] font-bold leading-tight">{title}</h1>
+                <p className="truncate text-[11.5px] text-white/80">
                   {detail.total_number_of_members} members ·{" "}
                   {detail.admin_name ?? `User #${detail.admin_id}`}
                   {detail.members.some((m) => profileImageUrlFromRow(m.user_image))
@@ -738,7 +738,7 @@ function TeamDetailPageContent() {
               <button
                 type="button"
                 onClick={() => void loadAll()}
-                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-white/15 active:bg-white/25"
+                className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-white/15 active:bg-white/25"
                 aria-label="Refresh"
               >
                 <RefreshCw className={`h-4 w-4 ${loading ? "animate-spin" : ""}`} />
@@ -772,7 +772,7 @@ function TeamDetailPageContent() {
 
         {banner ? (
           <div
-            className={`mx-3 mt-2 rounded-lg px-3 py-2.5 text-[12px] leading-snug ${
+            className={`mx-3 mt-2 rounded-lg px-3 py-2.5 text-[11.5px] leading-snug ${
               banner.type === "ok"
                 ? "border border-[#C8E6C9] bg-[#E6F4EA] text-[#0F9D58]"
                 : "border border-[#F5C6C2] bg-[#FCE8E6] text-[#D93025]"
@@ -797,7 +797,7 @@ function TeamDetailPageContent() {
             </div>
             <ul className="overflow-hidden rounded-lg border border-[#E4E7EC] bg-white shadow-sm">
               {filteredTableMembers.length === 0 ? (
-                <li className="px-4 py-10 text-center text-[13px] text-[#6B7280]">
+                <li className="px-4 py-10 text-center text-[12px] text-[#6B7280]">
                   No members match your search.
                 </li>
               ) : (
@@ -817,7 +817,7 @@ function TeamDetailPageContent() {
                         />
                         <div className="min-w-0 flex-1">
                           <div className="flex flex-wrap items-center gap-1.5">
-                            <p className="truncate text-[13px] font-semibold text-[#1F2937]">
+                            <p className="truncate text-[12px] font-semibold text-[#1F2937]">
                               {m.user_name}
                             </p>
                             {isAdmin ? (
@@ -826,7 +826,7 @@ function TeamDetailPageContent() {
                               </span>
                             ) : null}
                           </div>
-                          <p className="truncate text-[12px] text-[#6B7280]">{m.user_email}</p>
+                          <p className="truncate text-[11.5px] text-[#6B7280]">{m.user_email}</p>
                           <p className={`mt-0.5 ${mobileCaptionCls}`}>
                             Joined {fmtLong(m.joined_date)}
                           </p>
@@ -867,7 +867,7 @@ function TeamDetailPageContent() {
               <div className="border-b border-[#EEF2F6] bg-[#F9FAFB] px-3 py-2">
                 <p className={`${mobileLabelCls}`}>About</p>
               </div>
-              <p className="px-3 py-3 text-[13px] leading-relaxed text-[#1F2937]">
+              <p className="px-3 py-3 text-[12px] leading-relaxed text-[#1F2937]">
                 {detail.team_info?.trim() ||
                   "No description yet — add context so others know what this team owns."}
               </p>
@@ -893,7 +893,7 @@ function TeamDetailPageContent() {
                   className="border-b border-[#EEF2F6] px-3 py-2.5 last:border-b-0"
                 >
                   <p className={mobileLabelCls}>{label}</p>
-                  <p className="mt-0.5 text-[13px] font-semibold text-[#1F2937]">{value}</p>
+                  <p className="mt-0.5 text-[12px] font-semibold text-[#1F2937]">{value}</p>
                   {sub ? <p className={`mt-0.5 ${mobileCaptionCls}`}>{sub}</p> : null}
                 </div>
               ))}
@@ -904,13 +904,13 @@ function TeamDetailPageContent() {
         {mobileMainTab === "exits" ? (
           <div className="p-3">
             {exitListError ? (
-              <div className="rounded-lg border border-[#F5C6C2] bg-[#FCE8E6] px-3 py-2.5 text-[12px] text-[#D93025]">
+              <div className="rounded-lg border border-[#F5C6C2] bg-[#FCE8E6] px-3 py-2.5 text-[11.5px] text-[#D93025]">
                 {exitListError}
               </div>
             ) : exitProcesses.length === 0 ? (
               <div className="rounded-lg border border-dashed border-[#E4E7EC] bg-white px-4 py-12 text-center">
-                <ClipboardList className="mx-auto h-9 w-9 text-[#9CA3AF]" />
-                <p className="mt-3 text-[14px] font-semibold text-[#1F2937]">
+                <ClipboardList className="mx-auto h-8 w-8 text-[#9CA3AF]" />
+                <p className="mt-3 text-[13px] font-semibold text-[#1F2937]">
                   No exit processes yet
                 </p>
                 <p className={`mt-1 ${mobileCaptionCls}`}>
@@ -936,10 +936,10 @@ function TeamDetailPageContent() {
                           onZoom={openPhotoZoom}
                         />
                         <div className="min-w-0 flex-1">
-                          <p className="truncate text-[13px] font-semibold text-[#1F2937]">
+                          <p className="truncate text-[12px] font-semibold text-[#1F2937]">
                             {row.employee_name ?? `Employee #${row.employee_id}`}
                           </p>
-                          <p className="truncate text-[12px] capitalize text-[#6B7280]">
+                          <p className="truncate text-[11.5px] capitalize text-[#6B7280]">
                             {row.action_type}
                           </p>
                           <p className={`truncate ${mobileCaptionCls}`}>
@@ -1015,12 +1015,12 @@ function TeamDetailPageContent() {
                     className="flex w-full items-center gap-3 px-3 py-3 text-left active:bg-[#F5F7FA]"
                   >
                     <span
-                      className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-lg ${action.iconCls}`}
+                      className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg ${action.iconCls}`}
                     >
                       <Icon className="h-4 w-4" />
                     </span>
                     <div className="min-w-0 flex-1">
-                      <p className={`text-[13px] font-semibold ${action.titleCls}`}>
+                      <p className={`text-[12px] font-semibold ${action.titleCls}`}>
                         {action.title}
                       </p>
                       <p className={mobileCaptionCls}>{action.sub}</p>
@@ -1106,7 +1106,7 @@ function TeamDetailPageContent() {
               <button
                 type="button"
                 onClick={() => !busy && closeTerminateModal()}
-                className="absolute right-3 top-3 flex h-9 w-9 items-center justify-center rounded-full text-white/90 active:bg-white/10 sm:hidden"
+                className="absolute right-3 top-3 flex h-8 w-8 items-center justify-center rounded-full text-white/90 active:bg-white/10 sm:hidden"
                 aria-label="Close"
               >
                 <X className="h-5 w-5" />
@@ -1114,7 +1114,7 @@ function TeamDetailPageContent() {
               <div className="pointer-events-none absolute -right-16 top-0 hidden h-40 w-40 rounded-full bg-rose-500/25 blur-3xl sm:block" />
               <div className="pointer-events-none absolute -left-10 bottom-0 hidden h-32 w-32 rounded-full bg-teal-500/15 blur-3xl sm:block" />
               <div className="relative flex items-start gap-4 pr-8 sm:pr-0">
-                <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-white/10 ring-1 ring-white/15 backdrop-blur">
+                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-white/10 ring-1 ring-white/15 backdrop-blur">
                   <ShieldAlert className="h-6 w-6 text-rose-200 sm:text-rose-300" aria-hidden />
                 </div>
                 <div className="min-w-0 flex-1">
@@ -1123,11 +1123,11 @@ function TeamDetailPageContent() {
                   </p>
                   <h2
                     id="terminate-exit-dialog-title"
-                    className="mt-1 text-[17px] font-medium leading-snug text-white sm:text-xl sm:font-semibold sm:tracking-tight sm:text-2xl"
+                    className="mt-1 text-[15px] font-medium leading-snug text-white sm:text-xl sm:font-semibold sm:tracking-tight sm:text-2xl"
                   >
                     Initiate termination
                   </h2>
-                  <p className="mt-2 max-w-md text-[14px] leading-relaxed text-white/80 sm:text-sm sm:text-slate-300">
+                  <p className="mt-2 max-w-md text-[13px] leading-relaxed text-white/80 sm:text-sm sm:text-slate-300">
                     Opens an employee exit record for HR review. You can refine dates before approvals are finalized.
                   </p>
                 </div>
@@ -1323,7 +1323,7 @@ function TeamDetailPageContent() {
                     }
                   })()
                 }
-                className="inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-lg bg-gradient-to-r from-rose-600 to-rose-700 px-4 py-2.5 text-[14px] font-semibold text-white shadow-sm transition active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50 sm:w-auto sm:rounded-xl sm:px-5 sm:text-sm"
+                className="inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-lg bg-gradient-to-r from-rose-600 to-rose-700 px-4 py-2.5 text-[13px] font-semibold text-white shadow-sm transition active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50 sm:w-auto sm:rounded-xl sm:px-5 sm:text-sm"
               >
                 {busy ? (
                   <>

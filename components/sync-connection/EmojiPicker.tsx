@@ -68,7 +68,7 @@ export default function EmojiPicker({
               key={category}
               type="button"
               onClick={() => setActiveCategory(category)}
-              className={`shrink-0 cursor-pointer rounded-full border-0 px-2.5 py-1 text-[12.5px] font-semibold outline-none transition ${
+              className={`shrink-0 cursor-pointer rounded-full border-0 px-2.5 py-1 text-[11.5px] font-semibold outline-none transition ${
                 activeCategory === category
                   ? "bg-[#5a34cb] text-white"
                   : "bg-[#f1ecff] text-[#4a4d78] hover:bg-[#e2d8ff]"

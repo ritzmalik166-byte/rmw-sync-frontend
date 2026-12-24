@@ -7,10 +7,10 @@ function Row({ label, hint, value, strong, tone }: { label: ReactNode; hint?: Re
   return (
     <div className={`flex items-baseline justify-between gap-4 py-2 ${strong ? "font-semibold text-slate-900" : "text-slate-700"}`}>
       <div className="min-w-0">
-        <p className="text-[13px]">{label}</p>
-        {hint ? <p className="text-[11.5px] font-normal text-slate-400">{hint}</p> : null}
+        <p className="text-[12px]">{label}</p>
+        {hint ? <p className="text-[11px] font-normal text-slate-400">{hint}</p> : null}
       </div>
-      <p className={`shrink-0 text-[13.5px] tabular-nums ${tone === "minus" ? "text-rose-600" : tone === "plus" ? "text-emerald-700" : ""}`}>
+      <p className={`shrink-0 text-[12.5px] tabular-nums ${tone === "minus" ? "text-rose-600" : tone === "plus" ? "text-emerald-700" : ""}`}>
         {tone === "minus" ? "− " : ""}{value}
       </p>
     </div>
@@ -36,7 +36,7 @@ export default function SalaryBreakup({ breakup, rates, pfWageMode, compact = fa
   return (
     <div className={`grid gap-5 ${compact ? "" : "lg:grid-cols-3"}`}>
       <div>
-        <h3 className="mb-1 text-[11.5px] font-semibold uppercase tracking-wide text-slate-500">Earnings (monthly)</h3>
+        <h3 className="mb-1 text-[11px] font-semibold uppercase tracking-wide text-slate-500">Earnings (monthly)</h3>
         <div className="divide-y divide-slate-100">
           <Row label="Basic salary" hint="50% of gross — PF is calculated on this" value={inr(c.basic)} />
           <Row label="House rent allowance (HRA)" value={inr(c.hra)} />
@@ -47,7 +47,7 @@ export default function SalaryBreakup({ breakup, rates, pfWageMode, compact = fa
         </div>
       </div>
       <div>
-        <h3 className="mb-1 text-[11.5px] font-semibold uppercase tracking-wide text-slate-500">Deductions (from your salary)</h3>
+        <h3 className="mb-1 text-[11px] font-semibold uppercase tracking-wide text-slate-500">Deductions (from your salary)</h3>
         <div className="divide-y divide-slate-100">
           <Row label="Provident fund (EPF)" hint={pfHint} value={inr(d.employee_pf)} tone="minus" />
           <Row label="ESI" hint={breakup.esi_applicable ? `${rates?.esi_employee_rate ?? 0.75}% of gross` : `Not applicable (gross above ${inr(rates?.esi_wage_limit ?? 21000)})`} value={inr(d.esi_employee)} tone="minus" />
@@ -56,12 +56,12 @@ export default function SalaryBreakup({ breakup, rates, pfWageMode, compact = fa
           <Row label="Total deductions" value={inr(d.total)} strong />
         </div>
         <div className="mt-3 flex items-center justify-between border border-sky-200 bg-sky-50 px-3 py-3">
-          <span className="text-[13px] font-semibold text-sky-900">Net take-home</span>
+          <span className="text-[12px] font-semibold text-sky-900">Net take-home</span>
           <span className="text-xl font-bold tabular-nums text-[#008CD3]">{inr(breakup.net_take_home)}</span>
         </div>
       </div>
       <div>
-        <h3 className="mb-1 text-[11.5px] font-semibold uppercase tracking-wide text-slate-500">Paid by employer (on top)</h3>
+        <h3 className="mb-1 text-[11px] font-semibold uppercase tracking-wide text-slate-500">Paid by employer (on top)</h3>
         <div className="divide-y divide-slate-100">
           <Row label="EPS — pension" hint={`${rates?.eps_rate ?? 8.33}% of wages up to ${inr(ceiling)}`} value={inr(e.eps)} tone="plus" />
           <Row label="EPF — employer share" hint="12% minus EPS" value={inr(e.epf)} tone="plus" />
@@ -71,7 +71,7 @@ export default function SalaryBreakup({ breakup, rates, pfWageMode, compact = fa
           <Row label="Cost to company (month)" value={inr(breakup.monthly_ctc)} strong />
           <Row label="Cost to company (year)" value={inr(breakup.annual_ctc)} strong />
         </div>
-        <p className="mt-2 text-[11.5px] leading-relaxed text-slate-500">
+        <p className="mt-2 text-[11px] leading-relaxed text-slate-500">
           Your PF account receives {inr(d.employee_pf + e.epf)} a month (your {inr(d.employee_pf)} + employer {inr(e.epf)}); {inr(e.eps)} goes to your pension (EPS).
         </p>
       </div>

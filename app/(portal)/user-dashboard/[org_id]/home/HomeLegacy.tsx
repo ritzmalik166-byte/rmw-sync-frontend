@@ -330,7 +330,7 @@ function LeaveBalancesPanel({
         <p
           className={
             isMobile
-              ? "mt-4 text-[13px] text-[#9CA3AF]"
+              ? "mt-4 text-[12px] text-[#9CA3AF]"
               : "mt-4 text-xs text-slate-500"
           }
         >
@@ -344,7 +344,7 @@ function LeaveBalancesPanel({
               key={leaveBalanceRowKey(row, index)}
               className="rounded-md border border-[#E4E7EC] bg-[#F9FAFB] px-2.5 py-2"
             >
-              <p className="text-[13px] font-semibold text-[#1F2937]">
+              <p className="text-[12px] font-semibold text-[#1F2937]">
                 {row.leave_type_name}
               </p>
               <div className="mt-1.5 grid grid-cols-3 gap-1 text-center text-[11px]">
@@ -478,15 +478,15 @@ const LEGEND_ITEMS: {
 ];
 
 function zohoPrimaryBtnCls(full = false) {
-  return `inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-lg bg-[#008CD3] px-4 py-2.5 text-[14px] font-medium text-white transition active:scale-[0.98] hover:bg-[#0070AA] disabled:pointer-events-none disabled:opacity-50 ${full ? "w-full" : ""}`;
+  return `inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-lg bg-[#008CD3] px-4 py-2.5 text-[13px] font-medium text-white transition active:scale-[0.98] hover:bg-[#0070AA] disabled:pointer-events-none disabled:opacity-50 ${full ? "w-full" : ""}`;
 }
 
 function zohoSecondaryBtnCls(full = false) {
-  return `inline-flex min-h-[44px] items-center justify-center rounded-lg border border-[#E4E7EC] bg-white px-4 py-2.5 text-[14px] font-medium text-[#1F2937] transition active:scale-[0.98] hover:bg-[#F5F7FA] disabled:pointer-events-none disabled:opacity-50 ${full ? "w-full flex-1" : ""}`;
+  return `inline-flex min-h-[44px] items-center justify-center rounded-lg border border-[#E4E7EC] bg-white px-4 py-2.5 text-[13px] font-medium text-[#1F2937] transition active:scale-[0.98] hover:bg-[#F5F7FA] disabled:pointer-events-none disabled:opacity-50 ${full ? "w-full flex-1" : ""}`;
 }
 
 function zohoDangerBtnCls(full = false) {
-  return `inline-flex min-h-[44px] items-center justify-center rounded-lg bg-[#D93025] px-4 py-2.5 text-[14px] font-medium text-white transition active:scale-[0.98] hover:bg-[#B71C1C] disabled:pointer-events-none disabled:opacity-50 ${full ? "w-full flex-1" : ""}`;
+  return `inline-flex min-h-[44px] items-center justify-center rounded-lg bg-[#D93025] px-4 py-2.5 text-[13px] font-medium text-white transition active:scale-[0.98] hover:bg-[#B71C1C] disabled:pointer-events-none disabled:opacity-50 ${full ? "w-full flex-1" : ""}`;
 }
 
 /** Compact Zoho-style mobile dashboard tokens (lg:hidden only). */
@@ -496,20 +496,20 @@ const mobilePagePad = "px-3 pb-[calc(1rem+env(safe-area-inset-bottom,0px))]";
 const mobileSectionGap = "space-y-2";
 const mobileLabelCls =
   "text-[10px] font-semibold uppercase tracking-wide text-[#9CA3AF]";
-const mobileValueCls = "text-[13px] font-semibold text-[#1F2937]";
+const mobileValueCls = "text-[12px] font-semibold text-[#1F2937]";
 const mobileStatValueCls = "text-lg font-semibold tabular-nums";
 const mobileCaptionCls = "text-[11px] leading-snug text-[#6B7280]";
 
 function mobileActionPrimaryBtnCls(full = false) {
-  return `inline-flex min-h-[34px] items-center justify-center gap-1 rounded-md bg-[#008CD3] px-2.5 py-1.5 text-[12px] font-medium text-white transition active:scale-[0.98] hover:bg-[#0070AA] disabled:pointer-events-none disabled:opacity-50 ${full ? "w-full flex-1" : ""}`;
+  return `inline-flex min-h-[34px] items-center justify-center gap-1 rounded-md bg-[#008CD3] px-2.5 py-1.5 text-[11.5px] font-medium text-white transition active:scale-[0.98] hover:bg-[#0070AA] disabled:pointer-events-none disabled:opacity-50 ${full ? "w-full flex-1" : ""}`;
 }
 
 function mobileActionDangerBtnCls(full = false) {
-  return `inline-flex min-h-[34px] items-center justify-center gap-1 rounded-md bg-[#D93025] px-2.5 py-1.5 text-[12px] font-medium text-white transition active:scale-[0.98] hover:bg-[#B71C1C] disabled:pointer-events-none disabled:opacity-50 ${full ? "w-full flex-1" : ""}`;
+  return `inline-flex min-h-[34px] items-center justify-center gap-1 rounded-md bg-[#D93025] px-2.5 py-1.5 text-[11.5px] font-medium text-white transition active:scale-[0.98] hover:bg-[#B71C1C] disabled:pointer-events-none disabled:opacity-50 ${full ? "w-full flex-1" : ""}`;
 }
 
 function mobileActionSecondaryBtnCls(full = false) {
-  return `inline-flex min-h-[34px] items-center justify-center gap-1 rounded-md border border-[#E4E7EC] bg-white px-2.5 py-1.5 text-[12px] font-medium text-[#1F2937] transition active:scale-[0.98] hover:bg-[#F5F7FA] disabled:pointer-events-none disabled:opacity-50 ${full ? "w-full flex-1" : ""}`;
+  return `inline-flex min-h-[34px] items-center justify-center gap-1 rounded-md border border-[#E4E7EC] bg-white px-2.5 py-1.5 text-[11.5px] font-medium text-[#1F2937] transition active:scale-[0.98] hover:bg-[#F5F7FA] disabled:pointer-events-none disabled:opacity-50 ${full ? "w-full flex-1" : ""}`;
 }
 
 function SkeletonBlock({ className = "" }: { className?: string }) {
@@ -526,7 +526,7 @@ function MobileEmployeeHomeSkeleton() {
         </div>
         <div className="mt-3 grid grid-cols-7 gap-1">
           {Array.from({ length: 7 }).map((_, i) => (
-            <SkeletonBlock key={i} className="h-12 w-full rounded-md" />
+            <SkeletonBlock key={i} className="h-11 w-full rounded-md" />
           ))}
         </div>
       </div>
@@ -541,7 +541,7 @@ function MobileEmployeeHomeSkeleton() {
       </div>
       <div className={mobileCardCls}>
         <SkeletonBlock className="h-3 w-20" />
-        <SkeletonBlock className="mt-2 h-10 w-full" />
+        <SkeletonBlock className="mt-2 h-9 w-full" />
         <div className="mt-3 flex gap-1.5">
           <SkeletonBlock className="h-8 flex-1" />
           <SkeletonBlock className="h-8 flex-1" />
@@ -672,14 +672,14 @@ function MyTeamsSection({
     <section className="overflow-hidden rounded-lg border border-[#008CD3]/20 bg-white shadow-sm ring-1 ring-[#E4E7EC] lg:rounded-2xl lg:border-[#008CD3]/15 lg:shadow-md lg:ring-0">
       <div className="border-b border-[#E4E7EC] bg-gradient-to-r from-[#E8F4FB] via-white to-[#E6F4EA] px-3 py-3.5 lg:px-5 lg:py-4">
         <div className="flex items-start gap-2.5 lg:gap-3">
-          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#008CD3] text-white shadow-sm lg:h-11 lg:w-11 lg:rounded-xl">
+          <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#008CD3] text-white shadow-sm lg:h-10 lg:w-10 lg:rounded-xl">
             <UsersRound className="h-5 w-5 lg:h-6 lg:w-6" aria-hidden />
           </span>
           <div>
             <p className="text-[10px] font-semibold uppercase tracking-wider text-[#008CD3]">
               My teams
             </p>
-            <h2 className="mt-0.5 text-[15px] font-semibold text-[#1F2937] lg:text-lg">
+            <h2 className="mt-0.5 text-[13.5px] font-semibold text-[#1F2937] lg:text-lg">
               {activeTeams.length === 1
                 ? "1 team assigned"
                 : `${activeTeams.length} teams assigned`}
@@ -694,8 +694,8 @@ function MyTeamsSection({
       <div className="p-3 lg:p-5">
         {activeTeams.length === 0 ? (
           <div className="rounded-xl border border-dashed border-[#E4E7EC] bg-[#F9FAFB] px-4 py-8 text-center">
-            <UsersRound className="mx-auto h-9 w-9 text-[#9CA3AF]" aria-hidden />
-            <p className="mt-2 text-[14px] font-semibold text-[#1F2937]">No team assigned yet</p>
+            <UsersRound className="mx-auto h-8 w-8 text-[#9CA3AF]" aria-hidden />
+            <p className="mt-2 text-[13px] font-semibold text-[#1F2937]">No team assigned yet</p>
             <p className={`mt-1 ${mobileCaptionCls}`}>
               Your reporting manager or HR will add you to a team.
             </p>
@@ -715,10 +715,10 @@ function MyTeamsSection({
                 >
                   <div className="border-t-[3px] border-t-[#008CD3] px-4 pb-4 pt-3.5">
                     <div className="min-w-0">
-                      <h3 className="truncate text-[15px] font-semibold text-[#1F2937]">
+                      <h3 className="truncate text-[13.5px] font-semibold text-[#1F2937]">
                         {title}
                       </h3>
-                      <p className="mt-1 line-clamp-2 text-[12px] leading-snug text-[#6B7280]">
+                      <p className="mt-1 line-clamp-2 text-[11.5px] leading-snug text-[#6B7280]">
                         {team.team_info?.trim() || "No team description added yet."}
                       </p>
                     </div>
@@ -742,7 +742,7 @@ function MyTeamsSection({
 
                     <Link
                       href={userMyTeamHref(orgId, teamId)}
-                      className={`mt-4 ${mobileActionPrimaryBtnCls(true)} !min-h-[40px] !rounded-lg !text-[13px] !font-semibold lg:!rounded-xl`}
+                      className={`mt-4 ${mobileActionPrimaryBtnCls(true)} !min-h-[40px] !rounded-lg !text-[12px] !font-semibold lg:!rounded-xl`}
                     >
                       Open {title}
                       <ChevronRight className="h-4 w-4" aria-hidden />
@@ -812,7 +812,7 @@ function ProfilePhotoZoomModal({
         <button
           type="button"
           onClick={onClose}
-          className="absolute -right-1 -top-1 z-[2] flex h-9 w-9 items-center justify-center rounded-full border border-[#E4E7EC] bg-white text-[#1F2937] shadow-lg transition hover:bg-[#F5F7FA] active:scale-95"
+          className="absolute -right-1 -top-1 z-[2] flex h-8 w-8 items-center justify-center rounded-full border border-[#E4E7EC] bg-white text-[#1F2937] shadow-lg transition hover:bg-[#F5F7FA] active:scale-95"
           aria-label="Close"
         >
           <X className="h-5 w-5" aria-hidden />
@@ -825,7 +825,7 @@ function ProfilePhotoZoomModal({
         />
         <p
           id="profile-photo-zoom-title"
-          className="mt-2.5 text-center text-[13px] font-medium text-white"
+          className="mt-2.5 text-center text-[12px] font-medium text-white"
         >
           {alt}
         </p>
@@ -852,7 +852,7 @@ function ProfilePhotoWithEdit({
   onEditClick: () => void;
 }) {
   const box =
-    size === "lg" ? "h-20 w-20" : size === "sm" ? "h-11 w-11" : "h-14 w-14";
+    size === "lg" ? "h-20 w-20" : size === "sm" ? "h-10 w-10" : "h-12 w-12";
   const editBtn =
     size === "lg"
       ? "h-8 w-8 -bottom-0.5 -right-0.5"
@@ -1509,13 +1509,13 @@ function Home() {
         <div className="sticky top-0 z-20 border-b border-[#E4E7EC] bg-white shadow-sm">
           <div className="flex items-center gap-2 px-3 py-2.5">
             {loading ? (
-              <SkeletonBlock className="h-9 w-9 shrink-0 rounded-md" />
+              <SkeletonBlock className="h-8 w-8 shrink-0 rounded-md" />
             ) : (
               <button
                 type="button"
                 onClick={openProfilePhotoZoom}
                 disabled={!hasProfileImage}
-                className={`relative h-9 w-9 shrink-0 overflow-hidden rounded-md ring-1 ring-[#E4E7EC] transition active:opacity-90 ${!hasProfileImage ? `flex items-center justify-center ${userColorClass(employeeName)}` : ""}`}
+                className={`relative h-8 w-8 shrink-0 overflow-hidden rounded-md ring-1 ring-[#E4E7EC] transition active:opacity-90 ${!hasProfileImage ? `flex items-center justify-center ${userColorClass(employeeName)}` : ""}`}
                 aria-label={
                   hasProfileImage
                     ? `View ${employeeName} profile photo`
@@ -1535,7 +1535,7 @@ function Home() {
               </button>
             )}
             <div className="min-w-0 flex-1">
-              <h1 className="truncate text-[15px] font-semibold text-[#1F2937]">
+              <h1 className="truncate text-[13.5px] font-semibold text-[#1F2937]">
                 {loading ? (
                   <SkeletonBlock className="inline-block h-4 w-28 align-middle" />
                 ) : (
@@ -1591,7 +1591,7 @@ function Home() {
                   key={tab.id}
                   type="button"
                   onClick={() => setMobileMainTab(tab.id)}
-                  className={`flex flex-1 items-center justify-center rounded-[5px] py-1.5 text-[12px] font-medium transition ${
+                  className={`flex flex-1 items-center justify-center rounded-[5px] py-1.5 text-[11.5px] font-medium transition ${
                     mobileMainTab === tab.id
                       ? "bg-white text-[#008CD3] shadow-sm"
                       : "text-[#6B7280]"
@@ -1605,7 +1605,7 @@ function Home() {
         </div>
 
         {error && !loading ? (
-          <div className="mx-3 mt-2 flex items-start gap-2 rounded-md border border-[#F5C6C2] bg-[#FCE8E6] px-3 py-2 text-[12px] text-[#D93025]">
+          <div className="mx-3 mt-2 flex items-start gap-2 rounded-md border border-[#F5C6C2] bg-[#FCE8E6] px-3 py-2 text-[11.5px] text-[#D93025]">
             <AlertCircle className="mt-0.5 h-3.5 w-3.5 shrink-0" />
             <span>{error}</span>
           </div>
@@ -1618,7 +1618,7 @@ function Home() {
             <div className={mobileCardCls}>
               <div className="flex items-start justify-between gap-2">
                 <div>
-                  <p className="text-[13px] font-semibold text-[#1F2937]">This week</p>
+                  <p className="text-[12px] font-semibold text-[#1F2937]">This week</p>
                   <p className={mobileCaptionCls}>
                     Tap a day for status · today highlighted
                   </p>
@@ -1681,7 +1681,7 @@ function Home() {
 
             <div className={mobileCardCls}>
               <p className={mobileLabelCls}>Today log</p>
-              <p className={`mt-0.5 text-[12px] leading-snug text-[#1F2937]`}>{todayLog}</p>
+              <p className={`mt-0.5 text-[11.5px] leading-snug text-[#1F2937]`}>{todayLog}</p>
               <div className="mt-2.5 flex flex-wrap gap-1.5">
                 <button
                   type="button"
@@ -1725,12 +1725,12 @@ function Home() {
             </div>
 
             {logSuccessMessage ? (
-              <div className="rounded-md border border-[#C8E6C9] bg-[#E6F4EA] px-3 py-2 text-[12px] text-[#0F9D58]">
+              <div className="rounded-md border border-[#C8E6C9] bg-[#E6F4EA] px-3 py-2 text-[11.5px] text-[#0F9D58]">
                 {logSuccessMessage}
               </div>
             ) : null}
             {attendanceActionError ? (
-              <div className="flex items-start gap-2 rounded-md border border-[#F5C6C2] bg-[#FCE8E6] px-3 py-2 text-[12px] text-[#D93025]">
+              <div className="flex items-start gap-2 rounded-md border border-[#F5C6C2] bg-[#FCE8E6] px-3 py-2 text-[11.5px] text-[#D93025]">
                 <AlertCircle className="mt-0.5 h-3.5 w-3.5 shrink-0" />
                 <span>{attendanceActionError}</span>
               </div>
@@ -1740,7 +1740,7 @@ function Home() {
               <div className="flex gap-2">
                 <Info className="h-4 w-4 shrink-0 text-[#008CD3]" />
                 <div className="min-w-0">
-                  <p className="text-[12px] font-medium text-[#1F2937]">Quick guide</p>
+                  <p className="text-[11.5px] font-medium text-[#1F2937]">Quick guide</p>
                   <p className={`mt-0.5 ${mobileCaptionCls}`}>
                     Green = full day · amber = partial · orange = late · gray = no record.
                   </p>
@@ -1764,8 +1764,8 @@ function Home() {
                   onEditClick={openProfileImagePicker}
                 />
                 <div className="min-w-0">
-                  <p className="text-[15px] font-semibold text-[#1F2937]">{employeeName}</p>
-                  <p className="text-[12px] text-[#6B7280]">{employeeCode}</p>
+                  <p className="text-[13.5px] font-semibold text-[#1F2937]">{employeeName}</p>
+                  <p className="text-[11.5px] text-[#6B7280]">{employeeCode}</p>
                   <p className="mt-0.5 text-[11px] text-[#9CA3AF]">{roleName}</p>
                   <p className={`mt-1 ${mobileCaptionCls}`}>
                     {hasProfileImage
@@ -1775,10 +1775,10 @@ function Home() {
                 </div>
               </div>
               {profileImageSuccess ? (
-                <p className="mt-2 text-[12px] text-[#0F9D58]">{profileImageSuccess}</p>
+                <p className="mt-2 text-[11.5px] text-[#0F9D58]">{profileImageSuccess}</p>
               ) : null}
               {profileImageError ? (
-                <p className="mt-2 text-[12px] text-[#D93025]">{profileImageError}</p>
+                <p className="mt-2 text-[11.5px] text-[#D93025]">{profileImageError}</p>
               ) : null}
             </div>
 
@@ -1808,20 +1808,20 @@ function Home() {
               <div className="flex items-center justify-between border-b border-[#E4E7EC] px-3 py-2.5">
                 <div className="flex items-center gap-1.5">
                   <MapPin className="h-3.5 w-3.5 text-[#008CD3]" />
-                  <p className="text-[13px] font-semibold text-[#1F2937]">Saved addresses</p>
+                  <p className="text-[12px] font-semibold text-[#1F2937]">Saved addresses</p>
                 </div>
                 <span className="rounded-full bg-[#F5F7FA] px-1.5 py-0.5 text-[10px] font-semibold text-[#6B7280]">
                   {addresses.length}
                 </span>
               </div>
               {loading ? (
-                <p className="px-3 py-4 text-center text-[12px] text-[#6B7280]">Loading addresses…</p>
+                <p className="px-3 py-4 text-center text-[11.5px] text-[#6B7280]">Loading addresses…</p>
               ) : null}
               {addressesError ? (
-                <p className="px-3 py-3 text-[12px] text-[#D93025]">{addressesError}</p>
+                <p className="px-3 py-3 text-[11.5px] text-[#D93025]">{addressesError}</p>
               ) : null}
               {!loading && !addressesError && addressCards.length === 0 ? (
-                <p className="px-3 py-4 text-center text-[12px] text-[#6B7280]">
+                <p className="px-3 py-4 text-center text-[11.5px] text-[#6B7280]">
                   No address added yet.
                 </p>
               ) : null}
@@ -1830,12 +1830,12 @@ function Home() {
                   {addressCards.map((address) => (
                     <li key={address.key} className="px-3 py-2.5">
                       <div className="flex items-start justify-between gap-2">
-                        <p className="text-[13px] font-medium text-[#1F2937]">{address.label}</p>
+                        <p className="text-[12px] font-medium text-[#1F2937]">{address.label}</p>
                         <span className="rounded-full bg-[#F5F7FA] px-1.5 py-0.5 text-[10px] font-medium text-[#6B7280]">
                           {address.typeLabel}
                         </span>
                       </div>
-                      <p className="mt-0.5 text-[12px] text-[#6B7280]">{address.lineOne}</p>
+                      <p className="mt-0.5 text-[11.5px] text-[#6B7280]">{address.lineOne}</p>
                       <p className="text-[11px] text-[#9CA3AF]">{address.lineTwo}</p>
                       <p className="mt-0.5 text-[10px] text-[#9CA3AF]">ZIP: {address.zipCode}</p>
                     </li>
@@ -1852,7 +1852,7 @@ function Home() {
               <div className="flex items-start gap-2">
                 <CalendarCheck className="h-3.5 w-3.5 shrink-0 text-[#008CD3]" />
                 <div>
-                  <p className="text-[13px] font-semibold text-[#1F2937]">Leave balance</p>
+                  <p className="text-[12px] font-semibold text-[#1F2937]">Leave balance</p>
                   <p className={mobileCaptionCls}>
                     Assigned types and days remaining for this org.
                   </p>
@@ -1869,26 +1869,26 @@ function Home() {
               <p className={`mb-1.5 px-0.5 ${mobileLabelCls}`}>Work schedule</p>
               <ul className="divide-y divide-[#E4E7EC] rounded-lg border border-[#E4E7EC] bg-white shadow-sm">
                 <li className="flex items-center justify-between gap-2 px-3 py-2.5">
-                  <span className="text-[12px] text-[#6B7280]">Current shift</span>
+                  <span className="text-[11.5px] text-[#6B7280]">Current shift</span>
                   <span className="rounded-full bg-[#E6F4EA] px-2 py-0.5 text-[11px] font-medium text-[#0F9D58]">
                     {emp?.user_shift_name || "Not assigned"}
                   </span>
                 </li>
                 <li className="flex items-center justify-between gap-2 px-3 py-2.5">
-                  <span className="text-[12px] text-[#6B7280]">Shift timings</span>
-                  <span className={`${mobileValueCls} text-[12px]`}>{shiftRange}</span>
+                  <span className="text-[11.5px] text-[#6B7280]">Shift timings</span>
+                  <span className={`${mobileValueCls} text-[11.5px]`}>{shiftRange}</span>
                 </li>
                 <li className="flex items-center justify-between gap-2 px-3 py-2.5">
-                  <span className="text-[12px] text-[#6B7280]">Job type</span>
-                  <span className={`${mobileValueCls} text-[12px]`}>{jobType}</span>
+                  <span className="text-[11.5px] text-[#6B7280]">Job type</span>
+                  <span className={`${mobileValueCls} text-[11.5px]`}>{jobType}</span>
                 </li>
                 <li className="flex items-center justify-between gap-2 px-3 py-2.5">
-                  <span className="text-[12px] text-[#6B7280]">Admin</span>
-                  <span className={`truncate ${mobileValueCls} text-[12px]`}>{managerName}</span>
+                  <span className="text-[11.5px] text-[#6B7280]">Admin</span>
+                  <span className={`truncate ${mobileValueCls} text-[11.5px]`}>{managerName}</span>
                 </li>
                 <li className="flex items-center justify-between gap-2 px-3 py-2.5">
-                  <span className="text-[12px] text-[#6B7280]">Joined</span>
-                  <span className={`${mobileValueCls} text-[12px]`}>
+                  <span className="text-[11.5px] text-[#6B7280]">Joined</span>
+                  <span className={`${mobileValueCls} text-[11.5px]`}>
                     {emp?.created_at
                       ? new Date(String(emp.created_at)).toLocaleDateString()
                       : "—"}
@@ -1910,7 +1910,7 @@ function Home() {
                   ) : null}
                 </span>
                 <div className="min-w-0 flex-1">
-                  <p className="text-[13px] font-semibold text-[#1F2937]">Asset handover</p>
+                  <p className="text-[12px] font-semibold text-[#1F2937]">Asset handover</p>
                   <p className={`mt-0.5 ${mobileCaptionCls}`}>
                     Exit custody items and custom tasks assigned to you.
                   </p>
@@ -1952,7 +1952,7 @@ function Home() {
             }
             title="Asset handover"
           >
-            <MdNotificationsNone className="text-[22px]" />
+            <MdNotificationsNone className="text-[18.5px]" />
             {handoverPendingCount > 0 ? (
               <span className="absolute right-0.5 top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-amber-500 px-1 text-[10px] font-bold text-white">
                 {handoverPendingCount > 9 ? "9+" : handoverPendingCount}
@@ -1966,7 +1966,7 @@ function Home() {
         <MyTeamsSection teams={data?.teams ?? []} orgId={orgId} />
         <div className="mt-3 flex flex-col gap-4 rounded-xl border border-amber-100 bg-gradient-to-r from-amber-50 to-white p-4 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex items-start gap-3">
-            <span className="relative flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-amber-600 text-white">
+            <span className="relative flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-amber-600 text-white">
               <Package className="h-5 w-5" aria-hidden />
               {handoverPendingCount > 0 ? (
                 <span className="absolute -right-1 -top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-rose-500 px-1 text-[10px] font-bold text-white">
@@ -2365,10 +2365,10 @@ function Home() {
             onClick={() => !checkOutSubmitting && setShowCheckoutConfirm(false)}
           />
           <div className="relative w-full max-w-sm overflow-hidden rounded-t-2xl border border-[#E4E7EC] bg-white p-4 shadow-xl sm:rounded-xl sm:border-slate-200 sm:p-5">
-            <h3 className="text-[15px] font-semibold text-[#1F2937] sm:text-base sm:text-slate-800">
+            <h3 className="text-[13.5px] font-semibold text-[#1F2937] sm:text-base sm:text-slate-800">
               Confirm check out
             </h3>
-            <p className="mt-1.5 text-[12px] text-[#6B7280] sm:mt-2 sm:text-sm sm:text-slate-600">
+            <p className="mt-1.5 text-[11.5px] text-[#6B7280] sm:mt-2 sm:text-sm sm:text-slate-600">
               End your work day? Working time will be calculated from check-in.
             </p>
             <div className="mt-3 flex flex-col-reverse gap-1.5 sm:mt-4 sm:flex-row sm:justify-end sm:gap-2">
@@ -2376,7 +2376,7 @@ function Home() {
                 type="button"
                 onClick={() => setShowCheckoutConfirm(false)}
                 disabled={checkOutSubmitting}
-                className={`${mobileActionSecondaryBtnCls(true)} sm:min-h-[44px] sm:rounded-lg sm:px-4 sm:py-2.5 sm:text-[14px]`}
+                className={`${mobileActionSecondaryBtnCls(true)} sm:min-h-[44px] sm:rounded-lg sm:px-4 sm:py-2.5 sm:text-[13px]`}
               >
                 Cancel
               </button>
@@ -2384,7 +2384,7 @@ function Home() {
                 type="button"
                 onClick={() => void markCheckOut()}
                 disabled={checkOutSubmitting}
-                className={`${mobileActionDangerBtnCls(true)} sm:min-h-[44px] sm:rounded-lg sm:px-4 sm:py-2.5 sm:text-[14px]`}
+                className={`${mobileActionDangerBtnCls(true)} sm:min-h-[44px] sm:rounded-lg sm:px-4 sm:py-2.5 sm:text-[13px]`}
               >
                 {checkOutSubmitting ? "Confirming…" : "Confirm"}
               </button>

@@ -46,7 +46,7 @@ export default function HandoverForm({ orgId, items, requests, people, itemId = 
 
   return (
     <FormPanel icon={<FaHandHoldingHand />} title="Start a handover" subtitle="Both people are told in their bell" busy={busy} onClose={onClose}>
-      {!holders.length ? <p className="rounded-xl border border-dashed border-[#ddd3e2] py-8 text-center text-[13.5px] text-[#4a4d78]">Nobody has an asset that can be handed over.</p> : (
+      {!holders.length ? <p className="rounded-xl border border-dashed border-[#ddd3e2] py-8 text-center text-[12.5px] text-[#4a4d78]">Nobody has an asset that can be handed over.</p> : (
         <form onSubmit={submit} className="space-y-4">
           <Field label="Who hands over?" required className="sm:max-w-[420px]">
             <select className={FIELD} value={from} disabled={busy} onChange={(e) => { setFrom(e.target.value); setPicked(null); setError(null); }}>
@@ -64,8 +64,8 @@ export default function HandoverForm({ orgId, items, requests, people, itemId = 
                     <li key={i.id} className="min-w-0">
                       <label className={`flex h-full cursor-pointer items-center gap-2.5 rounded-xl border py-2 pl-3 pr-2.5 transition has-focus-visible:ring-2 has-focus-visible:ring-[#6b42e0]/40 ${on ? "border-[#6b42e0] bg-[#f1ecff]" : "border-[#e9e0ee] bg-white/70 hover:border-[#5a34cb]/50"}`}>
                         <input type="checkbox" checked={on} disabled={busy} onChange={() => { setError(null); setPicked((on ? chosen.filter((c) => c !== i) : [...chosen, i]).map((c) => c.assignment_id!)); }} className="h-[18px] w-[18px] shrink-0 accent-[#5a34cb] outline-none" />
-                        <AssetPicture type={i.asset_type} url={i.asset_image_url} name="" className="h-10 w-10 shrink-0 rounded-lg" iconClassName="text-[17px]" />
-                        <span className="min-w-0"><span className="block truncate text-[13.5px] font-semibold leading-5">{i.asset_name}</span><span className="block truncate text-[12px] leading-4 text-[#4a4d78]">{[assetType(i.asset_type).label, i.serial_number].filter(Boolean).join(" · ")}</span></span>
+                        <AssetPicture type={i.asset_type} url={i.asset_image_url} name="" className="h-9 w-9 shrink-0 rounded-lg" iconClassName="text-[15px]" />
+                        <span className="min-w-0"><span className="block truncate text-[12.5px] font-semibold leading-5">{i.asset_name}</span><span className="block truncate text-[11.5px] leading-4 text-[#4a4d78]">{[assetType(i.asset_type).label, i.serial_number].filter(Boolean).join(" · ")}</span></span>
                       </label>
                     </li>
                   );

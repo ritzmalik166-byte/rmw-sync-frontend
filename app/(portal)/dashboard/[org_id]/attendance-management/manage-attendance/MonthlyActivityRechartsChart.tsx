@@ -47,7 +47,7 @@ function MonthActivityTooltip({
   if (!active || !payload?.[0]?.payload) return null;
   const row = payload[0].payload;
   return (
-    <div className="max-w-[220px] rounded-lg border border-[#E4E7EC] bg-white px-3 py-2.5 text-[12px] shadow-md">
+    <div className="max-w-[220px] rounded-lg border border-[#E4E7EC] bg-white px-3 py-2.5 text-[11.5px] shadow-md">
       <p className="font-semibold text-[#1F2937]">{row.label}</p>
       <p className="mt-1 text-[#008CD3]">
         <span className="font-bold tabular-nums">{row.count}</span> attendance record
@@ -120,7 +120,7 @@ export default function MonthlyActivityRechartsChart({
   }, [items]);
 
   if (chartData.length === 0) {
-    return <p className="text-[13px] text-[#6B7280]">No trend data available.</p>;
+    return <p className="text-[12px] text-[#6B7280]">No trend data available.</p>;
   }
 
   const totalRecords = chartData.reduce((sum, row) => sum + row.count, 0);
@@ -146,13 +146,13 @@ export default function MonthlyActivityRechartsChart({
           <p className="text-[10px] font-semibold uppercase tracking-wide text-[#9CA3AF]">
             Total records
           </p>
-          <p className="text-[15px] font-bold tabular-nums text-[#1F2937]">{totalRecords}</p>
+          <p className="text-[13.5px] font-bold tabular-nums text-[#1F2937]">{totalRecords}</p>
         </div>
         <div className="rounded-lg bg-[#F5F7FA] px-2.5 py-2 text-center">
           <p className="text-[10px] font-semibold uppercase tracking-wide text-[#9CA3AF]">
             Avg / month
           </p>
-          <p className="text-[15px] font-bold tabular-nums text-[#008CD3]">
+          <p className="text-[13.5px] font-bold tabular-nums text-[#008CD3]">
             {avgCount.toFixed(1)}
           </p>
         </div>
@@ -160,7 +160,7 @@ export default function MonthlyActivityRechartsChart({
           <p className="text-[10px] font-semibold uppercase tracking-wide text-[#9CA3AF]">
             Busiest month
           </p>
-          <p className="truncate text-[13px] font-bold text-[#0F9D58]">
+          <p className="truncate text-[12px] font-bold text-[#0F9D58]">
             {peak.label} · {peak.count}
           </p>
         </div>
@@ -169,7 +169,7 @@ export default function MonthlyActivityRechartsChart({
             Latest change
           </p>
           <p
-            className={`text-[15px] font-bold tabular-nums ${
+            className={`text-[13.5px] font-bold tabular-nums ${
               momChange == null
                 ? "text-[#6B7280]"
                 : momChange >= 0
@@ -236,7 +236,7 @@ export default function MonthlyActivityRechartsChart({
         </div>
       </div>
 
-      <p className="mt-2 text-[12px] leading-relaxed text-[#4B5563]">{insight}</p>
+      <p className="mt-2 text-[11.5px] leading-relaxed text-[#4B5563]">{insight}</p>
 
       <div className="mt-2 flex flex-wrap items-center gap-3 text-[11px] text-[#9CA3AF]">
         <span className="inline-flex items-center gap-1.5">

@@ -30,7 +30,7 @@ export type SalaryStructure = {
 export type SalaryBreakup = {
   components: { basic: number; hra: number; conveyance: number; medical: number; special: number; gross: number };
   deductions: { employee_pf: number; esi_employee: number; professional_tax: number; tds: number; total: number };
-  employer: { eps: number; epf: number; edli: number; pf_admin: number; esi: number; total: number };
+  employer: { eps: number; epf: number; edli: number; pf_admin: number; esi: number; /** A provision, never deducted. */ gratuity: number; total: number };
   pf: { pf_wages: number; eps_wages: number; employee_pf: number; employer_eps: number; employer_epf: number; employer_edli: number; employer_pf_admin: number };
   esi_applicable: boolean;
   tds_annual: { taxable_income: number; tax: number; cess: number; total: number; projected_annual?: number };
@@ -42,7 +42,7 @@ export type SalaryBreakup = {
 export type PayrollRates = {
   pf_employee_rate: number; pf_employer_rate: number; eps_rate: number; pf_wage_ceiling: number; edli_rate: number;
   pf_admin_rate: number; esi_employee_rate: number; esi_employer_rate: number; esi_wage_limit: number;
-  pt_enabled: number; pt_state: string | null; pt_monthly_amount: number; pay_days_basis: "calendar" | "fixed_30";
+  pt_enabled: number; pt_state: string | null; pt_monthly_amount: number; tds_enabled: number; pay_days_basis: "calendar" | "fixed_30";
   lates_per_deduction: number; late_deduction_days: number; half_day_lop: number;
 };
 
@@ -90,10 +90,20 @@ export type Payslip = {
   calc: {
     structure: { basic: number; hra: number; conveyance: number; medical: number; special_allowance: number; pf_wage_mode: string; effective_from: string };
     ratio: number; esi_applicable: boolean;
+    /** Wages before the PF limit, and the limits of the month with their share of it (two in September 2026). */
+    pf_base?: number; pf_limits?: { ceiling: number; share: number }[];
+    esi_wages?: number; gratuity?: number;
     tds_annual: { taxable_income: number; tax: number; cess: number; total: number; projected_annual?: number };
     rates: Record<string, number | string | null>;
   } | null;
 };
+
+/** What PF is worked out on, for example "up to ₹25,000". September 2026 had two limits. */
+export function pfLimitText(slip: Pick<Payslip, "calc">) {
+  const limits = slip.calc?.pf_limits ?? [];
+  if (limits.length > 1) return `up to ${inr(limits[0].ceiling)} until 16 September and ${inr(limits[1].ceiling)} from 17 September`;
+  return `up to ${inr(limits[0]?.ceiling ?? Number(slip.calc?.rates.pf_wage_ceiling ?? 25000))}`;
+}
 
 /** One completed month in the salary history (no day-by-day log). */
 export type SalaryMonth = Omit<Payslip, "id" | "generated_at" | "finalized_at">;
@@ -136,7 +146,7 @@ export type EmployeeSalaryData = SalaryOverview & {
 };
 
 export type PayrollSettings = {
-  basic_pct: number; hra_pct_of_basic: number; conveyance_fixed: number; medical_fixed: number;
+  basic_pct: number; hra_pct_of_rest: number; conveyance_fixed: number; medical_fixed: number;
   pf_employee_rate: number; pf_employer_rate: number; eps_rate: number; pf_wage_ceiling: number; edli_rate: number;
   pf_admin_rate: number; default_pf_wage_mode: "ceiling" | "actual";
   esi_enabled: number; esi_employee_rate: number; esi_employer_rate: number; esi_wage_limit: number;

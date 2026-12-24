@@ -52,14 +52,14 @@ export default function ShiftSalaryList({ orgId, period, onPeriod, onOpen }: Pro
             {list.map((e) => (
               <li key={e.user_id}>
                 <button type="button" onClick={() => onOpen(e.user_id)} className="block w-full space-y-2.5 rounded-2xl border border-[#ebe2ee] bg-white/70 px-3 py-2.5 text-left transition hover:border-[#5a34cb]/50 hover:bg-[#f8f5ff] xl:grid xl:grid-cols-[minmax(170px,1fr)_minmax(160px,1fr)_minmax(420px,1.6fr)_16px] xl:items-center xl:gap-4 xl:space-y-0">
-                  <span className="flex min-w-0 items-center gap-3"><UserAvatar name={e.user_name} image={e.user_image} className="h-10 w-10 rounded-full text-[16px]" /><span className="min-w-0 flex-1"><span className="block truncate text-[14.5px] font-semibold leading-5">{e.user_name}</span><span className="block truncate text-[12.5px] leading-[18px] text-[#4a4d78]">{[e.emp_code, e.department_name].filter(Boolean).join(" · ") || "No department"}</span></span><FaChevronRight className="shrink-0 text-[12px] text-[#8d87a8] xl:hidden" aria-hidden /></span>
-                  <span className="flex min-w-0 flex-wrap items-center gap-1.5 text-[13px] leading-[18px]"><span className="min-w-0 truncate">{e.shifts.map((s) => s.shift_name).join(", then ")}</span>{e.check_shift ? <span className={`${chip} bg-[#ffe6c4] text-[#94480a]`}>Check shift</span> : null}</span>
+                  <span className="flex min-w-0 items-center gap-3"><UserAvatar name={e.user_name} image={e.user_image} className="h-9 w-9 rounded-full text-[14px]" /><span className="min-w-0 flex-1"><span className="block truncate text-[13px] font-semibold leading-5">{e.user_name}</span><span className="block truncate text-[11.5px] leading-[18px] text-[#4a4d78]">{[e.emp_code, e.department_name].filter(Boolean).join(" · ") || "No department"}</span></span><FaChevronRight className="shrink-0 text-[11.5px] text-[#8d87a8] xl:hidden" aria-hidden /></span>
+                  <span className="flex min-w-0 flex-wrap items-center gap-1.5 text-[12px] leading-[18px]"><span className="min-w-0 truncate">{e.shifts.map((s) => s.shift_name).join(", then ")}</span>{e.check_shift ? <span className={`${chip} bg-[#ffe6c4] text-[#94480a]`}>Check shift</span> : null}</span>
                   {e.salary ? (
-                    <span className="grid grid-cols-2 gap-x-3 gap-y-1.5 text-[13.5px] leading-5 tabular-nums min-[480px]:grid-cols-4">
-                      {([["Days paid", `${fmtDays(e.salary.payable_days)} of ${e.salary.pay_basis_days}`], ["Current", e.current ? inr(e.current.net_pay) : "—"], ["Shift based", <b key="n" className="font-bold">{inr(e.salary.net_pay)}</b>], ["Difference", e.current ? <Difference key="d" value={e.salary.net_pay - e.current.net_pay} /> : "—"]] as const).map(([k, v]) => <span key={k} className="min-w-0"><span className="block whitespace-nowrap">{v}</span><span className="block text-[11.5px] leading-4 text-[#4a4d78]">{k}</span></span>)}
+                    <span className="grid grid-cols-2 gap-x-3 gap-y-1.5 text-[12.5px] leading-5 tabular-nums min-[480px]:grid-cols-4">
+                      {([["Days paid", `${fmtDays(e.salary.payable_days)} of ${e.salary.pay_basis_days}`], ["Current", e.current ? inr(e.current.net_pay) : "—"], ["Shift based", <b key="n" className="font-bold">{inr(e.salary.net_pay)}</b>], ["Difference", e.current ? <Difference key="d" value={e.salary.net_pay - e.current.net_pay} /> : "—"]] as const).map(([k, v]) => <span key={k} className="min-w-0"><span className="block whitespace-nowrap">{v}</span><span className="block text-[11px] leading-4 text-[#4a4d78]">{k}</span></span>)}
                     </span>
-                  ) : <span className="block text-[13px] text-[#4a4d78]">No salary set</span>}
-                  <FaChevronRight className="hidden text-[12px] text-[#8d87a8] xl:block" aria-hidden />
+                  ) : <span className="block text-[12px] text-[#4a4d78]">No salary set</span>}
+                  <FaChevronRight className="hidden text-[11.5px] text-[#8d87a8] xl:block" aria-hidden />
                 </button>
               </li>
             ))}

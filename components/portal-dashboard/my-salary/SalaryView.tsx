@@ -24,7 +24,7 @@ const idOf = (m: { period_year: number; period_month: number }) => `${m.period_y
 /** Indian financial year (April to March) a month falls in, named by its first year. */
 const yearOf = (m: SalaryMonth) => (m.period_month >= 4 ? m.period_year : m.period_year - 1);
 const short = (m: SalaryMonth) => `${m.period_label.slice(0, 3)} ${m.period_year}`;
-const smallBtn = "inline-flex h-10 items-center gap-2 rounded-xl border border-[#e0d6ea] bg-white px-3 text-[13.5px] font-semibold transition disabled:opacity-60";
+const smallBtn = "inline-flex h-9 items-center gap-2 rounded-xl border border-[#e0d6ea] bg-white px-3 text-[12.5px] font-semibold transition disabled:opacity-60";
 
 /**
  * One person's salary: payslips, history, provident fund and the rules behind them. Employees see their own on
@@ -91,15 +91,15 @@ export default function SalaryView({ overview, months, person, actions, second, 
     { icon: <FaCalendarDays />, tone: T.blue, title: "Days paid", text: `${rates.pay_days_basis === "fixed_30" ? "Every month counts as 30 days" : "All days of the month count"}. Weekly offs, holidays and approved leave are paid.` },
     { icon: <FaScissors />, tone: T.red, title: "Loss of pay", text: `1 day for an unpaid absence, ${rates.half_day_lop} for a half day and ${rates.late_deduction_days} for every ${rates.lates_per_deduction} late marks.` },
     { icon: <FaWallet />, tone: T.green, title: "Earned salary", text: "Fixed salary × days paid ÷ days in the month." },
-    { icon: <FaPiggyBank />, tone: T.orange, title: "Provident fund", text: `${mine ? "You pay" : "The employee pays"} ${rates.pf_employee_rate}% of earned basic${overview.structure?.pf_wage_mode === "actual" ? "" : `, on up to ${inr(rates.pf_wage_ceiling)}`}. ${mine ? "Your" : "The"} employer adds ${rates.pf_employer_rate}%, of which ${rates.eps_rate}% goes to pension.` },
-    { icon: <FaShieldHeart />, tone: T.purple, title: "ESI", text: `${rates.esi_employee_rate}% of earned salary, only if the fixed salary is ${inr(rates.esi_wage_limit)} or less.` },
-    { icon: <FaLandmark />, tone: T.yellow, title: "Taxes", text: `Professional tax: ${rates.pt_enabled ? `${inr(rates.pt_monthly_amount)} a month` : "none"}. Income tax is a monthly estimate under the new regime.` },
+    { icon: <FaPiggyBank />, tone: T.orange, title: "Provident fund", text: `${mine ? "You pay" : "The employee pays"} ${rates.pf_employee_rate}% of earned basic and special allowance${overview.structure?.pf_wage_mode === "actual" ? "" : `, on up to ${inr(rates.pf_wage_ceiling)}`}. ${mine ? "Your" : "The"} employer adds ${rates.pf_employer_rate}%, of which ${rates.eps_rate}% goes to pension.` },
+    { icon: <FaShieldHeart />, tone: T.purple, title: "ESI", text: `${rates.esi_employee_rate}% of earned basic and special allowance, only if they are ${inr(rates.esi_wage_limit)} or less in a full month.` },
+    ...(rates.pt_enabled || rates.tds_enabled ? [{ icon: <FaLandmark />, tone: T.yellow, title: "Taxes", text: `Professional tax: ${rates.pt_enabled ? `${inr(rates.pt_monthly_amount)} a month` : "none"}. Income tax: ${rates.tds_enabled ? "a monthly estimate under the new regime" : "not deducted"}.` }] : []),
   ];
 
   const lockedMonth = (
     <div className="flex items-center gap-3 rounded-2xl border border-dashed border-[#cdbff5] bg-[#f6f2ff] px-3 py-2.5">
-      <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#e4dafd] text-[15px] text-[#5a34cb]" aria-hidden><FaRegHourglassHalf /></span>
-      <p className="min-w-0 text-[12.5px] leading-[18px] text-[#4a4d78]"><b className="block text-[14px] font-semibold leading-5 text-[#0b0b4f]">{current.label}</b>Month in progress. Payslip opens on {opens}</p>
+      <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#e4dafd] text-[13.5px] text-[#5a34cb]" aria-hidden><FaRegHourglassHalf /></span>
+      <p className="min-w-0 text-[11.5px] leading-[18px] text-[#4a4d78]"><b className="block text-[13px] font-semibold leading-5 text-[#0b0b4f]">{current.label}</b>Month in progress. Payslip opens on {opens}</p>
     </div>
   );
 
@@ -146,13 +146,13 @@ export default function SalaryView({ overview, months, person, actions, second, 
             { k: "Pension", v: inr(t.pension), icon: <FaShieldHeart />, bg: "bg-[#ece2fd]", fg: "text-[#5a34cb]" },
           ]} />
           <div className="mt-3 flex items-center justify-between gap-3 rounded-xl border border-[#d3ebdb] bg-[#eef9f0] px-3.5 py-2.5">
-            <p className="text-[13.5px] font-semibold leading-5">In {mine ? "your" : "the"} PF account<span className="block text-[12.5px] font-normal leading-[18px] text-[#3b3f6b]">{mine ? "Your" : "Employee"} share + employer</span></p>
-            <p className="text-[17px] font-medium tracking-[-0.01em] tabular-nums">{inr(t.mine + t.employer)}</p>
+            <p className="text-[12.5px] font-semibold leading-5">In {mine ? "your" : "the"} PF account<span className="block text-[11.5px] font-normal leading-[18px] text-[#3b3f6b]">{mine ? "Your" : "Employee"} share + employer</span></p>
+            <p className="text-[15px] font-medium tracking-[-0.01em] tabular-nums">{inr(t.mine + t.employer)}</p>
           </div>
         </HomeCard>
       </div>
 
-      {error ? <p role="alert" className="flex items-start gap-2 rounded-xl bg-[#fdd9de] px-4 py-3 text-[13.5px] leading-5 text-[#a50e30]"><FaTriangleExclamation className="mt-[3px] shrink-0" aria-hidden />{error}</p> : null}
+      {error ? <p role="alert" className="flex items-start gap-2 rounded-xl bg-[#fdd9de] px-4 py-3 text-[12.5px] leading-5 text-[#a50e30]"><FaTriangleExclamation className="mt-[3px] shrink-0" aria-hidden />{error}</p> : null}
 
       <HistoryViewSwitch<View> value={view} onChange={setView} options={[
         { id: "slip", label: "Payslip", icon: <FaFileInvoice /> },
@@ -164,7 +164,7 @@ export default function SalaryView({ overview, months, person, actions, second, 
           const on = (view === "second") === (id === "second");
           return (
             <button key={id} type="button" aria-pressed={on} onClick={() => setView(id)}
-              className={`flex h-11 items-center justify-center gap-2.5 rounded-xl text-[14.5px] font-semibold transition active:scale-[0.98] ${on ? "bg-gradient-to-r from-[#6b42e0] to-[#5a34cb] text-white shadow-[0_3px_8px_rgba(90,52,203,0.3)]" : "text-[#23265a] hover:bg-[#f1ecff]"}`}>
+              className={`flex h-10 items-center justify-center gap-2.5 rounded-xl text-[13px] font-semibold transition active:scale-[0.98] ${on ? "bg-gradient-to-r from-[#6b42e0] to-[#5a34cb] text-white shadow-[0_3px_8px_rgba(90,52,203,0.3)]" : "text-[#23265a] hover:bg-[#f1ecff]"}`}>
               <span aria-hidden className={on ? "" : "text-[#5a34cb]"}>{icon}</span>{label}
             </button>
           );
@@ -179,7 +179,7 @@ export default function SalaryView({ overview, months, person, actions, second, 
               action={<div className="max-sm:hidden"><SlipButtons label={slip.period_label} busy={busyFor(slip)} onPick={(k) => download(slip, k)} /></div>}>
               <div className="mb-3 sm:hidden"><SlipButtons label={slip.period_label} busy={busyFor(slip)} onPick={(k) => download(slip, k)} /></div>
               <PayslipBody slip={slip} mine={mine} />
-              {slip.status !== "finalized" ? <p className="mt-3 flex items-start gap-2 text-[12.5px] leading-[18px] text-[#4a4d78]"><FaCircleInfo className="mt-[2px] shrink-0 text-[#5a34cb]" aria-hidden />Provisional means {mine ? "HR has not closed this month yet" : "this month is not closed yet"}, so an approved correction can still change it.</p> : null}
+              {slip.status !== "finalized" ? <p className="mt-3 flex items-start gap-2 text-[11.5px] leading-[18px] text-[#4a4d78]"><FaCircleInfo className="mt-[2px] shrink-0 text-[#5a34cb]" aria-hidden />Provisional means {mine ? "HR has not closed this month yet" : "this month is not closed yet"}, so an approved correction can still change it.</p> : null}
             </HomeCard>
 
             <HomeCard className={`min-[1400px]:h-0 min-[1400px]:min-h-full min-[1400px]:flex min-[1400px]:flex-col ${show("history")}`} bodyClassName="min-[1400px]:flex min-[1400px]:min-h-0 min-[1400px]:flex-1 min-[1400px]:flex-col" icon={<FaClockRotateLeft />} iconClassName={`${T.blue} ${smallIcon}`} title="Payslip history" subtitle="Tap a month to open it"
@@ -198,11 +198,11 @@ export default function SalaryView({ overview, months, person, actions, second, 
                       <button type="button" aria-current={on} onClick={() => { setPicked(idOf(m)); setView("slip"); }} aria-label={`Open ${m.period_label} payslip`}
                         className="flex min-w-0 flex-1 items-center gap-3 rounded-2xl p-2 text-left focus-visible:outline-2 focus-visible:outline-[#5a34cb]">
                         <span className={`flex h-[44px] w-[46px] shrink-0 flex-col items-center justify-center rounded-xl ${on ? "bg-[#5a34cb] text-white" : "bg-[#ece5ff] text-[#5a34cb]"}`}>
-                          <span className="text-[13.5px] font-semibold leading-[18px]">{m.period_label.slice(0, 3)}</span><span className="text-[11px] leading-[14px]">{m.period_year}</span>
+                          <span className="text-[12.5px] font-semibold leading-[18px]">{m.period_label.slice(0, 3)}</span><span className="text-[11px] leading-[14px]">{m.period_year}</span>
                         </span>
                         <span className="min-w-0">
-                          <span className="block text-[14.5px] font-medium leading-6 tabular-nums">{inr(m.net_pay)}</span>
-                          <span className="block truncate text-[12px] leading-4 text-[#4a4d78]">{fmtDays(m.payable_days)} of {m.pay_basis_days} days{m.status === "finalized" ? " · Final" : ""}</span>
+                          <span className="block text-[13px] font-medium leading-6 tabular-nums">{inr(m.net_pay)}</span>
+                          <span className="block truncate text-[11.5px] leading-4 text-[#4a4d78]">{fmtDays(m.payable_days)} of {m.pay_basis_days} days{m.status === "finalized" ? " · Final" : ""}</span>
                         </span>
                       </button>
                       <SlipButtons compact label={m.period_label} busy={busyFor(m)} onPick={(k) => download(m, k)} />
@@ -226,7 +226,7 @@ export default function SalaryView({ overview, months, person, actions, second, 
                   </BarChart>
                 </ResponsiveContainer></div>
               </div>
-              <ul className="mt-2 flex flex-wrap justify-center gap-x-4 gap-y-1 text-[12.5px] text-[#23265a]">
+              <ul className="mt-2 flex flex-wrap justify-center gap-x-4 gap-y-1 text-[11.5px] text-[#23265a]">
                 {SERIES.map((x) => <li key={x.key} className="flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-[3px]" style={{ background: x.color }} aria-hidden />{x.name}</li>)}
               </ul>
             </HomeCard>
@@ -238,8 +238,8 @@ export default function SalaryView({ overview, months, person, actions, second, 
             <ul className="grid gap-2.5 sm:max-[1399px]:grid-cols-2 min-[1400px]:grid-cols-3">
               {rules.map((x) => (
                 <li key={x.title} className="flex gap-3 rounded-2xl border border-[#e9e0ee] bg-white/60 p-3">
-                  <span className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-[15px] ${x.tone}`} aria-hidden>{x.icon}</span>
-                  <p className="min-w-0 text-[13px] leading-[19px] text-[#3b3f6b]"><b className="block text-[14px] font-semibold leading-5 text-[#0b0b4f]">{x.title}</b>{x.text}</p>
+                  <span className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-xl text-[13.5px] ${x.tone}`} aria-hidden>{x.icon}</span>
+                  <p className="min-w-0 text-[12px] leading-[19px] text-[#3b3f6b]"><b className="block text-[13px] font-semibold leading-5 text-[#0b0b4f]">{x.title}</b>{x.text}</p>
                 </li>
               ))}
             </ul>

@@ -16,7 +16,7 @@ import { SearchBox, count, matches } from "./structureUi";
 const panel = "rounded-2xl border border-[#e0d6ea] bg-white/95 shadow-[0_8px_22px_rgba(60,40,130,0.16)] backdrop-blur";
 /** A place that lights up while something is dragged over it (data-over is set directly, so nothing re-renders). */
 const spot = "transition-shadow data-[over=yes]:ring-4 data-[over=yes]:ring-[#6b42e0] data-[over=no]:ring-4 data-[over=no]:ring-[#e88a9f]";
-const small = "flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-[13px] text-[#4a4d78] transition hover:bg-white hover:text-[#5a34cb]";
+const small = "flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-[12px] text-[#4a4d78] transition hover:bg-white hover:text-[#5a34cb]";
 const HOLD_MS = 260; // touch: hold this long to pick something up, so a quick swipe still moves the map
 
 /** Edit the structure by dragging people and teams, or by tapping them. Every drag has the same action in a popup. */
@@ -232,8 +232,8 @@ export default function StructureMap({ s, open, save, busy, blocked }: { s: Stru
         <div ref={world} className="absolute left-0 top-0 flex w-max origin-top-left flex-col items-center">
           {owner ? (
             <button type="button" onClick={() => tap(owner.user_id, false)} className="flex w-[260px] items-center gap-3 rounded-[22px] bg-gradient-to-br from-[#2a1f6b] to-[#5a34cb] p-3 text-left text-white shadow-[0_10px_24px_rgba(42,31,107,0.35)]">
-              <UserAvatar name={owner.user_name} image={owner.user_image} className="h-12 w-12 rounded-full border-2 border-white/70 text-[20px]" />
-              <span className="min-w-0"><span className="block truncate text-[15.5px] font-bold leading-5">{owner.user_name}</span><span className="block text-[13px] leading-[18px] text-[#e0d8ff]">Organization owner</span></span>
+              <UserAvatar name={owner.user_name} image={owner.user_image} className="h-10 w-10 rounded-full border-2 border-white/70 text-[17px]" />
+              <span className="min-w-0"><span className="block truncate text-[14px] font-bold leading-5">{owner.user_name}</span><span className="block text-[12px] leading-[18px] text-[#e0d8ff]">Organization owner</span></span>
             </button>
           ) : null}
           {s.departments.length || old.length ? <span className="h-8 w-[3px] bg-[#cbbde6]" aria-hidden /> : null}
@@ -242,8 +242,8 @@ export default function StructureMap({ s, open, save, busy, blocked }: { s: Stru
             {old.length ? (
               <Branch>
                 <section className="rounded-[24px] border-2 border-dashed border-[#c9c0d8] bg-white/55 p-3.5" aria-label="Teams without a department">
-                  <h3 className="px-1 text-[16px] font-bold leading-6">No department</h3>
-                  <p className="mb-3 px-1 text-[13px] leading-[18px] text-[#4a4d78]">{s.departments.length ? "Drag a team into its department" : "Create a department, then drag this in"}</p>
+                  <h3 className="px-1 text-[14px] font-bold leading-6">No department</h3>
+                  <p className="mb-3 px-1 text-[12px] leading-[18px] text-[#4a4d78]">{s.departments.length ? "Drag a team into its department" : "Create a department, then drag this in"}</p>
                   <div className="flex items-start gap-3">{old.map((t) => <TeamFrame key={t.id} t={t} s={s} open={open} tap={tap} picked={picked} />)}</div>
                 </section>
               </Branch>
@@ -251,8 +251,8 @@ export default function StructureMap({ s, open, save, busy, blocked }: { s: Stru
           </div>
           {!s.departments.length ? (
             <button type="button" onClick={() => open({ kind: "department" })} className="mt-8 flex w-[300px] flex-col items-center gap-2 rounded-[24px] border-2 border-dashed border-[#a88ff0] bg-white/70 px-6 py-8 text-center transition hover:bg-white">
-              <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#5a34cb] text-[18px] text-white"><FaPlus aria-hidden /></span>
-              <span className="text-[16px] font-bold">Create the first department</span>
+              <span className="flex h-10 w-10 items-center justify-center rounded-2xl bg-[#5a34cb] text-[16px] text-white"><FaPlus aria-hidden /></span>
+              <span className="text-[14px] font-bold">Create the first department</span>
             </button>
           ) : null}
         </div>
@@ -263,7 +263,7 @@ export default function StructureMap({ s, open, save, busy, blocked }: { s: Stru
         <aside data-tray data-drop="out" aria-label="People"
           className={`${panel} ${spot} absolute z-10 flex flex-col overflow-hidden max-lg:inset-x-2 max-lg:bottom-[72px] max-lg:h-[46%] lg:bottom-3 lg:left-3 lg:top-3 lg:w-[278px] ${drag ? "max-lg:pointer-events-none max-lg:opacity-0" : ""}`}>
           <header className="flex items-center gap-2 py-2 pl-4 pr-1.5">
-            <h3 className="min-w-0 flex-1 truncate text-[14.5px] font-bold">{query.trim() ? "Search results" : waiting} <span className="font-semibold tabular-nums text-[#5a34cb]">{found.length}</span></h3>
+            <h3 className="min-w-0 flex-1 truncate text-[13px] font-bold">{query.trim() ? "Search results" : waiting} <span className="font-semibold tabular-nums text-[#5a34cb]">{found.length}</span></h3>
             <button type="button" onClick={() => setTray(false)} aria-label="Hide people" className={small}><FaXmark aria-hidden /></button>
           </header>
           <div className="px-2.5 pb-2"><SearchBox value={query} onChange={setQuery} label="Find anyone" /></div>
@@ -274,7 +274,7 @@ export default function StructureMap({ s, open, save, busy, blocked }: { s: Stru
                 {query.trim() && (s.departmentOf(p.user_id) || s.teamOf(p.user_id)) ? <button type="button" onClick={() => { show(p.user_id); if (window.innerWidth < 1024) setTray(false); }} aria-label={`Show ${p.user_name} on the map`} title="Show on the map" className={small}><FaSitemap aria-hidden /></button> : null}
               </li>
             ))}
-            {!found.length ? <li className="px-3 py-8 text-center text-[13.5px] leading-5 text-[#4a4d78]">{query.trim() ? "No one matches" : s.me.full ? "Everyone has a department" : "Everyone in your department has a team"}</li> : null}
+            {!found.length ? <li className="px-3 py-8 text-center text-[12.5px] leading-5 text-[#4a4d78]">{query.trim() ? "No one matches" : s.me.full ? "Everyone has a department" : "Everyone in your department has a team"}</li> : null}
           </ul>
         </aside>
       ) : null}
@@ -282,7 +282,7 @@ export default function StructureMap({ s, open, save, busy, blocked }: { s: Stru
       <div className={`${panel} absolute right-3 top-3 z-10 p-0.5`}><Tool label={full ? "Exit full screen" : "Full screen"} icon={full ? <FaCompress aria-hidden /> : <FaExpand aria-hidden />} onClick={() => setFull((v) => !v)} /></div>
 
       {picked.size ? (
-        <div className={`${panel} absolute left-1/2 top-3 z-10 flex -translate-x-1/2 items-center gap-1 py-1 pl-4 pr-1 text-[13.5px] font-semibold`}>
+        <div className={`${panel} absolute left-1/2 top-3 z-10 flex -translate-x-1/2 items-center gap-1 py-1 pl-4 pr-1 text-[12.5px] font-semibold`}>
           {picked.size} selected<button type="button" onClick={() => setPicked(new Set())} aria-label="Clear the selection" className={small}><FaXmark aria-hidden /></button>
         </div>
       ) : null}
@@ -293,14 +293,14 @@ export default function StructureMap({ s, open, save, busy, blocked }: { s: Stru
         <Tool label="New team" icon={<FaUsersRectangle aria-hidden />} onClick={() => open({ kind: "team" })} text="Team" />
         <span className="mx-1 h-6 w-px shrink-0 bg-[#e0d6ea]" aria-hidden />
         <Tool label="Zoom out" icon={<FaMinus aria-hidden />} onClick={() => zoomBy(1 / 1.35)} />
-        <button type="button" onClick={() => fit()} title="Show everything" aria-label={`Zoom ${percent}%. Show everything`} className="h-11 w-12 shrink-0 rounded-xl text-[13px] font-semibold tabular-nums hover:bg-[#f1ecff]">{percent}%</button>
+        <button type="button" onClick={() => fit()} title="Show everything" aria-label={`Zoom ${percent}%. Show everything`} className="h-10 w-12 shrink-0 rounded-xl text-[12px] font-semibold tabular-nums hover:bg-[#f1ecff]">{percent}%</button>
         <Tool label="Zoom in" icon={<FaPlus aria-hidden />} onClick={() => zoomBy(1.35)} />
       </div>
 
       {/* follows the pointer and says what letting go will do */}
       <div ref={ghost} className={`pointer-events-none fixed left-0 top-0 z-[30000] ${drag ? "" : "hidden"}`} aria-hidden>
-        <div className="flex max-w-[280px] items-center gap-2 rounded-xl border-2 border-[#6b42e0] bg-white px-3 py-2 text-[13.5px] font-semibold shadow-[0_14px_30px_rgba(40,24,110,0.35)]"><FaGripVertical className="shrink-0 text-[#6b42e0]" /><span className="truncate">{dragName}</span></div>
-        {drag?.drop ? <p className={`mt-1.5 w-max max-w-[260px] rounded-lg px-2.5 py-1.5 text-[12.5px] font-semibold leading-4 text-white ${drag.drop.ok ? "bg-[#5a34cb]" : "bg-[#b80f36]"}`}>{drag.drop.label}</p> : null}
+        <div className="flex max-w-[280px] items-center gap-2 rounded-xl border-2 border-[#6b42e0] bg-white px-3 py-2 text-[12.5px] font-semibold shadow-[0_14px_30px_rgba(40,24,110,0.35)]"><FaGripVertical className="shrink-0 text-[#6b42e0]" /><span className="truncate">{dragName}</span></div>
+        {drag?.drop ? <p className={`mt-1.5 w-max max-w-[260px] rounded-lg px-2.5 py-1.5 text-[11.5px] font-semibold leading-4 text-white ${drag.drop.ok ? "bg-[#5a34cb]" : "bg-[#b80f36]"}`}>{drag.drop.label}</p> : null}
       </div>
     </div>
   );
@@ -309,7 +309,7 @@ export default function StructureMap({ s, open, save, busy, blocked }: { s: Stru
 function Tool({ label, icon, onClick, text, on }: { label: string; icon: ReactNode; onClick: () => void; text?: string; on?: boolean }) {
   return (
     <button type="button" onClick={onClick} aria-label={label} aria-pressed={on} title={label}
-      className={`flex h-11 min-w-11 shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-xl text-[14px] font-semibold transition active:scale-95 ${text ? "md:px-3" : ""} ${on ? "bg-[#5f3ad0] text-white" : "text-[#33366b] hover:bg-[#f1ecff] hover:text-[#5a34cb]"}`}>
+      className={`flex h-10 min-w-11 shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-xl text-[13px] font-semibold transition active:scale-95 ${text ? "md:px-3" : ""} ${on ? "bg-[#5f3ad0] text-white" : "text-[#33366b] hover:bg-[#f1ecff] hover:text-[#5a34cb]"}`}>
       {icon}{text ? <span className="max-md:hidden">{text}</span> : null}
     </button>
   );
@@ -333,16 +333,16 @@ const PersonCard = memo(function PersonCard({ p, note, draggable, picked, tap, b
   return (
     <button type="button" data-card={p.user_id} data-drag={draggable ? `person:${p.user_id}` : undefined} onClick={(e) => tap(p.user_id, draggable && (e.shiftKey || e.ctrlKey || e.metaKey))} aria-haspopup="dialog"
       className={`flex h-[52px] w-full min-w-0 items-center gap-2.5 rounded-[14px] border bg-white px-2 text-left transition hover:border-[#a88ff0] hover:shadow-[0_4px_12px_rgba(88,70,140,0.18)] ${draggable ? "cursor-grab active:cursor-grabbing" : "cursor-pointer"} ${picked ? "border-[#5a34cb] ring-2 ring-[#5a34cb]" : "border-[#e4dbf0]"}`}>
-      <UserAvatar name={p.user_name} image={p.user_image} className="pointer-events-none h-9 w-9 rounded-full text-[15px]" />
-      <span className="min-w-0 flex-1"><span className="block truncate text-[13.5px] font-semibold leading-[18px]">{p.user_name}</span><span className="block truncate text-[12px] leading-4 text-[#4a4d78]">{note}</span></span>
-      {badge ? <span className="shrink-0 pr-1 text-[14px] text-[#c27c00]" aria-hidden>{badge === "manager" ? <FaCrown /> : <FaStar />}</span> : null}
+      <UserAvatar name={p.user_name} image={p.user_image} className="pointer-events-none h-8 w-8 rounded-full text-[13.5px]" />
+      <span className="min-w-0 flex-1"><span className="block truncate text-[12.5px] font-semibold leading-[18px]">{p.user_name}</span><span className="block truncate text-[11.5px] leading-4 text-[#4a4d78]">{note}</span></span>
+      {badge ? <span className="shrink-0 pr-1 text-[13px] text-[#c27c00]" aria-hidden>{badge === "manager" ? <FaCrown /> : <FaStar />}</span> : null}
     </button>
   );
 });
 
 /** The empty place of a manager or lead: drop somebody here, or tap to choose. */
 function Vacant({ label, onClick }: { label: string; onClick?: () => void }) {
-  const cls = "flex h-[52px] w-full items-center justify-center gap-2 rounded-[14px] border-2 border-dashed border-[#c3b3ea] bg-white/60 px-3 text-[13px] font-semibold";
+  const cls = "flex h-[52px] w-full items-center justify-center gap-2 rounded-[14px] border-2 border-dashed border-[#c3b3ea] bg-white/60 px-3 text-[12px] font-semibold";
   return onClick ? <button type="button" onClick={onClick} className={`${cls} text-[#5a34cb] transition hover:bg-white`}><FaPlus className="text-[11px]" aria-hidden />{label}</button> : <p className={`${cls} text-[#5c5f82]`}>None yet</p>;
 }
 
@@ -354,14 +354,14 @@ function DepartmentFrame({ d, s, open, tap, picked }: FrameProps & { d: Departme
     <section data-drop={`department:${d.id}`} aria-label={`Department ${d.department_name}`} className={`min-w-[270px] rounded-[24px] border-2 p-3.5 ${tone.soft} ${tone.line} ${spot}`}>
       <header className="flex items-center gap-2 pl-1">
         <span className={`h-3.5 w-3.5 shrink-0 rounded-[5px] ${tone.solid}`} aria-hidden />
-        <h3 className="w-0 flex-1 truncate text-[17px] font-bold leading-9 tracking-[-0.02em]" title={d.department_name}>{d.department_name}</h3>
-        <span className={`text-[13px] font-bold tabular-nums ${tone.ink}`}>{s.departmentPeople.get(d.id)!.length}<span className="sr-only"> people</span></span>
+        <h3 className="w-0 flex-1 truncate text-[15px] font-bold leading-9 tracking-[-0.02em]" title={d.department_name}>{d.department_name}</h3>
+        <span className={`text-[12px] font-bold tabular-nums ${tone.ink}`}>{s.departmentPeople.get(d.id)!.length}<span className="sr-only"> people</span></span>
         {mine ? <button type="button" onClick={() => open({ kind: "department", id: d.id })} aria-label={`Edit ${d.department_name}`} title="Edit" className={small}><FaPen aria-hidden /></button> : <span className={`${small} hover:bg-transparent`} title="Another manager looks after this department"><FaLock aria-hidden /></span>}
         {s.me.full ? <button type="button" onClick={() => open(askDelete(s, unit))} aria-label={`Delete ${d.department_name}`} title="Delete" className={`${small} -ml-1`}><FaTrash aria-hidden /></button> : null}
       </header>
 
       <div className="mx-auto mt-2 w-[242px]">
-        <p className="mb-1 text-center text-[12.5px] font-semibold text-[#4a4d78]">Manager</p>
+        <p className="mb-1 text-center text-[11.5px] font-semibold text-[#4a4d78]">Manager</p>
         <div data-drop={`manager:${d.id}`} className={`rounded-[14px] ${spot}`}>
           {manager ? <PersonCard p={manager} note={s.manages(manager.user_id).length > 1 ? `Manages ${s.manages(manager.user_id).length} departments` : personNote(manager)} draggable={s.me.full} picked={picked.has(manager.user_id)} tap={tap} badge="manager" /> : <Vacant label="Choose a manager" onClick={s.me.full ? () => open({ kind: "head", ...unit }) : undefined} />}
         </div>
@@ -371,7 +371,7 @@ function DepartmentFrame({ d, s, open, tap, picked }: FrameProps & { d: Departme
         {teams.map((t) => <TeamFrame key={t.id} t={t} s={s} open={open} tap={tap} picked={picked} />)}
         {loose.length || !teams.length ? (
           <div className="w-[242px] rounded-[18px] border-2 border-dashed border-[#d3c8e4] bg-white/45 p-2.5">
-            <p className="px-1 pb-2 text-[13.5px] font-semibold leading-5 text-[#4a4d78]">{loose.length ? <>Not in a team yet <span className="tabular-nums">{loose.length}</span></> : s.me.full ? "Drag people here" : "HR adds the people"}</p>
+            <p className="px-1 pb-2 text-[12.5px] font-semibold leading-5 text-[#4a4d78]">{loose.length ? <>Not in a team yet <span className="tabular-nums">{loose.length}</span></> : s.me.full ? "Drag people here" : "HR adds the people"}</p>
             <div className={loose.length > 8 ? "grid w-max grid-cols-2 gap-1.5 [&>*]:w-[218px]" : "space-y-1.5"}>{loose.map((p) => <PersonCard key={p.user_id} p={p} note={personNote(p)} draggable={mine} picked={picked.has(p.user_id)} tap={tap} />)}</div>
           </div>
         ) : null}
@@ -379,8 +379,8 @@ function DepartmentFrame({ d, s, open, tap, picked }: FrameProps & { d: Departme
 
       {mine ? (
         <div className="mt-3 flex justify-center gap-2">
-          <button type="button" onClick={() => open({ kind: "team", departmentId: d.id })} className="flex h-10 items-center gap-2 rounded-xl bg-white/80 px-3.5 text-[13.5px] font-semibold text-[#5a34cb] transition hover:bg-white"><FaPlus aria-hidden /> Team</button>
-          {s.me.full ? <button type="button" onClick={() => open({ kind: "add", ...unit })} className="flex h-10 items-center gap-2 rounded-xl bg-white/80 px-3.5 text-[13.5px] font-semibold text-[#5a34cb] transition hover:bg-white"><FaUserPlus aria-hidden /> People</button> : null}
+          <button type="button" onClick={() => open({ kind: "team", departmentId: d.id })} className="flex h-9 items-center gap-2 rounded-xl bg-white/80 px-3.5 text-[12.5px] font-semibold text-[#5a34cb] transition hover:bg-white"><FaPlus aria-hidden /> Team</button>
+          {s.me.full ? <button type="button" onClick={() => open({ kind: "add", ...unit })} className="flex h-9 items-center gap-2 rounded-xl bg-white/80 px-3.5 text-[12.5px] font-semibold text-[#5a34cb] transition hover:bg-white"><FaUserPlus aria-hidden /> People</button> : null}
         </div>
       ) : null}
     </section>
@@ -393,18 +393,18 @@ function TeamFrame({ t, s, open, tap, picked }: FrameProps & { t: Team }) {
   return (
     <section data-drop={`team:${t.id}`} aria-label={`Team ${t.team_name}`} className={`${people.length > 8 ? "w-[462px]" : "w-[242px]"} shrink-0 rounded-[18px] border border-[#ddd2ec] bg-[#fdfaff] p-2.5 shadow-[0_4px_12px_rgba(88,70,140,0.1)] ${spot}`}>
       <header data-drag={s.me.full ? `team:${t.id}` : undefined} className={`flex items-center gap-1 ${s.me.full ? "cursor-grab active:cursor-grabbing" : ""}`}>
-        {s.me.full ? <FaGripVertical className="shrink-0 text-[12px] text-[#a79bc4]" aria-hidden /> : null}
-        <h4 className="min-w-0 flex-1 truncate pl-1 text-[14.5px] font-bold leading-9" title={t.team_name}>{t.team_name}</h4>
+        {s.me.full ? <FaGripVertical className="shrink-0 text-[11.5px] text-[#a79bc4]" aria-hidden /> : null}
+        <h4 className="min-w-0 flex-1 truncate pl-1 text-[13px] font-bold leading-9" title={t.team_name}>{t.team_name}</h4>
         {mine ? <button type="button" onClick={() => open({ kind: "team", id: t.id })} aria-label={`Edit ${t.team_name}`} title="Edit" className={small}><FaPen aria-hidden /></button> : null}
         {mine ? <button type="button" onClick={() => open(askDelete(s, { unit: "team", id: t.id }))} aria-label={`Delete ${t.team_name}`} title="Delete" className={`${small} -ml-1`}><FaTrash aria-hidden /></button> : null}
       </header>
-      <p className="mb-1 mt-1 px-1 text-[12.5px] font-semibold text-[#4a4d78]">Team lead</p>
+      <p className="mb-1 mt-1 px-1 text-[11.5px] font-semibold text-[#4a4d78]">Team lead</p>
       <div data-drop={`lead:${t.id}`} className={`rounded-[14px] ${spot}`}>
         {lead ? <PersonCard p={lead} note={personNote(lead)} draggable={mine} picked={picked.has(lead.user_id)} tap={tap} badge="lead" /> : <Vacant label="Choose a lead" onClick={mine ? () => open({ kind: "head", unit: "team", id: t.id }) : undefined} />}
       </div>
-      <p className="mb-1 mt-2.5 px-1 text-[12.5px] font-semibold text-[#4a4d78]">Members <span className="tabular-nums">{people.length}</span></p>
+      <p className="mb-1 mt-2.5 px-1 text-[11.5px] font-semibold text-[#4a4d78]">Members <span className="tabular-nums">{people.length}</span></p>
       <div className={`grid gap-1.5 ${people.length > 8 ? "grid-cols-2" : ""}`}>{people.map((p) => <PersonCard key={p.user_id} p={p} note={personNote(p)} draggable={mine} picked={picked.has(p.user_id)} tap={tap} />)}</div>
-      {mine ? <button type="button" onClick={() => open({ kind: "add", unit: "team", id: t.id })} className="mt-1.5 flex h-10 w-full items-center justify-center gap-2 rounded-[14px] text-[13px] font-semibold text-[#5a34cb] transition hover:bg-[#f1ecff]"><FaUserPlus aria-hidden /> Add people</button> : null}
+      {mine ? <button type="button" onClick={() => open({ kind: "add", unit: "team", id: t.id })} className="mt-1.5 flex h-9 w-full items-center justify-center gap-2 rounded-[14px] text-[12px] font-semibold text-[#5a34cb] transition hover:bg-[#f1ecff]"><FaUserPlus aria-hidden /> Add people</button> : null}
     </section>
   );
 }

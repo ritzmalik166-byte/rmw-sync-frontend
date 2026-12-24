@@ -16,15 +16,15 @@ const DURATIONS: { id: LeaveDuration; label: string }[] = [
 ];
 const SESSIONS: { id: SessionInfo; label: string }[] = [{ id: "session_1", label: "Morning" }, { id: "session_2", label: "Afternoon" }];
 
-const field = "h-11 w-full rounded-xl border border-[#ddd3e8] bg-white px-3 text-[14px] outline-none transition focus:border-[#6b42e0] focus:ring-2 focus:ring-[#6b42e0]/20 disabled:bg-[#f3eff5] disabled:text-[#6a6d8f]";
-const label = "mb-1.5 block text-[13px] font-semibold text-[#23265a]";
+const field = "h-10 w-full rounded-xl border border-[#ddd3e8] bg-white px-3 text-[13px] outline-none transition focus:border-[#6b42e0] focus:ring-2 focus:ring-[#6b42e0]/20 disabled:bg-[#f3eff5] disabled:text-[#6a6d8f]";
+const label = "mb-1.5 block text-[12px] font-semibold text-[#23265a]";
 
 function Segmented<T extends string>({ name, options, value, onChange }: { name: string; options: { id: T; label: string }[]; value: T | ""; onChange: (v: T) => void }) {
   return (
     <div role="group" aria-label={name} className="grid gap-1 rounded-xl bg-[#ece5f5] p-1" style={{ gridTemplateColumns: `repeat(${options.length}, minmax(0, 1fr))` }}>
       {options.map((o) => (
         <button key={o.id} type="button" aria-pressed={value === o.id} onClick={() => onChange(o.id)}
-          className={`h-9 rounded-lg text-[13px] font-semibold transition ${value === o.id ? "bg-[#5f3ad0] text-white shadow" : "text-[#4a4d78] hover:bg-white/70"}`}>
+          className={`h-9 rounded-lg text-[12px] font-semibold transition ${value === o.id ? "bg-[#5f3ad0] text-white shadow" : "text-[#4a4d78] hover:bg-white/70"}`}>
           {o.label}
         </button>
       ))}
@@ -117,7 +117,7 @@ export default function LeaveForm({ orgId, teamId: teamParam, leave, pickedType,
   const sayNote = finalSayNote(approverRows.filter((r) => reviewerKeys.includes(r.key)).map((r) => r.role));
 
   return (
-    <HomeCard className="flex h-full flex-col" bodyClassName="flex flex-1 flex-col" icon={<FaPaperPlane />} iconClassName="bg-[#e4d2fb] text-[16px]! text-[#5a34cb]"
+    <HomeCard className="flex h-full flex-col" bodyClassName="flex flex-1 flex-col" icon={<FaPaperPlane />} iconClassName="bg-[#e4d2fb] text-[14px]! text-[#5a34cb]"
       title={leave ? "Edit leave request" : "Apply for leave"} subtitle={leave ? "You can edit this until an approver responds" : "Sent to your approvers for a decision"}>
       <form onSubmit={submit} className="flex flex-1 flex-col gap-4">
         <fieldset>
@@ -132,14 +132,14 @@ export default function LeaveForm({ orgId, teamId: teamParam, leave, pickedType,
                 return (
                   <button key={id} type="button" aria-pressed={on} disabled={!free && left <= 0 && !on} onClick={() => onPickType(id)}
                     className={`relative rounded-xl border px-3 py-2 text-left transition disabled:opacity-50 ${on ? "border-[#5a34cb] bg-[#ece5ff] ring-1 ring-[#5a34cb]" : "border-[#ddd3e8] bg-white hover:border-[#5a34cb]/60"}`}>
-                    <span className="block truncate pr-5 text-[13.5px] font-semibold leading-5">{b.leave_type_name ?? `Leave ${id}`}</span>
-                    <span className="block text-[12.5px] leading-[18px] text-[#4a4d78]">{free ? "No balance needed" : `${plural(left)} left`}</span>
+                    <span className="block truncate pr-5 text-[12.5px] font-semibold leading-5">{b.leave_type_name ?? `Leave ${id}`}</span>
+                    <span className="block text-[11.5px] leading-[18px] text-[#4a4d78]">{free ? "No balance needed" : `${plural(left)} left`}</span>
                     {on ? <span className="absolute right-2.5 top-2.5 flex h-[18px] w-[18px] items-center justify-center rounded-full bg-[#5a34cb] text-[9px] text-white" aria-hidden><FaCheck /></span> : null}
                   </button>
                 );
               })}
             </div>
-          ) : <p className="text-[13.5px] text-[#4a4d78]">Loading your leave types…</p>}
+          ) : <p className="text-[12.5px] text-[#4a4d78]">Loading your leave types…</p>}
         </fieldset>
 
         <div className="grid flex-1 gap-4 md:grid-cols-2">
@@ -162,13 +162,13 @@ export default function LeaveForm({ orgId, teamId: teamParam, leave, pickedType,
         <div className={`flex flex-1 flex-col items-center justify-center rounded-xl px-4 py-3 text-center ${tooMany ? "bg-[#fdd9de] text-[#9c0d2e]" : start ? "bg-[#ece5ff]" : "bg-[#f3eff5]"}`} aria-live="polite">
           {start ? (
             <>
-              <p className="text-[24px] font-bold leading-8 tracking-[-0.03em] tabular-nums">{plural(days)}</p>
-              <p className="text-[13.5px] leading-5">
+              <p className="text-[20px] font-bold leading-8 tracking-[-0.03em] tabular-nums">{plural(days)}</p>
+              <p className="text-[12.5px] leading-5">
                 {tooMany ? <>Only {plural(remaining ?? 0)} left. Choose fewer days or unpaid leave.</>
                   : remaining != null ? <>{plural(remaining - days)} left after approval</> : unpaid ? "Unpaid leave" : null}
               </p>
             </>
-          ) : <p className="text-[13.5px] leading-5 text-[#4a4d78]">Choose a date to see how many days you will use.</p>}
+          ) : <p className="text-[12.5px] leading-5 text-[#4a4d78]">Choose a date to see how many days you will use.</p>}
         </div>
         </div>
 
@@ -181,9 +181,9 @@ export default function LeaveForm({ orgId, teamId: teamParam, leave, pickedType,
         <fieldset>
           <legend className={label}>Send to</legend>
           {reviewerError ? (
-            <p className="flex items-center justify-between gap-3 rounded-xl bg-[#fdd9de] px-3 py-2.5 text-[13px] text-[#9c0d2e]">{reviewerError}<button type="button" onClick={() => void loadReviewers()} className="font-semibold underline">Try again</button></p>
-          ) : reviewers === null ? <p className="text-[13.5px] text-[#4a4d78]">Loading approvers…</p>
-            : approverRows.length === 0 ? <p className="rounded-xl bg-[#ffe6c4] px-3 py-2.5 text-[13px] text-[#94480a]">No approvers found. Ask HR to add you to a team.</p> : null}
+            <p className="flex items-center justify-between gap-3 rounded-xl bg-[#fdd9de] px-3 py-2.5 text-[12px] text-[#9c0d2e]">{reviewerError}<button type="button" onClick={() => void loadReviewers()} className="font-semibold underline">Try again</button></p>
+          ) : reviewers === null ? <p className="text-[12.5px] text-[#4a4d78]">Loading approvers…</p>
+            : approverRows.length === 0 ? <p className="rounded-xl bg-[#ffe6c4] px-3 py-2.5 text-[12px] text-[#94480a]">No approvers found. Ask HR to add you to a team.</p> : null}
           {approverRows.length ? (
             <div className="grid gap-2 sm:grid-cols-[repeat(auto-fit,minmax(200px,1fr))]">
               {approverRows.map((r) => {
@@ -193,18 +193,18 @@ export default function LeaveForm({ orgId, teamId: teamParam, leave, pickedType,
                     <input type="checkbox" checked={on} disabled={r.locked} className="h-[18px] w-[18px] shrink-0 accent-[#5a34cb]"
                       onChange={() => setReviewerKeys((p) => (on ? p.filter((k) => k !== r.key) : [...p, r.key]))} />
                     <span className="min-w-0">
-                      <span className="block truncate text-[13.5px] font-semibold leading-5">{r.name}</span>
-                      <span className="block text-[12.5px] leading-[18px] text-[#4a4d78]">{ROLE_LABEL[r.role] ?? r.role}{r.locked ? " · already sent" : ""}</span>
+                      <span className="block truncate text-[12.5px] font-semibold leading-5">{r.name}</span>
+                      <span className="block text-[11.5px] leading-[18px] text-[#4a4d78]">{ROLE_LABEL[r.role] ?? r.role}{r.locked ? " · already sent" : ""}</span>
                     </span>
                   </label>
                 );
               })}
             </div>
           ) : null}
-          {sayNote ? <p className="mt-2 text-[12.5px] leading-[18px] text-[#4a4d78]">{sayNote}</p> : null}
+          {sayNote ? <p className="mt-2 text-[11.5px] leading-[18px] text-[#4a4d78]">{sayNote}</p> : null}
         </fieldset>
-        {error ? <p role="alert" className="rounded-xl bg-[#fdd9de] px-3 py-2.5 text-[13.5px] font-medium text-[#9c0d2e]">{error}</p> : null}
-        <div className="mt-auto flex justify-end gap-2 border-t border-[#e9e0e6] pt-3.5 max-sm:*:h-11 max-sm:*:flex-1">
+        {error ? <p role="alert" className="rounded-xl bg-[#fdd9de] px-3 py-2.5 text-[12.5px] font-medium text-[#9c0d2e]">{error}</p> : null}
+        <div className="mt-auto flex justify-end gap-2 border-t border-[#e9e0e6] pt-3.5 max-sm:*:h-10 max-sm:*:flex-1">
           <button type="button" onClick={onCancel} disabled={saving} className={BTN.plain}>{leave ? "Cancel edit" : "Clear"}</button>
           <button type="submit" disabled={saving || typeId === "" || reviewers === null} className={BTN.primary}>{saving ? "Saving…" : leave ? "Save changes" : "Send request"}</button>
         </div>

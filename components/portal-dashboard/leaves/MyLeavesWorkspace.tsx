@@ -54,7 +54,7 @@ export type MyLeavesWorkspaceProps = {
 };
 
 function inputCls() {
-  return "w-full rounded-lg border border-slate-200 bg-white px-3 py-2.5 text-[15px] text-slate-800 outline-none transition focus:border-sky-400 focus:ring-2 focus:ring-sky-100 lg:text-sm";
+  return "w-full rounded-lg border border-slate-200 bg-white px-3 py-2.5 text-[13.5px] text-slate-800 outline-none transition focus:border-sky-400 focus:ring-2 focus:ring-sky-100 lg:text-sm";
 }
 
 function formatDate(value: string | null | undefined): string {
@@ -443,7 +443,7 @@ export default function MyLeavesWorkspace({
         <div className="mx-auto flex max-w-5xl items-center gap-3 px-4 py-3">
           <Link
             href={homeHref}
-            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-slate-200 text-slate-500 hover:bg-slate-50"
+            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-slate-200 text-slate-500 hover:bg-slate-50"
           >
             <ChevronLeft className="h-5 w-5" />
           </Link>
@@ -458,7 +458,7 @@ export default function MyLeavesWorkspace({
           <button
             type="button"
             onClick={() => void loadLeaves()}
-            className="flex h-9 w-9 items-center justify-center rounded-lg border border-slate-200 text-slate-500 hover:bg-slate-50"
+            className="flex h-8 w-8 items-center justify-center rounded-lg border border-slate-200 text-slate-500 hover:bg-slate-50"
             aria-label="Refresh"
           >
             <RefreshCw className={`h-4 w-4 ${loading ? "animate-spin" : ""}`} />
@@ -542,7 +542,7 @@ export default function MyLeavesWorkspace({
               </div>
             ) : filteredLeaves.length === 0 ? (
               <div className="rounded-xl border border-slate-200 bg-white px-6 py-12 text-center">
-                <CalendarDays className="mx-auto h-10 w-10 text-slate-300" />
+                <CalendarDays className="mx-auto h-9 w-9 text-slate-300" />
                 <p className="mt-3 text-sm font-medium text-slate-800">
                   No leave requests
                 </p>

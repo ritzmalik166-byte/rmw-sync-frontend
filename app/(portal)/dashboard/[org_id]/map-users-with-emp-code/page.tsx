@@ -58,7 +58,7 @@ function avatarColorClass(seed: string) {
 
 function inputCls(hasError = false) {
   return [
-    "w-full rounded-lg border bg-white px-3 py-2 text-[13px] font-medium uppercase tracking-wide text-[#1F2937] outline-none transition placeholder:font-normal placeholder:normal-case placeholder:tracking-normal placeholder:text-[#9CA3AF]",
+    "w-full rounded-lg border bg-white px-3 py-2 text-[12px] font-medium uppercase tracking-wide text-[#1F2937] outline-none transition placeholder:font-normal placeholder:normal-case placeholder:tracking-normal placeholder:text-[#9CA3AF]",
     hasError
       ? "border-[#D93025] focus:border-[#D93025] focus:ring-2 focus:ring-[#D93025]/15"
       : "border-[#E4E7EC] focus:border-[#008CD3] focus:ring-2 focus:ring-[#008CD3]/15",
@@ -416,11 +416,11 @@ export default function MapUsersWithEmpCodePage() {
                               <img
                                 src={row.user_image}
                                 alt=""
-                                className="h-10 w-10 rounded-full object-cover ring-1 ring-[#E4E7EC]"
+                                className="h-9 w-9 rounded-full object-cover ring-1 ring-[#E4E7EC]"
                               />
                             ) : (
                               <div
-                                className={`flex h-10 w-10 items-center justify-center rounded-full text-sm font-semibold ${avatarColorClass(row.user_name)}`}
+                                className={`flex h-9 w-9 items-center justify-center rounded-full text-sm font-semibold ${avatarColorClass(row.user_name)}`}
                               >
                                 {initialsFromName(row.user_name)}
                               </div>

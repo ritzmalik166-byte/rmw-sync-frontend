@@ -30,7 +30,7 @@ export default function PayrollSummary({
           <p className={sectionLabel}>Payroll</p>
           <h2 className={`${cardTitle} mt-1`}>Compensation overview</h2>
         </div>
-        <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-50 text-emerald-600">
+        <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-emerald-50 text-emerald-600">
           <Wallet className="h-5 w-5" aria-hidden />
         </div>
       </div>

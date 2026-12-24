@@ -88,7 +88,7 @@ export default function PortalResponseModal({
         <div className={`border-b border-[#E4E7EC] px-5 py-5 sm:px-6 ${styles.headerBg}`}>
           <div className="flex items-start gap-3.5">
             <div
-              className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-full ${styles.iconWrap}`}
+              className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full ${styles.iconWrap}`}
             >
               <Icon className={`h-6 w-6 ${styles.iconColor}`} strokeWidth={2.2} />
             </div>
@@ -102,7 +102,7 @@ export default function PortalResponseModal({
               </p>
               <h3
                 id="portal-response-title"
-                className="mt-0.5 text-[18px] font-semibold text-[#1F2937]"
+                className="mt-0.5 text-[16px] font-semibold text-[#1F2937]"
               >
                 {title}
               </h3>
@@ -119,9 +119,9 @@ export default function PortalResponseModal({
         </div>
 
         <div className="space-y-3 px-5 py-5 sm:px-6">
-          <p className="text-[14px] leading-relaxed text-[#374151]">{message}</p>
+          <p className="text-[13px] leading-relaxed text-[#374151]">{message}</p>
           {detail ? (
-            <div className="rounded-lg border border-[#E4E7EC] bg-[#F9FAFB] px-3.5 py-3 text-[13px] text-[#6B7280]">
+            <div className="rounded-lg border border-[#E4E7EC] bg-[#F9FAFB] px-3.5 py-3 text-[12px] text-[#6B7280]">
               {detail}
             </div>
           ) : null}
@@ -131,7 +131,7 @@ export default function PortalResponseModal({
           <button
             type="button"
             onClick={onClose}
-            className={`inline-flex min-h-[44px] w-full items-center justify-center rounded-xl px-5 text-[14px] font-semibold text-white shadow-md transition focus-visible:outline-none focus-visible:ring-2 ${styles.button}`}
+            className={`inline-flex min-h-[44px] w-full items-center justify-center rounded-xl px-5 text-[13px] font-semibold text-white shadow-md transition focus-visible:outline-none focus-visible:ring-2 ${styles.button}`}
           >
             {confirmLabel}
           </button>

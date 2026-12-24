@@ -8,10 +8,10 @@ import UserAvatar from "@/components/portal-dashboard/user-layout/UserAvatar";
 import type { MapPerson } from "@/lib/teamMap";
 import { personNote } from "@/lib/teamMap";
 
-export const primaryBtn = "inline-flex h-11 items-center justify-center gap-2.5 rounded-xl bg-[#5a34cb] px-4 text-[14px] font-semibold text-white shadow-[0_6px_14px_rgba(90,52,203,0.28)] transition hover:bg-[#4a2ab0] active:scale-[0.98] disabled:opacity-55";
-export const plainBtn = "inline-flex h-11 items-center justify-center gap-2.5 rounded-xl border border-[#ded8e6] bg-white px-4 text-[14px] font-semibold text-[#0b0b4f] transition hover:border-[#5a34cb] hover:text-[#5a34cb] active:scale-[0.98] disabled:opacity-55";
-export const dangerBtn = "inline-flex h-11 items-center justify-center gap-2.5 rounded-xl bg-[#d8123f] px-4 text-[14px] font-semibold text-white transition hover:bg-[#b80f36] active:scale-[0.98] disabled:opacity-55";
-export const iconBtn = "flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-[14px] text-[#4a4d78] transition hover:bg-[#f1ecff] hover:text-[#5a34cb] disabled:opacity-40";
+export const primaryBtn = "inline-flex h-10 items-center justify-center gap-2.5 rounded-xl bg-[#5a34cb] px-4 text-[13px] font-semibold text-white shadow-[0_6px_14px_rgba(90,52,203,0.28)] transition hover:bg-[#4a2ab0] active:scale-[0.98] disabled:opacity-55";
+export const plainBtn = "inline-flex h-10 items-center justify-center gap-2.5 rounded-xl border border-[#ded8e6] bg-white px-4 text-[13px] font-semibold text-[#0b0b4f] transition hover:border-[#5a34cb] hover:text-[#5a34cb] active:scale-[0.98] disabled:opacity-55";
+export const dangerBtn = "inline-flex h-10 items-center justify-center gap-2.5 rounded-xl bg-[#d8123f] px-4 text-[13px] font-semibold text-white transition hover:bg-[#b80f36] active:scale-[0.98] disabled:opacity-55";
+export const iconBtn = "flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-[13px] text-[#4a4d78] transition hover:bg-[#f1ecff] hover:text-[#5a34cb] disabled:opacity-40";
 
 export const count = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
 
@@ -54,10 +54,10 @@ export function Dialog({ title, subtitle, onClose, footer, children }: { title: 
         className="hrms-popup success-banner-enter flex max-h-[calc(100dvh-2rem)] w-full max-w-[520px] flex-col text-[#0b0b4f] outline-none max-sm:max-w-none max-sm:rounded-b-none!">
         <header className="hrms-popup-header flex shrink-0 items-center gap-3 px-5 py-3.5">
           <div className="min-w-0 flex-1">
-            <h2 id={id} className="text-[18px] font-bold leading-6 tracking-[-0.02em] [overflow-wrap:anywhere]">{title}</h2>
-            {subtitle ? <p className="mt-0.5 text-[13px] leading-[18px] text-[#e6e0ff] [overflow-wrap:anywhere]">{subtitle}</p> : null}
+            <h2 id={id} className="text-[16px] font-bold leading-6 tracking-[-0.02em] [overflow-wrap:anywhere]">{title}</h2>
+            {subtitle ? <p className="mt-0.5 text-[12px] leading-[18px] text-[#e6e0ff] [overflow-wrap:anywhere]">{subtitle}</p> : null}
           </div>
-          <button type="button" onClick={onClose} aria-label="Close" className="-mr-1 flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-white/15 transition hover:bg-white/30"><FaXmark aria-hidden /></button>
+          <button type="button" onClick={onClose} aria-label="Close" className="-mr-1 flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-white/15 transition hover:bg-white/30"><FaXmark aria-hidden /></button>
         </header>
         <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain p-4 sm:p-5">{children}</div>
         {footer ? <footer className="flex shrink-0 gap-2.5 border-t border-[#e9e0e6] bg-[#fdf8f7] p-4 pb-[calc(1rem+env(safe-area-inset-bottom))] sm:justify-end sm:pb-4 max-sm:[&>*]:flex-1">{footer}</footer> : null}
@@ -69,10 +69,10 @@ export function Dialog({ title, subtitle, onClose, footer, children }: { title: 
 
 export function SearchBox({ value, onChange, label, autoFocus }: { value: string; onChange: (v: string) => void; label: string; autoFocus?: boolean }) {
   return (
-    <label className="flex h-11 min-w-0 items-center gap-2.5 rounded-xl border border-[#ddd3e8] bg-white px-3.5 focus-within:border-[#6b42e0] focus-within:ring-2 focus-within:ring-[#6b42e0]/20">
-      <FaMagnifyingGlass className="shrink-0 text-[13px] text-[#5a34cb]" aria-hidden />
+    <label className="flex h-10 min-w-0 items-center gap-2.5 rounded-xl border border-[#ddd3e8] bg-white px-3.5 focus-within:border-[#6b42e0] focus-within:ring-2 focus-within:ring-[#6b42e0]/20">
+      <FaMagnifyingGlass className="shrink-0 text-[12px] text-[#5a34cb]" aria-hidden />
       <span className="sr-only">{label}</span>
-      <input value={value} onChange={(e) => onChange(e.target.value)} placeholder={label} data-autofocus={autoFocus || undefined} className="min-w-0 flex-1 bg-transparent text-[14px] text-[#0b0b4f] outline-none placeholder:text-[#6a6d8f]" />
+      <input value={value} onChange={(e) => onChange(e.target.value)} placeholder={label} data-autofocus={autoFocus || undefined} className="min-w-0 flex-1 bg-transparent text-[13px] text-[#0b0b4f] outline-none placeholder:text-[#6a6d8f]" />
       {value ? <button type="button" onClick={() => onChange("")} aria-label="Clear search" className="-mr-1.5 flex h-8 w-8 items-center justify-center text-[#5c5f82] hover:text-[#5a34cb]"><FaXmark aria-hidden /></button> : null}
     </label>
   );
@@ -102,14 +102,14 @@ export function PeopleList({ choices, value, onChange, single, autoFocus, short 
             <li key={p.user_id}>
               <button type="button" role="option" aria-selected={on} disabled={Boolean(blocked)} onClick={() => toggle(p.user_id)}
                 className={`flex min-h-12 w-full items-center gap-3 rounded-lg px-2 py-1.5 text-left transition disabled:opacity-55 ${on ? "bg-[#ece5ff]" : "enabled:hover:bg-[#f6f2ff]"}`}>
-                <UserAvatar name={p.user_name} image={p.user_image} className="h-9 w-9 rounded-full text-[15px]" />
-                <span className="min-w-0 flex-1"><span className="block truncate text-[14px] font-semibold leading-[18px]">{p.user_name}</span><span className="block truncate text-[12.5px] leading-4 text-[#4a4d78]">{blocked ?? note ?? personNote(p)}</span></span>
+                <UserAvatar name={p.user_name} image={p.user_image} className="h-8 w-8 rounded-full text-[13.5px]" />
+                <span className="min-w-0 flex-1"><span className="block truncate text-[13px] font-semibold leading-[18px]">{p.user_name}</span><span className="block truncate text-[11.5px] leading-4 text-[#4a4d78]">{blocked ?? note ?? personNote(p)}</span></span>
                 <span className={`flex h-5 w-5 shrink-0 items-center justify-center border-2 text-[10px] ${single ? "rounded-full" : "rounded-md"} ${on ? "border-[#5a34cb] bg-[#5a34cb] text-white" : "border-[#c9c0d8] bg-white text-transparent"}`} aria-hidden><FaCheck /></span>
               </button>
             </li>
           );
         })}
-        {!shown.length ? <li className="px-3 py-6 text-center text-[13.5px] text-[#4a4d78]">{query ? `No one matches “${query.trim()}”` : "No one to choose"}</li> : null}
+        {!shown.length ? <li className="px-3 py-6 text-center text-[12.5px] text-[#4a4d78]">{query ? `No one matches “${query.trim()}”` : "No one to choose"}</li> : null}
       </ul>
     </div>
   );
@@ -125,13 +125,13 @@ export function PeopleField({ label, choices, value, onChange, single, empty }: 
       <span id={id} className={LABEL}>{label}</span>
       <div className="flex min-h-11 flex-wrap items-center gap-1.5 rounded-xl border border-[#ddd3e8] bg-white p-1.5" role="group" aria-labelledby={id}>
         {chosen.map((p) => (
-          <span key={p.user_id} className="inline-flex h-8 max-w-full items-center gap-1.5 rounded-full bg-[#ece5ff] pl-1 text-[13px] font-semibold text-[#3d2596]">
+          <span key={p.user_id} className="inline-flex h-8 max-w-full items-center gap-1.5 rounded-full bg-[#ece5ff] pl-1 text-[12px] font-semibold text-[#3d2596]">
             <UserAvatar name={p.user_name} image={p.user_image} className="h-6 w-6 rounded-full text-[11px]" /><span className="truncate">{p.user_name}</span>
             <button type="button" onClick={() => onChange(value.filter((x) => x !== p.user_id))} aria-label={`Remove ${p.user_name}`} className="flex h-8 w-7 shrink-0 items-center justify-center text-[11px] hover:text-[#b80f36]"><FaXmark aria-hidden /></button>
           </span>
         ))}
-        {!chosen.length ? <span className="px-1.5 text-[13.5px] text-[#5c5f82]">{empty}</span> : null}
-        <button type="button" aria-expanded={open} onClick={() => setOpen((v) => !v)} className="ml-auto h-8 shrink-0 rounded-lg bg-[#f1ecff] px-3 text-[13px] font-semibold text-[#5a34cb] transition hover:bg-[#e2d8ff]">{open ? "Done" : single && chosen.length ? "Change" : "Choose"}</button>
+        {!chosen.length ? <span className="px-1.5 text-[12.5px] text-[#5c5f82]">{empty}</span> : null}
+        <button type="button" aria-expanded={open} onClick={() => setOpen((v) => !v)} className="ml-auto h-8 shrink-0 rounded-lg bg-[#f1ecff] px-3 text-[12px] font-semibold text-[#5a34cb] transition hover:bg-[#e2d8ff]">{open ? "Done" : single && chosen.length ? "Change" : "Choose"}</button>
       </div>
       {open ? <div className="mt-2"><PeopleList choices={choices} value={value} onChange={(v) => { onChange(v); if (single && v.length) setOpen(false); }} single={single} short autoFocus /></div> : null}
     </div>
@@ -139,12 +139,12 @@ export function PeopleField({ label, choices, value, onChange, single, empty }: 
 }
 
 /** Overlapping photos with "+3". */
-export function Faces({ people, max = 5, className = "h-8 w-8 text-[13px]" }: { people: MapPerson[]; max?: number; className?: string }) {
+export function Faces({ people, max = 5, className = "h-8 w-8 text-[12px]" }: { people: MapPerson[]; max?: number; className?: string }) {
   if (!people.length) return null;
   return (
     <span className="flex -space-x-2" aria-hidden>
       {people.slice(0, max).map((p) => <UserAvatar key={p.user_id} name={p.user_name} image={p.user_image} className={`rounded-full border-2 border-white ${className}`} />)}
-      {people.length > max ? <span className={`relative flex items-center justify-center rounded-full border-2 border-white bg-[#e6e1ef] font-bold text-[#3b3f6b] ${className} text-[11.5px]!`}>+{people.length - max}</span> : null}
+      {people.length > max ? <span className={`relative flex items-center justify-center rounded-full border-2 border-white bg-[#e6e1ef] font-bold text-[#3b3f6b] ${className} text-[11px]!`}>+{people.length - max}</span> : null}
     </span>
   );
 }

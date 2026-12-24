@@ -155,7 +155,7 @@ export function PreviousCompanyStep({ orgId, hire, onNext, onSkip }: StepProps) 
               <Field label="Last day"><input type="date" className={FIELD} min={r.from || undefined} value={r.to} disabled={busy} onChange={(e) => patch(r.key, { to: e.target.value })} /></Field>
               <Field label="Company email" className="sm:col-span-2">{text("companyEmail", 255, { type: "email" })}</Field>
             </div>
-            <h4 className="mb-3 mt-5 border-t border-[#ece4f0] pt-4 text-[14.5px] font-bold">Who can confirm this?</h4>
+            <h4 className="mb-3 mt-5 border-t border-[#ece4f0] pt-4 text-[13px] font-bold">Who can confirm this?</h4>
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
               <Field label="Name" required className="sm:col-span-2">{text("person", 250, { required: true })}</Field>
               <Field label="Their role" required><select className={FIELD} value={r.role} disabled={busy} onChange={(e) => patch(r.key, { role: e.target.value as BackgroundVerificationPersonRole })}><option value="hr">HR</option><option value="reporting_manager">Reporting manager</option></select></Field>
@@ -196,7 +196,7 @@ export function DocumentsStep({ orgId, hire, onNext }: StepProps) {
   }
   return (
     <form onSubmit={submit} className="space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 rounded-2xl bg-[#f1ecff] px-4 py-3 text-[13.5px]">
+      <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 rounded-2xl bg-[#f1ecff] px-4 py-3 text-[12.5px]">
         <p><b className="font-bold tabular-nums">{ready} of {needed.length}</b> needed files added</p>
         <p className="text-[#4a4d78]">PNG, JPG, WebP or PDF, up to 5 MB each</p>
       </div>
@@ -224,7 +224,7 @@ function AddressFields({ title, value, onChange, busy, wide }: { title: string; 
       <div className={`grid grid-cols-1 gap-4 sm:grid-cols-2 ${wide ? "xl:grid-cols-4" : ""}`}>
         {ADDRESS_FIELDS.map(([k, label]) => <Field key={k} label={label} required><input className={FIELD} value={value[k]} required disabled={busy} onChange={(e) => onChange({ ...value, [k]: e.target.value })} /></Field>)}
         <div className="flex min-w-0 flex-col justify-end">
-          <label className="flex h-11 cursor-pointer items-center gap-2.5 text-[13.5px] font-medium"><input type="checkbox" className="h-4 w-4 cursor-pointer accent-[#5a34cb]" checked={value.village !== null} disabled={busy} onChange={(e) => onChange({ ...value, village: e.target.checked ? "" : null })} /> Lives in a village</label>
+          <label className="flex h-10 cursor-pointer items-center gap-2.5 text-[12.5px] font-medium"><input type="checkbox" className="h-4 w-4 cursor-pointer accent-[#5a34cb]" checked={value.village !== null} disabled={busy} onChange={(e) => onChange({ ...value, village: e.target.checked ? "" : null })} /> Lives in a village</label>
         </div>
         {value.village !== null ? <Field label="Village name" required className={wide ? "sm:col-span-2 xl:col-span-4" : "sm:col-span-2"}><input className={FIELD} value={value.village} required disabled={busy} onChange={(e) => onChange({ ...value, village: e.target.value })} /></Field> : null}
       </div>
@@ -254,7 +254,7 @@ export function AddressStep({ orgId, hire, onNext, onSkip }: StepProps) {
   return (
     <form onSubmit={submit} className="space-y-4">
       {error ? <ErrorNote>{error}</ErrorNote> : null}
-      <label className="flex cursor-pointer items-center gap-2.5 rounded-2xl bg-[#f1ecff] px-4 py-3 text-[14px] font-semibold"><input type="checkbox" className="h-4 w-4 shrink-0 cursor-pointer accent-[#5a34cb]" checked={same} disabled={busy} onChange={(e) => setSame(e.target.checked)} /> They live at their permanent address</label>
+      <label className="flex cursor-pointer items-center gap-2.5 rounded-2xl bg-[#f1ecff] px-4 py-3 text-[13px] font-semibold"><input type="checkbox" className="h-4 w-4 shrink-0 cursor-pointer accent-[#5a34cb]" checked={same} disabled={busy} onChange={(e) => setSame(e.target.checked)} /> They live at their permanent address</label>
       <div className={`grid grid-cols-1 gap-4 ${same ? "" : "xl:grid-cols-2"}`}>
         <AddressFields title="Permanent address" value={permanent} onChange={setPermanent} busy={busy} wide={same} />
         {same ? null : <AddressFields title="Current address" value={current} onChange={setCurrent} busy={busy} wide={false} />}

@@ -54,7 +54,7 @@ const TAB_BADGE_VARIANTS: Record<DashboardTab, TabItem["badgeVariant"]> = {
 };
 
 function tabBtnCls(active: boolean) {
-  return `relative inline-flex shrink-0 items-center gap-2 rounded-xl px-3 py-2.5 text-[12px] font-semibold transition-all duration-200 sm:px-3.5 sm:text-[13px] ${
+  return `relative inline-flex shrink-0 items-center gap-2 rounded-xl px-3 py-2.5 text-[11.5px] font-semibold transition-all duration-200 sm:px-3.5 sm:text-[12px] ${
     active
       ? "bg-[#E8F4FB] text-[#0077B6] shadow-[inset_0_0_0_1px_rgba(0,140,211,0.15)]"
       : "text-slate-600 hover:bg-slate-50 hover:text-[#008CD3]"

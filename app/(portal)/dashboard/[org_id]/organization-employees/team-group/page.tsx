@@ -241,7 +241,7 @@ function ProfilePhotoZoomModal({
         <button
           type="button"
           onClick={onClose}
-          className="absolute -right-1 -top-1 z-[2] flex h-9 w-9 items-center justify-center rounded-full border border-[#E4E7EC] bg-white text-[#1F2937] shadow-lg active:scale-95"
+          className="absolute -right-1 -top-1 z-[2] flex h-8 w-8 items-center justify-center rounded-full border border-[#E4E7EC] bg-white text-[#1F2937] shadow-lg active:scale-95"
           aria-label="Close"
         >
           <X className="h-5 w-5" aria-hidden />
@@ -254,7 +254,7 @@ function ProfilePhotoZoomModal({
         />
         <p
           id="team-group-photo-zoom-title"
-          className="mt-2.5 text-center text-[13px] font-medium text-white"
+          className="mt-2.5 text-center text-[12px] font-medium text-white"
         >
           {alt}
         </p>
@@ -279,7 +279,7 @@ function UserAvatarButton({
   const profileUrl = profileImageUrlFromRow(userImage);
   const displayName = String(name || "Member");
   const box =
-    size === "lg" ? "h-14 w-14" : size === "sm" ? "h-10 w-10" : "h-11 w-11";
+    size === "lg" ? "h-12 w-12" : size === "sm" ? "h-9 w-9" : "h-10 w-10";
   const textSize = size === "lg" ? "text-base" : size === "sm" ? "text-xs" : "text-sm";
 
   const img = (
@@ -332,7 +332,7 @@ function UserAvatarButton({
 }
 
 function searchFieldCls() {
-  return "w-full rounded-lg border border-[#E4E7EC] bg-white py-2.5 pl-9 pr-3 text-[13px] text-[#1F2937] outline-none transition placeholder:text-[#9CA3AF] focus:border-[#008CD3] focus:ring-2 focus:ring-[#008CD3]/15";
+  return "w-full rounded-lg border border-[#E4E7EC] bg-white py-2.5 pl-9 pr-3 text-[12px] text-[#1F2937] outline-none transition placeholder:text-[#9CA3AF] focus:border-[#008CD3] focus:ring-2 focus:ring-[#008CD3]/15";
 }
 
 function zohoCardCls() {
@@ -356,7 +356,7 @@ function zohoDesktopDangerBtnCls() {
 }
 
 function desktopRightPrimaryTabCls(active: boolean) {
-  return `relative flex flex-1 items-center justify-center gap-1.5 rounded-lg px-3 py-2.5 text-[13px] font-semibold transition-all duration-200 ease-out ${
+  return `relative flex flex-1 items-center justify-center gap-1.5 rounded-lg px-3 py-2.5 text-[12px] font-semibold transition-all duration-200 ease-out ${
     active
       ? "bg-white text-[#008CD3] shadow-sm ring-1 ring-[#E4E7EC]"
       : "text-[#6B7280] hover:bg-white/70 hover:text-[#374151]"
@@ -364,15 +364,15 @@ function desktopRightPrimaryTabCls(active: boolean) {
 }
 
 function waFieldCls() {
-  return "mt-1.5 w-full rounded-lg border border-[#E4E7EC] bg-white px-3 py-2.5 text-[14px] text-[#1F2937] outline-none focus:border-[#008CD3] focus:ring-2 focus:ring-[#008CD3]/15 lg:rounded-xl lg:py-2.5 lg:text-sm lg:shadow-sm lg:focus:border-[#C99237]/60 lg:focus:ring-2 lg:focus:ring-[#C99237]/25";
+  return "mt-1.5 w-full rounded-lg border border-[#E4E7EC] bg-white px-3 py-2.5 text-[13px] text-[#1F2937] outline-none focus:border-[#008CD3] focus:ring-2 focus:ring-[#008CD3]/15 lg:rounded-xl lg:py-2.5 lg:text-sm lg:shadow-sm lg:focus:border-[#C99237]/60 lg:focus:ring-2 lg:focus:ring-[#C99237]/25";
 }
 
 function zohoPrimaryBtnCls() {
-  return "inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-lg bg-[#008CD3] px-4 py-2.5 text-[14px] font-semibold text-white shadow-sm transition active:scale-[0.98] hover:bg-[#0070AA] disabled:opacity-50 sm:w-auto lg:rounded-xl";
+  return "inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-lg bg-[#008CD3] px-4 py-2.5 text-[13px] font-semibold text-white shadow-sm transition active:scale-[0.98] hover:bg-[#0070AA] disabled:opacity-50 sm:w-auto lg:rounded-xl";
 }
 
 function zohoSecondaryBtnCls() {
-  return "inline-flex min-h-[44px] w-full items-center justify-center rounded-lg border border-[#E4E7EC] bg-white px-4 py-2.5 text-[14px] font-medium text-[#1F2937] transition active:scale-[0.98] disabled:opacity-50 sm:w-auto lg:rounded-xl lg:border-slate-200 lg:hover:bg-slate-50";
+  return "inline-flex min-h-[44px] w-full items-center justify-center rounded-lg border border-[#E4E7EC] bg-white px-4 py-2.5 text-[13px] font-medium text-[#1F2937] transition active:scale-[0.98] disabled:opacity-50 sm:w-auto lg:rounded-xl lg:border-slate-200 lg:hover:bg-slate-50";
 }
 
 function waPrimaryBtnCls() {
@@ -465,13 +465,13 @@ function modalShell(
       />
       <div className={`${waModalPanelClass()} max-w-md`}>
         <div className={waModalHeaderClass()}>
-          <h2 className="min-w-0 flex-1 pr-2 text-[15px] font-semibold leading-snug text-white sm:text-lg sm:font-bold sm:tracking-tight sm:text-[#0C123A]">
+          <h2 className="min-w-0 flex-1 pr-2 text-[13.5px] font-semibold leading-snug text-white sm:text-lg sm:font-bold sm:tracking-tight sm:text-[#0C123A]">
             {title}
           </h2>
           <button
             type="button"
             onClick={onClose}
-            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-white/25 bg-white/10 text-white active:bg-white/20 sm:border-slate-200 sm:bg-white sm:text-slate-700"
+            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-white/25 bg-white/10 text-white active:bg-white/20 sm:border-slate-200 sm:bg-white sm:text-slate-700"
             aria-label="Close"
           >
             <X className="h-5 w-5" />
@@ -1104,8 +1104,8 @@ function TeamGroupPageContent() {
   if (loading && !detail && !noTeam) {
     return (
       <div className="flex min-h-[50vh] flex-col items-center justify-center gap-3 bg-[#F5F7FA] text-[#6B7280] lg:bg-[#f5f6fa] lg:text-slate-600">
-        <Loader2 className="h-9 w-9 animate-spin text-[#008CD3] lg:h-10 lg:w-10" />
-        <p className="text-[15px] lg:text-base">Opening your team…</p>
+        <Loader2 className="h-8 w-8 animate-spin text-[#008CD3] lg:h-9 lg:w-9" />
+        <p className="text-[13.5px] lg:text-base">Opening your team…</p>
       </div>
     );
   }
@@ -1113,7 +1113,7 @@ function TeamGroupPageContent() {
   if (noTeam) {
     return (
       <div className="mx-auto max-w-md bg-[#F0F2F5] px-6 py-20 text-center lg:bg-transparent">
-        <Users className="mx-auto h-12 w-12 text-[#8696A0] lg:text-slate-300" />
+        <Users className="mx-auto h-10 w-10 text-[#8696A0] lg:text-slate-300" />
         <h1 className="mt-4 text-xl font-semibold text-[#111B21] lg:text-[#0C123A]">
           No team assigned
         </h1>
@@ -1122,7 +1122,7 @@ function TeamGroupPageContent() {
         </p>
         <Link
           href={backHref}
-          className="mt-8 inline-flex min-h-[44px] items-center justify-center gap-2 rounded-lg bg-[#008CD3] px-5 py-2.5 text-[15px] font-medium text-white active:scale-[0.98] lg:rounded-xl lg:text-sm lg:font-semibold lg:hover:bg-[#0070AA]"
+          className="mt-8 inline-flex min-h-[44px] items-center justify-center gap-2 rounded-lg bg-[#008CD3] px-5 py-2.5 text-[13.5px] font-medium text-white active:scale-[0.98] lg:rounded-xl lg:text-sm lg:font-semibold lg:hover:bg-[#0070AA]"
         >
           <ArrowLeft className="h-4 w-4" />
           Back to home
@@ -1134,7 +1134,7 @@ function TeamGroupPageContent() {
   if (!detail) {
     return (
       <div className="mx-auto max-w-md bg-[#F0F2F5] px-6 py-20 text-center lg:bg-transparent">
-        <AlertCircle className="mx-auto h-12 w-12 text-[#D93025]" />
+        <AlertCircle className="mx-auto h-10 w-10 text-[#D93025]" />
         <h1 className="mt-4 text-xl font-semibold text-[#111B21] lg:text-[#0C123A]">
           Could not load team
         </h1>
@@ -1144,7 +1144,7 @@ function TeamGroupPageContent() {
         <button
           type="button"
           onClick={() => void loadAll()}
-          className="mt-8 inline-flex min-h-[44px] items-center justify-center gap-2 rounded-lg bg-[#008CD3] px-5 py-2.5 text-[15px] font-medium text-white"
+          className="mt-8 inline-flex min-h-[44px] items-center justify-center gap-2 rounded-lg bg-[#008CD3] px-5 py-2.5 text-[13.5px] font-medium text-white"
         >
           <RefreshCw className="h-4 w-4" />
           Try again
@@ -1201,7 +1201,7 @@ function TeamGroupPageContent() {
               <button
                 type="button"
                 onClick={() => router.push(backHref)}
-                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-white/15 active:bg-white/25"
+                className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-white/15 active:bg-white/25"
                 aria-label="Back to home"
               >
                 <ArrowLeft className="h-[18px] w-[18px]" />
@@ -1210,8 +1210,8 @@ function TeamGroupPageContent() {
                 <p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-white/75">
                   My team
                 </p>
-                <h1 className="truncate text-[16px] font-bold leading-tight">{title}</h1>
-                <p className="truncate text-[12px] text-white/85">
+                <h1 className="truncate text-[14px] font-bold leading-tight">{title}</h1>
+                <p className="truncate text-[11.5px] text-white/85">
                   {detail.total_number_of_members} members
                   {isTeamAdmin
                     ? " · Reporting manager (you)"
@@ -1221,7 +1221,7 @@ function TeamGroupPageContent() {
               <button
                 type="button"
                 onClick={() => void loadAll()}
-                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-white/15 active:bg-white/25"
+                className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-white/15 active:bg-white/25"
                 aria-label="Refresh"
               >
                 <RefreshCw className={`h-4 w-4 ${loading ? "animate-spin" : ""}`} />
@@ -1255,7 +1255,7 @@ function TeamGroupPageContent() {
 
         {banner ? (
           <div
-            className={`mx-3 mt-2 rounded-lg px-3 py-2.5 text-[12px] leading-snug ${
+            className={`mx-3 mt-2 rounded-lg px-3 py-2.5 text-[11.5px] leading-snug ${
               banner.type === "ok"
                 ? "border border-[#C8E6C9] bg-[#E6F4EA] text-[#0F9D58]"
                 : "border border-[#F5C6C2] bg-[#FCE8E6] text-[#D93025]"
@@ -1273,7 +1273,7 @@ function TeamGroupPageContent() {
                 <button
                   type="button"
                   onClick={() => setModal("add")}
-                  className="inline-flex min-h-[40px] flex-1 items-center justify-center gap-1.5 rounded-lg bg-[#008CD3] text-[13px] font-semibold text-white shadow-sm active:scale-[0.98]"
+                  className="inline-flex min-h-[40px] flex-1 items-center justify-center gap-1.5 rounded-lg bg-[#008CD3] text-[12px] font-semibold text-white shadow-sm active:scale-[0.98]"
                 >
                   <UserPlus className="h-4 w-4" />
                   Add member
@@ -1281,7 +1281,7 @@ function TeamGroupPageContent() {
                 <button
                   type="button"
                   onClick={() => setModal("remove")}
-                  className="inline-flex min-h-[40px] flex-1 items-center justify-center gap-1.5 rounded-lg border border-[#FFCDD2] bg-white text-[13px] font-semibold text-[#C62828] active:scale-[0.98]"
+                  className="inline-flex min-h-[40px] flex-1 items-center justify-center gap-1.5 rounded-lg border border-[#FFCDD2] bg-white text-[12px] font-semibold text-[#C62828] active:scale-[0.98]"
                 >
                   <Trash2 className="h-4 w-4" />
                   Remove
@@ -1300,7 +1300,7 @@ function TeamGroupPageContent() {
             </div>
             <ul className="overflow-hidden rounded-lg border border-[#E4E7EC] bg-white shadow-sm">
               {filteredMembers.length === 0 ? (
-                <li className="px-4 py-10 text-center text-[13px] text-[#6B7280]">
+                <li className="px-4 py-10 text-center text-[12px] text-[#6B7280]">
                   No members match your search.
                 </li>
               ) : (
@@ -1321,7 +1321,7 @@ function TeamGroupPageContent() {
                         />
                         <div className="min-w-0 flex-1">
                           <div className="flex flex-wrap items-center gap-1.5">
-                            <p className="truncate text-[13px] font-semibold text-[#1F2937]">
+                            <p className="truncate text-[12px] font-semibold text-[#1F2937]">
                               {m.user_name}
                             </p>
                             {isAdminMember ? (
@@ -1330,7 +1330,7 @@ function TeamGroupPageContent() {
                               </span>
                             ) : null}
                           </div>
-                          <p className="truncate text-[12px] text-[#6B7280]">
+                          <p className="truncate text-[11.5px] text-[#6B7280]">
                             {m.user_email}
                           </p>
                           <p className={`mt-0.5 ${mobileCaptionCls}`}>
@@ -1367,7 +1367,7 @@ function TeamGroupPageContent() {
               <div className="border-b border-[#EEF2F6] bg-[#F9FAFB] px-3 py-2">
                 <p className={mobileLabelCls}>About</p>
               </div>
-              <p className="px-3 py-3 text-[13px] leading-relaxed text-[#1F2937]">
+              <p className="px-3 py-3 text-[12px] leading-relaxed text-[#1F2937]">
                 {detail.team_info?.trim() ||
                   "No description added for this team yet."}
               </p>
@@ -1384,7 +1384,7 @@ function TeamGroupPageContent() {
                   className="flex items-center justify-between gap-3 border-b border-[#EEF2F6] px-3 py-2.5 last:border-b-0"
                 >
                   <p className={mobileLabelCls}>{label}</p>
-                  <p className="max-w-[58%] truncate text-right text-[13px] font-semibold text-[#1F2937]">
+                  <p className="max-w-[58%] truncate text-right text-[12px] font-semibold text-[#1F2937]">
                     {value}
                   </p>
                 </div>
@@ -1402,7 +1402,7 @@ function TeamGroupPageContent() {
                 className="flex min-h-[68px] flex-col items-start justify-center rounded-lg border border-[#E4E7EC] bg-white px-3 py-2.5 text-left shadow-sm active:scale-[0.98]"
               >
                 <CalendarDays className="h-5 w-5 text-[#008CD3]" />
-                <span className="mt-1 text-[13px] font-semibold text-[#1F2937]">
+                <span className="mt-1 text-[12px] font-semibold text-[#1F2937]">
                   Request leave
                 </span>
               </button>
@@ -1412,20 +1412,20 @@ function TeamGroupPageContent() {
                 className="flex min-h-[68px] flex-col items-start justify-center rounded-lg border border-[#E4E7EC] bg-white px-3 py-2.5 text-left shadow-sm active:scale-[0.98]"
               >
                 <ClipboardList className="h-5 w-5 text-[#008CD3]" />
-                <span className="mt-1 text-[13px] font-semibold text-[#1F2937]">
+                <span className="mt-1 text-[12px] font-semibold text-[#1F2937]">
                   Attendance query
                 </span>
               </button>
             </div>
             {myRequestsError ? (
-              <p className="rounded-lg border border-[#FFE082] bg-[#FFF8E1] px-3 py-2 text-[12px] text-[#8D6E00]">
+              <p className="rounded-lg border border-[#FFE082] bg-[#FFF8E1] px-3 py-2 text-[11.5px] text-[#8D6E00]">
                 {myRequestsError}
               </p>
             ) : null}
             <p className={`px-1 ${mobileLabelCls}`}>Your leave ({myLeaveRows.length})</p>
             <ul className="overflow-hidden rounded-lg border border-[#E4E7EC] bg-white shadow-sm">
               {myLeaveRows.length === 0 ? (
-                <li className="px-4 py-8 text-center text-[13px] text-[#6B7280]">
+                <li className="px-4 py-8 text-center text-[12px] text-[#6B7280]">
                   Nothing submitted yet.
                 </li>
               ) : (
@@ -1436,7 +1436,7 @@ function TeamGroupPageContent() {
                   >
                     <div className="flex items-start justify-between gap-2">
                       <div>
-                        <p className="text-[13px] font-semibold capitalize text-[#1F2937]">
+                        <p className="text-[12px] font-semibold capitalize text-[#1F2937]">
                           {leaveTypeLabel(r.leave_type)}
                         </p>
                         <p className={`mt-0.5 ${mobileCaptionCls}`}>
@@ -1459,7 +1459,7 @@ function TeamGroupPageContent() {
             </p>
             <ul className="overflow-hidden rounded-lg border border-[#E4E7EC] bg-white shadow-sm">
               {myAttRows.length === 0 ? (
-                <li className="px-4 py-8 text-center text-[13px] text-[#6B7280]">
+                <li className="px-4 py-8 text-center text-[12px] text-[#6B7280]">
                   No queries yet.
                 </li>
               ) : (
@@ -1470,7 +1470,7 @@ function TeamGroupPageContent() {
                   >
                     <div className="flex items-start justify-between gap-2">
                       <div>
-                        <p className="text-[13px] font-semibold text-[#1F2937]">
+                        <p className="text-[12px] font-semibold text-[#1F2937]">
                           {attendanceCategoryLabel(r.category)}
                         </p>
                         <p className={`mt-0.5 ${mobileCaptionCls}`}>
@@ -1551,12 +1551,12 @@ function TeamGroupPageContent() {
                           <p className="text-[10px] font-semibold uppercase text-[#C62828]">
                             {exitFeedActionHeadline(ep.action_type)}
                           </p>
-                          <p className="mt-0.5 text-[13px] font-semibold text-[#1F2937]">
+                          <p className="mt-0.5 text-[12px] font-semibold text-[#1F2937]">
                             {exitName}
                           </p>
                           <Link
                             href={`/dashboard/${orgId}/organization-employees/team-group?user_id=${encodeURIComponent(String(ep.employee_id))}`}
-                            className="mt-1.5 inline-flex items-center gap-1 text-[12px] font-semibold text-[#008CD3]"
+                            className="mt-1.5 inline-flex items-center gap-1 text-[11.5px] font-semibold text-[#008CD3]"
                           >
                             View details
                             <ArrowRight className="h-3.5 w-3.5" />
@@ -1574,12 +1574,12 @@ function TeamGroupPageContent() {
                     <p className="text-[10px] font-semibold uppercase text-[#008CD3]">
                       {actionLabel(n.action_type)}
                     </p>
-                    <p className="mt-0.5 text-[13px] text-[#1F2937]">{n.action_reason}</p>
+                    <p className="mt-0.5 text-[12px] text-[#1F2937]">{n.action_reason}</p>
                     <p className={`mt-1 ${mobileCaptionCls}`}>{fmtLong(n.created_at)}</p>
                   </li>
                 ))}
                 {notifications.length === 0 && exitProcessesReports.length === 0 ? (
-                  <li className="px-4 py-10 text-center text-[13px] text-[#6B7280]">
+                  <li className="px-4 py-10 text-center text-[12px] text-[#6B7280]">
                     No alerts yet.
                   </li>
                 ) : null}
@@ -1589,7 +1589,7 @@ function TeamGroupPageContent() {
             {activityTab === "leaves" ? (
               <ul className="overflow-hidden rounded-lg border border-[#E4E7EC] bg-white shadow-sm">
                 {leaveQueries.length === 0 ? (
-                  <li className="px-4 py-10 text-center text-[13px] text-[#6B7280]">
+                  <li className="px-4 py-10 text-center text-[12px] text-[#6B7280]">
                     No leave requests yet.
                   </li>
                 ) : (
@@ -1610,7 +1610,7 @@ function TeamGroupPageContent() {
                           <div className="min-w-0 flex-1">
                             <div className="flex items-start justify-between gap-2">
                               <div className="min-w-0">
-                                <p className="truncate text-[13px] font-semibold text-[#1F2937]">
+                                <p className="truncate text-[12px] font-semibold text-[#1F2937]">
                                   {q.user_name}
                                 </p>
                                 <p className={`capitalize ${mobileCaptionCls}`}>
@@ -1631,7 +1631,7 @@ function TeamGroupPageContent() {
                                   onClick={() =>
                                     void handleLeaveResponse(q.id, "rejected")
                                   }
-                                  className="flex-1 rounded-md border border-[#FFCDD2] py-2 text-[12px] font-semibold text-[#C62828] active:scale-[0.98]"
+                                  className="flex-1 rounded-md border border-[#FFCDD2] py-2 text-[11.5px] font-semibold text-[#C62828] active:scale-[0.98]"
                                 >
                                   Reject
                                 </button>
@@ -1641,7 +1641,7 @@ function TeamGroupPageContent() {
                                   onClick={() =>
                                     void handleLeaveResponse(q.id, "approved")
                                   }
-                                  className="flex-1 rounded-md bg-[#008CD3] py-2 text-[12px] font-semibold text-white active:scale-[0.98]"
+                                  className="flex-1 rounded-md bg-[#008CD3] py-2 text-[11.5px] font-semibold text-white active:scale-[0.98]"
                                 >
                                   Approve
                                 </button>
@@ -1658,13 +1658,13 @@ function TeamGroupPageContent() {
 
             {activityTab === "attendance" ? (
               attendanceListError ? (
-                <p className="rounded-lg border border-[#FFE082] bg-[#FFF8E1] px-3 py-2.5 text-center text-[12px] text-[#8D6E00]">
+                <p className="rounded-lg border border-[#FFE082] bg-[#FFF8E1] px-3 py-2.5 text-center text-[11.5px] text-[#8D6E00]">
                   {attendanceListError}
                 </p>
               ) : (
                 <ul className="overflow-hidden rounded-lg border border-[#E4E7EC] bg-white shadow-sm">
                   {attendanceQueries.length === 0 ? (
-                    <li className="px-4 py-10 text-center text-[13px] text-[#6B7280]">
+                    <li className="px-4 py-10 text-center text-[12px] text-[#6B7280]">
                       No attendance queries yet.
                     </li>
                   ) : (
@@ -1692,7 +1692,7 @@ function TeamGroupPageContent() {
                             <div className="min-w-0 flex-1">
                               <div className="flex items-start justify-between gap-2">
                                 <div className="min-w-0">
-                                  <p className="truncate text-[13px] font-semibold text-[#1F2937]">
+                                  <p className="truncate text-[12px] font-semibold text-[#1F2937]">
                                     {who.name}
                                   </p>
                                   <p className={mobileCaptionCls}>
@@ -1716,7 +1716,7 @@ function TeamGroupPageContent() {
                                         "rejected",
                                       )
                                     }
-                                    className="flex-1 rounded-md border border-[#FFCDD2] py-2 text-[12px] font-semibold text-[#C62828] active:scale-[0.98]"
+                                    className="flex-1 rounded-md border border-[#FFCDD2] py-2 text-[11.5px] font-semibold text-[#C62828] active:scale-[0.98]"
                                   >
                                     Reject
                                   </button>
@@ -1729,7 +1729,7 @@ function TeamGroupPageContent() {
                                         "approved",
                                       )
                                     }
-                                    className="flex-1 rounded-md bg-[#008CD3] py-2 text-[12px] font-semibold text-white active:scale-[0.98]"
+                                    className="flex-1 rounded-md bg-[#008CD3] py-2 text-[11.5px] font-semibold text-white active:scale-[0.98]"
                                   >
                                     Approve
                                   </button>
@@ -1808,7 +1808,7 @@ function TeamGroupPageContent() {
             <div className="flex shrink-0 flex-wrap items-center gap-3">
               <span className="h-7 w-1 shrink-0 rounded-full bg-[#008CD3]" aria-hidden />
               <div className="min-w-0 flex-1">
-                <h2 className="text-[15px] font-semibold tracking-tight text-[#1F2937]">
+                <h2 className="text-[13.5px] font-semibold tracking-tight text-[#1F2937]">
                   Team overview
                 </h2>
                 <p className="text-[11px] text-[#6B7280]">
@@ -1850,12 +1850,12 @@ function TeamGroupPageContent() {
 
             <div className={`${zohoCardCls()} shrink-0`}>
               <div className="flex flex-wrap items-center gap-4 px-5 py-3.5">
-                <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#008CD3] text-white shadow-sm">
+                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#008CD3] text-white shadow-sm">
                   <UsersRound className="h-5 w-5" aria-hidden />
                 </span>
                 <div className="min-w-0 flex-1">
-                  <h1 className="text-[22px] font-semibold tracking-tight text-[#1F2937]">{title}</h1>
-                  <p className="mt-0.5 line-clamp-2 text-[13px] text-[#6B7280]">
+                  <h1 className="text-[18.5px] font-semibold tracking-tight text-[#1F2937]">{title}</h1>
+                  <p className="mt-0.5 line-clamp-2 text-[12px] text-[#6B7280]">
                     {detail.team_info?.trim() ||
                       "Team roster, HR requests, and updates in one workspace."}
                   </p>
@@ -1876,26 +1876,26 @@ function TeamGroupPageContent() {
               <div className="grid grid-cols-2 divide-x divide-y divide-[#E4E7EC] border-t border-[#E4E7EC] xl:grid-cols-4 xl:divide-y-0">
                 <div className="px-4 py-2.5">
                   <p className={mobileLabelCls}>Team size</p>
-                  <p className="mt-0.5 text-[18px] font-bold tabular-nums text-[#008CD3]">
+                  <p className="mt-0.5 text-[16px] font-bold tabular-nums text-[#008CD3]">
                     {detail.total_number_of_members}
                   </p>
                 </div>
                 <div className="px-4 py-2.5">
                   <p className={mobileLabelCls}>Created</p>
-                  <p className="mt-0.5 text-[13px] font-semibold text-[#1F2937]">
+                  <p className="mt-0.5 text-[12px] font-semibold text-[#1F2937]">
                     {fmtDateOnly(detail.created_at)}
                   </p>
                   <p className={`${mobileCaptionCls} truncate`}>By {detail.created_by_name ?? "—"}</p>
                 </div>
                 <div className="px-4 py-2.5">
                   <p className={mobileLabelCls}>Updated</p>
-                  <p className="mt-0.5 text-[13px] font-semibold text-[#1F2937]">
+                  <p className="mt-0.5 text-[12px] font-semibold text-[#1F2937]">
                     {fmtDateOnly(detail.updated_at)}
                   </p>
                 </div>
                 <div className="px-4 py-2.5">
                   <p className={mobileLabelCls}>Reporting manager</p>
-                  <p className="mt-0.5 truncate text-[13px] font-semibold text-[#1F2937]">
+                  <p className="mt-0.5 truncate text-[12px] font-semibold text-[#1F2937]">
                     {detail.admin_name ?? "—"}
                   </p>
                   <p className={mobileCaptionCls}>Joined {fmtDateOnly(detail.admin_joined_date)}</p>
@@ -1907,7 +1907,7 @@ function TeamGroupPageContent() {
               <div className="flex items-center gap-2.5">
                 <span className="h-7 w-1 shrink-0 rounded-full bg-[#008CD3]" aria-hidden />
                 <div>
-                  <h2 className="text-[15px] font-semibold text-[#1F2937]">Team roster</h2>
+                  <h2 className="text-[13.5px] font-semibold text-[#1F2937]">Team roster</h2>
                   <p className="text-[11px] text-[#6B7280]">
                     {attendancePanelMember && isTeamAdmin
                       ? `Viewing ${attendancePanelMember.user_name}'s attendance on the right`
@@ -1932,7 +1932,7 @@ function TeamGroupPageContent() {
             <div className={`${zohoCardCls()} flex min-h-0 min-w-0 flex-1 flex-col`}>
               <div className="flex shrink-0 items-center gap-2 border-b border-[#E4E7EC] bg-[#F9FAFB] px-4 py-2.5">
                 <Users className="h-4 w-4 shrink-0 text-[#008CD3]" aria-hidden />
-                <h3 className="text-[13px] font-semibold text-[#1F2937]">
+                <h3 className="text-[12px] font-semibold text-[#1F2937]">
                   All members ({detail.total_number_of_members})
                 </h3>
               </div>
@@ -2098,7 +2098,7 @@ function TeamGroupPageContent() {
                   <button
                     type="button"
                     onClick={() => setActivityTab("notifications")}
-                    className={`relative flex flex-1 items-center justify-center gap-1 rounded-lg px-2 py-2 text-[12px] font-semibold transition ${
+                    className={`relative flex flex-1 items-center justify-center gap-1 rounded-lg px-2 py-2 text-[11.5px] font-semibold transition ${
                       activityTab === "notifications"
                         ? "bg-white text-[#008CD3] shadow-sm ring-1 ring-[#E4E7EC]"
                         : "text-[#6B7280] hover:text-[#374151]"
@@ -2115,7 +2115,7 @@ function TeamGroupPageContent() {
                   <button
                     type="button"
                     onClick={() => setActivityTab("leaves")}
-                    className={`relative flex flex-1 items-center justify-center gap-1 rounded-lg px-2 py-2 text-[12px] font-semibold transition ${
+                    className={`relative flex flex-1 items-center justify-center gap-1 rounded-lg px-2 py-2 text-[11.5px] font-semibold transition ${
                       activityTab === "leaves"
                         ? "bg-white text-[#008CD3] shadow-sm ring-1 ring-[#E4E7EC]"
                         : "text-[#6B7280] hover:text-[#374151]"
@@ -2132,7 +2132,7 @@ function TeamGroupPageContent() {
                   <button
                     type="button"
                     onClick={() => setActivityTab("attendance")}
-                    className={`relative flex flex-1 items-center justify-center gap-1 rounded-lg px-2 py-2 text-[12px] font-semibold transition ${
+                    className={`relative flex flex-1 items-center justify-center gap-1 rounded-lg px-2 py-2 text-[11.5px] font-semibold transition ${
                       activityTab === "attendance"
                         ? "bg-white text-[#008CD3] shadow-sm ring-1 ring-[#E4E7EC]"
                         : "text-[#6B7280] hover:text-[#374151]"
@@ -2455,7 +2455,7 @@ function TeamGroupPageContent() {
                   <div className="flex shrink-0 flex-wrap items-center justify-between gap-2 border-b border-[#E4E7EC] bg-[#F9FAFB] px-4 py-2.5">
                     <div className="flex items-center gap-2">
                       <Sparkles className="h-4 w-4 text-[#008CD3]" aria-hidden />
-                      <h3 className="text-[13px] font-semibold text-[#1F2937]">My HR requests</h3>
+                      <h3 className="text-[12px] font-semibold text-[#1F2937]">My HR requests</h3>
                     </div>
                     <div className="flex gap-2 text-[10px] font-semibold text-[#6B7280]">
                       <span className="rounded-full bg-white px-2 py-0.5 ring-1 ring-[#E4E7EC]">
@@ -2471,7 +2471,7 @@ function TeamGroupPageContent() {
                     <button
                       type="button"
                       onClick={openAdminLeaveModal}
-                      className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-lg bg-[#008CD3] px-3 py-2 text-[12px] font-semibold text-white transition hover:bg-[#0070AA]"
+                      className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-lg bg-[#008CD3] px-3 py-2 text-[11.5px] font-semibold text-white transition hover:bg-[#0070AA]"
                     >
                       <CalendarDays className="h-3.5 w-3.5" />
                       Request leave
@@ -2479,7 +2479,7 @@ function TeamGroupPageContent() {
                     <button
                       type="button"
                       onClick={openAdminAttModal}
-                      className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-lg border border-[#E4E7EC] bg-white px-3 py-2 text-[12px] font-semibold text-[#374151] transition hover:bg-[#F9FAFB]"
+                      className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-lg border border-[#E4E7EC] bg-white px-3 py-2 text-[11.5px] font-semibold text-[#374151] transition hover:bg-[#F9FAFB]"
                     >
                       <ClipboardList className="h-3.5 w-3.5" />
                       Attendance query
@@ -2510,7 +2510,7 @@ function TeamGroupPageContent() {
                             >
                               <div className="flex items-start justify-between gap-2">
                                 <div className="min-w-0">
-                                  <span className="text-[12px] font-semibold capitalize text-[#1F2937]">
+                                  <span className="text-[11.5px] font-semibold capitalize text-[#1F2937]">
                                     {leaveTypeLabel(r.leave_type)}
                                   </span>
                                   <p className="mt-0.5 text-[10px] text-[#6B7280]">
@@ -2546,7 +2546,7 @@ function TeamGroupPageContent() {
                             >
                               <div className="flex items-start justify-between gap-2">
                                 <div className="min-w-0">
-                                  <span className="text-[12px] font-semibold text-[#1F2937]">
+                                  <span className="text-[11.5px] font-semibold text-[#1F2937]">
                                     {attendanceCategoryLabel(r.category)}
                                   </span>
                                   <p className="mt-0.5 text-[10px] text-[#6B7280]">
@@ -2595,11 +2595,11 @@ function TeamGroupPageContent() {
               <div className="min-w-0 flex-1 pr-2">
                 <h2
                   id="admin-leave-title"
-                  className="text-[15px] font-semibold text-[#1F2937] sm:text-lg sm:font-bold"
+                  className="text-[13.5px] font-semibold text-[#1F2937] sm:text-lg sm:font-bold"
                 >
                   Request leave
                 </h2>
-                <p className="mt-0.5 text-[12px] text-[#6B7280] sm:text-xs">
+                <p className="mt-0.5 text-[11.5px] text-[#6B7280] sm:text-xs">
                   Submitted to HR for this organization (linked to your team).
                 </p>
               </div>
@@ -2607,7 +2607,7 @@ function TeamGroupPageContent() {
                 type="button"
                 disabled={leaveSubmitting}
                 onClick={() => setAdminLeaveModalOpen(false)}
-                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-[#E4E7EC] bg-white text-[#6B7280] transition hover:bg-[#F5F7FA] disabled:opacity-50"
+                className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-[#E4E7EC] bg-white text-[#6B7280] transition hover:bg-[#F5F7FA] disabled:opacity-50"
                 aria-label="Close"
               >
                 <X className="h-5 w-5" />
@@ -2630,10 +2630,10 @@ function TeamGroupPageContent() {
                   selectedLeaveTypeId={selectedLeaveTypeId}
                   onSelectLeaveTypeId={setSelectedLeaveTypeId}
                   className={waFieldCls()}
-                  labelClassName="text-[12px] font-semibold text-[#6B7280] sm:text-xs sm:text-slate-600"
+                  labelClassName="text-[11.5px] font-semibold text-[#6B7280] sm:text-xs sm:text-slate-600"
                 />
                 <label className="block">
-                  <span className="text-[12px] font-semibold text-[#6B7280] sm:text-xs sm:text-slate-600">
+                  <span className="text-[11.5px] font-semibold text-[#6B7280] sm:text-xs sm:text-slate-600">
                     Start date
                   </span>
                   <input
@@ -2645,7 +2645,7 @@ function TeamGroupPageContent() {
                   />
                 </label>
                 <label className="block">
-                  <span className="text-[12px] font-semibold text-[#6B7280] sm:text-xs sm:text-slate-600">
+                  <span className="text-[11.5px] font-semibold text-[#6B7280] sm:text-xs sm:text-slate-600">
                     End date{" "}
                     <span className="font-normal text-[#9CA3AF]">(optional)</span>
                   </span>
@@ -2657,7 +2657,7 @@ function TeamGroupPageContent() {
                   />
                 </label>
                 <label className="block">
-                  <span className="text-[12px] font-semibold text-[#6B7280] sm:text-xs sm:text-slate-600">
+                  <span className="text-[11.5px] font-semibold text-[#6B7280] sm:text-xs sm:text-slate-600">
                     Reason{" "}
                     <span className="font-normal text-[#9CA3AF]">(optional)</span>
                   </span>
@@ -2718,11 +2718,11 @@ function TeamGroupPageContent() {
               <div className="min-w-0 flex-1 pr-2">
                 <h2
                   id="admin-att-title"
-                  className="text-[15px] font-semibold text-white sm:text-lg sm:font-bold sm:text-[#0C123A]"
+                  className="text-[13.5px] font-semibold text-white sm:text-lg sm:font-bold sm:text-[#0C123A]"
                 >
                   Attendance query to HR
                 </h2>
-                <p className="mt-0.5 text-[12px] text-white/80 sm:text-xs sm:text-slate-500">
+                <p className="mt-0.5 text-[11.5px] text-white/80 sm:text-xs sm:text-slate-500">
                   Report a missed punch or timing issue for a specific day.
                 </p>
               </div>
@@ -2730,7 +2730,7 @@ function TeamGroupPageContent() {
                 type="button"
                 disabled={attSubmitting}
                 onClick={() => setAdminAttModalOpen(false)}
-                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-[#E4E7EC] bg-white text-[#6B7280] transition hover:bg-[#F5F7FA] disabled:opacity-50"
+                className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-[#E4E7EC] bg-white text-[#6B7280] transition hover:bg-[#F5F7FA] disabled:opacity-50"
                 aria-label="Close"
               >
                 <X className="h-5 w-5" />
@@ -2747,7 +2747,7 @@ function TeamGroupPageContent() {
                   </p>
                 ) : null}
                 <label className="block">
-                  <span className="text-[12px] font-semibold text-[#6B7280] sm:text-xs sm:text-slate-600">
+                  <span className="text-[11.5px] font-semibold text-[#6B7280] sm:text-xs sm:text-slate-600">
                     Issue type
                   </span>
                   <select
@@ -2763,7 +2763,7 @@ function TeamGroupPageContent() {
                   </select>
                 </label>
                 <label className="block">
-                  <span className="text-[12px] font-semibold text-[#6B7280] sm:text-xs sm:text-slate-600">
+                  <span className="text-[11.5px] font-semibold text-[#6B7280] sm:text-xs sm:text-slate-600">
                     Attendance date
                   </span>
                   <input
@@ -2775,7 +2775,7 @@ function TeamGroupPageContent() {
                   />
                 </label>
                 <label className="block">
-                  <span className="text-[12px] font-semibold text-[#6B7280] sm:text-xs sm:text-slate-600">
+                  <span className="text-[11.5px] font-semibold text-[#6B7280] sm:text-xs sm:text-slate-600">
                     Explanation
                   </span>
                   <textarea
@@ -2831,13 +2831,13 @@ function TeamGroupPageContent() {
               <div className="min-w-0 flex-1 pr-2">
                 <h2
                   id="att-resolve-title"
-                  className="text-[15px] font-semibold text-white sm:text-lg sm:font-bold sm:text-[#0C123A]"
+                  className="text-[13.5px] font-semibold text-white sm:text-lg sm:font-bold sm:text-[#0C123A]"
                 >
                   {attResolveModal.action === "approved"
                     ? "Approve attendance query"
                     : "Reject attendance query"}
                 </h2>
-                <p className="mt-0.5 text-[12px] text-white/80 sm:text-xs sm:text-slate-500">
+                <p className="mt-0.5 text-[11.5px] text-white/80 sm:text-xs sm:text-slate-500">
                   Your note is saved as the admin response and shown to the
                   employee.
                 </p>
@@ -2846,7 +2846,7 @@ function TeamGroupPageContent() {
                 type="button"
                 disabled={attResolveSubmitting}
                 onClick={() => setAttResolveModal(null)}
-                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-[#E4E7EC] bg-white text-[#6B7280] transition hover:bg-[#F5F7FA] disabled:opacity-50"
+                className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-[#E4E7EC] bg-white text-[#6B7280] transition hover:bg-[#F5F7FA] disabled:opacity-50"
                 aria-label="Close dialog"
               >
                 <X className="h-5 w-5" />
@@ -2854,7 +2854,7 @@ function TeamGroupPageContent() {
             </div>
             <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 py-4 sm:px-5">
               <label className="block">
-                <span className="text-[12px] font-semibold text-[#6B7280]">
+                <span className="text-[11.5px] font-semibold text-[#6B7280]">
                   Management note
                 </span>
                 <textarea
@@ -2885,7 +2885,7 @@ function TeamGroupPageContent() {
                 className={
                   attResolveModal.action === "approved"
                     ? zohoPrimaryBtnCls()
-                    : "inline-flex min-h-[44px] w-full items-center justify-center rounded-lg bg-[#C62828] px-4 py-2.5 text-[14px] font-semibold text-white shadow-sm transition active:scale-[0.98] disabled:opacity-50 sm:w-auto"
+                    : "inline-flex min-h-[44px] w-full items-center justify-center rounded-lg bg-[#C62828] px-4 py-2.5 text-[13px] font-semibold text-white shadow-sm transition active:scale-[0.98] disabled:opacity-50 sm:w-auto"
                 }
               >
                 {attResolveSubmitting
@@ -2919,7 +2919,7 @@ function TeamGroupPageContent() {
                   </div>
                   <ul className="mt-4 max-h-[min(50dvh,320px)] divide-y divide-[#E9EDEF] overflow-y-auto lg:max-h-64 lg:space-y-2 lg:divide-y-0">
                     {addCandidates.length === 0 ? (
-                      <li className="py-10 text-center text-[15px] text-[#667781] lg:py-8 lg:text-sm lg:text-slate-500">
+                      <li className="py-10 text-center text-[13.5px] text-[#667781] lg:py-8 lg:text-sm lg:text-slate-500">
                         No one to add.
                       </li>
                     ) : (
@@ -2937,7 +2937,7 @@ function TeamGroupPageContent() {
                             onZoom={openPhotoZoom}
                           />
                           <div className="min-w-0 flex-1">
-                            <div className="truncate text-[13px] font-semibold text-[#1F2937] lg:text-sm">
+                            <div className="truncate text-[12px] font-semibold text-[#1F2937] lg:text-sm">
                               {u.user_name}
                             </div>
                             <div className={`truncate ${mobileCaptionCls} lg:text-xs`}>
@@ -2954,7 +2954,7 @@ function TeamGroupPageContent() {
                                 await addMemberToOrgTeam(t, team.team_id, u.id as number | string);
                               })
                             }
-                            className="shrink-0 rounded-lg bg-[#008CD3] px-3 py-2 text-[12px] font-semibold text-white active:scale-[0.98] disabled:opacity-50 lg:bg-[#0C123A] lg:px-3 lg:py-1.5 lg:text-xs lg:hover:bg-[#151f52]"
+                            className="shrink-0 rounded-lg bg-[#008CD3] px-3 py-2 text-[11.5px] font-semibold text-white active:scale-[0.98] disabled:opacity-50 lg:bg-[#0C123A] lg:px-3 lg:py-1.5 lg:text-xs lg:hover:bg-[#151f52]"
                           >
                             Add
                           </button>
@@ -2994,7 +2994,7 @@ function TeamGroupPageContent() {
                           onZoom={openPhotoZoom}
                         />
                         <div className="min-w-0 flex-1">
-                          <div className="truncate text-[13px] font-semibold text-[#1F2937] lg:text-sm">
+                          <div className="truncate text-[12px] font-semibold text-[#1F2937] lg:text-sm">
                             {m.user_name}
                           </div>
                           <div className={`truncate ${mobileCaptionCls} lg:text-xs`}>
@@ -3011,7 +3011,7 @@ function TeamGroupPageContent() {
                               await removeMemberFromOrgTeam(t, team.team_id, m.user_id);
                             })
                           }
-                          className="inline-flex shrink-0 items-center gap-1 rounded-lg bg-[#C62828] px-3 py-2 text-[12px] font-semibold text-white active:scale-[0.98] disabled:opacity-40 lg:bg-rose-600 lg:py-1.5 lg:text-xs lg:hover:bg-rose-700"
+                          className="inline-flex shrink-0 items-center gap-1 rounded-lg bg-[#C62828] px-3 py-2 text-[11.5px] font-semibold text-white active:scale-[0.98] disabled:opacity-40 lg:bg-rose-600 lg:py-1.5 lg:text-xs lg:hover:bg-rose-700"
                         >
                           <Trash2 className="h-3 w-3" />
                           Remove

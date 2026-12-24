@@ -39,22 +39,22 @@ function TeamMapContent() {
     <div className="flex h-[calc(100dvh-248px-env(safe-area-inset-bottom))] min-h-[460px] flex-col gap-3 text-[#0b0b4f] sm:gap-4 lg:h-[calc(100dvh-222px)] xl:h-[calc(100dvh-200px)] lg:min-h-[440px]">
       <section className="shrink-0 rounded-[18px] border border-[#eadfd9] bg-[#fbf0e6] px-3.5 py-3 shadow-[0_8px_18px_rgba(88,70,140,0.14),inset_0_1px_0_#fff] sm:px-5">
         <div className="flex items-center gap-3 sm:gap-4">
-          <img src="/portal/employee/art-people.svg" alt="" className="h-11 w-auto shrink-0 sm:h-14" />
+          <img src="/portal/employee/art-people.svg" alt="" className="h-10 w-auto shrink-0 sm:h-14" />
           <div className="min-w-0 flex-1 lg:flex-none">
-            <h2 className="text-[18px] font-bold leading-6 tracking-[-0.03em] sm:text-[23px] sm:leading-8">Team map</h2>
-            <p className="truncate text-[12.5px] leading-[18px] text-[#4a4d78] sm:text-[14px] md:max-xl:hidden">Tap a person for their profile</p>
+            <h2 className="text-[16px] font-bold leading-6 tracking-[-0.03em] sm:text-[19.5px] sm:leading-8">Team map</h2>
+            <p className="truncate text-[11.5px] leading-[18px] text-[#4a4d78] sm:text-[13px] md:max-xl:hidden">Tap a person for their profile</p>
           </div>
           <dl className="ml-auto hidden min-w-0 items-center divide-x divide-[#e4d8dc] md:flex">
             {facts.map((f) => (
               <div key={f.k} className={`min-w-0 items-center gap-2.5 px-4 first:pl-0 ${"roomy" in f ? "hidden min-[1600px]:flex" : "flex"}`}>
-                <span className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-[10px] text-[15px] text-white ${f.cls}`} aria-hidden>{f.icon}</span>
-                <div className="flex min-w-0 flex-col-reverse"><dt className="text-[12px] leading-4 text-[#4a4d78]">{f.k}</dt><dd className="max-w-[150px] truncate text-[16px] font-bold leading-5 tabular-nums">{f.v}</dd></div>
+                <span className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-[10px] text-[13.5px] text-white ${f.cls}`} aria-hidden>{f.icon}</span>
+                <div className="flex min-w-0 flex-col-reverse"><dt className="text-[11.5px] leading-4 text-[#4a4d78]">{f.k}</dt><dd className="max-w-[150px] truncate text-[14px] font-bold leading-5 tabular-nums">{f.v}</dd></div>
               </div>
             ))}
             {boss ? (
               <button type="button" onClick={() => openProfile(boss)} aria-haspopup="dialog" className="group hidden min-w-0 items-center gap-2.5 pl-4 text-left xl:flex">
-                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[10px] bg-[#fba806] text-[15px] text-white" aria-hidden><FaCrown /></span>
-                <span className="min-w-0"><span className="block max-w-[150px] truncate text-[15px] font-bold leading-5 group-hover:text-[#5a34cb]">{boss.user_name}</span><span className="block text-[12px] leading-4 text-[#4a4d78]">You report to</span></span>
+                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[10px] bg-[#fba806] text-[13.5px] text-white" aria-hidden><FaCrown /></span>
+                <span className="min-w-0"><span className="block max-w-[150px] truncate text-[13.5px] font-bold leading-5 group-hover:text-[#5a34cb]">{boss.user_name}</span><span className="block text-[11.5px] leading-4 text-[#4a4d78]">You report to</span></span>
               </button>
             ) : null}
           </dl>

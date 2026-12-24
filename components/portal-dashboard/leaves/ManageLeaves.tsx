@@ -143,14 +143,14 @@ export default function ManageLeaves({ orgId, source, link = null, onLinkDone }:
         <span className="pointer-events-none absolute -right-10 -top-20 h-56 w-56 rounded-full bg-[#ff8c6e]/25 blur-2xl" aria-hidden />
         <TeamScene idPrefix="leave" className="pointer-events-none absolute bottom-0 right-4 hidden h-[150px] md:block xl:right-10" />
         <div className="relative md:max-w-[56%] xl:max-w-[62%]">
-          <h2 className="text-[23px] font-bold leading-8 tracking-[-0.03em] sm:text-[27px] sm:leading-9">{first ? "Requests" : total ? `${plural(total, "request")} waiting for you` : "Nothing is waiting for you"}</h2>
+          <h2 className="text-[19.5px] font-bold leading-8 tracking-[-0.03em] sm:text-[22.5px] sm:leading-9">{first ? "Requests" : total ? `${plural(total, "request")} waiting for you` : "Nothing is waiting for you"}</h2>
           <div className="mt-2 flex min-h-9 items-center gap-3">
-            {away.length ? <span className="flex -space-x-2.5" aria-hidden>{away.slice(0, 5).map((l) => <UserAvatar key={l.id} name={l.employee_name} image={l.employee_image} className="h-9 w-9 rounded-full border-2 border-[#4a2fae] text-[14px]" />)}</span> : null}
-            <p className="text-[14px] leading-[21px] text-[#e6e0ff]">{first ? "Loading…" : away.length ? `${away.length} on leave today` : "Nobody is on leave today"}</p>
+            {away.length ? <span className="flex -space-x-2.5" aria-hidden>{away.slice(0, 5).map((l) => <UserAvatar key={l.id} name={l.employee_name} image={l.employee_image} className="h-8 w-8 rounded-full border-2 border-[#4a2fae] text-[13px]" />)}</span> : null}
+            <p className="text-[13px] leading-[21px] text-[#e6e0ff]">{first ? "Loading…" : away.length ? `${away.length} on leave today` : "Nobody is on leave today"}</p>
           </div>
           <div className="mt-4 flex gap-2.5">
-            <button type="button" disabled={!away.length} onClick={() => downloadLeavesToday(away, today)} className="flex h-11 items-center justify-center gap-2.5 rounded-xl bg-white px-4 text-[14px] font-bold text-[#4a2fae] transition active:scale-[0.98] disabled:opacity-55 max-sm:flex-1"><FaDownload aria-hidden /> Export today&apos;s leave</button>
-            <button type="button" disabled={busy} onClick={refresh} aria-label="Refresh" title="Refresh" className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-white/15 ring-1 ring-white/25 transition hover:bg-white/25 disabled:opacity-50"><FaRotateRight className={busy ? "animate-spin" : ""} aria-hidden /></button>
+            <button type="button" disabled={!away.length} onClick={() => downloadLeavesToday(away, today)} className="flex h-10 items-center justify-center gap-2.5 rounded-xl bg-white px-4 text-[13px] font-bold text-[#4a2fae] transition active:scale-[0.98] disabled:opacity-55 max-sm:flex-1"><FaDownload aria-hidden /> Export today&apos;s leave</button>
+            <button type="button" disabled={busy} onClick={refresh} aria-label="Refresh" title="Refresh" className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white/15 ring-1 ring-white/25 transition hover:bg-white/25 disabled:opacity-50"><FaRotateRight className={busy ? "animate-spin" : ""} aria-hidden /></button>
           </div>
         </div>
       </section>
@@ -158,15 +158,15 @@ export default function ManageLeaves({ orgId, source, link = null, onLinkDone }:
       <div role="group" aria-label="Requests" className="sticky top-2 z-10 grid grid-cols-3 gap-1 rounded-2xl bg-[#ece5f5] p-1 shadow-[0_4px_12px_rgba(88,70,140,0.12)] lg:hidden">
         {KINDS.map((k) => (
           <button key={k.id} type="button" aria-pressed={shownTab === k.id} onClick={() => setTab(k.id)}
-            className={`flex min-h-[52px] min-w-0 items-center justify-center gap-5 rounded-xl px-1 text-[13.5px] font-semibold leading-4 transition max-sm:flex-col max-sm:gap-1 max-sm:text-[12px] ${shownTab === k.id ? "bg-[#5f3ad0] text-white shadow" : "text-[#4a4d78] hover:bg-white/70"}`}>
-            <span className="relative text-[16px]"><k.icon aria-hidden />{waiting(k.id) ? <span className="absolute -right-3.5 -top-2 flex h-4 min-w-4 items-center justify-center rounded-full bg-[#d8123f] px-1 text-[10.5px] font-bold leading-none text-white">{waiting(k.id)}</span> : null}</span>
+            className={`flex min-h-[52px] min-w-0 items-center justify-center gap-5 rounded-xl px-1 text-[12.5px] font-semibold leading-4 transition max-sm:flex-col max-sm:gap-1 max-sm:text-[11.5px] ${shownTab === k.id ? "bg-[#5f3ad0] text-white shadow" : "text-[#4a4d78] hover:bg-white/70"}`}>
+            <span className="relative text-[14px]"><k.icon aria-hidden />{waiting(k.id) ? <span className="absolute -right-3.5 -top-2 flex h-4 min-w-4 items-center justify-center rounded-full bg-[#d8123f] px-1 text-[10.5px] font-bold leading-none text-white">{waiting(k.id)}</span> : null}</span>
             <span className="max-w-full truncate sm:hidden">{k.short}</span><span className="truncate max-sm:hidden">{k.title}</span>
           </button>
         ))}
       </div>
 
       {notice ? (
-        <p role="status" className="success-banner-enter flex items-center gap-3 rounded-2xl border border-[#bfe6cb] bg-[#e2f6e6] px-4 py-3 text-[14px] font-medium text-[#0a5c36]">
+        <p role="status" className="success-banner-enter flex items-center gap-3 rounded-2xl border border-[#bfe6cb] bg-[#e2f6e6] px-4 py-3 text-[13px] font-medium text-[#0a5c36]">
           <FaCheck className="shrink-0" aria-hidden /><span className="min-w-0 flex-1">{notice}</span>
           <button type="button" onClick={() => setNotice(null)} aria-label="Dismiss" className="flex h-8 w-8 items-center justify-center rounded-full hover:bg-white/70"><FaXmark aria-hidden /></button>
         </p>
@@ -237,7 +237,7 @@ function LeaveReview({ leave, orgId, onClose, onSaved }: { leave: ManagedLeave; 
           onSaved(`${leave.employee_name}'s leave was ${action}${action === "forwarded" ? ` to ${next}` : ""}.`);
         },
       }}>
-      {leave.reviewers_info.length ? <div><h3 className="mb-2 text-[13px] font-semibold text-[#4a4d78]">Approvers</h3><ApproverList reviewers={leave.reviewers_info} /></div> : null}
+      {leave.reviewers_info.length ? <div><h3 className="mb-2 text-[12px] font-semibold text-[#4a4d78]">Approvers</h3><ApproverList reviewers={leave.reviewers_info} /></div> : null}
     </RequestSheet>
   );
 }

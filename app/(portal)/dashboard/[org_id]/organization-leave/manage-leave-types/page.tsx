@@ -99,7 +99,7 @@ export default function ManageLeaveTypesPage() {
       </div>
 
       {notice ? (
-        <p role="status" className="success-banner-enter flex items-center gap-3 rounded-2xl border border-[#bfe6cb] bg-[#e2f6e6] px-4 py-2.5 text-[14px] font-medium text-[#0a5c36]">
+        <p role="status" className="success-banner-enter flex items-center gap-3 rounded-2xl border border-[#bfe6cb] bg-[#e2f6e6] px-4 py-2.5 text-[13px] font-medium text-[#0a5c36]">
           <FaCheck className="shrink-0" aria-hidden /><span className="min-w-0 flex-1 break-words">{notice}</span>
           <button type="button" onClick={() => setNotice(null)} aria-label="Dismiss" className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full hover:bg-white/70"><FaXmark aria-hidden /></button>
         </p>
@@ -107,7 +107,7 @@ export default function ManageLeaveTypesPage() {
       {error ? <ErrorNote>{error} <button type="button" onClick={() => void load()} className="ml-1 font-semibold underline">Try again</button></ErrorNote> : null}
 
       <div className="grid items-start gap-x-[14px] gap-y-4 xl:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]">
-        <HomeCard className="xl:sticky xl:top-4 xl:flex xl:max-h-[calc(100dvh-2rem)] xl:flex-col" bodyClassName="xl:flex xl:min-h-0 xl:flex-1 xl:flex-col" icon={<FaLayerGroup />} iconClassName="bg-[#e4d2fb] text-[17px]! text-[#5a34cb]" title="Leave types" subtitle="Choose one to assign it">
+        <HomeCard className="xl:sticky xl:top-4 xl:flex xl:max-h-[calc(100dvh-2rem)] xl:flex-col" bodyClassName="xl:flex xl:min-h-0 xl:flex-1 xl:flex-col" icon={<FaLayerGroup />} iconClassName="bg-[#e4d2fb] text-[15px]! text-[#5a34cb]" title="Leave types" subtitle="Choose one to assign it">
           {list.length ? (
             <ul className="grid gap-2 sm:grid-cols-2 xl:min-h-0 xl:grid-cols-1 xl:overflow-y-auto">
               {list.map((row, i) => {
@@ -115,13 +115,13 @@ export default function ManageLeaveTypesPage() {
                 return (
                   <li key={String(row.id)} className={`flex min-w-0 items-center gap-2 rounded-2xl border p-2.5 transition ${on ? "border-[#6b42e0] bg-[#f1ecff]" : "border-[#ebe2ee] bg-white/80 hover:border-[#5a34cb]/50"}`}>
                     <button type="button" aria-pressed={on} onClick={() => setPicked(String(row.id))} className="flex min-w-0 flex-1 items-center gap-3 rounded-xl text-left focus-visible:outline-2 focus-visible:outline-[#5a34cb]">
-                      <span className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-[14px] bg-gradient-to-br text-[14px] font-bold text-white ${TILES[i % TILES.length]}`} aria-hidden>{initials(nameOf(row))}</span>
+                      <span className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-[14px] bg-gradient-to-br text-[13px] font-bold text-white ${TILES[i % TILES.length]}`} aria-hidden>{initials(nameOf(row))}</span>
                       <span className="min-w-0 flex-1">
-                        <span className="line-clamp-2 break-words text-[14.5px] font-semibold leading-5">{nameOf(row)}</span>
-                        <span className={`block text-[12.5px] leading-[18px] ${on ? "font-semibold text-[#5a34cb]" : "text-[#4a4d78]"}`}>{on ? "Selected" : "Tap to choose"}</span>
+                        <span className="line-clamp-2 break-words text-[13px] font-semibold leading-5">{nameOf(row)}</span>
+                        <span className={`block text-[11.5px] leading-[18px] ${on ? "font-semibold text-[#5a34cb]" : "text-[#4a4d78]"}`}>{on ? "Selected" : "Tap to choose"}</span>
                       </span>
                     </button>
-                    <button type="button" onClick={() => open(row)} aria-label={`Rename ${nameOf(row)}`} title="Rename" className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#ece5ff] text-[13px] text-[#5a34cb] transition hover:bg-[#5a34cb] hover:text-white"><FaPen aria-hidden /></button>
+                    <button type="button" onClick={() => open(row)} aria-label={`Rename ${nameOf(row)}`} title="Rename" className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-[#ece5ff] text-[12px] text-[#5a34cb] transition hover:bg-[#5a34cb] hover:text-white"><FaPen aria-hidden /></button>
                   </li>
                 );
               })}
@@ -129,8 +129,8 @@ export default function ManageLeaveTypesPage() {
           ) : (
             <div className="flex flex-col items-center rounded-2xl border border-dashed border-[#ddd3e2] bg-white/40 px-4 py-8 text-center">
               <img src="/portal/employee/art-calendar-purple.webp" alt="" className="h-[80px] w-auto" />
-              <p className="mt-2 text-[15px] font-semibold">{error ? "Leave types are not available" : "No leave types yet"}</p>
-              {error ? null : <p className="mt-0.5 max-w-[300px] text-[13px] leading-[18px] text-[#4a4d78]">Add one, such as Casual or Sick leave, then assign it to people here.</p>}
+              <p className="mt-2 text-[13.5px] font-semibold">{error ? "Leave types are not available" : "No leave types yet"}</p>
+              {error ? null : <p className="mt-0.5 max-w-[300px] text-[12px] leading-[18px] text-[#4a4d78]">Add one, such as Casual or Sick leave, then assign it to people here.</p>}
             </div>
           )}
         </HomeCard>

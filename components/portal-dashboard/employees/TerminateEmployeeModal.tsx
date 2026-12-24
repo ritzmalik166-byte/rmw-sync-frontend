@@ -114,7 +114,7 @@ export default function TerminateEmployeeModal({
       <div className="relative z-10 flex max-h-[92dvh] w-full max-w-lg flex-col overflow-hidden rounded-t-2xl bg-white shadow-2xl sm:max-h-[90vh] sm:rounded-2xl">
         <div className="shrink-0 bg-gradient-to-br from-rose-700 to-rose-900 px-5 py-4 text-white">
           <div className="flex items-start gap-3">
-            <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-white/15 ring-1 ring-white/20">
+            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white/15 ring-1 ring-white/20">
               <ShieldAlert className="h-6 w-6" aria-hidden />
             </span>
             <div className="min-w-0 flex-1 pr-8">

@@ -42,7 +42,7 @@ export function Field({ label, required = false, hint, className = "", children 
     <label className={`block min-w-0 ${className}`}>
       <span className={LABEL}>{label}{required ? <Star /> : null}</span>
       {children}
-      {hint ? <span className="mt-1 block text-[12.5px] leading-[18px] text-[#4a4d78]">{hint}</span> : null}
+      {hint ? <span className="mt-1 block text-[11.5px] leading-[18px] text-[#4a4d78]">{hint}</span> : null}
     </label>
   );
 }
@@ -108,15 +108,15 @@ export function FileField({ label, hint = "Choose a file, up to 5 MB", required 
     setUrl(f ? URL.createObjectURL(f) : null);
     onPick(f);
   }
-  const small = "relative z-10 text-[12.5px] font-semibold hover:underline";
+  const small = "relative z-10 text-[11.5px] font-semibold hover:underline";
   return (
     <div className={`relative flex min-h-[76px] min-w-0 items-center gap-3 rounded-2xl border p-3 transition focus-within:outline-2 focus-within:outline-[#5a34cb] ${file ? "border-[#bfe6cb] bg-[#eaf8ec]" : "border-dashed border-[#cdbfe6] bg-white/60 hover:border-[#5a34cb] hover:bg-[#f6f2ff]"}`}>
-      {file && url && file.type.startsWith("image/") ? <img src={url} alt="" className="h-12 w-12 shrink-0 rounded-xl bg-white object-cover" /> : (
-        <span className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-xl text-[18px] ${file ? "bg-[#0b9a55] text-white" : "bg-[#ece5ff] text-[#5a34cb]"}`} aria-hidden>{file ? <FaCheck /> : <FaFileArrowUp />}</span>
+      {file && url && file.type.startsWith("image/") ? <img src={url} alt="" className="h-10 w-10 shrink-0 rounded-xl bg-white object-cover" /> : (
+        <span className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-[16px] ${file ? "bg-[#0b9a55] text-white" : "bg-[#ece5ff] text-[#5a34cb]"}`} aria-hidden>{file ? <FaCheck /> : <FaFileArrowUp />}</span>
       )}
       <div className="min-w-0 flex-1">
-        <p className="text-[13.5px] font-semibold leading-5">{label}{required ? <Star /> : null}</p>
-        <p className="truncate text-[12.5px] leading-[18px] text-[#4a4d78]">{file ? file.name : hint}</p>
+        <p className="text-[12.5px] font-semibold leading-5">{label}{required ? <Star /> : null}</p>
+        <p className="truncate text-[11.5px] leading-[18px] text-[#4a4d78]">{file ? file.name : hint}</p>
         {file ? <p className="flex gap-3">{url ? <a href={url} target="_blank" rel="noreferrer" className={`${small} text-[#5a34cb]`}>View</a> : null}<button type="button" disabled={disabled} onClick={() => change(null)} className={`${small} text-[#b80f36]`}>Remove</button></p> : null}
       </div>
       <input type="file" aria-label={label} accept={accept} disabled={disabled} className="absolute inset-0 cursor-pointer opacity-0" onChange={(e) => {
@@ -153,7 +153,7 @@ export function DocumentsForm({ orgId, person, onClose, onDone }: FormProps) {
               onPick={(f) => setFiles((p) => { const next = { ...p }; if (f) next[d.field] = f; else delete next[d.field]; return next; })} />
           ))}
         </div>
-        <p className="text-[13px] text-[#4a4d78]">PNG, JPG or PDF. The files are kept in this person&apos;s documents; a photo added here does not change their profile picture.</p>
+        <p className="text-[12px] text-[#4a4d78]">PNG, JPG or PDF. The files are kept in this person&apos;s documents; a photo added here does not change their profile picture.</p>
         <Actions busy={busy} onClose={onClose} label="Upload documents" icon={<FaFileArrowUp aria-hidden />} />
       </form>
     </FormPanel>
@@ -174,8 +174,8 @@ export function RowCard({ title, onRemove, busy, children }: { title: string; on
   return (
     <div className="rounded-2xl border border-[#e9e0ee] bg-white/60 p-3.5 sm:p-4">
       <div className="mb-3 flex items-center justify-between gap-2">
-        <h3 className="text-[14.5px] font-bold">{title}</h3>
-        {onRemove ? <button type="button" onClick={onRemove} disabled={busy} className="inline-flex items-center gap-1.5 text-[13px] font-semibold text-[#b80f36] hover:underline"><FaTrashCan aria-hidden /> Remove</button> : null}
+        <h3 className="text-[13px] font-bold">{title}</h3>
+        {onRemove ? <button type="button" onClick={onRemove} disabled={busy} className="inline-flex items-center gap-1.5 text-[12px] font-semibold text-[#b80f36] hover:underline"><FaTrashCan aria-hidden /> Remove</button> : null}
       </div>
       {children}
     </div>
@@ -183,7 +183,7 @@ export function RowCard({ title, onRemove, busy, children }: { title: string; on
 }
 
 export const AddRow = ({ onClick, disabled, children }: { onClick: () => void; disabled: boolean; children: ReactNode }) => (
-  <button type="button" onClick={onClick} disabled={disabled} className="flex h-11 w-full items-center justify-center gap-2 rounded-2xl border border-dashed border-[#b9a5ee] bg-[#f6f2ff] text-[13.5px] font-semibold text-[#5a34cb] transition hover:bg-[#ece5ff] disabled:opacity-50"><FaPlus aria-hidden />{children}</button>
+  <button type="button" onClick={onClick} disabled={disabled} className="flex h-10 w-full items-center justify-center gap-2 rounded-2xl border border-dashed border-[#b9a5ee] bg-[#f6f2ff] text-[12.5px] font-semibold text-[#5a34cb] transition hover:bg-[#ece5ff] disabled:opacity-50"><FaPlus aria-hidden />{children}</button>
 );
 
 export function ScheduleLeaveForm({ orgId, person, leaveTypesHref, onClose, onDone }: FormProps & { leaveTypesHref?: string }) {
@@ -230,7 +230,7 @@ export function ScheduleLeaveFields({ orgId, personId, leaveTypesHref, save: { b
     <div className="space-y-4">
       {error ? <ErrorNote>{error}</ErrorNote> : null}
       {types === null ? <div className="h-[150px] animate-pulse rounded-2xl bg-[#efe8f3]" aria-busy="true" /> : !types.length ? (
-        <>{error ? null : <p className="rounded-2xl border border-dashed border-[#ddd3e2] py-8 text-center text-[14px] text-[#4a4d78]">There are no leave types yet. {leaveTypesHref ? <Link href={leaveTypesHref} className="font-semibold text-[#5a34cb] hover:underline">Add a leave type</Link> : null}</p>}<FormFooter><button type="button" className={BTN.plain} onClick={onCancel}>{cancelLabel ?? "Close"}</button></FormFooter></>
+        <>{error ? null : <p className="rounded-2xl border border-dashed border-[#ddd3e2] py-8 text-center text-[13px] text-[#4a4d78]">There are no leave types yet. {leaveTypesHref ? <Link href={leaveTypesHref} className="font-semibold text-[#5a34cb] hover:underline">Add a leave type</Link> : null}</p>}<FormFooter><button type="button" className={BTN.plain} onClick={onCancel}>{cancelLabel ?? "Close"}</button></FormFooter></>
       ) : (
         <form onSubmit={submit} className="space-y-4">
           {rows.map((r, i) => (
@@ -252,8 +252,8 @@ export function ScheduleLeaveFields({ orgId, personId, leaveTypesHref, save: { b
                 </Field>
               </div>
               <div className="mt-3.5 flex min-h-11 flex-wrap items-center gap-x-4 gap-y-2">
-                <label className="flex cursor-pointer items-center gap-2.5 text-[13.5px] font-medium"><input type="checkbox" className="h-4 w-4 cursor-pointer accent-[#5a34cb]" checked={r.carry} disabled={busy} onChange={(e) => patch(r.key, { carry: e.target.checked })} /> Carry unused days forward</label>
-                {r.carry ? <label className="flex items-center gap-2 text-[13.5px]">up to <input type="number" min={0} step={1} aria-label="Most days to carry forward" className={`${FIELD} w-20!`} value={r.maxCarry} disabled={busy} onChange={(e) => patch(r.key, { maxCarry: e.target.value })} /> days</label> : null}
+                <label className="flex cursor-pointer items-center gap-2.5 text-[12.5px] font-medium"><input type="checkbox" className="h-4 w-4 cursor-pointer accent-[#5a34cb]" checked={r.carry} disabled={busy} onChange={(e) => patch(r.key, { carry: e.target.checked })} /> Carry unused days forward</label>
+                {r.carry ? <label className="flex items-center gap-2 text-[12.5px]">up to <input type="number" min={0} step={1} aria-label="Most days to carry forward" className={`${FIELD} w-20!`} value={r.maxCarry} disabled={busy} onChange={(e) => patch(r.key, { maxCarry: e.target.value })} /> days</label> : null}
               </div>
             </RowCard>
           ))}

@@ -45,6 +45,8 @@ const ALWAYS_ALLOWED_SUFFIXES = [
   "/home",
   "/my-attendance-history",
   "/my-leaves",
+  "/my-info",
+  "/my-salary",
   "/organization-employees/team-group",
   "/asset-management",
   "/asset-handover", // the old address, sends people on

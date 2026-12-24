@@ -46,7 +46,7 @@ export default function DashboardHeader({
               type="button"
               onClick={onRefresh}
               disabled={refreshing}
-              className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-600 transition hover:border-indigo-200 hover:bg-indigo-50 hover:text-indigo-700 disabled:opacity-60"
+              className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-600 transition hover:border-indigo-200 hover:bg-indigo-50 hover:text-indigo-700 disabled:opacity-60"
               aria-label="Refresh dashboard"
             >
               {refreshing ? (
@@ -59,7 +59,7 @@ export default function DashboardHeader({
 
           <button
             type="button"
-            className="relative inline-flex h-10 w-10 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-600 transition hover:border-indigo-200 hover:bg-indigo-50 hover:text-indigo-700"
+            className="relative inline-flex h-9 w-9 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-600 transition hover:border-indigo-200 hover:bg-indigo-50 hover:text-indigo-700"
             aria-label={`Notifications${notificationCount ? `, ${notificationCount} unread` : ""}`}
           >
             <Bell className="h-4 w-4" aria-hidden />
@@ -71,7 +71,7 @@ export default function DashboardHeader({
           </button>
 
           <div
-            className="flex h-10 w-10 items-center justify-center rounded-full bg-gradient-to-br from-indigo-600 to-violet-600 text-sm font-semibold text-white shadow-sm"
+            className="flex h-9 w-9 items-center justify-center rounded-full bg-gradient-to-br from-indigo-600 to-violet-600 text-sm font-semibold text-white shadow-sm"
             title={orgName || employeeName}
             aria-hidden
           >

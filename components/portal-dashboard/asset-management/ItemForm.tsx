@@ -50,7 +50,7 @@ function StockFields({ orgId, stock, people, itemId, onClose, onDone }: Common &
     if (!who.length) return setError("Choose who gets it.");
     void run(() => sendAssets(orgId, "POST", "/asset-management/assign", { item_ids: ids, employee_id: who[0], given_at: given || null }), `${plural(ids.length)} assigned to ${people.find((p) => p.id === who[0])?.name}.`);
   }
-  if (!stock.length) return <p className="rounded-xl border border-dashed border-[#ddd3e2] py-8 text-center text-[13.5px] text-[#4a4d78]">Nothing is in stock. Choose “Something new” instead.</p>;
+  if (!stock.length) return <p className="rounded-xl border border-dashed border-[#ddd3e2] py-8 text-center text-[12.5px] text-[#4a4d78]">Nothing is in stock. Choose “Something new” instead.</p>;
   return (
     <form onSubmit={submit} className="space-y-4">
       <fieldset className="min-w-0">
@@ -63,8 +63,8 @@ function StockFields({ orgId, stock, people, itemId, onClose, onDone }: Common &
               <li key={i.id} className="min-w-0">
                 <label className={`flex h-full cursor-pointer items-center gap-2.5 rounded-xl border py-2 pl-3 pr-2.5 transition has-focus-visible:ring-2 has-focus-visible:ring-[#6b42e0]/40 ${on ? "border-[#6b42e0] bg-[#f1ecff]" : "border-[#e9e0ee] bg-white/70 hover:border-[#5a34cb]/50"}`}>
                   <input type="checkbox" checked={on} disabled={busy} onChange={() => { setError(null); setPicked(on ? picked.filter((x) => x !== i.id) : [...picked, i.id]); }} className="h-[18px] w-[18px] shrink-0 accent-[#5a34cb] outline-none" />
-                  <AssetPicture type={i.asset_type} url={i.asset_image_url} name="" className="h-10 w-10 shrink-0 rounded-lg" iconClassName="text-[17px]" />
-                  <span className="min-w-0"><span className="block truncate text-[13.5px] font-semibold leading-5">{i.asset_name}</span><span className="block truncate text-[12px] leading-4 text-[#4a4d78]">{[assetType(i.asset_type).label, i.serial_number].filter(Boolean).join(" · ")}</span></span>
+                  <AssetPicture type={i.asset_type} url={i.asset_image_url} name="" className="h-9 w-9 shrink-0 rounded-lg" iconClassName="text-[15px]" />
+                  <span className="min-w-0"><span className="block truncate text-[12.5px] font-semibold leading-5">{i.asset_name}</span><span className="block truncate text-[11.5px] leading-4 text-[#4a4d78]">{[assetType(i.asset_type).label, i.serial_number].filter(Boolean).join(" · ")}</span></span>
                 </label>
               </li>
             );

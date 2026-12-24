@@ -44,7 +44,7 @@ const MONTHS = [
 ];
 
 function zohoInputCls() {
-  return "w-full rounded-lg border border-[#E4E7EC] bg-white px-3 py-2.5 text-[13px] text-[#1F2937] outline-none transition focus:border-[#008CD3] focus:ring-2 focus:ring-[#008CD3]/15";
+  return "w-full rounded-lg border border-[#E4E7EC] bg-white px-3 py-2.5 text-[12px] text-[#1F2937] outline-none transition focus:border-[#008CD3] focus:ring-2 focus:ring-[#008CD3]/15";
 }
 
 export default function ExportAllEmployeesAttendanceModal({

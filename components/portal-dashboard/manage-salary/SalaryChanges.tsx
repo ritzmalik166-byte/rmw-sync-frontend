@@ -45,20 +45,20 @@ export default function SalaryChanges({ orgId, history, canEdit, onChange, onRem
             return (
               <li key={h.id} className={`rounded-2xl border p-3 ${h === current ? "border-[#5a34cb] bg-[#f1ecff]" : "border-[#e9e0ee] bg-white/60"}`}>
                 <div className="flex flex-wrap items-center gap-x-4 gap-y-2.5">
-                  <span className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-[16px] ${!before ? T.blue : diff < 0 ? T.red : T.green}`} aria-hidden>{!before ? <FaFlag /> : diff < 0 ? <FaArrowTrendDown /> : <FaArrowTrendUp />}</span>
+                  <span className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-[14px] ${!before ? T.blue : diff < 0 ? T.red : T.green}`} aria-hidden>{!before ? <FaFlag /> : diff < 0 ? <FaArrowTrendDown /> : <FaArrowTrendUp />}</span>
                   <div className="min-w-0 flex-1 basis-[180px]">
-                    <p className="flex flex-wrap items-center gap-x-2 text-[14.5px] font-semibold leading-6">From {monthName(h.effective_from)}{h === current ? <span className={`rounded-lg px-2 text-[11.5px] leading-5 ${T.green}`}>Current</span> : upcoming ? <span className={`rounded-lg px-2 text-[11.5px] leading-5 ${T.yellow}`}>Upcoming</span> : null}</p>
-                    <p className="text-[12.5px] leading-[18px] text-[#4a4d78] [overflow-wrap:anywhere]">{before ? (diff ? `${diff > 0 ? "Up" : "Down"} ${inr(Math.abs(diff))} (${Math.abs((diff / before.monthly_gross) * 100).toFixed(1).replace(/\.0$/, "")}%)` : "Same total") : "First salary"}{h.remarks ? ` · ${h.remarks}` : ""}</p>
+                    <p className="flex flex-wrap items-center gap-x-2 text-[13px] font-semibold leading-6">From {monthName(h.effective_from)}{h === current ? <span className={`rounded-lg px-2 text-[11px] leading-5 ${T.green}`}>Current</span> : upcoming ? <span className={`rounded-lg px-2 text-[11px] leading-5 ${T.yellow}`}>Upcoming</span> : null}</p>
+                    <p className="text-[11.5px] leading-[18px] text-[#4a4d78] [overflow-wrap:anywhere]">{before ? (diff ? `${diff > 0 ? "Up" : "Down"} ${inr(Math.abs(diff))} (${Math.abs((diff / before.monthly_gross) * 100).toFixed(1).replace(/\.0$/, "")}%)` : "Same total") : "First salary"}{h.remarks ? ` · ${h.remarks}` : ""}</p>
                   </div>
                   <dl className="flex gap-5 text-right tabular-nums max-sm:w-full max-sm:justify-between max-sm:text-left">
-                    {([["Fixed", h.monthly_gross], ["Basic", h.basic], ["CTC", h.monthly_ctc]] as const).map(([k, v]) => <div key={k}><dt className="text-[12px] leading-4 text-[#4a4d78]">{k}</dt><dd className="text-[14.5px] font-medium leading-6">{inr(v)}</dd></div>)}
+                    {([["Fixed", h.monthly_gross], ["Basic", h.basic], ["CTC", h.monthly_ctc]] as const).map(([k, v]) => <div key={k}><dt className="text-[11.5px] leading-4 text-[#4a4d78]">{k}</dt><dd className="text-[13px] font-medium leading-6">{inr(v)}</dd></div>)}
                   </dl>
                   {/* the only salary can be changed, not removed */}
-                  {canEdit && history.length > 1 ? <button type="button" onClick={() => { setAsking(h.id); setError(null); }} aria-label={`Remove the salary from ${monthName(h.effective_from)}`} title="Remove" className="flex h-10 w-10 items-center justify-center rounded-xl text-[14px] text-[#b80f36] transition hover:bg-[#fdd9de]"><FaTrashCan aria-hidden /></button> : null}
+                  {canEdit && history.length > 1 ? <button type="button" onClick={() => { setAsking(h.id); setError(null); }} aria-label={`Remove the salary from ${monthName(h.effective_from)}`} title="Remove" className="flex h-9 w-9 items-center justify-center rounded-xl text-[13px] text-[#b80f36] transition hover:bg-[#fdd9de]"><FaTrashCan aria-hidden /></button> : null}
                 </div>
                 {asking === h.id ? (
                   <div className="mt-3 flex flex-wrap items-center justify-end gap-2 border-t border-[#e9e0e6] pt-3">
-                    <p className="min-w-0 flex-1 basis-[220px] text-[13.5px] leading-5">Remove this salary? Open payslips are recalculated without it.</p>
+                    <p className="min-w-0 flex-1 basis-[220px] text-[12.5px] leading-5">Remove this salary? Open payslips are recalculated without it.</p>
                     <button type="button" className={BTN.plain} disabled={busy} onClick={() => setAsking(null)}>Keep</button>
                     <button type="button" className={BTN.danger} disabled={busy} onClick={() => remove(h)}>{busy ? <FaCircleNotch className="animate-spin" aria-hidden /> : null} Remove</button>
                   </div>

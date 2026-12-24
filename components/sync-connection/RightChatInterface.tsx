@@ -1477,17 +1477,17 @@ export default function RightChatInterface() {
   return (
     <section aria-label={`Chat with ${selectedChat.user_name}`} className={`relative h-full min-w-0 flex-1 flex-col bg-[#f5f0fb] ${mobileShowChat ? "flex" : "hidden lg:flex"}`}>
       <header className="flex shrink-0 items-center gap-2 border-b border-[#e9e0ee] bg-white/90 px-2 pb-2.5 pt-[calc(0.625rem+env(safe-area-inset-top))] sm:px-4 lg:pt-2.5">
-        <button type="button" onClick={handleBackToList} aria-label="Back to chats" className="flex h-11 w-10 shrink-0 items-center justify-center rounded-xl text-[17px] transition hover:bg-[#f1ecff] lg:hidden"><FaArrowLeft aria-hidden /></button>
+        <button type="button" onClick={handleBackToList} aria-label="Back to chats" className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-[15px] transition hover:bg-[#f1ecff] lg:hidden"><FaArrowLeft aria-hidden /></button>
         <button type="button" onClick={openDetails} title={isGroupChat ? "Group info" : "View profile"} className="flex min-w-0 flex-1 items-center gap-3 rounded-xl p-1 text-left transition hover:bg-[#f6f2ff]">
           <ChatAvatar name={selectedChat.user_name} imageUrl={selectedChat.user_profile} size="sm" isGroup={isGroupChat} showOnline={!isGroupChat} isOnline={online} interactive={false} />
           <span className="min-w-0">
-            <span className="block truncate text-[16px] font-bold leading-5 tracking-[-0.02em]">{selectedChat.user_name}</span>
-            <span className={`block truncate text-[13px] leading-[18px] ${typing || (online && isConnected) ? "font-medium text-[#0a8a4a]" : "text-[#4a4d78]"}`}>
+            <span className="block truncate text-[14px] font-bold leading-5 tracking-[-0.02em]">{selectedChat.user_name}</span>
+            <span className={`block truncate text-[12px] leading-[18px] ${typing || (online && isConnected) ? "font-medium text-[#0a8a4a]" : "text-[#4a4d78]"}`}>
               {!isConnected ? "Connecting…" : typing ?? (isGroupChat ? (members ? `${members} members` : "Group") : online ? "Online" : contactActiveStatus.lastActiveTime ? formatLastActiveLabel(contactActiveStatus.lastActiveTime, false).replace(/^l/, "L") : "Offline")}
             </span>
           </span>
         </button>
-        <button type="button" onClick={openDetails} aria-label={isGroupChat ? "Group info" : "View profile"} className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#f1ecff] text-[17px] text-[#5a34cb] transition hover:bg-[#e2d8ff]"><FaCircleInfo aria-hidden /></button>
+        <button type="button" onClick={openDetails} aria-label={isGroupChat ? "Group info" : "View profile"} className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#f1ecff] text-[15px] text-[#5a34cb] transition hover:bg-[#e2d8ff]"><FaCircleInfo aria-hidden /></button>
       </header>
 
       {isGroupChat && chatId ? <GroupManagePanel open={groupManageOpen} onClose={() => setGroupManageOpen(false)} orgId={orgId} groupId={chatId} onGroupUpdated={handleGroupUpdated} /> : null}
@@ -1497,24 +1497,24 @@ export default function RightChatInterface() {
           className="h-full overflow-y-auto overflow-x-hidden overscroll-contain bg-[radial-gradient(#ddd0f3_1px,transparent_1px)] [background-size:22px_22px] px-2.5 pb-4 pt-2 [scrollbar-color:#cdbff5_transparent] [scrollbar-width:thin] sm:px-5">
           <div className="mx-auto flex min-h-full max-w-[1080px] flex-col justify-end">
             {loadingHistory ? (
-              <div className="flex flex-1 flex-col justify-end gap-3 py-4" aria-busy="true" aria-label="Loading messages">{["w-52", "ml-auto w-64", "w-72", "ml-auto w-40"].map((c) => <span key={c} className={`h-11 max-w-[70%] animate-pulse rounded-2xl bg-white ${c}`} />)}</div>
+              <div className="flex flex-1 flex-col justify-end gap-3 py-4" aria-busy="true" aria-label="Loading messages">{["w-52", "ml-auto w-64", "w-72", "ml-auto w-40"].map((c) => <span key={c} className={`h-10 max-w-[70%] animate-pulse rounded-2xl bg-white ${c}`} />)}</div>
             ) : historyError ? (
-              <div className="m-auto rounded-2xl bg-white p-5 text-center shadow-sm"><p className="text-[14px]">Messages could not be loaded.</p><button type="button" onClick={() => setHistoryTry((n) => n + 1)} className="mt-2 text-[14px] font-semibold text-[#5a34cb] underline">Try again</button></div>
+              <div className="m-auto rounded-2xl bg-white p-5 text-center shadow-sm"><p className="text-[13px]">Messages could not be loaded.</p><button type="button" onClick={() => setHistoryTry((n) => n + 1)} className="mt-2 text-[13px] font-semibold text-[#5a34cb] underline">Try again</button></div>
             ) : messages.length === 0 ? (
               <div className="m-auto flex max-w-[320px] flex-col items-center py-8 text-center">
                 <ChatAvatar name={selectedChat.user_name} imageUrl={selectedChat.user_profile} size="lg" isGroup={isGroupChat} interactive={false} />
-                <h2 className="mt-3 text-[17px] font-bold">{selectedChat.user_name}</h2>
-                <p className="mt-1 text-[14px] leading-[21px] text-[#4a4d78]">No messages yet. Start the conversation.</p>
-                <button type="button" disabled={!isConnected} onClick={() => { handleMessageChange("Hello 👋"); inputRef.current?.focus(); }} className="mt-3.5 h-10 rounded-xl border border-[#cdbff5] bg-white px-4 text-[14px] font-semibold text-[#5a34cb] transition hover:bg-[#f1ecff]">Say hello 👋</button>
+                <h2 className="mt-3 text-[15px] font-bold">{selectedChat.user_name}</h2>
+                <p className="mt-1 text-[13px] leading-[21px] text-[#4a4d78]">No messages yet. Start the conversation.</p>
+                <button type="button" disabled={!isConnected} onClick={() => { handleMessageChange("Hello 👋"); inputRef.current?.focus(); }} className="mt-3.5 h-9 rounded-xl border border-[#cdbff5] bg-white px-4 text-[13px] font-semibold text-[#5a34cb] transition hover:bg-[#f1ecff]">Say hello 👋</button>
               </div>
             ) : (
               <>
-                {hasEarlier ? <button type="button" onClick={() => void loadEarlier()} disabled={loadingEarlier} className="mx-auto mt-2 h-9 rounded-xl border border-[#ddd3e8] bg-white px-4 text-[13px] font-semibold text-[#5a34cb] transition hover:bg-[#f1ecff]">{loadingEarlier ? "Loading…" : "Load earlier messages"}</button> : null}
+                {hasEarlier ? <button type="button" onClick={() => void loadEarlier()} disabled={loadingEarlier} className="mx-auto mt-2 h-9 rounded-xl border border-[#ddd3e8] bg-white px-4 text-[12px] font-semibold text-[#5a34cb] transition hover:bg-[#f1ecff]">{loadingEarlier ? "Loading…" : "Load earlier messages"}</button> : null}
                 {messages.map((m, i) => {
                   const day = dayLabel(m.sent_at), newDay = i === 0 || day !== dayLabel(messages[i - 1].sent_at);
                   return (
                     <Fragment key={m.message_id}>
-                      {newDay ? <p className="my-3 flex justify-center"><span className="rounded-full border border-[#e4daf0] bg-white px-3 text-[12px] font-semibold leading-[26px] text-[#4a4d78]">{day}</span></p> : null}
+                      {newDay ? <p className="my-3 flex justify-center"><span className="rounded-full border border-[#e4daf0] bg-white px-3 text-[11.5px] font-semibold leading-[26px] text-[#4a4d78]">{day}</span></p> : null}
                       <MessageBubble message={m} contactName={selectedChat.user_name} contactProfile={selectedChat.user_profile} isGroupChat={isGroupChat}
                         first={newDay || !sameRun(messages[i - 1], m)} last={!messages[i + 1] || day !== dayLabel(messages[i + 1].sent_at) || !sameRun(m, messages[i + 1])}
                         deleteMode={deleteMode} selected={selectedDeleteIds.includes(m.message_id)} menuOpen={openMessageMenuId === m.message_id} menuRef={messageMenuRef}
@@ -1527,23 +1527,23 @@ export default function RightChatInterface() {
             )}
           </div>
         </div>
-        {showJump ? <button type="button" onClick={() => scrollToEnd("smooth")} className="absolute bottom-3 right-4 flex h-10 items-center gap-2 rounded-full border border-[#ddd3e8] bg-white px-3.5 text-[13px] font-semibold text-[#5a34cb] shadow-[0_6px_16px_rgba(40,24,110,0.2)] transition hover:bg-[#f1ecff]"><FaArrowDown aria-hidden />{newBelow ? "New messages" : "Latest"}</button> : null}
+        {showJump ? <button type="button" onClick={() => scrollToEnd("smooth")} className="absolute bottom-3 right-4 flex h-9 items-center gap-2 rounded-full border border-[#ddd3e8] bg-white px-3.5 text-[12px] font-semibold text-[#5a34cb] shadow-[0_6px_16px_rgba(40,24,110,0.2)] transition hover:bg-[#f1ecff]"><FaArrowDown aria-hidden />{newBelow ? "New messages" : "Latest"}</button> : null}
       </div>
 
       <footer className="shrink-0 border-t border-[#e9e0ee] bg-white/90 px-2.5 pb-[calc(0.625rem+env(safe-area-inset-bottom))] pt-2.5 sm:px-4 lg:pb-3">
         <div className="relative mx-auto max-w-[1080px]">
-          {problem ? <p role="alert" className="mb-2 rounded-xl bg-[#fdd9de] px-3 py-2 text-[13px] font-medium text-[#9c0d2e]">{problem}</p> : null}
+          {problem ? <p role="alert" className="mb-2 rounded-xl bg-[#fdd9de] px-3 py-2 text-[12px] font-medium text-[#9c0d2e]">{problem}</p> : null}
           {deleteMode ? (
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <label className="flex cursor-pointer items-center gap-2.5 text-[14px] font-semibold"><input type="checkbox" checked={allDeletableSelected} onChange={toggleSelectAllDeletable} className="h-[18px] w-[18px] accent-[#5a34cb]" />{selectedDeleteIds.length ? `${selectedDeleteIds.length} selected` : "Select all of mine"}</label>
+              <label className="flex cursor-pointer items-center gap-2.5 text-[13px] font-semibold"><input type="checkbox" checked={allDeletableSelected} onChange={toggleSelectAllDeletable} className="h-[18px] w-[18px] accent-[#5a34cb]" />{selectedDeleteIds.length ? `${selectedDeleteIds.length} selected` : "Select all of mine"}</label>
               <div className="flex gap-2"><button type="button" onClick={exitDeleteMode} className={BTN.plain}>Cancel</button><button type="button" onClick={handleConfirmDelete} disabled={!selectedDeleteIds.length || deletingMessages} className={BTN.danger}><FaTrashCan aria-hidden /> Delete</button></div>
             </div>
           ) : (
             <>
               {editingMessageId || replyingTo ? (
                 <div className="mb-2 flex items-center gap-3 rounded-xl border-l-4 border-[#6b42e0] bg-[#f1ecff] py-2 pl-3 pr-1.5">
-                  <div className="min-w-0 flex-1"><p className="text-[12.5px] font-bold leading-[18px] text-[#5a34cb]">{editingMessageId ? "Edit message" : `Reply to ${replyingTo?.sender_name}`}</p><p className="truncate text-[13px] leading-[18px] text-[#4a4d78]">{editingMessageId ? "Change the text, then save it" : replyingTo?.text}</p></div>
-                  <button type="button" onClick={editingMessageId ? cancelEditing : cancelReply} aria-label="Cancel" className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg transition hover:bg-white"><FaXmark aria-hidden /></button>
+                  <div className="min-w-0 flex-1"><p className="text-[11.5px] font-bold leading-[18px] text-[#5a34cb]">{editingMessageId ? "Edit message" : `Reply to ${replyingTo?.sender_name}`}</p><p className="truncate text-[12px] leading-[18px] text-[#4a4d78]">{editingMessageId ? "Change the text, then save it" : replyingTo?.text}</p></div>
+                  <button type="button" onClick={editingMessageId ? cancelEditing : cancelReply} aria-label="Cancel" className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg transition hover:bg-white"><FaXmark aria-hidden /></button>
                 </div>
               ) : null}
               <div ref={emojiRef}>
@@ -1553,10 +1553,10 @@ export default function RightChatInterface() {
                     <button type="button" onClick={() => setEmojiPickerOpen((o) => !o)} disabled={!isConnected} aria-label="Emoji" aria-expanded={emojiPickerOpen} className={`${TOOL} ${emojiPickerOpen ? "bg-[#ece5ff] text-[#5a34cb]" : ""}`}><FaRegFaceSmile aria-hidden /></button>
                     <textarea ref={inputRef} rows={1} value={message} onChange={(e) => handleMessageChange(e.target.value)} onBlur={handleMessageBlur} onKeyDown={onKeyDown} disabled={!isConnected}
                       placeholder={!isConnected ? "Connecting…" : editingMessageId ? "Edit message" : "Type a message"} aria-label={editingMessageId ? "Edit message" : "Message"}
-                      className="max-h-[132px] min-w-0 flex-1 resize-none bg-transparent px-1.5 py-2 text-[16px] leading-6 outline-none [field-sizing:content] [scrollbar-width:thin] placeholder:text-[#6a6d8f] sm:text-[14.5px]" />
+                      className="max-h-[132px] min-w-0 flex-1 resize-none bg-transparent px-1.5 py-2 text-[16px] leading-6 outline-none [field-sizing:content] [scrollbar-width:thin] placeholder:text-[#6a6d8f] sm:text-[13px]" />
                     <button type="button" onClick={handleAttachClick} disabled={!isConnected || uploadingMedia || !!editingMessageId} aria-label="Attach a file" title="Attach a file (up to 15 MB)" className={TOOL}><FaPaperclip aria-hidden /></button>
                   </div>
-                  <button type="button" onClick={handleSendMessage} disabled={!isConnected || !message.trim()} aria-label={editingMessageId ? "Save message" : "Send message"} className="flex h-[50px] w-[50px] shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-[#6b42e0] to-[#5230bd] text-[18px] text-white shadow-[0_4px_12px_rgba(90,52,203,0.35)] transition hover:brightness-110 disabled:opacity-45 disabled:shadow-none">{editingMessageId ? <FaCheck aria-hidden /> : <FaPaperPlane aria-hidden />}</button>
+                  <button type="button" onClick={handleSendMessage} disabled={!isConnected || !message.trim()} aria-label={editingMessageId ? "Save message" : "Send message"} className="flex h-[44px] w-[44px] shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-[#6b42e0] to-[#5230bd] text-[16px] text-white shadow-[0_4px_12px_rgba(90,52,203,0.35)] transition hover:brightness-110 disabled:opacity-45 disabled:shadow-none">{editingMessageId ? <FaCheck aria-hidden /> : <FaPaperPlane aria-hidden />}</button>
                 </div>
               </div>
               <input ref={fileInputRef} type="file" accept="image/*,video/*,audio/*,.pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt,.zip" className="hidden" onChange={handleFileInputChange} aria-hidden tabIndex={-1} />
@@ -1568,7 +1568,7 @@ export default function RightChatInterface() {
   );
 }
 
-const TOOL = "flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-[18px] text-[#4a4d78] transition hover:bg-[#ece5ff] hover:text-[#5a34cb] disabled:opacity-45";
+const TOOL = "flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-[16px] text-[#4a4d78] transition hover:bg-[#ece5ff] hover:text-[#5a34cb] disabled:opacity-45";
 
 function dayLabel(iso?: string) {
   const d = iso ? new Date(iso) : new Date();
@@ -1598,9 +1598,9 @@ function Welcome() {
           <circle cx="152" cy="106" r="7" fill="url(#cw-b)" /><circle cx="174" cy="106" r="7" fill="url(#cw-b)" opacity=".75" /><circle cx="196" cy="106" r="7" fill="url(#cw-b)" opacity=".5" />
           <circle cx="206" cy="36" r="8" fill="#2fe39b" /><circle cx="14" cy="112" r="5" fill="#ffb14d" /><circle cx="230" cy="58" r="4" fill="#b9a5ff" />
         </svg>
-        <h2 className="mt-4 text-[22px] font-bold leading-7 tracking-[-0.03em]">Talk to your team</h2>
-        <p className="mt-1.5 text-[14.5px] leading-[22px] text-[#4a4d78]">Choose a conversation on the left, or start a new one with anyone in the company.</p>
-        <button type="button" onClick={() => setNewChatOpen(true)} className={`${BTN.primary} mt-4 h-11!`}><FaPenToSquare aria-hidden /> New chat</button>
+        <h2 className="mt-4 text-[18.5px] font-bold leading-7 tracking-[-0.03em]">Talk to your team</h2>
+        <p className="mt-1.5 text-[13px] leading-[22px] text-[#4a4d78]">Choose a conversation on the left, or start a new one with anyone in the company.</p>
+        <button type="button" onClick={() => setNewChatOpen(true)} className={`${BTN.primary} mt-4 h-10!`}><FaPenToSquare aria-hidden /> New chat</button>
       </div>
     </section>
   );

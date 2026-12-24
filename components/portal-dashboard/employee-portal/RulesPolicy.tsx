@@ -57,7 +57,7 @@ const FALLBACK: Look = { group: "other", icon: <FaScaleBalanced />, tone: PURPLE
 const rulesIn = (rules: readonly Rule[], group: Look["group"]) => rules.filter((r) => (LOOK[r.label] ?? FALLBACK).group === group);
 
 const CODE_TONE: Record<string, string> = { P: GREEN, WOP: GREEN, "½P": AMBER, A: RED, WO: DAY_STYLE.weekly_off.solid, H: PURPLE };
-const ICON = "max-sm:h-8 max-sm:w-8 max-sm:text-[15px]";
+const ICON = "max-sm:h-8 max-sm:w-8 max-sm:text-[13.5px]";
 const FILL = "flex flex-1 flex-col pt-1!"; // rows share the full height of the card
 const cardCls = "min-w-0 lg:max-[1399px]:px-3.5!";
 
@@ -65,10 +65,10 @@ function RuleRow({ rule }: { rule: Rule }) {
   const look = LOOK[rule.label] ?? FALLBACK;
   return (
     <div className="flex items-center gap-2.5">
-      <span className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-lg text-[13px] sm:h-9 sm:w-9 sm:rounded-xl sm:text-[15px] ${look.tone}`} aria-hidden>{look.icon}</span>
+      <span className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-lg text-[12px] sm:h-8 sm:w-8 sm:rounded-xl sm:text-[13.5px] ${look.tone}`} aria-hidden>{look.icon}</span>
       <div className="min-w-0">
-        <dt className="text-[14px] font-semibold leading-5">{look.name ?? rule.label}</dt>
-        <dd className="text-[13.5px] leading-5 text-[#3b3f6b]">{rule.value}</dd>
+        <dt className="text-[13px] font-semibold leading-5">{look.name ?? rule.label}</dt>
+        <dd className="text-[12.5px] leading-5 text-[#3b3f6b]">{rule.value}</dd>
       </div>
     </div>
   );
@@ -77,7 +77,7 @@ function RuleRow({ rule }: { rule: Rule }) {
 function RuleGroup({ title, icon, rules }: { title: string; icon: ReactNode; rules: Rule[] }) {
   return (
     <section className="min-w-0 rounded-xl border border-[#e4d8dc] bg-white/55 px-3.5 py-3 md:px-4">
-      <h3 className="flex items-center gap-2 text-[15.5px] font-bold leading-6 tracking-[-0.02em]"><span className="text-[14px] text-[#5a34cb]" aria-hidden>{icon}</span>{title}</h3>
+      <h3 className="flex items-center gap-2 text-[14px] font-bold leading-6 tracking-[-0.02em]"><span className="text-[13px] text-[#5a34cb]" aria-hidden>{icon}</span>{title}</h3>
       <dl className="mt-2 space-y-2">{rules.map((r) => <RuleRow key={r.label} rule={r} />)}</dl>
     </section>
   );
@@ -87,14 +87,14 @@ function RuleGroup({ title, icon, rules }: { title: string; icon: ReactNode; rul
 function DayBand({ title, icon, items }: { title: string; icon: ReactNode; items: RuleOutcome[] }) {
   return (
     <section className="min-w-0">
-      <h3 className="mb-2 flex items-center gap-2 text-[15px] font-bold leading-6 tracking-[-0.02em]"><span className="text-[14px] text-[#5a34cb]" aria-hidden>{icon}</span>{title}</h3>
+      <h3 className="mb-2 flex items-center gap-2 text-[13.5px] font-bold leading-6 tracking-[-0.02em]"><span className="text-[13px] text-[#5a34cb]" aria-hidden>{icon}</span>{title}</h3>
       <ol className="grid gap-1.5 sm:grid-cols-4 sm:gap-2">
         {items.map((x) => (
           <li key={x.when} className={`flex items-center gap-2.5 rounded-xl border px-3 py-2.5 sm:flex-col sm:items-start sm:gap-2 sm:py-3 ${TONE[x.tone].tile}`}>
-            <span className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-lg text-[13px] ${TONE[x.tone].solid}`} aria-hidden>{TONE[x.tone].icon}</span>
+            <span className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-lg text-[12px] ${TONE[x.tone].solid}`} aria-hidden>{TONE[x.tone].icon}</span>
             <p className="flex min-w-0 flex-1 items-center justify-between gap-3 sm:block">
-              <b className="block text-[14.5px] font-bold leading-5 tracking-[-0.01em]">{x.result}</b>
-              <span className="block text-right text-[13px] leading-[18px] text-[#3b3f6b] tabular-nums sm:mt-0.5 sm:text-left">{x.when}</span>
+              <b className="block text-[13px] font-bold leading-5 tracking-[-0.01em]">{x.result}</b>
+              <span className="block text-right text-[12px] leading-[18px] text-[#3b3f6b] tabular-nums sm:mt-0.5 sm:text-left">{x.when}</span>
             </p>
           </li>
         ))}
@@ -109,8 +109,8 @@ function OutcomeList({ items }: { items: RuleOutcome[] }) {
     <ul className="flex flex-1 flex-col divide-y divide-[#efe7ec]">
       {items.map((x) => (
         <li key={x.when} className="flex flex-1 items-center justify-between gap-3 py-2.5">
-          <span className="min-w-0 text-[14px] leading-5 text-[#2f3263]">{x.when}</span>
-          <span className={`shrink-0 whitespace-nowrap rounded-lg px-2.5 text-[12.5px] font-semibold leading-6 ${TONE[x.tone].badge}`}>{x.result}</span>
+          <span className="min-w-0 text-[13px] leading-5 text-[#2f3263]">{x.when}</span>
+          <span className={`shrink-0 whitespace-nowrap rounded-lg px-2.5 text-[11.5px] font-semibold leading-6 ${TONE[x.tone].badge}`}>{x.result}</span>
         </li>
       ))}
     </ul>
@@ -128,15 +128,15 @@ function LeaveType({ l, policy }: { l: RulesData["leave_types"][number]; policy:
   return (
     <li className="rounded-xl border border-[#e9e0e6] bg-white/60 p-3">
       <div className="flex items-center gap-3">
-        <span className="flex h-9 min-w-9 shrink-0 items-center justify-center rounded-xl bg-[#deecfd] px-1.5 text-[13px] font-bold text-[#0b57b0]">{l.short_name ?? <FaPlane aria-hidden />}</span>
-        <h3 className="min-w-0 flex-1 text-[14.5px] font-semibold leading-5">{l.leave_type_name}</h3>
+        <span className="flex h-9 min-w-9 shrink-0 items-center justify-center rounded-xl bg-[#deecfd] px-1.5 text-[12px] font-bold text-[#0b57b0]">{l.short_name ?? <FaPlane aria-hidden />}</span>
+        <h3 className="min-w-0 flex-1 text-[13px] font-semibold leading-5">{l.leave_type_name}</h3>
         <dl className="flex shrink-0 gap-4 text-right">
           {[policy ? [`Per ${policy.cycle_months} months`, policy.leaves_per_cycle] : ["Per year", num(l.yearly_limit)], ["Carry fwd", policy ? 0 : num(l.carry_forward_limit)]].map(([k, v]) => (
-            <div key={k} className="flex flex-col-reverse"><dt className="text-[11.5px] leading-4 text-[#4a4d78]">{k}</dt><dd className="text-[17px] font-bold leading-5 tabular-nums">{v}</dd></div>
+            <div key={k} className="flex flex-col-reverse"><dt className="text-[11px] leading-4 text-[#4a4d78]">{k}</dt><dd className="text-[15px] font-bold leading-5 tabular-nums">{v}</dd></div>
           ))}
         </dl>
       </div>
-      <dl className="mt-2.5 grid grid-cols-2 gap-x-4 gap-y-1 border-t border-[#efe7ec] pt-2 text-[12.5px] leading-[18px]">
+      <dl className="mt-2.5 grid grid-cols-2 gap-x-4 gap-y-1 border-t border-[#efe7ec] pt-2 text-[11.5px] leading-[18px]">
         {facts.map(([k, v]) => <div key={k} className="flex flex-wrap justify-between gap-x-2"><dt className="text-[#4a4d78]">{k}</dt><dd className="font-semibold">{v}</dd></div>)}
       </dl>
     </li>
@@ -177,7 +177,7 @@ export default function RulesPolicy({ management = false }: { management?: boole
       : null;
   const today = new Date().toLocaleDateString("en-CA"); // yyyy-mm-dd
   const nextHoliday = data?.holidays.find((h) => (h.end_date ?? h.holiday_date) >= today);
-  const btnCls = "inline-flex h-10 flex-1 items-center justify-center gap-2 whitespace-nowrap rounded-xl border border-[#ded8e6] bg-[#fbf7f8] px-3.5 text-[14px] font-semibold shadow-[0_2px_5px_rgba(88,70,140,0.1)] transition hover:border-[#5a34cb] hover:text-[#5a34cb] disabled:pointer-events-none disabled:opacity-50 max-md:h-11 md:flex-none";
+  const btnCls = "inline-flex h-9 flex-1 items-center justify-center gap-2 whitespace-nowrap rounded-xl border border-[#ded8e6] bg-[#fbf7f8] px-3.5 text-[13px] font-semibold shadow-[0_2px_5px_rgba(88,70,140,0.1)] transition hover:border-[#5a34cb] hover:text-[#5a34cb] disabled:pointer-events-none disabled:opacity-50 max-md:h-10 md:flex-none";
   const show = (v: View) => (view === v ? "" : "max-lg:hidden");
 
   return (
@@ -243,15 +243,15 @@ export default function RulesPolicy({ management = false }: { management?: boole
                   ]} />
                 </div>
               ) : <HomeEmpty>No shift assigned yet. Contact HR.</HomeEmpty>}
-              <dl className="flex flex-1 flex-col justify-evenly divide-y divide-[#efe7ec] text-[14px] leading-5">
+              <dl className="flex flex-1 flex-col justify-evenly divide-y divide-[#efe7ec] text-[13px] leading-5">
                 {[
                   { k: "Weekly off", v: data.weekly_off_days?.join(" & "), icon: <FaMugHot />, tone: "bg-[#e9e5f1] text-[#5c5f82]" },
                   ...(guide?.help.map((h, i) => ({ k: h.title, v: h.value, note: h.text, icon: i ? <FaPenToSquare /> : <FaUmbrellaBeach />, tone: i ? "bg-[#ece5ff] text-[#5a34cb]" : "bg-[#dcf1de] text-[#0a7f45]" })) ?? []),
                   { k: "Next holiday", v: nextHoliday ? `${nextHoliday.holiday_name}, ${fmtDate(nextHoliday.holiday_date, { day: "numeric", month: "short" })}` : null, icon: <FaGift />, tone: "bg-[#eee1fd] text-[#6b2fd0]" },
                 ].filter((x) => x.v).map((x) => (
                   <div key={x.k} className="flex items-center gap-3 py-2.5">
-                    <span className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-[15px] ${x.tone}`} aria-hidden>{x.icon}</span>
-                    <dt className="min-w-0 flex-1 font-semibold">{x.k}{"note" in x ? <span className="block text-[12.5px] font-normal leading-[18px] text-[#4a4d78]">{x.note}</span> : null}</dt>
+                    <span className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-xl text-[13.5px] ${x.tone}`} aria-hidden>{x.icon}</span>
+                    <dt className="min-w-0 flex-1 font-semibold">{x.k}{"note" in x ? <span className="block text-[11.5px] font-normal leading-[18px] text-[#4a4d78]">{x.note}</span> : null}</dt>
                     <dd className="shrink-0 text-right font-bold">{x.v}</dd>
                   </div>
                 ))}
@@ -261,7 +261,7 @@ export default function RulesPolicy({ management = false }: { management?: boole
         </HomeCard>
       </div>
 
-      {exportError ? <p role="alert" className="rounded-xl bg-[#fdd9de] px-4 py-2.5 text-[13.5px] font-medium text-[#9c0d2e]">{exportError}</p> : null}
+      {exportError ? <p role="alert" className="rounded-xl bg-[#fdd9de] px-4 py-2.5 text-[12.5px] font-medium text-[#9c0d2e]">{exportError}</p> : null}
       {error ? <ErrorBlock message={error} onRetry={reload} /> : null}
       {loading && !data ? (
         <div className="grid gap-[14px] lg:grid-cols-2" aria-busy="true" aria-label="Loading rules">
@@ -285,10 +285,10 @@ export default function RulesPolicy({ management = false }: { management?: boole
                   {guide.steps.map((x, i) => (
                     <li key={x.title} className="relative flex gap-3 max-sm:pb-5 max-sm:last:pb-0">
                       {i < guide.steps.length - 1 ? <span className="absolute bottom-0 left-[19px] top-10 w-0.5 bg-[#e2d8f3] sm:hidden" aria-hidden /> : null}
-                      <span className="relative flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-[#6b42e0] to-[#5a34cb] text-[16px] text-white shadow-[0_3px_8px_rgba(90,52,203,0.25)]" aria-hidden>{STEP_ICONS[i]}</span>
+                      <span className="relative flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-[#6b42e0] to-[#5a34cb] text-[14px] text-white shadow-[0_3px_8px_rgba(90,52,203,0.25)]" aria-hidden>{STEP_ICONS[i]}</span>
                       <div className="min-w-0">
-                        <h3 className="text-[15px] font-bold leading-5 tracking-[-0.01em]"><span className="mb-0.5 block text-[12px] font-semibold leading-4 tracking-normal text-[#5a34cb]">Step {i + 1}</span>{x.title}</h3>
-                        <p className="mt-1 text-[14px] leading-[21px] text-[#3b3f6b]">{x.text}</p>
+                        <h3 className="text-[13.5px] font-bold leading-5 tracking-[-0.01em]"><span className="mb-0.5 block text-[11.5px] font-semibold leading-4 tracking-normal text-[#5a34cb]">Step {i + 1}</span>{x.title}</h3>
+                        <p className="mt-1 text-[13px] leading-[21px] text-[#3b3f6b]">{x.text}</p>
                       </div>
                     </li>
                   ))}
@@ -304,7 +304,7 @@ export default function RulesPolicy({ management = false }: { management?: boole
                 </HomeCard>
                 <HomeCard className={`${cardCls} flex flex-col md:max-xl:col-span-2`} bodyClassName={FILL} icon={<FaCircleHalfStroke />} iconClassName={`${ICON} bg-[#ffc9cd]`} title="Coming late and leaving early" subtitle="When both happen on the same day">
                   <OutcomeList items={guide.both} />
-                  <p className="mt-3 rounded-xl bg-[#f1ecff] px-3.5 py-2.5 text-[13.5px] leading-5 text-[#3b2a86]">
+                  <p className="mt-3 rounded-xl bg-[#f1ecff] px-3.5 py-2.5 text-[12.5px] leading-5 text-[#3b2a86]">
                     {management
                       ? <>Employee pages, HR lists, exports and payroll all use these rules.{data.checkout_after ? <> Punches after <b className="font-semibold">{fmtTime(`2000-01-01 ${data.checkout_after}`)}</b> are treated as check-out by the sync.</> : null}</>
                       : <>Wrong or missing punch? Regularize the day from <b className="font-semibold">Daily records</b>.</>}
@@ -315,7 +315,7 @@ export default function RulesPolicy({ management = false }: { management?: boole
           ) : (
               <HomeCard className={`${cardCls} ${show("rules")}`} icon={<FaHourglassHalf />} iconClassName={`${ICON} bg-[#ffc9cd]`} title="Hours and credit" subtitle="How worked hours turn into payable days">
                 <dl className="grid gap-x-4 gap-y-3 xl:grid-cols-2">{rulesIn(rules, "other").map((r) => <RuleRow key={r.label} rule={r} />)}</dl>
-                <p className="mt-3.5 rounded-xl bg-[#ffefdd] px-3.5 py-2.5 text-[13px] leading-[19px] text-[#7d3a00]">
+                <p className="mt-3.5 rounded-xl bg-[#ffefdd] px-3.5 py-2.5 text-[12px] leading-[19px] text-[#7d3a00]">
                   Lates are counted from your first punch of the day, and every 3 in a month count as 1 leave.
                   {data.checkout_after ? <> Punches after <b>{fmtTime(`2000-01-01 ${data.checkout_after}`)}</b> are treated as check-out by the sync.</> : null}
                 </p>
@@ -331,11 +331,11 @@ export default function RulesPolicy({ management = false }: { management?: boole
 
             <HomeCard bodyClassName={FILL} className={`${cardCls} flex flex-col xl:col-span-2 ${show("company")}`} icon={<FaRegClock />} iconClassName={`${ICON} bg-[#deecfd] text-[#0b70e0]`} title="Company shifts" subtitle="All shifts set in the biometric system">
               {data.essl_shifts.length ? (
-                <ul className="flex flex-1 flex-col divide-y divide-[#efe7ec] text-[13.5px]">
+                <ul className="flex flex-1 flex-col divide-y divide-[#efe7ec] text-[12.5px]">
                   {data.essl_shifts.map((s) => (
                     <li key={s.short_name} className="flex flex-1 items-center justify-between gap-3 py-2">
                       <span className="min-w-0 font-semibold leading-5">{s.shift_name} <span className="font-normal text-[#4a4d78]">({s.short_name})</span></span>
-                      <span className="shrink-0 text-right leading-5 tabular-nums">{fmtShiftTime(s.begin_time)} – {fmtShiftTime(s.end_time)}{s.duration_min ? <span className="block text-[12px] leading-4 text-[#4a4d78]">{fmtDuration(s.duration_min)}</span> : null}</span>
+                      <span className="shrink-0 text-right leading-5 tabular-nums">{fmtShiftTime(s.begin_time)} – {fmtShiftTime(s.end_time)}{s.duration_min ? <span className="block text-[11.5px] leading-4 text-[#4a4d78]">{fmtDuration(s.duration_min)}</span> : null}</span>
                     </li>
                   ))}
                 </ul>
@@ -344,12 +344,12 @@ export default function RulesPolicy({ management = false }: { management?: boole
 
             <HomeCard className={`${cardCls} md:max-lg:col-span-1 xl:col-span-2 ${show("company")}`} icon={<FaFingerprint />} iconClassName={`${ICON} bg-[#ffc9cd]`} title="Biometric machines" subtitle={management ? "Where employees punch" : "Where you can punch"}>
               {data.devices.length ? (
-                <ul className="divide-y divide-[#efe7ec] text-[13.5px]">
+                <ul className="divide-y divide-[#efe7ec] text-[12.5px]">
                   {data.devices.map((d) => (
                     <li key={d.device_name} className="flex items-center gap-3 py-2 first:pt-0 last:pb-0">
-                      <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-[#dcf1de] text-[13px] text-[#0a9f55] sm:h-9 sm:w-9 sm:rounded-xl sm:text-[16px]" aria-hidden><FaFingerprint /></span>
+                      <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-[#dcf1de] text-[12px] text-[#0a9f55] sm:h-8 sm:w-8 sm:rounded-xl sm:text-[14px]" aria-hidden><FaFingerprint /></span>
                       <span className="min-w-0 flex-1 font-semibold capitalize leading-5">{d.device_name}</span>
-                      <span className="text-right text-[12.5px] text-[#4a4d78]">{d.direction === "altinout" ? "Alternate in/out" : d.direction ?? "—"}</span>
+                      <span className="text-right text-[11.5px] text-[#4a4d78]">{d.direction === "altinout" ? "Alternate in/out" : d.direction ?? "—"}</span>
                     </li>
                   ))}
                 </ul>
@@ -358,11 +358,11 @@ export default function RulesPolicy({ management = false }: { management?: boole
 
             <HomeCard className={`${cardCls} xl:col-span-3 ${show("leave")}`} icon={<FaGift />} iconClassName={`${ICON} bg-[#eee1fd] text-[#6b2fd0]`} title="Holidays" subtitle={data.holidays.length ? `${data.holidays.length} published` : "This year"}>
               {data.holidays.length ? (
-                <ul className="divide-y divide-[#efe7ec] text-[13.5px]">
+                <ul className="divide-y divide-[#efe7ec] text-[12.5px]">
                   {data.holidays.map((h) => (
                     <li key={`${h.holiday_date}${h.holiday_name}`} className="flex items-center gap-3 py-2 first:pt-0 last:pb-0">
                       <span className="min-w-0 flex-1 font-semibold leading-5">{h.holiday_name}
-                        {h === nextHoliday ? <span className="ml-2 whitespace-nowrap rounded-md bg-[#ece5ff] px-1.5 py-0.5 text-[11.5px] text-[#5a34cb]">Next</span> : null}</span>
+                        {h === nextHoliday ? <span className="ml-2 whitespace-nowrap rounded-md bg-[#ece5ff] px-1.5 py-0.5 text-[11px] text-[#5a34cb]">Next</span> : null}</span>
                       <span className="text-right leading-5 text-[#4a4d78]">{fmtDate(h.holiday_date)}{h.end_date && h.end_date !== h.holiday_date ? ` – ${fmtDate(h.end_date)}` : ""}</span>
                     </li>
                   ))}
@@ -374,8 +374,8 @@ export default function RulesPolicy({ management = false }: { management?: boole
               {data.status_codes.length ? (
                 <ul className="flex flex-wrap gap-2">
                   {data.status_codes.map((s) => (
-                    <li key={`${s.code}${s.label}`} className="inline-flex items-center gap-2 rounded-xl border border-[#e9e0e6] bg-white/60 py-1.5 pl-1.5 pr-3 text-[13px]">
-                      <b className={`flex h-6 min-w-6 items-center justify-center rounded-lg px-1.5 text-[11.5px] ${CODE_TONE[s.code] ?? BLUE}`}>{s.code}</b>{s.label}
+                    <li key={`${s.code}${s.label}`} className="inline-flex items-center gap-2 rounded-xl border border-[#e9e0e6] bg-white/60 py-1.5 pl-1.5 pr-3 text-[12px]">
+                      <b className={`flex h-6 min-w-6 items-center justify-center rounded-lg px-1.5 text-[11px] ${CODE_TONE[s.code] ?? BLUE}`}>{s.code}</b>{s.label}
                     </li>
                   ))}
                 </ul>
@@ -387,8 +387,8 @@ export default function RulesPolicy({ management = false }: { management?: boole
                 <ul className="grid gap-2.5 sm:grid-cols-2 xl:grid-cols-5">
                   {STATUS_MEANING.map((s) => (
                     <li key={s.kind} className={`flex items-center gap-3 rounded-xl border px-3 py-2.5 ${DAY_STYLE[s.kind].cell}`}>
-                      <span className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-[13px] ${DAY_STYLE[s.kind].solid}`} aria-hidden>{DAY_STYLE[s.kind].icon}</span>
-                      <span className="min-w-0"><b className="block text-[14px] font-semibold leading-5">{DAY_STYLE[s.kind].label}</b><span className="block text-[13px] leading-[18px] text-[#3b3f6b]">{policy ? s.policy : s.basic}</span></span>
+                      <span className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-[12px] ${DAY_STYLE[s.kind].solid}`} aria-hidden>{DAY_STYLE[s.kind].icon}</span>
+                      <span className="min-w-0"><b className="block text-[13px] font-semibold leading-5">{DAY_STYLE[s.kind].label}</b><span className="block text-[12px] leading-[18px] text-[#3b3f6b]">{policy ? s.policy : s.basic}</span></span>
                     </li>
                   ))}
                 </ul>

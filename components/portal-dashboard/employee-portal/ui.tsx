@@ -12,8 +12,8 @@ export function Card({ title, subtitle, action, children, className = "", bodyCl
       {title || action ? (
         <header className="flex items-start justify-between gap-3 border-b border-slate-100 px-5 py-4">
           <div className="min-w-0">
-            {title ? <h2 className="text-[15px] font-semibold text-slate-900">{title}</h2> : null}
-            {subtitle ? <p className="mt-0.5 text-[12.5px] text-slate-500">{subtitle}</p> : null}
+            {title ? <h2 className="text-[13.5px] font-semibold text-slate-900">{title}</h2> : null}
+            {subtitle ? <p className="mt-0.5 text-[11.5px] text-slate-500">{subtitle}</p> : null}
           </div>
           {action ? <div className="shrink-0">{action}</div> : null}
         </header>
@@ -37,11 +37,11 @@ export function StatCard({ label, value, hint, icon, tone = "sky" }: {
 }) {
   return (
     <div className="flex items-start gap-3 border border-slate-200/80 bg-white p-4 shadow-[0_1px_2px_rgba(15,23,42,0.04)]">
-      {icon ? <span className={`flex h-10 w-10 shrink-0 items-center justify-center text-xl ${TONES[tone]}`}>{icon}</span> : null}
+      {icon ? <span className={`flex h-9 w-9 shrink-0 items-center justify-center text-xl ${TONES[tone]}`}>{icon}</span> : null}
       <div className="min-w-0">
-        <p className="text-[12px] font-medium uppercase tracking-wide text-slate-500">{label}</p>
+        <p className="text-[11.5px] font-medium uppercase tracking-wide text-slate-500">{label}</p>
         <p className="mt-1 text-2xl font-semibold tabular-nums text-slate-900">{value}</p>
-        {hint ? <p className="mt-0.5 truncate text-[12px] text-slate-500">{hint}</p> : null}
+        {hint ? <p className="mt-0.5 truncate text-[11.5px] text-slate-500">{hint}</p> : null}
       </div>
     </div>
   );
@@ -50,7 +50,7 @@ export function StatCard({ label, value, hint, icon, tone = "sky" }: {
 export function StatusBadge({ status, label }: { status: DayStatus; label?: string | null }) {
   const meta = STATUS_META[status] ?? STATUS_META.other;
   return (
-    <span className={`inline-flex items-center gap-1.5 px-2 py-0.5 text-[12px] font-medium ring-1 ring-inset ${meta.badge}`}>
+    <span className={`inline-flex items-center gap-1.5 px-2 py-0.5 text-[11.5px] font-medium ring-1 ring-inset ${meta.badge}`}>
       <span className={`h-1.5 w-1.5 rounded-full ${meta.dot}`} />
       {label || meta.label}
     </span>
@@ -77,7 +77,7 @@ export function MonthSwitcher({ year, month, onChange, max }: {
     onChange(d.getFullYear(), d.getMonth() + 1);
   };
   const atMax = max ? year * 12 + month >= max.year * 12 + max.month : false;
-  const btn = "flex h-9 w-9 items-center justify-center text-slate-600 transition hover:bg-slate-100 disabled:opacity-30";
+  const btn = "flex h-8 w-8 items-center justify-center text-slate-600 transition hover:bg-slate-100 disabled:opacity-30";
   return (
     <div className="inline-flex items-center gap-1 border border-slate-200 bg-white p-1 shadow-sm">
       <button type="button" className={btn} onClick={() => shift(-1)} aria-label="Previous month"><MdChevronLeft className="text-xl" /></button>
@@ -90,7 +90,7 @@ export function MonthSwitcher({ year, month, onChange, max }: {
 export function RefreshButton({ onClick, loading }: { onClick: () => void; loading?: boolean }) {
   return (
     <button type="button" onClick={onClick}
-      className="inline-flex h-10 items-center gap-2 border border-slate-200 bg-white px-3 text-sm font-medium text-slate-700 shadow-sm transition hover:bg-slate-50">
+      className="inline-flex h-9 items-center gap-2 border border-slate-200 bg-white px-3 text-sm font-medium text-slate-700 shadow-sm transition hover:bg-slate-50">
       <MdRefresh className={`text-lg ${loading ? "animate-spin" : ""}`} /> Refresh
     </button>
   );
@@ -124,7 +124,7 @@ export function EmptyState({ children }: { children: ReactNode }) {
 export function MonthCalendar({ year, month, days, compact = false }: { year: number; month: number; days: AttendanceDay[]; compact?: boolean }) {
   const lead = (new Date(year, month - 1, 1).getDay() + 6) % 7; // Monday first
   const cells: (AttendanceDay | null)[] = [...Array(lead).fill(null), ...days];
-  const size = compact ? "h-8 text-[11px]" : "h-11 text-[13px]";
+  const size = compact ? "h-8 text-[11px]" : "h-10 text-[12px]";
   return (
     <div>
       <div className="mb-1.5 grid grid-cols-7 gap-1.5 text-center text-[11px] font-semibold uppercase text-slate-400">
@@ -142,7 +142,7 @@ export function MonthCalendar({ year, month, days, compact = false }: { year: nu
           ) : <div key={`e${i}`} />,
         )}
       </div>
-      <div className="mt-3 flex flex-wrap gap-x-4 gap-y-1.5 text-[11.5px] text-slate-500">
+      <div className="mt-3 flex flex-wrap gap-x-4 gap-y-1.5 text-[11px] text-slate-500">
         {(["present", "half_day", "absent", "weekly_off", "holiday"] as DayStatus[]).map((s) => (
           <span key={s} className="inline-flex items-center gap-1.5"><span className={`h-2.5 w-2.5 ${STATUS_META[s].dot}`} />{STATUS_META[s].label}</span>
         ))}

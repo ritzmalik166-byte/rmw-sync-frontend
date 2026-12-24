@@ -19,19 +19,19 @@ export default function AddressSection({ orgId, list, canEdit, notify }: { orgId
   const add = canEdit ? <button type="button" onClick={() => open("new")} className={BTN.primary}><FaPlus aria-hidden /> <span>Add<span className="max-sm:sr-only"> address</span></span></button> : null;
 
   return (
-    <HomeCard icon={<FaLocationDot />} iconClassName="bg-[#ffdcb5] text-[17px]! text-[#c85a00]" title="Office addresses" subtitle={rows ? plural(rows.length, "location") : "Offices, branches and warehouses"} action={rows?.length ? add : null}>
+    <HomeCard icon={<FaLocationDot />} iconClassName="bg-[#ffdcb5] text-[15px]! text-[#c85a00]" title="Office addresses" subtitle={rows ? plural(rows.length, "location") : "Offices, branches and warehouses"} action={rows?.length ? add : null}>
       {error ? <div className="mb-3"><ErrorNote>{error} <button type="button" onClick={() => void list.reload()} className="ml-1 font-semibold underline">Try again</button></ErrorNote></div> : null}
       {!rows ? (error ? null : <LoadingRows />) : rows.length ? (
         <ul className={CARD_GRID}>
           {rows.map((a) => (
             <li key={String(a.id)} className={TILE}>
               <div className="flex items-start gap-3">
-                <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-[#8b5cf6] to-[#5a34cb] text-[17px] text-white" aria-hidden><FaLocationDot /></span>
+                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-[#8b5cf6] to-[#5a34cb] text-[15px] text-white" aria-hidden><FaLocationDot /></span>
                 <div className="min-w-0 flex-1">
-                  <h3 className="text-[15px] font-semibold leading-5 [overflow-wrap:anywhere]">{nameOf(a)}</h3>
-                  {a.address_line?.trim() ? <p className="mt-1 whitespace-pre-line text-[13.5px] leading-5 text-[#23265a] [overflow-wrap:anywhere]">{a.address_line.trim()}</p> : null}
-                  <p className="mt-0.5 text-[13px] leading-[18px] text-[#4a4d78] [overflow-wrap:anywhere]">{[a.district, a.country, a.zip_code].map((v) => v?.trim()).filter(Boolean).join(", ")}</p>
-                  {a.updated_at ? <p className="mt-1.5 text-[12.5px] leading-4 text-[#5c5f82]">Updated {fmtDate(a.updated_at)}</p> : null}
+                  <h3 className="text-[13.5px] font-semibold leading-5 [overflow-wrap:anywhere]">{nameOf(a)}</h3>
+                  {a.address_line?.trim() ? <p className="mt-1 whitespace-pre-line text-[12.5px] leading-5 text-[#23265a] [overflow-wrap:anywhere]">{a.address_line.trim()}</p> : null}
+                  <p className="mt-0.5 text-[12px] leading-[18px] text-[#4a4d78] [overflow-wrap:anywhere]">{[a.district, a.country, a.zip_code].map((v) => v?.trim()).filter(Boolean).join(", ")}</p>
+                  {a.updated_at ? <p className="mt-1.5 text-[11.5px] leading-4 text-[#5c5f82]">Updated {fmtDate(a.updated_at)}</p> : null}
                 </div>
                 {canEdit ? <button type="button" onClick={() => open(a)} aria-label={`Edit ${nameOf(a)}`} title="Edit" className={EDIT_BTN}><FaPen aria-hidden /></button> : null}
               </div>
@@ -39,7 +39,7 @@ export default function AddressSection({ orgId, list, canEdit, notify }: { orgId
           ))}
         </ul>
       ) : <EmptyBox icon={<FaLocationDot />} title="No addresses yet" action={add}>{canEdit ? "Add your first office or branch." : null}</EmptyBox>}
-      {canEdit ? null : <p className="mt-3 text-[13px] text-[#4a4d78]">Only the organization owner can add or change addresses.</p>}
+      {canEdit ? null : <p className="mt-3 text-[12px] text-[#4a4d78]">Only the organization owner can add or change addresses.</p>}
       {form ? <AddressSheet orgId={orgId} address={form === "new" ? null : form} onClose={() => setForm(null)} onSaved={(m) => { setForm(null); notify(m); void list.reload(); }} /> : null}
     </HomeCard>
   );

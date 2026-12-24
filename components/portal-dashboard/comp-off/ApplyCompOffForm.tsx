@@ -252,7 +252,7 @@ export default function ApplyCompOffForm() {
         <div className="mx-auto flex max-w-5xl items-center gap-3 px-4 py-3">
           <Link
             href={listHref}
-            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-slate-200 text-slate-500 hover:bg-slate-50"
+            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-slate-200 text-slate-500 hover:bg-slate-50"
           >
             <ChevronLeft className="h-5 w-5" />
           </Link>
@@ -326,7 +326,7 @@ export default function ApplyCompOffForm() {
             <div className="mt-1 grid grid-cols-7 gap-1">
               {calendarDays.map((cell, idx) => {
                 if (!cell.ymd || cell.day == null) {
-                  return <div key={`empty-${idx}`} className="h-10" />;
+                  return <div key={`empty-${idx}`} className="h-9" />;
                 }
                 const isFuture = cell.ymd > todayYmd;
                 const isSelected = cell.ymd === selectedDate;
@@ -337,7 +337,7 @@ export default function ApplyCompOffForm() {
                     type="button"
                     disabled={isFuture || attendanceLoading}
                     onClick={() => void loadAttendanceForDate(cell.ymd!)}
-                    className={`flex h-10 items-center justify-center rounded-lg text-sm font-medium transition ${
+                    className={`flex h-9 items-center justify-center rounded-lg text-sm font-medium transition ${
                       isFuture
                         ? "cursor-not-allowed text-slate-300"
                         : isSelected

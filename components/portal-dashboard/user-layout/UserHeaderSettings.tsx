@@ -48,7 +48,7 @@ export function SettingsMenu({ links, footer }: { links: SettingsLink[]; footer?
         aria-expanded={open}
         aria-label="Settings"
         title="Settings"
-        className={`group flex h-10 w-10 items-center justify-center rounded-full border text-[19px] shadow-[0_2px_6px_rgba(60,45,120,0.1)] transition active:scale-95 lg:h-11 lg:w-11 ${
+        className={`group flex h-9 w-9 items-center justify-center rounded-full border text-[16.5px] shadow-[0_2px_6px_rgba(60,45,120,0.1)] transition active:scale-95 lg:h-10 lg:w-10 ${
           open || links.some((l) => l.active)
             ? "border-[#5a34cb] bg-[#5a34cb] text-white"
             : "border-[#e4deea] bg-[#fbf5f5] text-[#171a55] hover:text-[#5a34cb]"
@@ -61,18 +61,18 @@ export function SettingsMenu({ links, footer }: { links: SettingsLink[]; footer?
           <div className="fixed inset-0 z-10" onClick={() => setOpen(false)} aria-hidden />
           <div className="hrms-popup notifications-panel-enter fixed inset-x-3 top-[68px] z-20 sm:absolute sm:inset-x-auto sm:right-0 sm:top-[calc(100%+12px)] sm:w-[300px]">
             <div className="hrms-popup-header flex items-center gap-3 px-4 py-3.5">
-              <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-white/15 text-[16px]" aria-hidden><FaGear /></span>
-              <span className="text-[16px] font-bold tracking-[-0.02em]">Settings</span>
+              <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-white/15 text-[14px]" aria-hidden><FaGear /></span>
+              <span className="text-[14px] font-bold tracking-[-0.02em]">Settings</span>
             </div>
             <div className="max-h-[calc(100dvh-160px)] overflow-y-auto">
             <nav className="space-y-1 p-2.5" aria-label="Settings">
               {links.map(({ href, label, description, icon: Icon, tile, active }) => (
                 <Link key={href} href={href} onClick={() => setOpen(false)} aria-current={active ? "page" : undefined}
                   className={`flex items-center gap-3 rounded-2xl px-3 py-2.5 transition ${active ? "bg-[#ece5ff]" : "hover:bg-[#f3eefb]"}`}>
-                  <span className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-[17px] ${tile}`} aria-hidden><Icon /></span>
+                  <span className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-[15px] ${tile}`} aria-hidden><Icon /></span>
                   <span className="min-w-0 leading-5">
-                    <span className="block text-[14px] font-semibold text-[#0b0b4f]">{label}</span>
-                    <span className="block text-[12.5px] text-[#4a4d78]">{description}</span>
+                    <span className="block text-[13px] font-semibold text-[#0b0b4f]">{label}</span>
+                    <span className="block text-[11.5px] text-[#4a4d78]">{description}</span>
                   </span>
                 </Link>
               ))}

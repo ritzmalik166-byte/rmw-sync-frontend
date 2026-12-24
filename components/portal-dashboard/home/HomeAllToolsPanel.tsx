@@ -75,8 +75,8 @@ export default function HomeAllToolsPanel({
       <div className="border-b border-[#F1F5F9] bg-white px-4 py-4">
         <div className="flex items-start justify-between gap-2">
           <div>
-            <h2 className="text-[16px] font-semibold text-[#0F172A] sm:text-[17px]">All tools</h2>
-            <p className="mt-0.5 text-[13px] text-[#64748B] sm:text-[14px]">
+            <h2 className="text-[16px] font-semibold text-[#0F172A] sm:text-[15px]">All tools</h2>
+            <p className="mt-0.5 text-[12px] text-[#64748B] sm:text-[13px]">
               {tiles.length} shortcuts across {groups.length} modules
             </p>
           </div>
@@ -91,7 +91,7 @@ export default function HomeAllToolsPanel({
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Filter tools…"
-            className="w-full border border-[#E2E8F0] bg-white py-2.5 pl-9 pr-9 text-[13px] text-[#0F172A] outline-none placeholder:text-[#94A3B8] focus:border-[#008CD3] focus:ring-2 focus:ring-[#008CD3]/12"
+            className="w-full border border-[#E2E8F0] bg-white py-2.5 pl-9 pr-9 text-[12px] text-[#0F172A] outline-none placeholder:text-[#94A3B8] focus:border-[#008CD3] focus:ring-2 focus:ring-[#008CD3]/12"
           />
           {query ? (
             <button
@@ -114,7 +114,7 @@ export default function HomeAllToolsPanel({
         }`}
       >
         {filteredGroups.length === 0 ? (
-          <p className="px-2 py-10 text-center text-[13px] text-[#64748B]">
+          <p className="px-2 py-10 text-center text-[12px] text-[#64748B]">
             No tools match your search.
           </p>
         ) : (
@@ -142,11 +142,11 @@ export default function HomeAllToolsPanel({
                       href={soleItem.href}
                       className="flex w-full items-center gap-3 px-3 py-3 text-left transition hover:bg-white/70"
                     >
-                      <span className="flex h-9 w-9 shrink-0 items-center justify-center bg-white text-[#008CD3] shadow-sm ring-1 ring-[#E2E8F0]">
+                      <span className="flex h-8 w-8 shrink-0 items-center justify-center bg-white text-[#008CD3] shadow-sm ring-1 ring-[#E2E8F0]">
                         <Icon className="h-[18px] w-[18px]" aria-hidden />
                       </span>
                       <div className="min-w-0 flex-1">
-                        <p className="truncate text-[13px] font-semibold text-[#0F172A]">
+                        <p className="truncate text-[12px] font-semibold text-[#0F172A]">
                           {group.label}
                         </p>
                         <p className="truncate text-[11px] text-[#64748B]">
@@ -161,11 +161,11 @@ export default function HomeAllToolsPanel({
                       onClick={() => toggleGroup(group.id)}
                       className="flex w-full cursor-pointer items-center gap-3 px-3 py-3 text-left hover:bg-white/70"
                     >
-                      <span className="flex h-9 w-9 shrink-0 items-center justify-center bg-white text-[#008CD3] shadow-sm ring-1 ring-[#E2E8F0]">
+                      <span className="flex h-8 w-8 shrink-0 items-center justify-center bg-white text-[#008CD3] shadow-sm ring-1 ring-[#E2E8F0]">
                         <Icon className="h-[18px] w-[18px]" aria-hidden />
                       </span>
                       <div className="min-w-0 flex-1">
-                        <p className="truncate text-[13px] font-semibold text-[#0F172A]">
+                        <p className="truncate text-[12px] font-semibold text-[#0F172A]">
                           {group.label}
                         </p>
                         <p className="truncate text-[11px] text-[#64748B]">
@@ -211,7 +211,7 @@ export default function HomeAllToolsPanel({
                                 <ItemIcon className="h-3.5 w-3.5" aria-hidden />
                               </span>
                               <span className="min-w-0 flex-1">
-                                <span className="block truncate text-[12px] font-medium">
+                                <span className="block truncate text-[11.5px] font-medium">
                                   {item.label}
                                 </span>
                                 <span className="block truncate text-[10px] text-[#94A3B8]">

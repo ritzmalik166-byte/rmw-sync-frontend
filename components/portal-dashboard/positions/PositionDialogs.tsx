@@ -10,7 +10,7 @@ export type RunChange = (changes: PositionChange[]) => Promise<void>;
 type Common = { p: Positions; busy: boolean; change: RunChange; onClose: () => void; onDone: (message: string) => void };
 
 export const itemLabel = (kind: Kind, item: Item) => (kind === "role" ? roleLabel(item.name) : item.name);
-const Hint = ({ children }: { children: ReactNode }) => <p className="mt-1.5 text-[12.5px] leading-[18px] text-[#4a4d78]">{children}</p>;
+const Hint = ({ children }: { children: ReactNode }) => <p className="mt-1.5 text-[11.5px] leading-[18px] text-[#4a4d78]">{children}</p>;
 
 /** Runs the change, then closes; a problem stays readable inside the popup. */
 function useSubmit({ change, onDone }: Pick<Common, "change" | "onDone">) {
@@ -97,7 +97,7 @@ export function DeleteDialog({ kind, item, p, busy, change, onClose, onDone }: C
               {kind === "role" ? <Hint>Everyone needs a role to sign in.</Hint> : null}
             </div>
           </>
-        ) : <p className="text-[14px] leading-[21px]">This cannot be undone.</p>}
+        ) : <p className="text-[13px] leading-[21px]">This cannot be undone.</p>}
       </form>
     </Dialog>
   );

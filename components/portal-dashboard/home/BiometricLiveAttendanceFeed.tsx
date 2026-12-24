@@ -46,7 +46,7 @@ export default function BiometricLiveAttendanceFeed({
             <p className="text-[11px] font-medium uppercase tracking-wide text-slate-400">
               Biometric feed
             </p>
-            <p className="mt-0.5 text-[14px] font-semibold text-slate-900">
+            <p className="mt-0.5 text-[13px] font-semibold text-slate-900">
               Live machine punches
             </p>
           </div>
@@ -59,7 +59,7 @@ export default function BiometricLiveAttendanceFeed({
 
       <div className="min-h-0 flex-1 overflow-y-auto [scrollbar-width:thin]">
         {visibleEvents.length === 0 ? (
-          <p className="px-4 py-10 text-center text-[12px] text-slate-400">
+          <p className="px-4 py-10 text-center text-[11.5px] text-slate-400">
             Waiting for biometric check-ins and check-outs…
           </p>
         ) : (
@@ -91,7 +91,7 @@ export default function BiometricLiveAttendanceFeed({
                     )}
                   </span>
                   <div className="min-w-0 flex-1">
-                    <p className="truncate text-[13px] font-medium text-slate-900">
+                    <p className="truncate text-[12px] font-medium text-slate-900">
                       {name}
                     </p>
                     <p className="text-[11px] text-slate-500">

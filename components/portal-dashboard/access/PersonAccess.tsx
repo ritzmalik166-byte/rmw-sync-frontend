@@ -36,26 +36,26 @@ export function PersonAccess({ data, person: p, draft, onDraft, withHeader = tru
     <div className="space-y-4">
       {withHeader ? (
         <header className="flex items-center gap-3.5">
-          <UserAvatar name={p.user_name} image={p.user_image} className="h-14 w-14 rounded-2xl text-[22px]" />
+          <UserAvatar name={p.user_name} image={p.user_image} className="h-12 w-12 rounded-2xl text-[18.5px]" />
           <div className="min-w-0 flex-1">
-            <h2 className="truncate text-[19px] font-bold leading-6 tracking-[-0.03em]">{p.user_name}</h2>
-            <p className="truncate text-[13.5px] leading-5 text-[#4a4d78]">{placeOf(p)}</p>
+            <h2 className="truncate text-[16.5px] font-bold leading-6 tracking-[-0.03em]">{p.user_name}</h2>
+            <p className="truncate text-[12.5px] leading-5 text-[#4a4d78]">{placeOf(p)}</p>
           </div>
         </header>
       ) : null}
 
       <div className="flex items-center gap-3 rounded-2xl border border-[#e2d8ee] bg-gradient-to-r from-[#f4effe] to-[#fff6ee] p-3" role="status">
-        <span className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-[18px] ${CATEGORY[now].tile}`} aria-hidden>{CATEGORY[now].icon}</span>
+        <span className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-[16px] ${CATEGORY[now].tile}`} aria-hidden>{CATEGORY[now].icon}</span>
         <div className="min-w-0">
-          <p className="flex flex-wrap items-center gap-x-2 text-[14.5px] font-bold leading-5">
+          <p className="flex flex-wrap items-center gap-x-2 text-[13px] font-bold leading-5">
             {moves ? <><span className="font-medium text-[#5c5f82] line-through">{CATEGORY[p.dashboard].name}</span><FaArrowRight className="text-[11px] text-[#5a34cb]" aria-hidden /></> : null}
             {CATEGORY[now].name}
           </p>
-          <p className="text-[12.5px] leading-[18px] text-[#4a4d78]">{moves ? "Changes when you save. " : ""}{dashboardReason(p, draft, data.services)}</p>
+          <p className="text-[11.5px] leading-[18px] text-[#4a4d78]">{moves ? "Changes when you save. " : ""}{dashboardReason(p, draft, data.services)}</p>
         </div>
       </div>
 
-      {p.locked ? <p className="flex items-center gap-2.5 rounded-xl bg-[#fff1dc] px-3.5 py-2.5 text-[13.5px] font-medium text-[#8a4200]"><FaLock className="shrink-0" aria-hidden />{p.locked}</p> : null}
+      {p.locked ? <p className="flex items-center gap-2.5 rounded-xl bg-[#fff1dc] px-3.5 py-2.5 text-[12.5px] font-medium text-[#8a4200]"><FaLock className="shrink-0" aria-hidden />{p.locked}</p> : null}
 
       <div role="tablist" aria-label="Kind of feature" className="grid grid-cols-2 gap-2">
         {(["employee", "management"] as const).map((c) => {
@@ -63,10 +63,10 @@ export function PersonAccess({ data, person: p, draft, onDraft, withHeader = tru
           return (
             <button key={c} type="button" role="tab" aria-selected={active} onClick={() => setCategory(c)}
               className={`flex min-w-0 items-center gap-3 rounded-2xl border p-2.5 text-left transition sm:p-3 ${active ? "border-[#5a34cb] bg-white shadow-[0_4px_14px_rgba(90,52,203,0.16)]" : "border-[#e4dcea] bg-white/50 hover:border-[#5a34cb]/40"}`}>
-              <span className={`hidden h-10 w-10 shrink-0 items-center justify-center rounded-xl text-[16px] min-[400px]:flex ${CATEGORY[c].tile}`} aria-hidden>{CATEGORY[c].icon}</span>
+              <span className={`hidden h-9 w-9 shrink-0 items-center justify-center rounded-xl text-[14px] min-[400px]:flex ${CATEGORY[c].tile}`} aria-hidden>{CATEGORY[c].icon}</span>
               <span className="min-w-0">
-                <span className={`block text-[13.5px] font-bold leading-[18px] sm:text-[14.5px] ${active ? "text-[#5a34cb]" : ""}`}>{CATEGORY[c].short} features</span>
-                <span className="block text-[12.5px] leading-[18px] text-[#4a4d78]">{on} of {list.length} on</span>
+                <span className={`block text-[12.5px] font-bold leading-[18px] sm:text-[13px] ${active ? "text-[#5a34cb]" : ""}`}>{CATEGORY[c].short} features</span>
+                <span className="block text-[11.5px] leading-[18px] text-[#4a4d78]">{on} of {list.length} on</span>
               </span>
             </button>
           );
@@ -74,9 +74,9 @@ export function PersonAccess({ data, person: p, draft, onDraft, withHeader = tru
       </div>
 
       {category === "employee" ? (
-        <p className="text-[13px] leading-[18px] text-[#4a4d78]">Everyone has these. Switch one off to hide it from {p.user_name}. <span className="inline-flex items-center gap-1.5 whitespace-nowrap font-medium text-[#23265a]"><FaHouse className="text-[#0a7040]" aria-hidden />Home</span> and <span className="inline-flex items-center gap-1.5 whitespace-nowrap font-medium text-[#23265a]"><FaUser className="text-[#0a7040]" aria-hidden />My info</span> are always there.</p>
+        <p className="text-[12px] leading-[18px] text-[#4a4d78]">Everyone has these. Switch one off to hide it from {p.user_name}. <span className="inline-flex items-center gap-1.5 whitespace-nowrap font-medium text-[#23265a]"><FaHouse className="text-[#0a7040]" aria-hidden />Home</span> and <span className="inline-flex items-center gap-1.5 whitespace-nowrap font-medium text-[#23265a]"><FaUser className="text-[#0a7040]" aria-hidden />My info</span> are always there.</p>
       ) : (
-        <p className="text-[13px] leading-[18px] text-[#4a4d78]">Switch on only what {p.user_name} needs. The management dashboard comes with the first one.</p>
+        <p className="text-[12px] leading-[18px] text-[#4a4d78]">Switch on only what {p.user_name} needs. The management dashboard comes with the first one.</p>
       )}
 
       {groups.map(({ name, items }) => {
@@ -84,9 +84,9 @@ export function PersonAccess({ data, person: p, draft, onDraft, withHeader = tru
         return (
           <section key={name} aria-label={name} className="rounded-2xl border border-[#e9e0ee] bg-[#faf6fb] p-2.5 sm:p-3">
             <header className="flex items-center justify-between gap-3 px-1 pb-2">
-              <h3 className="text-[14px] font-bold tracking-[-0.01em]">{name} <span className="ml-1 text-[12.5px] font-medium text-[#5c5f82] tabular-nums">{items.filter((s) => draft[s.id]).length}/{items.length}</span></h3>
+              <h3 className="text-[13px] font-bold tracking-[-0.01em]">{name} <span className="ml-1 text-[11.5px] font-medium text-[#5c5f82] tabular-nums">{items.filter((s) => draft[s.id]).length}/{items.length}</span></h3>
               {!p.locked && items.length > 1 && (allOn || free.length) ? (
-                <button type="button" onClick={() => set(Object.fromEntries((allOn ? items : free.filter((s) => !draft[s.id])).map((s) => [s.id, allOn ? null : first(s)])))} className="-my-1.5 h-10 shrink-0 rounded-lg px-2 text-[13px] font-semibold text-[#5a34cb] hover:underline">
+                <button type="button" onClick={() => set(Object.fromEntries((allOn ? items : free.filter((s) => !draft[s.id])).map((s) => [s.id, allOn ? null : first(s)])))} className="-my-1.5 h-9 shrink-0 rounded-lg px-2 text-[12px] font-semibold text-[#5a34cb] hover:underline">
                   {allOn ? "Switch all off" : "Switch all on"}
                 </button>
               ) : null}
@@ -97,16 +97,16 @@ export function PersonAccess({ data, person: p, draft, onDraft, withHeader = tru
                 return (
                   <li key={s.id} className={`rounded-xl border bg-white p-3 transition ${level ? "border-[#cfc0f3]" : "border-[#ece5ef]"}`}>
                     <div className="flex items-center gap-3">
-                      <span className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-[16px] transition ${level ? CATEGORY[s.category].tile : "bg-[#efebf3] text-[#6a6d8f]"}`} aria-hidden><ServiceIcon id={s.id} /></span>
+                      <span className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-[14px] transition ${level ? CATEGORY[s.category].tile : "bg-[#efebf3] text-[#6a6d8f]"}`} aria-hidden><ServiceIcon id={s.id} /></span>
                       <div className="min-w-0 flex-1">
-                        <p className="flex flex-wrap items-center gap-x-2 text-[14px] font-semibold leading-5">{s.label}{s.sensitive ? <span className="rounded-md bg-[#fde3cf] px-1.5 text-[11px] font-semibold leading-[18px] text-[#9a3d00]">Sensitive</span> : null}</p>
-                        <p className="text-[12.5px] leading-[17px] text-[#4a4d78]">{s.description}</p>
+                        <p className="flex flex-wrap items-center gap-x-2 text-[13px] font-semibold leading-5">{s.label}{s.sensitive ? <span className="rounded-md bg-[#fde3cf] px-1.5 text-[11px] font-semibold leading-[18px] text-[#9a3d00]">Sensitive</span> : null}</p>
+                        <p className="text-[11.5px] leading-[17px] text-[#4a4d78]">{s.description}</p>
                       </div>
                       <Switch on={Boolean(level)} disabled={blocked} label={`${s.label} for ${p.user_name}`} onChange={() => set({ [s.id]: level ? null : first(s) })} />
                     </div>
                     {level && s.levels.length > 1 ? <div className="mt-2.5"><LevelPicker levels={s.levels} value={level} label={s.label} disabled={Boolean(p.locked)} max={(l) => mayGive(s, l)} onChange={(l) => set({ [s.id]: l })} /></div> : null}
-                    {level && needs.length ? <p className="mt-2 flex items-center gap-2 text-[12px] text-[#4a4d78]"><FaLink className="shrink-0 text-[#5a34cb]" aria-hidden />Works together with {needs.join(", ")}</p> : null}
-                    {!level && !p.locked && blocked ? <p className="mt-2 flex items-center gap-2 text-[12px] text-[#4a4d78]"><FaLock className="shrink-0" aria-hidden />You can only give what you have yourself</p> : null}
+                    {level && needs.length ? <p className="mt-2 flex items-center gap-2 text-[11.5px] text-[#4a4d78]"><FaLink className="shrink-0 text-[#5a34cb]" aria-hidden />Works together with {needs.join(", ")}</p> : null}
+                    {!level && !p.locked && blocked ? <p className="mt-2 flex items-center gap-2 text-[11.5px] text-[#4a4d78]"><FaLock className="shrink-0" aria-hidden />You can only give what you have yourself</p> : null}
                   </li>
                 );
               })}
@@ -124,8 +124,8 @@ export function SaveBar({ data, person: p, draft, busy, onUndo, onSave }: { data
   const now = dashboardFor(p, draft, data.services);
   return (
     <div className="flex w-full flex-wrap items-center gap-x-4 gap-y-2.5">
-      <p className="min-w-0 flex-1 basis-[180px] text-[13.5px] font-medium leading-[18px]">
-        <b>{count(changes, "change")}</b> not saved{now !== p.dashboard ? <span className="mt-1 flex flex-wrap items-center gap-1.5 text-[12.5px] text-[#4a4d78]">Will open the <DashboardPill type={now} /></span> : null}
+      <p className="min-w-0 flex-1 basis-[180px] text-[12.5px] font-medium leading-[18px]">
+        <b>{count(changes, "change")}</b> not saved{now !== p.dashboard ? <span className="mt-1 flex flex-wrap items-center gap-1.5 text-[11.5px] text-[#4a4d78]">Will open the <DashboardPill type={now} /></span> : null}
       </p>
       <div className="flex gap-2.5 max-sm:w-full max-sm:[&>*]:flex-1">
         <button type="button" disabled={busy} onClick={onUndo} className={plainBtn}>Undo</button>

@@ -12,7 +12,7 @@ export default function HomePage() {
   if (!ctx) return <p className="hrms-card p-6 text-[#0b0b4f]">Home</p>;
   if (ctx.loading) return <HomeSkeleton />;
   if (!ctx.organization || !ctx.user) {
-    return <p className="hrms-card p-6 text-[14.5px] font-medium text-[#0b0b4f]">Your organization could not be loaded. Please refresh the page.</p>;
+    return <p className="hrms-card p-6 text-[13px] font-medium text-[#0b0b4f]">Your organization could not be loaded. Please refresh the page.</p>;
   }
   return <ManagementHome organization={ctx.organization} user={ctx.user} orgId={orgId} />;
 }

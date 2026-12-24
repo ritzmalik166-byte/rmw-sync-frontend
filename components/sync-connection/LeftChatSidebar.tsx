@@ -321,11 +321,11 @@ export default function LeftChatSidebar() {
   return (
     <aside aria-label="Chats" className={`relative h-full w-full min-w-0 flex-col bg-[#fffbfa] lg:w-[340px] lg:shrink-0 lg:border-r lg:border-[#e9e0ee] xl:w-[370px] ${mobileShowChat ? "hidden lg:flex" : "flex"}`}>
       <div className="shrink-0 space-y-3 px-3.5 pb-3 pt-3.5">
-        <div className="flex h-10 items-center gap-2">
-          {showNewChatPicker ? <button type="button" onClick={closeNewChatPicker} aria-label="Back to chats" className="-ml-1.5 flex h-10 w-10 items-center justify-center rounded-xl text-[15px] transition hover:bg-[#f1ecff]"><FaArrowLeft aria-hidden /></button> : null}
-          <h2 className="min-w-0 flex-1 truncate text-[19px] font-bold tracking-[-0.03em]">{showNewChatPicker ? "New chat" : "Messages"}</h2>
+        <div className="flex h-9 items-center gap-2">
+          {showNewChatPicker ? <button type="button" onClick={closeNewChatPicker} aria-label="Back to chats" className="-ml-1.5 flex h-9 w-9 items-center justify-center rounded-xl text-[13.5px] transition hover:bg-[#f1ecff]"><FaArrowLeft aria-hidden /></button> : null}
+          <h2 className="min-w-0 flex-1 truncate text-[16.5px] font-bold tracking-[-0.03em]">{showNewChatPicker ? "New chat" : "Messages"}</h2>
           {showNewChatPicker ? null : (
-            <button type="button" onClick={() => { if (soon) router.push(base); if (isGroups) setShowCreateGroup(true); else openNewChatPicker(); }} className="inline-flex h-10 items-center gap-2 rounded-xl bg-gradient-to-r from-[#6b42e0] to-[#5a34cb] px-3.5 text-[13.5px] font-semibold text-white shadow-[0_3px_8px_rgba(90,52,203,0.3)] transition hover:brightness-110">
+            <button type="button" onClick={() => { if (soon) router.push(base); if (isGroups) setShowCreateGroup(true); else openNewChatPicker(); }} className="inline-flex h-9 items-center gap-2 rounded-xl bg-gradient-to-r from-[#6b42e0] to-[#5a34cb] px-3.5 text-[12.5px] font-semibold text-white shadow-[0_3px_8px_rgba(90,52,203,0.3)] transition hover:brightness-110">
               {isGroups ? <><FaUserPlus aria-hidden /> New group</> : <><FaPenToSquare aria-hidden /> New chat</>}
             </button>
           )}
@@ -334,19 +334,19 @@ export default function LeftChatSidebar() {
           <nav aria-label="Kind of chat" className="grid grid-cols-2 gap-1 rounded-xl bg-[#ece5f5] p-1">
             {TABS.map((t) => (
               <Link key={t.id} href={`${base}${t.path}`} onClick={() => switchTab(t.id)} aria-current={activeTab === t.id ? "page" : undefined}
-                className={`flex h-9 items-center justify-center gap-1.5 rounded-lg text-[13.5px] font-semibold transition ${activeTab === t.id ? "bg-[#5f3ad0] text-white shadow" : "text-[#4a4d78] hover:bg-white/70"}`}>
+                className={`flex h-9 items-center justify-center gap-1.5 rounded-lg text-[12.5px] font-semibold transition ${activeTab === t.id ? "bg-[#5f3ad0] text-white shadow" : "text-[#4a4d78] hover:bg-white/70"}`}>
                 {t.label}
-                {t.id === "individual" && unread ? <span className="flex h-5 min-w-5 items-center justify-center rounded-md bg-[#fb7a0a] px-1 text-[11.5px] font-bold tabular-nums text-white">{unread > 99 ? "99+" : unread}</span> : null}
+                {t.id === "individual" && unread ? <span className="flex h-5 min-w-5 items-center justify-center rounded-md bg-[#fb7a0a] px-1 text-[11px] font-bold tabular-nums text-white">{unread > 99 ? "99+" : unread}</span> : null}
               </Link>
             ))}
           </nav>
         )}
         {soon ? null : (
           <div className="relative">
-            <FaMagnifyingGlass className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-[14px] text-[#5a34cb]" aria-hidden />
+            <FaMagnifyingGlass className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-[13px] text-[#5a34cb]" aria-hidden />
             <input type="text" value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)} aria-label="Search" placeholder={showNewChatPicker ? "Search by name or email" : isGroups ? "Search groups" : "Search chats"}
-              className="h-11 w-full rounded-xl border border-[#ddd3e8] bg-white pl-10 pr-10 text-[16px] outline-none transition placeholder:text-[#6a6d8f] focus:border-[#6b42e0] focus:ring-2 focus:ring-[#6b42e0]/20 sm:text-[14px]" />
-            {q ? <button type="button" onClick={() => setSearchQuery("")} aria-label="Clear search" className="absolute right-1 top-1 flex h-9 w-9 items-center justify-center rounded-lg text-[#4a4d78] hover:bg-[#f1ecff]"><FaXmark aria-hidden /></button> : null}
+              className="h-10 w-full rounded-xl border border-[#ddd3e8] bg-white pl-10 pr-10 text-[16px] outline-none transition placeholder:text-[#6a6d8f] focus:border-[#6b42e0] focus:ring-2 focus:ring-[#6b42e0]/20 sm:text-[13px]" />
+            {q ? <button type="button" onClick={() => setSearchQuery("")} aria-label="Clear search" className="absolute right-1 top-1 flex h-8 w-8 items-center justify-center rounded-lg text-[#4a4d78] hover:bg-[#f1ecff]"><FaXmark aria-hidden /></button> : null}
           </div>
         )}
       </div>
@@ -354,10 +354,10 @@ export default function LeftChatSidebar() {
       <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-2 pb-3 [scrollbar-color:#cdbff5_transparent] [scrollbar-width:thin]">
         {activeTab === "individual" && !showNewChatPicker && !q && onlineUsers.length ? (
           <section aria-label="Online now" className="mb-2 border-b border-[#efe7f2] pb-2.5">
-            <h3 className="px-2.5 text-[13px] font-semibold leading-5 text-[#23265a]">Online now <span className="text-[#0a8a4a]">{onlineUsers.length}</span></h3>
+            <h3 className="px-2.5 text-[12px] font-semibold leading-5 text-[#23265a]">Online now <span className="text-[#0a8a4a]">{onlineUsers.length}</span></h3>
             <ul className="mt-1.5 flex gap-1 overflow-x-auto px-1 [scrollbar-width:none]">
               {onlineUsers.map((u) => (
-                <li key={u.user_id}><button type="button" onClick={() => openPerson(u)} title={u.user_name} className="flex w-[62px] flex-col items-center gap-1 rounded-xl py-1.5 transition hover:bg-[#f3eefe]"><ChatAvatar name={u.user_name} imageUrl={u.user_profile} size="sm" showOnline isOnline interactive={false} /><span className="w-full truncate px-0.5 text-center text-[12px] leading-4">{u.user_name.split(" ")[0]}</span></button></li>
+                <li key={u.user_id}><button type="button" onClick={() => openPerson(u)} title={u.user_name} className="flex w-[62px] flex-col items-center gap-1 rounded-xl py-1.5 transition hover:bg-[#f3eefe]"><ChatAvatar name={u.user_name} imageUrl={u.user_profile} size="sm" showOnline isOnline interactive={false} /><span className="w-full truncate px-0.5 text-center text-[11.5px] leading-4">{u.user_name.split(" ")[0]}</span></button></li>
               ))}
             </ul>
           </section>
@@ -367,7 +367,7 @@ export default function LeftChatSidebar() {
           loadingOrgUsers && !orgUsers.length ? <ListSkeleton /> : filteredOrgUsers.length === 0 ? <Empty icon={<FaMagnifyingGlass />} title="Nobody found" text="Check the spelling, or try another name." /> : (
             <ul className="space-y-0.5">
               {filteredOrgUsers.map((u) => (
-                <li key={u.user_id}><button type="button" onClick={() => openPerson(u)} className="flex w-full items-center gap-3 rounded-2xl px-2.5 py-2 text-left transition hover:bg-[#f3eefe]"><ChatAvatar name={u.user_name} imageUrl={u.user_profile} size="sm" showOnline isOnline={getUserActiveStatus(u.user_id).isOnline} interactive={false} /><span className="min-w-0"><span className="block truncate text-[14.5px] font-semibold leading-5">{u.user_name}</span><span className="block truncate text-[13px] leading-[18px] text-[#4a4d78]">{u.user_email}</span></span></button></li>
+                <li key={u.user_id}><button type="button" onClick={() => openPerson(u)} className="flex w-full items-center gap-3 rounded-2xl px-2.5 py-2 text-left transition hover:bg-[#f3eefe]"><ChatAvatar name={u.user_name} imageUrl={u.user_profile} size="sm" showOnline isOnline={getUserActiveStatus(u.user_id).isOnline} interactive={false} /><span className="min-w-0"><span className="block truncate text-[13px] font-semibold leading-5">{u.user_name}</span><span className="block truncate text-[12px] leading-[18px] text-[#4a4d78]">{u.user_email}</span></span></button></li>
               ))}
             </ul>
           )
@@ -388,9 +388,9 @@ export default function LeftChatSidebar() {
 function Empty({ icon, title, text }: { icon: React.ReactNode; title: string; text: string }) {
   return (
     <div className="flex flex-col items-center px-6 py-12 text-center">
-      <span className="flex h-14 w-14 items-center justify-center rounded-2xl bg-[#ece5ff] text-[22px] text-[#5a34cb]" aria-hidden>{icon}</span>
-      <p className="mt-3 text-[15px] font-bold">{title}</p>
-      <p className="mt-0.5 max-w-[250px] text-[13.5px] leading-5 text-[#4a4d78]">{text}</p>
+      <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#ece5ff] text-[18.5px] text-[#5a34cb]" aria-hidden>{icon}</span>
+      <p className="mt-3 text-[13.5px] font-bold">{title}</p>
+      <p className="mt-0.5 max-w-[250px] text-[12.5px] leading-5 text-[#4a4d78]">{text}</p>
     </div>
   );
 }
@@ -398,7 +398,7 @@ function Empty({ icon, title, text }: { icon: React.ReactNode; title: string; te
 function ListSkeleton() {
   return (
     <div className="space-y-1" aria-busy="true" aria-label="Loading">
-      {[0, 1, 2, 3, 4, 5].map((i) => <div key={i} className="flex animate-pulse items-center gap-3 px-2.5 py-2.5"><span className="h-12 w-12 rounded-full bg-[#ece5f5]" /><span className="flex-1 space-y-2"><span className="block h-3.5 w-1/2 rounded bg-[#ece5f5]" /><span className="block h-3 w-4/5 rounded bg-[#f3eef8]" /></span></div>)}
+      {[0, 1, 2, 3, 4, 5].map((i) => <div key={i} className="flex animate-pulse items-center gap-3 px-2.5 py-2.5"><span className="h-10 w-10 rounded-full bg-[#ece5f5]" /><span className="flex-1 space-y-2"><span className="block h-3.5 w-1/2 rounded bg-[#ece5f5]" /><span className="block h-3 w-4/5 rounded bg-[#f3eef8]" /></span></div>)}
     </div>
   );
 }

@@ -84,12 +84,12 @@ export default function HomeAttendanceCard({
       <div className={`${dashSectionHeadCls} border-0 bg-white`}>
         <div className="flex min-w-0 flex-1 items-center justify-between gap-4">
           <div className="flex items-center gap-3">
-            <span className="flex h-10 w-10 items-center justify-center bg-white text-sky-600 shadow-sm ring-1 ring-sky-100">
+            <span className="flex h-9 w-9 items-center justify-center bg-white text-sky-600 shadow-sm ring-1 ring-sky-100">
               <Clock className="h-5 w-5" aria-hidden />
             </span>
             <div>
               <h2 className={dashSectionTitleCls}>Today&apos;s attendance</h2>
-              <p className="text-[13px] text-slate-500">
+              <p className="text-[12px] text-slate-500">
                 {showLiveTimer ? "Timer running" : "Working hours"}
               </p>
             </div>
@@ -116,7 +116,7 @@ export default function HomeAttendanceCard({
 
       <div className={dashSectionBodyCls}>
         {attendanceError ? (
-          <p className="mb-3 bg-red-50 px-3 py-2 text-[13px] text-red-700">
+          <p className="mb-3 bg-red-50 px-3 py-2 text-[12px] text-red-700">
             {attendanceError}
           </p>
         ) : null}
@@ -137,14 +137,14 @@ export default function HomeAttendanceCard({
           {showLatestMachinePunch ? (
             <div className={statBoxCls("sky")}>
               <p className={dashLabelCls}>Machine punch</p>
-              <p className="mt-1 text-[14px] font-semibold text-sky-700">
+              <p className="mt-1 text-[13px] font-semibold text-sky-700">
                 {formatCheckOut(latestMachinePunch)}
               </p>
             </div>
           ) : null}
           <div className={statBoxCls("amber")}>
             <p className={dashLabelCls}>Late after</p>
-            <p className="mt-1 text-[14px] font-semibold text-amber-700">
+            <p className="mt-1 text-[13px] font-semibold text-amber-700">
               {lateAfter}
             </p>
           </div>
@@ -192,7 +192,7 @@ export default function HomeAttendanceCard({
           <SuccessBanner message={logSuccessMessage} onDismiss={onDismissSuccess} />
         ) : null}
         {attendanceActionError ? (
-          <p className="mt-2 text-[13px] text-red-600">{attendanceActionError}</p>
+          <p className="mt-2 text-[12px] text-red-600">{attendanceActionError}</p>
         ) : null}
       </div>
     </section>

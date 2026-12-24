@@ -26,9 +26,9 @@ export default function AttendanceRulesNotice({
     >
       <div className="flex gap-3">
         <Info className="h-5 w-5 shrink-0 text-[#008CD3]" aria-hidden />
-        <div className={`leading-relaxed text-[#4B5563] ${compact ? "text-[12px]" : "text-[13px]"}`}>
+        <div className={`leading-relaxed text-[#4B5563] ${compact ? "text-[11.5px]" : "text-[12px]"}`}>
           <p className="font-medium text-[#1F2937]">Company attendance rules</p>
-          <ul className={`mt-2 space-y-1 ${compact ? "text-[12px]" : ""}`}>
+          <ul className={`mt-2 space-y-1 ${compact ? "text-[11.5px]" : ""}`}>
             {attendanceRuleLabels(data?.policy).map((rule) => (
               <li key={`${rule.group}${rule.label}`}>
                 {rule.group ? IN_OUT[rule.group] : ""}{rule.label}: {rule.value}

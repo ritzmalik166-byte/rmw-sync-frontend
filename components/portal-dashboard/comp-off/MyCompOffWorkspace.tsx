@@ -166,7 +166,7 @@ export default function MyCompOffWorkspace() {
         <div className="mx-auto flex max-w-5xl items-center gap-3 px-4 py-3">
           <Link
             href={homeHref}
-            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-slate-200 text-slate-500 hover:bg-slate-50"
+            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-slate-200 text-slate-500 hover:bg-slate-50"
           >
             <ChevronLeft className="h-5 w-5" />
           </Link>
@@ -181,7 +181,7 @@ export default function MyCompOffWorkspace() {
           <button
             type="button"
             onClick={() => void loadRequests()}
-            className="flex h-9 w-9 items-center justify-center rounded-lg border border-slate-200 text-slate-500 hover:bg-slate-50"
+            className="flex h-8 w-8 items-center justify-center rounded-lg border border-slate-200 text-slate-500 hover:bg-slate-50"
             aria-label="Refresh"
           >
             <RefreshCw className={`h-4 w-4 ${loading ? "animate-spin" : ""}`} />
@@ -241,7 +241,7 @@ export default function MyCompOffWorkspace() {
           </div>
         ) : filteredRequests.length === 0 ? (
           <div className="rounded-xl border border-slate-200 bg-white px-6 py-12 text-center">
-            <CalendarCheck className="mx-auto h-10 w-10 text-slate-300" />
+            <CalendarCheck className="mx-auto h-9 w-9 text-slate-300" />
             <p className="mt-3 text-sm font-medium text-slate-800">
               No comp off requests
             </p>

@@ -46,10 +46,10 @@ function Workspace({ orgId }: { orgId: string }) {
     return () => window.clearTimeout(t);
   }, [toast]);
 
-  if (!p) return error ? <ErrorBlock message={error} onRetry={reload} /> : <div className="space-y-[14px]" aria-busy="true" aria-label="Loading roles and designations"><div className="h-[190px] animate-pulse rounded-[22px] bg-white/70" /><div className="h-12 animate-pulse rounded-xl bg-white/70" /><div className="h-96 animate-pulse rounded-[18px] bg-white/70" /></div>;
+  if (!p) return error ? <ErrorBlock message={error} onRetry={reload} /> : <div className="space-y-[14px]" aria-busy="true" aria-label="Loading roles and designations"><div className="h-[190px] animate-pulse rounded-[22px] bg-white/70" /><div className="h-11 animate-pulse rounded-xl bg-white/70" /><div className="h-96 animate-pulse rounded-[18px] bg-white/70" /></div>;
 
   const without = p.people.filter((x) => !x.designation_id && !x.is_owner).length;
-  const heroBtn = "inline-flex h-11 items-center justify-center gap-2 whitespace-nowrap rounded-xl px-3 text-[13.5px] font-semibold transition max-sm:flex-1 sm:px-4 sm:text-[14px]";
+  const heroBtn = "inline-flex h-10 items-center justify-center gap-2 whitespace-nowrap rounded-xl px-3 text-[12.5px] font-semibold transition max-sm:flex-1 sm:px-4 sm:text-[13px]";
   const common = { p, busy, change, onClose: close, onDone: done };
   return (
     <div className="space-y-[14px] pb-2 text-[#0b0b4f]">
@@ -57,8 +57,8 @@ function Workspace({ orgId }: { orgId: string }) {
         <span className="pointer-events-none absolute -right-10 -top-20 h-56 w-56 rounded-full bg-[#ff8c6e]/25 blur-2xl" aria-hidden />
         <TeamScene className="pointer-events-none absolute bottom-2 right-3 hidden h-[160px] md:block xl:right-10" idPrefix="pos" />
         <div className="relative md:max-w-[54%]">
-          <h2 className="text-[23px] font-bold leading-8 tracking-[-0.03em] sm:text-[27px] sm:leading-9">Roles &amp; designations</h2>
-          <p className="mt-1 max-w-[520px] text-[14px] leading-[21px] text-[#e6e0ff]">A role decides what someone can open. A designation is their job title.</p>
+          <h2 className="text-[19.5px] font-bold leading-8 tracking-[-0.03em] sm:text-[22.5px] sm:leading-9">Roles &amp; designations</h2>
+          <p className="mt-1 max-w-[520px] text-[13px] leading-[21px] text-[#e6e0ff]">A role decides what someone can open. A designation is their job title.</p>
           {p.me.create ? (
             <div className="mt-4 flex gap-2 sm:gap-2.5">
               <button type="button" onClick={() => setPopup({ kind: "designation", mode: "create" })} className={`${heroBtn} bg-white text-[#4a29b0] hover:bg-[#f1ecff]`}><FaPlus aria-hidden /> New designation</button>
@@ -86,9 +86,9 @@ function Workspace({ orgId }: { orgId: string }) {
 
       <div className="pointer-events-none fixed inset-x-0 bottom-[calc(5.25rem+env(safe-area-inset-bottom))] z-[100001] flex justify-center px-4 lg:bottom-10" role="status" aria-live="polite">
         {toast ? (
-          <div className="success-banner-enter pointer-events-auto flex max-w-md items-center gap-3 rounded-2xl bg-[#221a59] py-2 pl-4 pr-2 text-[14px] font-medium leading-5 text-white shadow-[0_12px_30px_rgba(30,18,90,0.35)]">
+          <div className="success-banner-enter pointer-events-auto flex max-w-md items-center gap-3 rounded-2xl bg-[#221a59] py-2 pl-4 pr-2 text-[13px] font-medium leading-5 text-white shadow-[0_12px_30px_rgba(30,18,90,0.35)]">
             <FaCircleCheck className="shrink-0 text-[#6fe0a3]" aria-hidden /><span className="min-w-0 [overflow-wrap:anywhere]">{toast}</span>
-            <button type="button" onClick={() => setToast(null)} aria-label="Dismiss" className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl hover:bg-white/15"><FaXmark aria-hidden /></button>
+            <button type="button" onClick={() => setToast(null)} aria-label="Dismiss" className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl hover:bg-white/15"><FaXmark aria-hidden /></button>
           </div>
         ) : null}
       </div>
@@ -112,9 +112,9 @@ function PeopleTab({ p, filter, setFilter, selected, setSelected, assign }: {
   const toggle = (id: number) => setSelected(selected.includes(id) ? selected.filter((x) => x !== id) : [...selected, id]);
   const box = (on: boolean) => <span className={`flex h-5 w-5 items-center justify-center rounded-md border-2 text-[10px] ${on ? "border-[#5a34cb] bg-[#5a34cb] text-white" : "border-[#c9c0d8] bg-white text-transparent"}`} aria-hidden><FaCheck /></span>;
   return (
-    <HomeCard icon={<FaUsers />} iconClassName="bg-[#e2d8fb] text-[17px] text-[#5a34cb]" title="People" subtitle={`${count(found.length, "person", "people")}${filtered ? " found" : ""}`}
+    <HomeCard icon={<FaUsers />} iconClassName="bg-[#e2d8fb] text-[15px] text-[#5a34cb]" title="People" subtitle={`${count(found.length, "person", "people")}${filtered ? " found" : ""}`}
       action={p.me.update && found.length ? (
-        <button type="button" role="checkbox" aria-checked={all} onClick={() => setSelected(all ? [] : found.map((x) => x.user_id))} className="flex h-10 items-center gap-2.5 rounded-xl px-2.5 text-[13.5px] font-semibold text-[#4a4d78] hover:bg-[#f1ecff]">{box(all)}Select all</button>
+        <button type="button" role="checkbox" aria-checked={all} onClick={() => setSelected(all ? [] : found.map((x) => x.user_id))} className="flex h-9 items-center gap-2.5 rounded-xl px-2.5 text-[12.5px] font-semibold text-[#4a4d78] hover:bg-[#f1ecff]">{box(all)}Select all</button>
       ) : null}>
       <div className="mb-3.5 grid grid-cols-2 gap-2.5 lg:grid-cols-[minmax(0,1fr)_190px_220px]">
         <div className="col-span-2 lg:col-span-1"><SearchBox value={filter.query} onChange={(query) => setFilter({ ...filter, query })} label="Search name, code or title" /></div>
@@ -124,7 +124,7 @@ function PeopleTab({ p, filter, setFilter, selected, setSelected, assign }: {
 
       {!found.length ? (
         <div className="flex flex-col items-center rounded-2xl border border-dashed border-[#ddd3e2] bg-white/40 px-4 py-10 text-center">
-          <p className="text-[15px] font-semibold">No one matches</p>
+          <p className="text-[13.5px] font-semibold">No one matches</p>
           <button type="button" className={`${plainBtn} mt-3`} onClick={() => setFilter({ query: "", role: "", designation: "" })}>Clear filters</button>
         </div>
       ) : (
@@ -133,33 +133,33 @@ function PeopleTab({ p, filter, setFilter, selected, setSelected, assign }: {
             const on = selected.includes(x.user_id);
             return (
               <li key={x.user_id} className={`flex min-w-0 items-center gap-2 px-2.5 py-2.5 transition first:rounded-t-2xl last:rounded-b-2xl sm:gap-3 sm:px-3.5 ${on ? "bg-[#f1ecff]" : "hover:bg-[#f8f5ff]"}`}>
-                {p.me.update ? <button type="button" role="checkbox" aria-checked={on} aria-label={`Select ${x.user_name}`} onClick={() => toggle(x.user_id)} className="flex h-10 w-8 shrink-0 items-center justify-center">{box(on)}</button> : null}
-                <UserAvatar name={x.user_name} image={x.user_image} className="h-10 w-10 shrink-0 self-start rounded-xl text-[17px] md:self-center" />
+                {p.me.update ? <button type="button" role="checkbox" aria-checked={on} aria-label={`Select ${x.user_name}`} onClick={() => toggle(x.user_id)} className="flex h-9 w-8 shrink-0 items-center justify-center">{box(on)}</button> : null}
+                <UserAvatar name={x.user_name} image={x.user_image} className="h-9 w-9 shrink-0 self-start rounded-xl text-[15px] md:self-center" />
                 <div className="grid min-w-0 flex-1 gap-x-4 gap-y-1.5 md:grid-cols-[minmax(0,1.3fr)_minmax(0,0.7fr)_minmax(0,1fr)] md:items-center">
                   <span className="min-w-0">
-                    <span className="block truncate text-[14.5px] font-semibold leading-5" title={x.user_name}>{x.user_name}</span>
-                    <span className="block truncate text-[12.5px] leading-[18px] text-[#4a4d78]">{[x.emp_code, x.department_name].filter(Boolean).join(" · ") || "No code"}</span>
+                    <span className="block truncate text-[13px] font-semibold leading-5" title={x.user_name}>{x.user_name}</span>
+                    <span className="block truncate text-[11.5px] leading-[18px] text-[#4a4d78]">{[x.emp_code, x.department_name].filter(Boolean).join(" · ") || "No code"}</span>
                   </span>
                   <span className="contents max-md:flex max-md:min-w-0 max-md:flex-wrap max-md:gap-1.5">
-                    <span className="min-w-0 max-w-full"><span className="inline-block max-w-full truncate rounded-lg bg-[#ece5ff] px-2 align-middle text-[12.5px] font-semibold leading-6 text-[#4a29b0]">{roleLabel(p.role.get(x.role_id ?? 0)?.name)}</span></span>
+                    <span className="min-w-0 max-w-full"><span className="inline-block max-w-full truncate rounded-lg bg-[#ece5ff] px-2 align-middle text-[11.5px] font-semibold leading-6 text-[#4a29b0]">{roleLabel(p.role.get(x.role_id ?? 0)?.name)}</span></span>
                     <span className="min-w-0 max-w-full">{x.designation
-                      ? <span title={x.designation} className="inline-block max-w-full truncate rounded-lg bg-[#deecfd] px-2 align-middle text-[12.5px] font-semibold leading-6 text-[#0b57b0]">{x.designation}</span>
-                      : <span className="text-[12.5px] leading-6 text-[#5c5f82]">No designation</span>}</span>
+                      ? <span title={x.designation} className="inline-block max-w-full truncate rounded-lg bg-[#deecfd] px-2 align-middle text-[11.5px] font-semibold leading-6 text-[#0b57b0]">{x.designation}</span>
+                      : <span className="text-[11.5px] leading-6 text-[#5c5f82]">No designation</span>}</span>
                   </span>
                 </div>
-                {p.me.update ? <button type="button" onClick={() => assign([x])} aria-label={`Change role and designation of ${x.user_name}`} className="flex h-10 shrink-0 items-center justify-center gap-2 rounded-xl bg-[#f1ecff] text-[13px] font-semibold text-[#4a29b0] transition hover:bg-[#5a34cb] hover:text-white max-sm:w-10 sm:px-3.5"><FaUserPen aria-hidden /><span className="max-sm:hidden">Change</span></button> : null}
+                {p.me.update ? <button type="button" onClick={() => assign([x])} aria-label={`Change role and designation of ${x.user_name}`} className="flex h-9 shrink-0 items-center justify-center gap-2 rounded-xl bg-[#f1ecff] text-[12px] font-semibold text-[#4a29b0] transition hover:bg-[#5a34cb] hover:text-white max-sm:w-10 sm:px-3.5"><FaUserPen aria-hidden /><span className="max-sm:hidden">Change</span></button> : null}
               </li>
             );
           })}
         </ul>
       )}
-      {found.length > shown.length ? <div className="mt-4 flex flex-wrap items-center justify-center gap-3 text-[13.5px] text-[#4a4d78]"><span>Showing {shown.length} of {found.length}</span><button type="button" className={plainBtn} onClick={() => setLimit((n) => n + PAGE)}>Show more</button></div> : null}
+      {found.length > shown.length ? <div className="mt-4 flex flex-wrap items-center justify-center gap-3 text-[12.5px] text-[#4a4d78]"><span>Showing {shown.length} of {found.length}</span><button type="button" className={plainBtn} onClick={() => setLimit((n) => n + PAGE)}>Show more</button></div> : null}
 
       {selected.length ? (
         <div className="success-banner-enter sticky bottom-[calc(5.25rem+env(safe-area-inset-bottom))] z-30 mt-3.5 flex items-center gap-2 rounded-2xl bg-[#221a59] p-2 pl-4 text-white shadow-[0_12px_30px_rgba(30,18,90,0.35)] lg:bottom-4">
-          <span className="min-w-0 flex-1 truncate text-[14px] font-semibold">{selected.length} selected</span>
-          <button type="button" onClick={() => setSelected([])} className="h-11 rounded-xl px-3 text-[13.5px] font-semibold hover:bg-white/15">Clear</button>
-          <button type="button" onClick={() => assign(p.people.filter((x) => selected.includes(x.user_id)))} className="inline-flex h-11 items-center gap-2 whitespace-nowrap rounded-xl bg-white px-3.5 text-[13.5px] font-semibold text-[#4a29b0] hover:bg-[#f1ecff]"><FaUserPen aria-hidden />Change<span className="max-sm:hidden"> role or designation</span></button>
+          <span className="min-w-0 flex-1 truncate text-[13px] font-semibold">{selected.length} selected</span>
+          <button type="button" onClick={() => setSelected([])} className="h-10 rounded-xl px-3 text-[12.5px] font-semibold hover:bg-white/15">Clear</button>
+          <button type="button" onClick={() => assign(p.people.filter((x) => selected.includes(x.user_id)))} className="inline-flex h-10 items-center gap-2 whitespace-nowrap rounded-xl bg-white px-3.5 text-[12.5px] font-semibold text-[#4a29b0] hover:bg-[#f1ecff]"><FaUserPen aria-hidden />Change<span className="max-sm:hidden"> role or designation</span></button>
         </div>
       ) : null}
     </HomeCard>
@@ -172,14 +172,14 @@ function ItemsTab({ kind, p, open, show, without }: { kind: Kind; p: Positions; 
   const items: (Item & { built_in?: boolean; can_give?: boolean })[] = isRole ? p.roles : p.designations;
   const found = items.filter((i) => itemLabel(kind, i).toLowerCase().includes(query.trim().toLowerCase()));
   return (
-    <HomeCard icon={isRole ? <FaUserShield /> : <FaIdBadge />} iconClassName={`text-[17px] ${isRole ? "bg-[#e2d8fb] text-[#5a34cb]" : "bg-[#d3e6fd] text-[#0b62c8]"}`} title={isRole ? "Roles" : "Designations"} subtitle={count(items.length, kind)}>
+    <HomeCard icon={isRole ? <FaUserShield /> : <FaIdBadge />} iconClassName={`text-[15px] ${isRole ? "bg-[#e2d8fb] text-[#5a34cb]" : "bg-[#d3e6fd] text-[#0b62c8]"}`} title={isRole ? "Roles" : "Designations"} subtitle={count(items.length, kind)}>
       {without ? (
-        <button type="button" onClick={() => show("designation", NONE)} className="mb-3.5 flex min-h-11 w-full items-center gap-2.5 rounded-xl border border-[#f8d3ab] bg-[#fff3e4] px-3.5 py-2 text-left text-[13.5px] font-semibold text-[#94480a] transition hover:bg-[#ffe9d0]">
+        <button type="button" onClick={() => show("designation", NONE)} className="mb-3.5 flex min-h-11 w-full items-center gap-2.5 rounded-xl border border-[#f8d3ab] bg-[#fff3e4] px-3.5 py-2 text-left text-[12.5px] font-semibold text-[#94480a] transition hover:bg-[#ffe9d0]">
           <FaCircleExclamation className="shrink-0" aria-hidden /><span className="min-w-0 flex-1">{count(without, "person has", "people have")} no designation</span><span className="shrink-0 underline">Show</span>
         </button>
       ) : null}
       {items.length > 6 ? <div className="mb-3.5"><SearchBox value={query} onChange={setQuery} label={`Search ${kind}s`} /></div> : null}
-      {!found.length ? <p className="rounded-2xl border border-dashed border-[#ddd3e2] px-4 py-10 text-center text-[14px] text-[#4a4d78]">{query ? `No ${kind} matches “${query.trim()}”` : `No ${kind}s yet`}</p> : (
+      {!found.length ? <p className="rounded-2xl border border-dashed border-[#ddd3e2] px-4 py-10 text-center text-[13px] text-[#4a4d78]">{query ? `No ${kind} matches “${query.trim()}”` : `No ${kind}s yet`}</p> : (
         <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3">
           {found.map((item) => {
             const people = p.holders(kind, item.id), label = itemLabel(kind, item);
@@ -188,10 +188,10 @@ function ItemsTab({ kind, p, open, show, without }: { kind: Kind; p: Positions; 
               <li key={item.id} className="flex min-w-0 flex-col rounded-2xl border border-[#e9e0ee] bg-white/75 p-3.5 transition hover:border-[#5a34cb]/45 hover:shadow-[0_8px_18px_rgba(88,70,140,0.14)]">
                 <div className="flex items-start gap-2">
                   <div className="min-w-0 flex-1">
-                    <h3 className="text-[15.5px] font-bold leading-6 tracking-[-0.01em] [overflow-wrap:anywhere]">{label}</h3>
-                    {isRole ? <p className="text-[12.5px] leading-[18px] text-[#4a4d78]">{ROLE_NOTE[item.name] ?? "Opens what Feature Access gives"}</p> : null}
+                    <h3 className="text-[14px] font-bold leading-6 tracking-[-0.01em] [overflow-wrap:anywhere]">{label}</h3>
+                    {isRole ? <p className="text-[11.5px] leading-[18px] text-[#4a4d78]">{ROLE_NOTE[item.name] ?? "Opens what Feature Access gives"}</p> : null}
                   </div>
-                  {item.built_in ? <span className="inline-flex h-6 shrink-0 items-center gap-1.5 rounded-lg bg-[#e9e5f1] px-2 text-[12px] font-semibold text-[#4a4d78]"><FaLock className="text-[10px]" aria-hidden />Built in</span> : (
+                  {item.built_in ? <span className="inline-flex h-6 shrink-0 items-center gap-1.5 rounded-lg bg-[#e9e5f1] px-2 text-[11.5px] font-semibold text-[#4a4d78]"><FaLock className="text-[10px]" aria-hidden />Built in</span> : (
                     <span className="-mr-1.5 -mt-1.5 flex shrink-0">
                       {p.me.update ? <button type="button" className={iconBtn} title="Rename" aria-label={`Rename ${label}`} onClick={() => open({ kind, mode: "rename", item })}><FaPen aria-hidden /></button> : null}
                       {p.me.delete ? <button type="button" className={`${iconBtn} hover:bg-[#fdd9de]! hover:text-[#b80f36]!`} title="Delete" aria-label={`Delete ${label}`} onClick={() => open({ kind, mode: "delete", item })}><FaTrashCan aria-hidden /></button> : null}
@@ -200,9 +200,9 @@ function ItemsTab({ kind, p, open, show, without }: { kind: Kind; p: Positions; 
                 </div>
                 <div className="mt-auto flex min-h-10 items-center gap-2 pt-3">
                   {people.length ? (
-                    <button type="button" onClick={() => show(kind, item.id)} aria-label={`Show ${count(people.length, "person", "people")} with ${label}`} className="flex min-h-10 min-w-0 items-center gap-2.5 text-[13px] font-semibold text-[#5a34cb] hover:underline"><Faces people={people} max={3} /><span className="truncate">{count(people.length, "person", "people")}</span></button>
-                  ) : <span className="text-[13px] text-[#4a4d78]">No one yet</span>}
-                  {canAdd ? <button type="button" onClick={() => open({ kind, mode: "people", item })} aria-label={`Add people to ${label}`} className="ml-auto inline-flex h-10 shrink-0 items-center gap-2 rounded-xl bg-[#f1ecff] px-3 text-[13px] font-semibold text-[#4a29b0] transition hover:bg-[#5a34cb] hover:text-white"><FaUserPlus aria-hidden />Add</button> : null}
+                    <button type="button" onClick={() => show(kind, item.id)} aria-label={`Show ${count(people.length, "person", "people")} with ${label}`} className="flex min-h-10 min-w-0 items-center gap-2.5 text-[12px] font-semibold text-[#5a34cb] hover:underline"><Faces people={people} max={3} /><span className="truncate">{count(people.length, "person", "people")}</span></button>
+                  ) : <span className="text-[12px] text-[#4a4d78]">No one yet</span>}
+                  {canAdd ? <button type="button" onClick={() => open({ kind, mode: "people", item })} aria-label={`Add people to ${label}`} className="ml-auto inline-flex h-9 shrink-0 items-center gap-2 rounded-xl bg-[#f1ecff] px-3 text-[12px] font-semibold text-[#4a29b0] transition hover:bg-[#5a34cb] hover:text-white"><FaUserPlus aria-hidden />Add</button> : null}
                 </div>
               </li>
             );

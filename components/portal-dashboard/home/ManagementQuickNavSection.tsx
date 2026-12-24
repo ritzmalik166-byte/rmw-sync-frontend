@@ -69,7 +69,7 @@ export default function ManagementQuickNavSection({
                         {badge}
                       </span>
                     ) : null}
-                    <span className="flex h-9 w-9 items-center justify-center bg-[#008CD3] text-white transition group-hover:bg-[#0070AA]">
+                    <span className="flex h-8 w-8 items-center justify-center bg-[#008CD3] text-white transition group-hover:bg-[#0070AA]">
                       <Icon className="h-4 w-4" aria-hidden />
                     </span>
                     <div className="mt-2 min-w-0">

@@ -19,4 +19,4 @@ export const badgeBase =
   "inline-flex items-center rounded-full px-2.5 py-0.5 text-[11px] font-semibold";
 
 export const iconWrap =
-  "flex h-10 w-10 shrink-0 items-center justify-center rounded-xl";
+  "flex h-9 w-9 shrink-0 items-center justify-center rounded-xl";

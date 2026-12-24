@@ -66,33 +66,33 @@ export default function UserHeader() {
             <button
               type="button"
               onClick={toggleAppsPanel}
-              className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#221a59] text-white transition active:scale-95"
+              className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#221a59] text-white transition active:scale-95"
               aria-label={appsPanelOpen ? "Close apps menu" : "Open apps menu"}
               aria-expanded={appsPanelOpen}
             >
               <LayoutGrid className="h-[18px] w-[18px]" aria-hidden />
             </button>
             <Link href={homeHref} className="min-w-0 px-1 leading-tight" aria-label="Go to home">
-              <span className="block truncate text-[17px] font-bold tracking-tight text-[#0b0b4f]">{(!isHome && USER_BOTTOM_TABS.find((t) => t.id === section?.id)?.label) || section?.label || "RMW HRMS"}</span>
-              {isHome && firstName ? <span className="block truncate text-[12.5px] text-[#4a4d78]">Hi, {firstName} 👋</span> : null}
+              <span className="block truncate text-[15px] font-bold tracking-tight text-[#0b0b4f]">{(!isHome && USER_BOTTOM_TABS.find((t) => t.id === section?.id)?.label) || section?.label || "RMW HRMS"}</span>
+              {isHome && firstName ? <span className="block truncate text-[11.5px] text-[#4a4d78]">Hi, {firstName} 👋</span> : null}
             </Link>
           </div>
 
           <div className="hidden min-w-0 shrink-0 pt-[18px] lg:block">
-            <nav className="flex items-center gap-3 text-[13.5px] leading-5 text-[#5c5f82]" aria-label="Breadcrumb">
+            <nav className="flex items-center gap-3 text-[12.5px] leading-5 text-[#5c5f82]" aria-label="Breadcrumb">
               <Link href={homeHref} className="hover:text-[#5a34cb]">Home</Link>
               <span aria-hidden>/</span>
               <span className="font-medium text-[#0b0b4f]" aria-current="page">{section?.label ?? "Page"}</span>
             </nav>
-            <h1 className="mt-1.5 truncate text-[27px] font-bold leading-8 tracking-[-0.03em] text-[#0b0b4f]">{section?.label ?? ""}</h1>
-            <p className="mt-0.5 truncate text-[14.5px] leading-5 text-[#4a4d78]">
+            <h1 className="mt-1.5 truncate text-[22.5px] font-bold leading-8 tracking-[-0.03em] text-[#0b0b4f]">{section?.label ?? ""}</h1>
+            <p className="mt-0.5 truncate text-[13px] leading-5 text-[#4a4d78]">
               {isHome ? <>Welcome back{firstName ? `, ${firstName}` : ""}! <span aria-hidden>👋</span></> : section?.description}
             </p>
           </div>
 
           {isHome ? (
             <>
-              <span className="pointer-events-none absolute left-[310px] top-[45px] hidden text-[20px] min-[1700px]:block" aria-hidden>🖐️</span>
+              <span className="pointer-events-none absolute left-[310px] top-[45px] hidden text-[17px] min-[1700px]:block" aria-hidden>🖐️</span>
               <img src="/portal/employee/art-office.webp" alt="" className="pointer-events-none absolute bottom-0 right-[584px] hidden w-[338px] min-[1500px]:block" />
             </>
           ) : null}
@@ -127,24 +127,24 @@ export default function UserHeader() {
                 aria-label="Account menu"
                 className="block rounded-full shadow-[0_4px_12px_rgba(60,45,120,0.25)] transition active:scale-95"
               >
-                <UserAvatar name={profile.name} image={profile.image} loading={profile.loading} className="h-10 w-10 rounded-full border-2 border-white text-[17px] lg:h-[58px] lg:w-[58px] lg:border-[3px] lg:text-[25px]" />
+                <UserAvatar name={profile.name} image={profile.image} loading={profile.loading} className="h-9 w-9 rounded-full border-2 border-white text-[15px] lg:h-[51px] lg:w-[51px] lg:border-[3px] lg:text-[21px]" />
               </button>
               {accountOpen ? (
                 <>
                   <div className="fixed inset-0 z-10" onClick={() => setAccountOpen(false)} aria-hidden />
                   <div className="notifications-panel-enter hrms-popup absolute right-0 top-[calc(100%+10px)] z-20 w-60 p-1.5">
-                    <Link href={`/user-dashboard/${orgId}/my-info`} onClick={() => setAccountOpen(false)} className="flex h-10 items-center gap-3 rounded-xl px-3 text-[14px] font-medium text-[#0b0b4f] hover:bg-[#f1ecff]">
+                    <Link href={`/user-dashboard/${orgId}/my-info`} onClick={() => setAccountOpen(false)} className="flex h-9 items-center gap-3 rounded-xl px-3 text-[13px] font-medium text-[#0b0b4f] hover:bg-[#f1ecff]">
                       <FaUser className="text-[#5a34cb]" aria-hidden /> My Info
                     </Link>
                     {access?.dashboard === "management" ? (
-                      <Link href={`/dashboard/${orgId}/home`} onClick={() => setAccountOpen(false)} className="flex h-10 items-center gap-3 rounded-xl px-3 text-[14px] font-medium text-[#0b0b4f] hover:bg-[#f1ecff]">
+                      <Link href={`/dashboard/${orgId}/home`} onClick={() => setAccountOpen(false)} className="flex h-9 items-center gap-3 rounded-xl px-3 text-[13px] font-medium text-[#0b0b4f] hover:bg-[#f1ecff]">
                         <FaTableColumns className="text-[#5a34cb]" aria-hidden /> Management dashboard
                       </Link>
                     ) : null}
                     <button
                       type="button"
                       onClick={() => { setAccountOpen(false); setShowLogoutConfirm(true); }}
-                      className="flex h-10 w-full items-center gap-3 rounded-xl px-3 text-left text-[14px] font-medium text-rose-600 hover:bg-rose-50"
+                      className="flex h-9 w-full items-center gap-3 rounded-xl px-3 text-left text-[13px] font-medium text-rose-600 hover:bg-rose-50"
                     >
                       <FaRightFromBracket aria-hidden /> Sign out
                     </button>
@@ -169,8 +169,8 @@ export default function UserHeader() {
                   const active = href === sectionHref ? pathname === href : userDashboardRouteActive(pathname, href);
                   return (
                     <Link key={link.href} href={href} aria-current={active ? "page" : undefined}
-                      className={`inline-flex h-[50px] min-w-0 flex-col items-center justify-center gap-1 whitespace-nowrap rounded-xl px-1 text-[11.5px] font-semibold tracking-[-0.02em] active:scale-[0.97] sm:h-10 sm:flex-row sm:gap-2 sm:text-[14px] transition focus-visible:outline-2 focus-visible:outline-[#5a34cb] lg:gap-2.5 lg:px-5 lg:text-[14.5px] ${active ? "bg-gradient-to-r from-[#6b42e0] to-[#5a34cb] text-white shadow-[0_3px_8px_rgba(90,52,203,0.3)]" : "text-[#23265a] hover:bg-[#ece5ff] hover:text-[#5a34cb]"}`}>
-                      <span className={`text-[16px] ${active ? "" : "text-[#5a34cb]"}`} aria-hidden><link.icon /></span>
+                      className={`inline-flex h-[50px] min-w-0 flex-col items-center justify-center gap-1 whitespace-nowrap rounded-xl px-1 text-[11px] font-semibold tracking-[-0.02em] active:scale-[0.97] sm:h-9 sm:flex-row sm:gap-2 sm:text-[13px] transition focus-visible:outline-2 focus-visible:outline-[#5a34cb] lg:gap-2.5 lg:px-5 lg:text-[13px] ${active ? "bg-gradient-to-r from-[#6b42e0] to-[#5a34cb] text-white shadow-[0_3px_8px_rgba(90,52,203,0.3)]" : "text-[#23265a] hover:bg-[#ece5ff] hover:text-[#5a34cb]"}`}>
+                      <span className={`text-[14px] ${active ? "" : "text-[#5a34cb]"}`} aria-hidden><link.icon /></span>
                       {link.label}
                     </Link>
                   );
@@ -209,7 +209,7 @@ export default function UserHeader() {
               <button
                 type="button"
                 onClick={confirmLogout}
-                className="inline-flex min-h-[40px] items-center justify-center rounded-lg bg-rose-600 px-4 py-2 text-[13px] font-semibold text-white transition hover:bg-rose-700"
+                className="inline-flex min-h-[40px] items-center justify-center rounded-lg bg-rose-600 px-4 py-2 text-[12px] font-semibold text-white transition hover:bg-rose-700"
               >
                 Sign out
               </button>

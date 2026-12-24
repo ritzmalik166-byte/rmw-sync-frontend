@@ -84,11 +84,11 @@ function regTypeLabel(t: string): string {
 }
 
 function filterFieldCls() {
-  return "w-full rounded-xl border border-[#ddd3e8] bg-white px-3 py-2 text-[13px] text-[#0b0b4f] outline-none transition focus:border-[#6b42e0] focus:ring-2 focus:ring-[#6b42e0]/20";
+  return "w-full rounded-xl border border-[#ddd3e8] bg-white px-3 py-2 text-[12px] text-[#0b0b4f] outline-none transition focus:border-[#6b42e0] focus:ring-2 focus:ring-[#6b42e0]/20";
 }
 
 function tabBtnCls(active: boolean) {
-  return `relative flex min-h-[38px] flex-auto items-center justify-center gap-1 whitespace-nowrap rounded-xl px-2 py-2 text-[12px] font-semibold transition-all sm:text-[13px] ${
+  return `relative flex min-h-[38px] flex-auto items-center justify-center gap-1 whitespace-nowrap rounded-xl px-2 py-2 text-[11.5px] font-semibold transition-all sm:text-[12px] ${
     active
       ? "bg-gradient-to-r from-[#6b42e0] to-[#5a34cb] text-white shadow-[0_3px_8px_rgba(90,52,203,0.3)]"
       : "text-[#23265a] hover:bg-[#ece5ff] hover:text-[#5a34cb]"
@@ -353,12 +353,12 @@ export default function HeaderNotificationsPanel() {
         <div className="hrms-popup-header px-4 py-3.5">
           <div className="flex items-center justify-between gap-2">
             <div className="flex items-center gap-2.5">
-              <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-white/15">
+              <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-white/15">
                 <Bell className="h-4 w-4" aria-hidden />
               </span>
               <div>
-                <h2 className="text-[16px] font-bold leading-5 tracking-[-0.02em]">Notifications</h2>
-                <p className="text-[12.5px] leading-[18px] text-[#d9d2fa]">
+                <h2 className="text-[14px] font-bold leading-5 tracking-[-0.02em]">Notifications</h2>
+                <p className="text-[11.5px] leading-[18px] text-[#d9d2fa]">
                   {pendingCount ? `${pendingCount} request${pendingCount === 1 ? "" : "s"} waiting for you` : "Nothing is waiting for you"}
                 </p>
               </div>
@@ -366,7 +366,7 @@ export default function HeaderNotificationsPanel() {
             <button
               type="button"
               onClick={() => setOpen(false)}
-              className="inline-flex h-9 w-9 items-center justify-center rounded-full bg-white/15 text-white transition hover:bg-white/25"
+              className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-white/15 text-white transition hover:bg-white/25"
               aria-label="Close notifications"
             >
               <X className="h-4 w-4" />
@@ -479,31 +479,31 @@ export default function HeaderNotificationsPanel() {
               <ul className="space-y-2 pb-1">
                 {updates.map((n) => (
                   <li key={n.id} className="rounded-2xl bg-[#f1ecff] px-3 py-2.5">
-                    <p className="text-[13px] font-semibold text-[#0b0b4f]">{n.title}</p>
-                    <p className="mt-0.5 text-[12px] leading-[17px] text-slate-500">{n.body}</p>
+                    <p className="text-[12px] font-semibold text-[#0b0b4f]">{n.title}</p>
+                    <p className="mt-0.5 text-[11.5px] leading-[17px] text-slate-500">{n.body}</p>
                     <p className="mt-1 text-[11px] text-slate-400">{formatDate(n.created_at.replace(" ", "T"))}</p>
-                    {n.type === "task" || n.type === "task_manage" ? <Link href={n.type === "task" ? `/user-dashboard/${orgId}/tasks-management` : `/dashboard/${orgId}/tasks-management/manage-employees-tasks`} onClick={() => setOpen(false)} className="mt-1.5 inline-block text-[12.5px] font-semibold text-[#5a34cb] hover:underline">Open tasks</Link> : null}
-                    {n.type === "structure" ? <Link href={`/dashboard/${orgId}/organization-employees/manage-teams?tab=activity`} onClick={() => setOpen(false)} className="mt-1.5 inline-block text-[12.5px] font-semibold text-[#5a34cb] hover:underline">See all changes</Link> : null}
+                    {n.type === "task" || n.type === "task_manage" ? <Link href={n.type === "task" ? `/user-dashboard/${orgId}/tasks-management` : `/dashboard/${orgId}/tasks-management/manage-employees-tasks`} onClick={() => setOpen(false)} className="mt-1.5 inline-block text-[11.5px] font-semibold text-[#5a34cb] hover:underline">Open tasks</Link> : null}
+                    {n.type === "structure" ? <Link href={`/dashboard/${orgId}/organization-employees/manage-teams?tab=activity`} onClick={() => setOpen(false)} className="mt-1.5 inline-block text-[11.5px] font-semibold text-[#5a34cb] hover:underline">See all changes</Link> : null}
                   </li>
                 ))}
               </ul>
             ) : (
-              <p className="py-12 text-center text-[13px] text-slate-500">
+              <p className="py-12 text-center text-[12px] text-slate-500">
                 {updatesLoading ? "Loading updates…" : updatesError ?? "No updates yet"}
               </p>
             )
           ) : loading ? (
             <div className="flex flex-col items-center justify-center py-12 text-slate-500">
               <Loader2 className="mb-2 h-6 w-6 animate-spin text-[#5a34cb]" />
-              <p className="text-[13px]">Loading requests…</p>
+              <p className="text-[12px]">Loading requests…</p>
             </div>
           ) : error ? (
-            <div className="rounded-xl border border-rose-200 bg-rose-50 px-3 py-2.5 text-[13px] text-rose-800">
+            <div className="rounded-xl border border-rose-200 bg-rose-50 px-3 py-2.5 text-[12px] text-rose-800">
               {error}
             </div>
           ) : activeRows.length === 0 ? (
             <div className="rounded-xl border border-dashed border-[#ddd3e2] px-4 py-10 text-center">
-              <p className="text-[13px] font-medium text-slate-700">
+              <p className="text-[12px] font-medium text-slate-700">
                 No requests match your filters
               </p>
               <p className={`mt-1 ${dashSectionMetaCls}`}>
@@ -579,7 +579,7 @@ export default function HeaderNotificationsPanel() {
             type="button"
             onClick={() => (activeTab === "updates" ? reloadUpdates() : void loadTabData())}
             disabled={loading}
-            className="inline-flex h-10 flex-1 items-center justify-center gap-2 rounded-xl border border-[#ddd3e8] bg-white text-[13.5px] font-semibold text-[#0b0b4f] transition hover:border-[#5a34cb] hover:text-[#5a34cb] disabled:opacity-60"
+            className="inline-flex h-9 flex-1 items-center justify-center gap-2 rounded-xl border border-[#ddd3e8] bg-white text-[12.5px] font-semibold text-[#0b0b4f] transition hover:border-[#5a34cb] hover:text-[#5a34cb] disabled:opacity-60"
           >
             <RefreshCw
               className={`h-3.5 w-3.5 ${loading ? "animate-spin" : ""}`}
@@ -590,7 +590,7 @@ export default function HeaderNotificationsPanel() {
           <Link
             href={manageHref}
             onClick={() => setOpen(false)}
-            className="inline-flex h-10 flex-1 items-center justify-center gap-1.5 rounded-xl bg-gradient-to-r from-[#6b42e0] to-[#5a34cb] text-[13.5px] font-semibold text-white transition hover:brightness-110"
+            className="inline-flex h-9 flex-1 items-center justify-center gap-1.5 rounded-xl bg-gradient-to-r from-[#6b42e0] to-[#5a34cb] text-[12.5px] font-semibold text-white transition hover:brightness-110"
           >
             View all
             <ChevronRight className="h-3.5 w-3.5" aria-hidden />
@@ -612,7 +612,7 @@ export default function HeaderNotificationsPanel() {
             if (activeTab === "updates") openUpdates();
           }
         }}
-        className={`relative inline-flex h-10 w-10 items-center justify-center rounded-full border text-[19px] shadow-[0_2px_6px_rgba(60,45,120,0.1)] transition active:scale-95 lg:h-11 lg:w-11 ${
+        className={`relative inline-flex h-9 w-9 items-center justify-center rounded-full border text-[16.5px] shadow-[0_2px_6px_rgba(60,45,120,0.1)] transition active:scale-95 lg:h-10 lg:w-10 ${
           open
             ? "border-[#5a34cb] bg-[#5a34cb] text-white"
             : "border-[#e4deea] bg-[#fbf5f5] text-[#171a55] hover:text-[#5a34cb]"
@@ -660,10 +660,10 @@ function NotificationRow({
       className="group flex items-start gap-3 rounded-2xl bg-[#f8f5ff] px-3 py-2.5 transition hover:bg-[#ece5ff]"
     >
       <div className="min-w-0 flex-1">
-        <p className="truncate text-[13px] font-semibold text-[#0b0b4f]">
+        <p className="truncate text-[12px] font-semibold text-[#0b0b4f]">
           {title}
         </p>
-        <p className="mt-0.5 truncate text-[12px] text-[#4a4d78]">{subtitle}</p>
+        <p className="mt-0.5 truncate text-[11.5px] text-[#4a4d78]">{subtitle}</p>
         <p className="mt-1 text-[11px] text-[#5c5f82]">{meta}</p>
       </div>
       <div className="flex shrink-0 flex-col items-end gap-1.5">

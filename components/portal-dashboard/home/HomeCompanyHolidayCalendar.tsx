@@ -128,7 +128,7 @@ export default function HomeCompanyHolidayCalendar({
             <p className="text-[11px] font-medium uppercase tracking-wide text-slate-400">
               Company holidays
             </p>
-            <p className="mt-0.5 text-[14px] font-semibold text-slate-900">
+            <p className="mt-0.5 text-[13px] font-semibold text-slate-900">
               Holiday calendar
             </p>
           </div>
@@ -168,11 +168,11 @@ export default function HomeCompanyHolidayCalendar({
           <div className="space-y-3 p-4">
             <Shimmer className="h-6 w-32" />
             <Shimmer className="h-[220px] w-full" />
-            <Shimmer className="h-12 w-full" />
-            <Shimmer className="h-12 w-full" />
+            <Shimmer className="h-11 w-full" />
+            <Shimmer className="h-11 w-full" />
           </div>
         ) : error ? (
-          <div className="flex items-start gap-2 px-4 py-8 text-[12px] text-rose-700">
+          <div className="flex items-start gap-2 px-4 py-8 text-[11.5px] text-rose-700">
             <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden />
             <span>{error}</span>
           </div>
@@ -180,7 +180,7 @@ export default function HomeCompanyHolidayCalendar({
           <>
             <div className="border-b border-slate-100 px-4 py-2.5">
               <div className="flex items-center justify-between gap-2">
-                <p className="text-[12px] font-semibold text-slate-700">{monthLabel}</p>
+                <p className="text-[11.5px] font-semibold text-slate-700">{monthLabel}</p>
                 <div className="flex items-center gap-1">
                   <button
                     type="button"
@@ -244,7 +244,7 @@ export default function HomeCompanyHolidayCalendar({
                 Upcoming ({upcomingHolidays.length})
               </p>
               {upcomingHolidays.length === 0 ? (
-                <p className="mt-3 text-center text-[12px] text-slate-400">
+                <p className="mt-3 text-center text-[11.5px] text-slate-400">
                   No upcoming holidays. Add dates in settings.
                 </p>
               ) : (
@@ -258,7 +258,7 @@ export default function HomeCompanyHolidayCalendar({
                         className="flex items-center justify-between gap-2 py-2.5"
                       >
                         <div className="min-w-0">
-                          <p className="truncate text-[13px] font-medium text-slate-900">
+                          <p className="truncate text-[12px] font-medium text-slate-900">
                             {holiday.holiday_name}
                           </p>
                           <p className="text-[11px] text-slate-500">
@@ -277,7 +277,7 @@ export default function HomeCompanyHolidayCalendar({
               )}
               <Link
                 href={manageHref}
-                className="mt-3 inline-flex items-center gap-1 text-[12px] font-medium text-[#008CD3] hover:underline"
+                className="mt-3 inline-flex items-center gap-1 text-[11.5px] font-medium text-[#008CD3] hover:underline"
               >
                 Manage all holidays
                 <LinkArrow className="h-3.5 w-3.5" aria-hidden />

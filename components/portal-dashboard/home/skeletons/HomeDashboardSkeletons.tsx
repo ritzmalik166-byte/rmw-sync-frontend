@@ -13,13 +13,13 @@ export function HomeHeaderSkeleton() {
   return (
     <header className={`${dashCardCls} px-5 py-5 sm:px-6 sm:py-6`}>
       <div className="flex items-center gap-4">
-        <Shimmer className="h-11 w-11 shrink-0 rounded-full" />
+        <Shimmer className="h-10 w-10 shrink-0 rounded-full" />
         <div className="min-w-0 flex-1 space-y-2">
           <Shimmer className="h-3 w-28" />
           <Shimmer className="h-7 w-48 max-w-full" />
           <Shimmer className="h-4 w-36" />
         </div>
-        <Shimmer className="hidden h-10 w-10 sm:block" />
+        <Shimmer className="hidden h-9 w-9 sm:block" />
       </div>
     </header>
   );
@@ -33,7 +33,7 @@ export function FeaturesSliderSkeleton() {
   return (
     <div className="w-full space-y-5">
       <div className="flex items-center gap-4">
-        <Shimmer className="h-12 w-12" />
+        <Shimmer className="h-10 w-10" />
         <div className="space-y-2">
           <Shimmer className="h-6 w-48" />
           <Shimmer className="h-4 w-72" />
@@ -62,7 +62,7 @@ export function AllToolsPanelSkeleton({ className = "" }: { className?: string }
       <div className="border-b border-[#F1F5F9] px-4 py-4">
         <Shimmer className="h-4 w-24" />
         <Shimmer className="mt-2 h-3 w-40" />
-        <Shimmer className="mt-3 h-10 w-full" />
+        <Shimmer className="mt-3 h-9 w-full" />
       </div>
       <div className="space-y-2 p-3">
         {Array.from({ length: 5 }).map((_, i) => (
@@ -79,13 +79,13 @@ export function AttendanceCardSkeleton() {
       <div className="border-b border-slate-100 px-5 py-4">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <Shimmer className="h-10 w-10" />
+            <Shimmer className="h-9 w-9" />
             <div className="space-y-2">
               <Shimmer className="h-4 w-36" />
               <Shimmer className="h-3 w-24" />
             </div>
           </div>
-          <Shimmer className="h-10 w-24" />
+          <Shimmer className="h-9 w-24" />
         </div>
       </div>
       <div className={dashSectionBodyCls}>
@@ -95,9 +95,9 @@ export function AttendanceCardSkeleton() {
           ))}
         </div>
         <div className="mt-4 flex gap-2 border-t border-slate-100 pt-4">
-          <Shimmer className="h-10 w-24" />
-          <Shimmer className="h-10 w-24" />
-          <Shimmer className="h-10 w-20" />
+          <Shimmer className="h-9 w-24" />
+          <Shimmer className="h-9 w-24" />
+          <Shimmer className="h-9 w-20" />
         </div>
       </div>
     </section>
@@ -138,7 +138,7 @@ export function AssetHandoverCardSkeleton() {
     <section className={dashCardCls}>
       <div className="px-5 py-5">
         <div className="flex items-center gap-3">
-          <Shimmer className="h-9 w-9" />
+          <Shimmer className="h-8 w-8" />
           <div className="flex-1 space-y-2">
             <Shimmer className="h-4 w-32" />
             <Shimmer className="h-3 w-24" />
@@ -154,7 +154,7 @@ export function MyTeamsSkeleton() {
   return (
     <section className={dashCardCls}>
       <div className={dashSectionHeadCls}>
-        <Shimmer className="h-9 w-9" />
+        <Shimmer className="h-8 w-8" />
         <div className="space-y-2">
           <Shimmer className="h-4 w-24" />
           <Shimmer className="h-3 w-20" />
@@ -175,7 +175,7 @@ export function ProfileSummarySkeleton() {
   return (
     <section className={`${dashCardCls} min-w-0`}>
       <div className={dashSectionHeadCls}>
-        <Shimmer className="h-9 w-9" />
+        <Shimmer className="h-8 w-8" />
         <div className="min-w-0 flex-1 space-y-2">
           <Shimmer className="h-4 w-36" />
           <Shimmer className="h-3 w-44" />
@@ -194,7 +194,7 @@ export function AddressesSkeleton() {
   return (
     <section className={dashCardCls}>
       <div className={dashSectionHeadCls}>
-        <Shimmer className="h-9 w-9" />
+        <Shimmer className="h-8 w-8" />
         <div className="space-y-2">
           <Shimmer className="h-4 w-28" />
           <Shimmer className="h-3 w-24" />

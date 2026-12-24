@@ -181,7 +181,7 @@ export default function MyRegularizationWorkspace() {
         <div className="mx-auto flex max-w-5xl items-center gap-3 px-4 py-3">
           <Link
             href={homeHref}
-            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-slate-200 text-slate-500 hover:bg-slate-50"
+            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-slate-200 text-slate-500 hover:bg-slate-50"
           >
             <ChevronLeft className="h-5 w-5" />
           </Link>
@@ -196,7 +196,7 @@ export default function MyRegularizationWorkspace() {
           <button
             type="button"
             onClick={() => void refreshAll()}
-            className="flex h-9 w-9 items-center justify-center rounded-lg border border-slate-200 text-slate-500 hover:bg-slate-50"
+            className="flex h-8 w-8 items-center justify-center rounded-lg border border-slate-200 text-slate-500 hover:bg-slate-50"
             aria-label="Refresh"
           >
             <RefreshCw
@@ -330,7 +330,7 @@ export default function MyRegularizationWorkspace() {
           </div>
         ) : filteredRequests.length === 0 ? (
           <div className="rounded-xl border border-slate-200 bg-white px-6 py-12 text-center">
-            <RotateCcw className="mx-auto h-10 w-10 text-slate-300" />
+            <RotateCcw className="mx-auto h-9 w-9 text-slate-300" />
             <p className="mt-3 text-sm font-medium text-slate-800">
               {activeTab === "hr_verification"
                 ? "No HR verification requests"

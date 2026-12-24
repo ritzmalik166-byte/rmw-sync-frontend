@@ -31,7 +31,7 @@ export default function TeamMembers({ teams, orgId }: TeamMembersProps) {
 
       {teams.length === 0 ? (
         <div className="mt-5 flex flex-col items-center rounded-xl border border-dashed border-slate-200 px-4 py-10 text-center">
-          <UsersRound className="h-10 w-10 text-slate-300" aria-hidden />
+          <UsersRound className="h-9 w-9 text-slate-300" aria-hidden />
           <p className="mt-3 text-sm font-medium text-slate-700">No team assigned</p>
           <p className="mt-1 max-w-xs text-xs text-slate-500">
             Your reporting manager or HR will add you to a team.

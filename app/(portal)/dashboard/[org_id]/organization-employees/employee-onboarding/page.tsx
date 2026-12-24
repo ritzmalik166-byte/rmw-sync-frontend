@@ -68,10 +68,10 @@ function Onboarding() {
         <OnboardingScene idPrefix="ob" className="pointer-events-none absolute bottom-2 right-3 hidden h-[176px] md:block xl:right-10" />
         <OnboardingScene idPrefix="obp" className={`pointer-events-none relative -mt-1 mb-2 h-[116px] w-full md:hidden ${hire && !finished ? "hidden" : ""}`} />
         <div className="relative flex flex-col justify-center md:max-w-[52%] lg:max-w-[44%] lg:min-h-[142px] xl:max-w-[60%]">
-          <h2 className="break-words text-[23px] font-bold leading-8 tracking-[-0.03em] sm:text-[27px] sm:leading-9">{finished ? `${hire!.name} is on board` : hire ? `Setting up ${hire.name}` : "Welcome someone new"}</h2>
-          <p className="mt-1 max-w-[480px] text-[14px] leading-[21px] text-[#e6e0ff]">{finished ? "Everything you entered is saved." : hire ? "The account is ready. Fill in the rest one step at a time." : "Create their account first, then add the details in seven short steps."}</p>
+          <h2 className="break-words text-[19.5px] font-bold leading-8 tracking-[-0.03em] sm:text-[22.5px] sm:leading-9">{finished ? `${hire!.name} is on board` : hire ? `Setting up ${hire.name}` : "Welcome someone new"}</h2>
+          <p className="mt-1 max-w-[480px] text-[13px] leading-[21px] text-[#e6e0ff]">{finished ? "Everything you entered is saved." : hire ? "The account is ready. Fill in the rest one step at a time." : "Create their account first, then add the details in seven short steps."}</p>
           <div className="mt-4 max-w-[420px]">
-            <p className="flex justify-between gap-3 text-[13px] font-semibold"><span>{step ? `Step ${index + 1} of ${STEPS.length}` : "All steps finished"}</span><span className="text-[#d9d2fa] lg:hidden">{step?.label}</span></p>
+            <p className="flex justify-between gap-3 text-[12px] font-semibold"><span>{step ? `Step ${index + 1} of ${STEPS.length}` : "All steps finished"}</span><span className="text-[#d9d2fa] lg:hidden">{step?.label}</span></p>
             <div className="mt-2 grid grid-cols-7 gap-1.5" role="progressbar" aria-label="Steps finished" aria-valuemin={0} aria-valuemax={STEPS.length} aria-valuenow={index}>
               {STEPS.map((s, i) => <span key={s.id} className={`h-2 rounded-full transition-colors ${i < index ? (skipped.includes(s.id) ? "bg-[#ffb14d]" : "bg-[#2fe39b]") : i === index ? "bg-white" : "bg-white/20"}`} />)}
             </div>
@@ -84,18 +84,18 @@ function Onboarding() {
           const now = i === index, missed = i < index && skipped.includes(s.id), done = i < index && !missed;
           return (
             <li key={s.id} aria-current={now ? "step" : undefined} className={`flex min-w-0 flex-col items-center gap-1.5 rounded-xl px-1 py-2.5 text-center xl:flex-row xl:gap-2.5 xl:px-2.5 xl:text-left ${now ? "bg-[#ece5ff]" : ""}`}>
-              <span className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-[15px] ${done ? "bg-[#0b9a55] text-white" : now ? "bg-[#5a34cb] text-white" : "bg-[#efe9f5] text-[#5d608a]"}`} aria-hidden>{done ? <FaCheck /> : s.icon}</span>
-              <span className="min-w-0"><span className={`block truncate text-[13px] leading-[18px] ${done || now ? "font-bold" : "font-semibold text-[#4a4d78]"}`}>{s.label}</span><span className="block text-[12px] leading-4 text-[#4a4d78]">{missed ? "Skipped" : done ? "Done" : now ? "Now" : s.optional ? "Optional" : "Needed"}</span></span>
+              <span className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-[13.5px] ${done ? "bg-[#0b9a55] text-white" : now ? "bg-[#5a34cb] text-white" : "bg-[#efe9f5] text-[#5d608a]"}`} aria-hidden>{done ? <FaCheck /> : s.icon}</span>
+              <span className="min-w-0"><span className={`block truncate text-[12px] leading-[18px] ${done || now ? "font-bold" : "font-semibold text-[#4a4d78]"}`}>{s.label}</span><span className="block text-[11.5px] leading-4 text-[#4a4d78]">{missed ? "Skipped" : done ? "Done" : now ? "Now" : s.optional ? "Optional" : "Needed"}</span></span>
             </li>
           );
         })}
       </ol>
 
-      {notice ? <p role="status" className="success-banner-enter flex items-center gap-3 rounded-2xl border border-[#bfe6cb] bg-[#e2f6e6] px-4 py-3 text-[14px] font-medium text-[#0a5c36]"><FaCheck className="shrink-0" aria-hidden />{notice}</p> : null}
+      {notice ? <p role="status" className="success-banner-enter flex items-center gap-3 rounded-2xl border border-[#bfe6cb] bg-[#e2f6e6] px-4 py-3 text-[13px] font-medium text-[#0a5c36]"><FaCheck className="shrink-0" aria-hidden />{notice}</p> : null}
 
       {step ? (
-        <HomeCard key={step.id} icon={step.icon} iconClassName="bg-[#e2d8fb] text-[17px] text-[#5a34cb]" title={step.title} subtitle={step.about} bodyClassName="pt-4!"
-          action={step.optional ? <span className="rounded-lg bg-[#ffe6c4] px-2.5 py-1 text-[12.5px] font-semibold text-[#94480a]">Optional</span> : null}>
+        <HomeCard key={step.id} icon={step.icon} iconClassName="bg-[#e2d8fb] text-[15px] text-[#5a34cb]" title={step.title} subtitle={step.about} bodyClassName="pt-4!"
+          action={step.optional ? <span className="rounded-lg bg-[#ffe6c4] px-2.5 py-1 text-[11.5px] font-semibold text-[#94480a]">Optional</span> : null}>
           {!props ? <AccountStep orgId={orgId} onCreated={(person) => go(1, person, `${person.name}'s account is created.`)} />
             : step.id === "external" ? <EmergencyStep {...props} />
             : step.id === "reference" ? <PreviousCompanyStep {...props} />
@@ -106,12 +106,12 @@ function Onboarding() {
         </HomeCard>
       ) : (
         <section className="hrms-card flex flex-col items-center px-4 py-10 text-center">
-          <span className="flex h-16 w-16 items-center justify-center rounded-full bg-[#0b9a55] text-[26px] text-white shadow-[0_8px_18px_rgba(11,154,85,0.35)]" aria-hidden><FaCheck /></span>
-          <h2 className="mt-4 text-[20px] font-bold leading-7 tracking-[-0.02em]">All done</h2>
-          <p className="mt-1 max-w-[420px] text-[14px] leading-[21px] text-[#4a4d78]">Share the email and first password with {hire?.name} so they can sign in.</p>
+          <span className="flex h-14 w-14 items-center justify-center rounded-full bg-[#0b9a55] text-[22px] text-white shadow-[0_8px_18px_rgba(11,154,85,0.35)]" aria-hidden><FaCheck /></span>
+          <h2 className="mt-4 text-[17px] font-bold leading-7 tracking-[-0.02em]">All done</h2>
+          <p className="mt-1 max-w-[420px] text-[13px] leading-[21px] text-[#4a4d78]">Share the email and first password with {hire?.name} so they can sign in.</p>
           <div className="mt-5 flex w-full flex-wrap justify-center gap-2.5 max-sm:*:w-full">
-            <button type="button" className={`${BTN.primary} h-11!`} onClick={() => go(0, null, null)}><FaUserPlus aria-hidden /> Add another person</button>
-            {can("/organization-employees/manage-employees") ? <><Link href={`${peopleHref}/get-employee?user_id=${encodeURIComponent(hire?.id ?? "")}`} className={`${BTN.plain} h-11!`}><FaIdBadge aria-hidden /> Open profile</Link><Link href={peopleHref} className={`${BTN.plain} h-11!`}><FaUsers aria-hidden /> All employees</Link></> : null}
+            <button type="button" className={`${BTN.primary} h-10!`} onClick={() => go(0, null, null)}><FaUserPlus aria-hidden /> Add another person</button>
+            {can("/organization-employees/manage-employees") ? <><Link href={`${peopleHref}/get-employee?user_id=${encodeURIComponent(hire?.id ?? "")}`} className={`${BTN.plain} h-10!`}><FaIdBadge aria-hidden /> Open profile</Link><Link href={peopleHref} className={`${BTN.plain} h-10!`}><FaUsers aria-hidden /> All employees</Link></> : null}
           </div>
         </section>
       )}

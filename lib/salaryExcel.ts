@@ -1,5 +1,5 @@
 import type { Workbook, Worksheet } from "exceljs";
-import { type Payslip, type SalaryMonth, fmtDays, saveBlob } from "@/services/payroll";
+import { type Payslip, type SalaryMonth, fmtDays, saveBlob, pfLimitText } from "@/services/payroll";
 
 /** Excel copies of salaries: one month's slip, one person's history, or a register of many people. Totals are live formulas. */
 
@@ -80,16 +80,20 @@ function addSlipSheet(wb: Workbook, slip: Payslip, sheetName: string) {
   const sum = (col: string, a: number, b: number, result: number) => ({ formula: `SUM(${col}${a}:${col}${b})`, result });
   const e0 = head(ws, ["Earnings", "Fixed", "Earned"]) + 1;
   const earn: [string, number, number][] = [
-    ["Basic", st?.basic ?? 0, slip.earned_basic], ["House rent allowance", st?.hra ?? 0, slip.earned_hra], ["Conveyance allowance", st?.conveyance ?? 0, slip.earned_conveyance],
-    ["Medical allowance", st?.medical ?? 0, slip.earned_medical], ["Special allowance", st?.special_allowance ?? 0, slip.earned_special],
+    ["Basic", st?.basic ?? 0, slip.earned_basic], ["House rent allowance", st?.hra ?? 0, slip.earned_hra],
+    ...(slip.earned_conveyance ? [["Conveyance allowance", st?.conveyance ?? 0, slip.earned_conveyance] as [string, number, number]] : []),
+    ...(slip.earned_medical ? [["Medical allowance", st?.medical ?? 0, slip.earned_medical] as [string, number, number]] : []),
+    ["Special allowance", st?.special_allowance ?? 0, slip.earned_special],
   ];
   for (const x of earn) money(ws.addRow(x).number);
-  const gross = ws.addRow(["Gross salary", sum("B", e0, e0 + 4, slip.fixed_gross), sum("C", e0, e0 + 4, slip.gross_earned)]).number;
+  const gross = ws.addRow(["Gross salary", sum("B", e0, e0 + earn.length - 1, slip.fixed_gross), sum("C", e0, e0 + earn.length - 1, slip.gross_earned)]).number;
   money(gross); strong(ws, gross, 3);
   ws.addRow([]);
   const d0 = head(ws, ["Deductions", "", "Amount"]) + 1;
-  for (const [k, v] of [["Provident fund (employee share)", slip.employee_pf], ["ESI", slip.esi_employee], ["Professional tax", slip.professional_tax], ["Income tax (TDS)", slip.tds]] as const) money(ws.addRow([k, null, v]).number);
-  const ded = ws.addRow(["Total deductions", null, sum("C", d0, d0 + 3, slip.total_deductions)]).number;
+  const cuts = ([["Provident fund (employee share)", slip.employee_pf], ["ESI", slip.esi_employee], ["Professional tax", slip.professional_tax], ["Income tax (TDS)", slip.tds]] as const)
+    .filter(([, v], i) => i < 2 || v);
+  for (const [k, v] of cuts) money(ws.addRow([k, null, v]).number);
+  const ded = ws.addRow(["Total deductions", null, sum("C", d0, d0 + cuts.length - 1, slip.total_deductions)]).number;
   money(ded); strong(ws, ded, 3);
   ws.addRow([]);
   const net = ws.addRow(["Take-home salary", null, { formula: `C${gross}-C${ded}`, result: slip.net_pay }]).number;
@@ -111,8 +115,8 @@ export async function downloadPayslipExcel(slip: Payslip, mine = true) {
   head(pf, ["Step", "Amount", "How"]);
   const capped = st?.pf_wage_mode !== "actual";
   const steps: [string, number, string][] = [
-    ["Earned basic", slip.earned_basic, "Basic pay for the payable days"],
-    ["PF wages", slip.pf_wages, slip.pf_wages ? (capped ? `Earned basic, up to ₹${Number(r.pf_wage_ceiling ?? 15000).toLocaleString("en-IN")}` : "Full earned basic") : "PF does not apply this month"],
+    ["Basic + special allowance", slip.earned_basic + slip.earned_medical + slip.earned_special, "Earned for the payable days, without HRA"],
+    ["PF wages", slip.pf_wages, slip.pf_wages ? (capped ? `Counted ${pfLimitText(slip)}. At least half of the total pay counts` : "No limit") : "PF does not apply this month"],
     [`${own} share`, slip.employee_pf, `${r.pf_employee_rate ?? 12}% of PF wages, taken from ${mine ? "your" : "the"} salary`],
     ["Employer: PF account", slip.employer_epf, `${r.pf_employer_rate ?? 12}% of PF wages, less the pension part`],
     ["Employer: pension (EPS)", slip.employer_eps, `${r.eps_rate ?? 8.33}% of PF wages up to the limit`],
@@ -134,15 +138,18 @@ export async function downloadPayslipExcel(slip: Payslip, mine = true) {
   await save(`Payslip_${e?.emp_code ?? slip.user_id}_${slip.period_year}-${String(slip.period_month).padStart(2, "0")}.xlsx`);
 }
 
-const COLS: [string, (s: SalaryMonth) => number][] = [
+const ALL_COLS: [string, (s: SalaryMonth) => number][] = [
   ["Payable days", (s) => s.payable_days], ["Loss of pay days", (s) => s.lop_days], ["Fixed salary", (s) => s.fixed_gross], ["Loss of pay", (s) => s.lop_amount],
   ["Earned salary", (s) => s.gross_earned], ["PF (employee share)", (s) => s.employee_pf], ["ESI", (s) => s.esi_employee], ["Professional tax", (s) => s.professional_tax],
   ["Income tax (TDS)", (s) => s.tds], ["Total deductions", (s) => s.total_deductions], ["Take-home", (s) => s.net_pay], ["Employer PF account", (s) => s.employer_epf], ["Employer pension (EPS)", (s) => s.employer_eps],
 ];
+/** Taxes get a column only when somebody pays them. */
+const colsOf = (rows: SalaryMonth[]) => ALL_COLS.filter(([k, get]) => !["Professional tax", "Income tax (TDS)"].includes(k) || rows.some(get));
 const statusName = (s: SalaryMonth) => (s.status === "finalized" ? "Final" : "Provisional");
 
-/** The rows of `COLS` with a total under them, after the given leading text columns. */
+/** The rows of `colsOf` with a total under them, after the given leading text columns. */
 function table(ws: Worksheet, rows: SalaryMonth[], lead: { name: string; get: (s: SalaryMonth) => string }[]) {
+  const COLS = colsOf(rows);
   const width = lead.length + COLS.length + 1;
   const first = head(ws, [...lead.map((l) => l.name), ...COLS.map(([k]) => k), "Status"]) + 1;
   for (let i = 1; i <= lead.length; i++) ws.getCell(first - 1, i).alignment = { horizontal: "left", vertical: "middle" };
@@ -160,6 +167,7 @@ function table(ws: Worksheet, rows: SalaryMonth[], lead: { name: string; get: (s
 export async function downloadRegisterExcel(slips: Payslip[], period: string) {
   const { wb, save } = await newBook();
   const rows = [...slips].sort((a, b) => (a.employee?.name ?? "").localeCompare(b.employee?.name ?? ""));
+  const COLS = colsOf(rows);
   const ws = wb.addWorksheet("Salary register", { views: [{ state: "frozen", ySplit: 4, xSplit: 2 }], pageSetup: { orientation: "landscape", fitToPage: true, fitToHeight: 0 } });
   const lead = [
     { name: "Employee", get: (s: SalaryMonth) => s.employee?.name ?? "" }, { name: "Code", get: (s: SalaryMonth) => s.employee?.emp_code ?? "" },
@@ -183,6 +191,7 @@ export async function downloadRegisterExcel(slips: Payslip[], period: string) {
 export async function downloadHistoryExcel(months: SalaryMonth[], period: string) {
   const { wb, save } = await newBook();
   const rows = [...months].reverse();
+  const COLS = colsOf(rows);
   const ws = wb.addWorksheet("Salary history", { views: [{ state: "frozen", ySplit: 4, xSplit: 1 }], pageSetup: { orientation: "landscape", fitToPage: true, fitToHeight: 0 } });
   ws.columns = [{ width: 18 }, ...COLS.map(() => ({ width: 15 })), { width: 14 }];
   title(ws, "Salary history", `${rows[0]?.employee?.name ?? ""}  |  ${period}`, COLS.length + 2);

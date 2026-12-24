@@ -27,17 +27,17 @@ export const PRIORITY: Record<string, { label: string; cls: string }> = {
 };
 
 export const DUE_TONE = { late: "text-[#b80f36]", soon: "text-[#a84a00]", calm: "text-[#4a4d78]", done: "text-[#0a7f45]" };
-export const ghostBtn = "inline-flex h-10 items-center justify-center gap-2.5 rounded-xl border border-[#ded8e6] bg-[#fbf7f8] px-3.5 text-[14px] font-semibold shadow-[0_2px_5px_rgba(88,70,140,0.1)] transition hover:border-[#5a34cb] hover:text-[#5a34cb] disabled:opacity-60";
-export const headIcon = "max-sm:h-8 max-sm:w-8 max-sm:text-[15px]";
+export const ghostBtn = "inline-flex h-9 items-center justify-center gap-2.5 rounded-xl border border-[#ded8e6] bg-[#fbf7f8] px-3.5 text-[13px] font-semibold shadow-[0_2px_5px_rgba(88,70,140,0.1)] transition hover:border-[#5a34cb] hover:text-[#5a34cb] disabled:opacity-60";
+export const headIcon = "max-sm:h-8 max-sm:w-8 max-sm:text-[13.5px]";
 
 export function StageChip({ stage }: { stage: TaskStage }) {
   const s = STAGE[stage];
-  return <span className={`inline-flex h-6 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg px-2 text-[12.5px] font-semibold ${s.chip}`}><span className="text-[11px]" aria-hidden>{s.icon}</span>{s.label}</span>;
+  return <span className={`inline-flex h-6 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg px-2 text-[11.5px] font-semibold ${s.chip}`}><span className="text-[11px]" aria-hidden>{s.icon}</span>{s.label}</span>;
 }
 
 export function PriorityFlag({ priority }: { priority: string }) {
   const p = PRIORITY[priority] ?? PRIORITY.medium;
-  return <span className={`inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap text-[12.5px] font-semibold ${p.cls}`}><FaFlag className="text-[11px]" aria-hidden />{p.label}<span className="sr-only"> priority</span></span>;
+  return <span className={`inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap text-[11.5px] font-semibold ${p.cls}`}><FaFlag className="text-[11px]" aria-hidden />{p.label}<span className="sr-only"> priority</span></span>;
 }
 
 /** Five-part bar: how far a task has moved from New to Approved. */
@@ -60,10 +60,10 @@ export function TrackSteps({ stage }: { stage: TaskStage }) {
         return (
           <li key={name} className="relative flex min-w-0 flex-col items-center text-center" aria-current={i === step ? "step" : undefined}>
             {i ? <span className={`absolute right-1/2 top-[15px] h-[3px] w-full sm:top-[18px] ${i <= step ? "bg-[#0b9a55]" : "bg-[#ddd3e2]"}`} aria-hidden /> : null}
-            <span className={`relative z-[1] flex h-8 w-8 items-center justify-center rounded-full border-[3px] border-[#fbf4ee] text-[12px] sm:h-10 sm:w-10 sm:text-[14px] ${done ? "bg-[#0b9a55] text-white" : i === step ? solid : "bg-[#e6e1ef] text-[#5c5f82]"}`} aria-hidden>
+            <span className={`relative z-[1] flex h-8 w-8 items-center justify-center rounded-full border-[3px] border-[#fbf4ee] text-[11.5px] sm:h-9 sm:w-9 sm:text-[13px] ${done ? "bg-[#0b9a55] text-white" : i === step ? solid : "bg-[#e6e1ef] text-[#5c5f82]"}`} aria-hidden>
               {done ? <FaCheck /> : i === step ? icon : i + 1}
             </span>
-            <span className={`mt-1 w-full truncate text-[11px] leading-4 sm:text-[13px] ${i === step ? "font-bold" : "text-[#4a4d78]"}`}>{name}</span>
+            <span className={`mt-1 w-full truncate text-[11px] leading-4 sm:text-[12px] ${i === step ? "font-bold" : "text-[#4a4d78]"}`}>{name}</span>
           </li>
         );
       })}
@@ -78,10 +78,10 @@ export function PersonRow({ name, image, note, badge, onClick }: {
   return (
     <button type="button" onClick={onClick} aria-haspopup="dialog" title={`View ${name}’s profile`}
       className="group flex w-full items-center gap-3 rounded-xl border border-[#e9e0e6] bg-white/60 p-2 text-left transition hover:border-[#cdbff5] hover:bg-white active:scale-[0.99]">
-      <UserAvatar name={name} image={image} className="h-10 w-10 rounded-full text-[17px]" />
+      <UserAvatar name={name} image={image} className="h-9 w-9 rounded-full text-[15px]" />
       <span className="min-w-0 flex-1">
-        <span className="block truncate text-[14px] font-semibold leading-5 group-hover:text-[#5a34cb]">{name}</span>
-        {note ? <span className="line-clamp-2 text-[12.5px] leading-[17px] text-[#4a4d78]">{note}</span> : null}
+        <span className="block truncate text-[13px] font-semibold leading-5 group-hover:text-[#5a34cb]">{name}</span>
+        {note ? <span className="line-clamp-2 text-[11.5px] leading-[17px] text-[#4a4d78]">{note}</span> : null}
       </span>
       {badge}
       <FaChevronRight className="shrink-0 text-[11px] text-[#8a86a8] group-hover:text-[#5a34cb]" aria-hidden />

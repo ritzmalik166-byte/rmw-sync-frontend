@@ -202,7 +202,7 @@ function ProfilePhotoZoomModal({
         <button
           type="button"
           onClick={onClose}
-          className="absolute -right-1 -top-1 z-[2] flex h-9 w-9 items-center justify-center rounded-full border border-[#E4E7EC] bg-white text-[#1F2937] shadow-lg active:scale-95"
+          className="absolute -right-1 -top-1 z-[2] flex h-8 w-8 items-center justify-center rounded-full border border-[#E4E7EC] bg-white text-[#1F2937] shadow-lg active:scale-95"
           aria-label="Close"
         >
           <X className="h-5 w-5" aria-hidden />
@@ -215,7 +215,7 @@ function ProfilePhotoZoomModal({
         />
         <p
           id="team-exit-report-photo-zoom-title"
-          className="mt-2.5 text-center text-[13px] font-medium text-white"
+          className="mt-2.5 text-center text-[12px] font-medium text-white"
         >
           {alt}
         </p>
@@ -238,7 +238,7 @@ function UserAvatarButton({
   const profileUrl = profileImageUrlFromRow(userImage);
   const displayName = String(name ?? "Employee");
   const box =
-    size === "lg" ? "h-14 w-14" : size === "sm" ? "h-10 w-10" : "h-11 w-11";
+    size === "lg" ? "h-12 w-12" : size === "sm" ? "h-9 w-9" : "h-10 w-10";
   const textSize = size === "lg" ? "text-base" : size === "sm" ? "text-xs" : "text-sm";
 
   const img = (
@@ -281,15 +281,15 @@ function UserAvatarButton({
 }
 
 function waFieldCls() {
-  return "mt-1.5 w-full rounded-lg border border-[#E4E7EC] bg-white px-3 py-2.5 text-[14px] text-[#1F2937] outline-none focus:border-[#008CD3] focus:ring-2 focus:ring-[#008CD3]/15 lg:rounded-lg lg:py-2 lg:text-sm lg:shadow-sm lg:focus:border-[#C99237]/50 lg:focus:ring-2 lg:focus:ring-[#C99237]/20";
+  return "mt-1.5 w-full rounded-lg border border-[#E4E7EC] bg-white px-3 py-2.5 text-[13px] text-[#1F2937] outline-none focus:border-[#008CD3] focus:ring-2 focus:ring-[#008CD3]/15 lg:rounded-lg lg:py-2 lg:text-sm lg:shadow-sm lg:focus:border-[#C99237]/50 lg:focus:ring-2 lg:focus:ring-[#C99237]/20";
 }
 
 function zohoPrimaryBtnCls() {
-  return "inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-lg bg-[#008CD3] px-4 py-2.5 text-[14px] font-semibold text-white shadow-sm transition active:scale-[0.98] disabled:pointer-events-none disabled:opacity-60 sm:w-auto lg:rounded-xl lg:bg-[#0C123A] lg:hover:bg-[#121a4a]";
+  return "inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-lg bg-[#008CD3] px-4 py-2.5 text-[13px] font-semibold text-white shadow-sm transition active:scale-[0.98] disabled:pointer-events-none disabled:opacity-60 sm:w-auto lg:rounded-xl lg:bg-[#0C123A] lg:hover:bg-[#121a4a]";
 }
 
 function zohoSecondaryBtnCls() {
-  return "inline-flex min-h-[44px] w-full items-center justify-center rounded-lg border border-[#E4E7EC] bg-white px-4 py-2.5 text-[14px] font-medium text-[#1F2937] transition active:scale-[0.98] disabled:opacity-50 sm:w-auto lg:rounded-xl lg:border-slate-300 lg:hover:bg-slate-50";
+  return "inline-flex min-h-[44px] w-full items-center justify-center rounded-lg border border-[#E4E7EC] bg-white px-4 py-2.5 text-[13px] font-medium text-[#1F2937] transition active:scale-[0.98] disabled:opacity-50 sm:w-auto lg:rounded-xl lg:border-slate-300 lg:hover:bg-slate-50";
 }
 
 function waPrimaryBtnCls() {
@@ -740,7 +740,7 @@ function TeamMemberExitProcessReportPageContent() {
           <div className="flex items-center gap-2">
             <Link
               href={teamGroupHref}
-              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-white/15 active:bg-white/25"
+              className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-white/15 active:bg-white/25"
               aria-label="Back to team group"
             >
               <ArrowLeft className="h-[18px] w-[18px]" />
@@ -749,10 +749,10 @@ function TeamMemberExitProcessReportPageContent() {
               <p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-white/75">
                 Exit report
               </p>
-              <h1 className="truncate text-[16px] font-bold leading-tight">
+              <h1 className="truncate text-[14px] font-bold leading-tight">
                 {loading ? "Loading…" : ep?.employee_name ?? "Exit report"}
               </h1>
-              <p className="truncate text-[12px] text-white/80">
+              <p className="truncate text-[11.5px] text-white/80">
                 {ep?.team_name ?? "Exit process report"}
                 {employeeUserImage ? " · tap photo to enlarge" : ""}
               </p>
@@ -819,7 +819,7 @@ function TeamMemberExitProcessReportPageContent() {
             Back to team group
           </Link>
           <div className="mt-8 flex gap-4">
-            <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-[#C99237]/20 text-[#C99237] ring-1 ring-[#C99237]/35">
+            <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-[#C99237]/20 text-[#C99237] ring-1 ring-[#C99237]/35">
               <ShieldAlert className="h-7 w-7" aria-hidden />
             </span>
             <div>
@@ -841,7 +841,7 @@ function TeamMemberExitProcessReportPageContent() {
       <div className="relative z-10 mx-auto max-w-4xl lg:px-4 lg:sm:px-8">
         <div className="space-y-0 lg:-mt-8 lg:space-y-6">
           {error ? (
-            <div className="mx-3 mt-3 rounded-lg border border-[#F5C6C2] bg-[#FCE8E6] px-4 py-8 text-center text-[13px] text-[#D93025] lg:mx-0 lg:rounded-[22px] lg:border lg:border-rose-200 lg:bg-white lg:px-6 lg:py-10 lg:text-rose-800 lg:shadow-lg lg:ring-1 lg:ring-slate-950/[0.04]">
+            <div className="mx-3 mt-3 rounded-lg border border-[#F5C6C2] bg-[#FCE8E6] px-4 py-8 text-center text-[12px] text-[#D93025] lg:mx-0 lg:rounded-[22px] lg:border lg:border-rose-200 lg:bg-white lg:px-6 lg:py-10 lg:text-rose-800 lg:shadow-lg lg:ring-1 lg:ring-slate-950/[0.04]">
               <p>{error}</p>
               <div className="mt-6 flex justify-center">
                 <button
@@ -857,8 +857,8 @@ function TeamMemberExitProcessReportPageContent() {
 
           {loading && !error ? (
             <div className="flex min-h-[40vh] flex-col items-center justify-center gap-3 py-16 text-[#6B7280] lg:min-h-0 lg:rounded-[22px] lg:border lg:border-slate-200 lg:bg-white lg:py-0 lg:shadow-lg lg:ring-1 lg:ring-slate-950/[0.04]">
-              <Loader2 className="h-9 w-9 animate-spin text-[#008CD3] lg:text-[#C99237]" />
-              <p className="text-[13px] lg:text-sm lg:text-slate-600">Loading exit report…</p>
+              <Loader2 className="h-8 w-8 animate-spin text-[#008CD3] lg:text-[#C99237]" />
+              <p className="text-[12px] lg:text-sm lg:text-slate-600">Loading exit report…</p>
             </div>
           ) : null}
 
@@ -877,10 +877,10 @@ function TeamMemberExitProcessReportPageContent() {
                           onZoom={openPhotoZoom}
                         />
                         <div className="min-w-0 flex-1">
-                          <p className="truncate text-[14px] font-semibold text-[#1F2937]">
+                          <p className="truncate text-[13px] font-semibold text-[#1F2937]">
                             {ep.employee_name ?? "—"}
                           </p>
-                          <p className="truncate text-[12px] text-[#6B7280]">
+                          <p className="truncate text-[11.5px] text-[#6B7280]">
                             {ep.employee_email ?? "—"}
                           </p>
                           <span
@@ -904,7 +904,7 @@ function TeamMemberExitProcessReportPageContent() {
                           className="flex items-center justify-between gap-3 border-b border-[#EEF2F6] px-3 py-2.5 last:border-b-0"
                         >
                           <p className={mobileLabelCls}>{row.label}</p>
-                          <p className="max-w-[58%] truncate text-right text-[13px] font-semibold text-[#1F2937]">
+                          <p className="max-w-[58%] truncate text-right text-[12px] font-semibold text-[#1F2937]">
                             {row.value}
                           </p>
                         </div>
@@ -929,7 +929,7 @@ function TeamMemberExitProcessReportPageContent() {
                         >
                           <span className={mobileLabelCls}>{row.label}</span>
                           <span
-                            className={`text-[13px] font-semibold text-[#1F2937] ${"cap" in row && row.cap ? "capitalize" : ""}`}
+                            className={`text-[12px] font-semibold text-[#1F2937] ${"cap" in row && row.cap ? "capitalize" : ""}`}
                           >
                             {row.value}
                           </span>
@@ -940,7 +940,7 @@ function TeamMemberExitProcessReportPageContent() {
                       <div className="border-b border-[#EEF2F6] bg-[#F9FAFB] px-3 py-2">
                         <p className={mobileLabelCls}>Reason / context</p>
                       </div>
-                      <p className="px-3 py-3 text-[13px] leading-relaxed text-[#1F2937]">
+                      <p className="px-3 py-3 text-[12px] leading-relaxed text-[#1F2937]">
                         {ep.action_reason?.trim() || "—"}
                       </p>
                     </section>
@@ -949,7 +949,7 @@ function TeamMemberExitProcessReportPageContent() {
                         <div className="border-b border-[#EEF2F6] bg-[#F9FAFB] px-3 py-2">
                           <p className={mobileLabelCls}>Response</p>
                         </div>
-                        <p className="px-3 py-3 text-[13px] leading-relaxed text-[#1F2937]">
+                        <p className="px-3 py-3 text-[12px] leading-relaxed text-[#1F2937]">
                           {ep.response_message}
                         </p>
                       </section>
@@ -965,14 +965,14 @@ function TeamMemberExitProcessReportPageContent() {
                     {custodyHandoverLoading ? (
                       <div className="flex flex-col items-center gap-2 rounded-lg border border-[#E4E7EC] bg-white py-12 text-[#6B7280] shadow-sm">
                         <Loader2 className="h-8 w-8 animate-spin text-[#008CD3]" />
-                        <p className="text-[13px]">Loading assets…</p>
+                        <p className="text-[12px]">Loading assets…</p>
                       </div>
                     ) : custodyHandoverError ? (
-                      <p className="rounded-lg border border-[#F5C6C2] bg-[#FCE8E6] px-3 py-2.5 text-[12px] text-[#D93025]">
+                      <p className="rounded-lg border border-[#F5C6C2] bg-[#FCE8E6] px-3 py-2.5 text-[11.5px] text-[#D93025]">
                         {custodyHandoverError}
                       </p>
                     ) : custodyHandoverAssets.length === 0 ? (
-                      <p className="rounded-lg border border-dashed border-[#E4E7EC] bg-white px-4 py-10 text-center text-[13px] text-[#6B7280]">
+                      <p className="rounded-lg border border-dashed border-[#E4E7EC] bg-white px-4 py-10 text-center text-[12px] text-[#6B7280]">
                         No assets assigned to you for this exit yet.
                       </p>
                     ) : (
@@ -985,7 +985,7 @@ function TeamMemberExitProcessReportPageContent() {
                               className="border-b border-[#EEF2F6] px-3 py-2.5 last:border-b-0"
                             >
                               <div className="flex items-start justify-between gap-2">
-                                <p className="text-[13px] font-semibold text-[#1F2937]">
+                                <p className="text-[12px] font-semibold text-[#1F2937]">
                                   {row.asset_name?.trim() ? row.asset_name : `#${row.id}`}
                                 </p>
                                 <span
@@ -1010,7 +1010,7 @@ function TeamMemberExitProcessReportPageContent() {
                                     custodyAssetPatchingId === row.id || rowReturned
                                   }
                                   onClick={() => void patchCustodyAssetReturned(row.id, true)}
-                                  className="flex-1 rounded-md bg-[#008CD3] py-2 text-[12px] font-semibold text-white disabled:opacity-50"
+                                  className="flex-1 rounded-md bg-[#008CD3] py-2 text-[11.5px] font-semibold text-white disabled:opacity-50"
                                 >
                                   Returned
                                 </button>
@@ -1020,7 +1020,7 @@ function TeamMemberExitProcessReportPageContent() {
                                     custodyAssetPatchingId === row.id || !rowReturned
                                   }
                                   onClick={() => void patchCustodyAssetReturned(row.id, false)}
-                                  className="flex-1 rounded-md border border-[#E4E7EC] py-2 text-[12px] font-semibold text-[#6B7280] disabled:opacity-50"
+                                  className="flex-1 rounded-md border border-[#E4E7EC] py-2 text-[11.5px] font-semibold text-[#6B7280] disabled:opacity-50"
                                 >
                                   Not returned
                                 </button>
@@ -1041,7 +1041,7 @@ function TeamMemberExitProcessReportPageContent() {
                 {mobileMainTab === "handover" ? (
                   <div className="space-y-2 p-3">
                     <div className="flex items-center justify-between gap-2">
-                      <p className="text-[13px] font-semibold text-[#1F2937]">
+                      <p className="text-[12px] font-semibold text-[#1F2937]">
                         Handover tasks ({hq.length})
                       </p>
                       <button
@@ -1053,7 +1053,7 @@ function TeamMemberExitProcessReportPageContent() {
                           setStatusPanelHandoverId(null);
                           setStatusApplyError(null);
                         }}
-                        className="inline-flex items-center gap-1 rounded-lg bg-[#008CD3] px-3 py-2 text-[12px] font-semibold text-white shadow-sm active:scale-[0.98]"
+                        className="inline-flex items-center gap-1 rounded-lg bg-[#008CD3] px-3 py-2 text-[11.5px] font-semibold text-white shadow-sm active:scale-[0.98]"
                       >
                         <Plus className="h-4 w-4" />
                         {handoverFormOpen ? "Cancel" : "Add"}
@@ -1061,7 +1061,7 @@ function TeamMemberExitProcessReportPageContent() {
                     </div>
                     {handoverFormOpen ? (
                       <div className="rounded-lg border border-[#E4E7EC] bg-white px-3 py-3 shadow-sm">
-                        <label className="block text-[12px] font-semibold text-[#6B7280]">
+                        <label className="block text-[11.5px] font-semibold text-[#6B7280]">
                           Task name *
                         </label>
                         <input
@@ -1072,7 +1072,7 @@ function TeamMemberExitProcessReportPageContent() {
                           placeholder="e.g. Return laptop"
                           className={waFieldCls()}
                         />
-                        <label className="mt-3 block text-[12px] font-semibold text-[#6B7280]">
+                        <label className="mt-3 block text-[11.5px] font-semibold text-[#6B7280]">
                           Handover date *
                         </label>
                         <input
@@ -1081,7 +1081,7 @@ function TeamMemberExitProcessReportPageContent() {
                           onChange={(ev) => setHandoverDateLocal(ev.target.value)}
                           className={waFieldCls()}
                         />
-                        <label className="mt-3 block text-[12px] font-semibold text-[#6B7280]">
+                        <label className="mt-3 block text-[11.5px] font-semibold text-[#6B7280]">
                           Remarks
                         </label>
                         <textarea
@@ -1091,7 +1091,7 @@ function TeamMemberExitProcessReportPageContent() {
                           className={waFieldCls()}
                         />
                         {handoverFormError ? (
-                          <p className="mt-2 text-[12px] text-[#C62828]">{handoverFormError}</p>
+                          <p className="mt-2 text-[11.5px] text-[#C62828]">{handoverFormError}</p>
                         ) : null}
                         <button
                           type="button"
@@ -1105,7 +1105,7 @@ function TeamMemberExitProcessReportPageContent() {
                     ) : null}
                     <ul className="overflow-hidden rounded-lg border border-[#E4E7EC] bg-white shadow-sm">
                       {hq.length === 0 ? (
-                        <li className="px-4 py-10 text-center text-[13px] text-[#6B7280]">
+                        <li className="px-4 py-10 text-center text-[12px] text-[#6B7280]">
                           No handover tasks yet.
                         </li>
                       ) : (
@@ -1153,7 +1153,7 @@ function TeamMemberExitProcessReportPageContent() {
                                   className={`mt-2 ${waFieldCls()}`}
                                 />
                                 {handoverEditError ? (
-                                  <p className="mt-2 text-[13px] text-[#C62828]">
+                                  <p className="mt-2 text-[12px] text-[#C62828]">
                                     {handoverEditError}
                                   </p>
                                 ) : null}
@@ -1182,7 +1182,7 @@ function TeamMemberExitProcessReportPageContent() {
                           return (
                             <li key={key} className="border-b border-[#EEF2F6] px-3 py-2.5 last:border-b-0">
                               <div className="flex items-start justify-between gap-2">
-                                <p className="min-w-0 flex-1 text-[13px] font-semibold text-[#1F2937]">
+                                <p className="min-w-0 flex-1 text-[12px] font-semibold text-[#1F2937]">
                                   {title}
                                 </p>
                                 {h.handover_status ? (
@@ -1195,21 +1195,21 @@ function TeamMemberExitProcessReportPageContent() {
                                 Due {fmtDateOnly(h.handover_date)}
                               </p>
                               {h.remarks?.trim() ? (
-                                <p className="mt-1 text-[12px] text-[#1F2937]">{h.remarks}</p>
+                                <p className="mt-1 text-[11.5px] text-[#1F2937]">{h.remarks}</p>
                               ) : null}
                               {canAct ? (
                                 <div className="mt-2.5 flex flex-wrap gap-2">
                                   <button
                                     type="button"
                                     onClick={() => openHandoverEdit(h)}
-                                    className="rounded-md border border-[#E4E7EC] px-3 py-1.5 text-[12px] font-semibold text-[#008CD3]"
+                                    className="rounded-md border border-[#E4E7EC] px-3 py-1.5 text-[11.5px] font-semibold text-[#008CD3]"
                                   >
                                     Edit
                                   </button>
                                   <button
                                     type="button"
                                     onClick={() => toggleStatusPanel(h)}
-                                    className="rounded-md border border-[#E4E7EC] px-3 py-1.5 text-[12px] font-semibold text-[#008CD3]"
+                                    className="rounded-md border border-[#E4E7EC] px-3 py-1.5 text-[11.5px] font-semibold text-[#008CD3]"
                                   >
                                     Status
                                   </button>
@@ -1241,7 +1241,7 @@ function TeamMemberExitProcessReportPageContent() {
                                     {statusSaving ? "Saving…" : "Apply status"}
                                   </button>
                                   {statusApplyError ? (
-                                    <p className="mt-2 text-[12px] text-[#C62828]">
+                                    <p className="mt-2 text-[11.5px] text-[#C62828]">
                                       {statusApplyError}
                                     </p>
                                   ) : null}

@@ -22,8 +22,8 @@ const ADDRESS_INPUTS: { key: keyof Address; label: string; wide?: boolean; auto:
   { key: "zip_code", label: "PIN code", auto: "postal-code" },
 ];
 const EMPTY: Address = { house_number: "", street: "", village_name: "", city: "", district: "", state: "", country: "", zip_code: "" };
-const field = "h-11 w-full rounded-xl border border-[#ddd3e8] bg-white px-3 text-[16px] text-[#0b0b4f] outline-none transition focus:border-[#6b42e0] focus:ring-2 focus:ring-[#6b42e0]/20 sm:text-[14px]";
-const label = "mb-1.5 block text-[13px] font-semibold text-[#23265a]";
+const field = "h-10 w-full rounded-xl border border-[#ddd3e8] bg-white px-3 text-[16px] text-[#0b0b4f] outline-none transition focus:border-[#6b42e0] focus:ring-2 focus:ring-[#6b42e0]/20 sm:text-[13px]";
+const label = "mb-1.5 block text-[12px] font-semibold text-[#23265a]";
 
 function PasswordInput({ id, value, onChange, auto }: { id: string; value: string; onChange: (v: string) => void; auto: string }) {
   const [show, setShow] = useState(false);
@@ -125,23 +125,23 @@ export default function EditDetailModal({ orgId, name, edit, profile, onClose, o
       <form ref={formRef} onSubmit={save} noValidate className="hrms-popup success-banner-enter flex max-h-[calc(100dvh-2rem)] w-full max-w-lg flex-col text-[#0b0b4f] max-sm:max-w-none max-sm:rounded-b-none!">
         <header className="hrms-popup-header relative flex shrink-0 items-center justify-between px-5 py-4 max-sm:pt-6 max-sm:before:absolute max-sm:before:left-1/2 max-sm:before:top-2.5 max-sm:before:h-1 max-sm:before:w-10 max-sm:before:-translate-x-1/2 max-sm:before:rounded-full max-sm:before:bg-white/45">
           <div className="flex min-w-0 items-center gap-3">
-            <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-white/15 text-lg" aria-hidden>{meta.icon}</span>
+            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-white/15 text-lg" aria-hidden>{meta.icon}</span>
             <div className="min-w-0">
-              <h2 id="edit-detail-title" className="text-[17px] font-bold tracking-[-0.02em]">{meta.name}</h2>
-              <p className="text-[13px] leading-[18px] text-[#d9d2fa]">{meta.note}</p>
+              <h2 id="edit-detail-title" className="text-[15px] font-bold tracking-[-0.02em]">{meta.name}</h2>
+              <p className="text-[12px] leading-[18px] text-[#d9d2fa]">{meta.note}</p>
             </div>
           </div>
-          <button type="button" onClick={onClose} className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-white/15 transition hover:bg-white/25" aria-label="Close"><FaXmark aria-hidden /></button>
+          <button type="button" onClick={onClose} className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-white/15 transition hover:bg-white/25" aria-label="Close"><FaXmark aria-hidden /></button>
         </header>
         {done ? (
           <div className="flex flex-col items-center px-5 pb-[calc(1.75rem+env(safe-area-inset-bottom))] pt-8 text-center" role="status">
-            <span className="flex h-14 w-14 items-center justify-center rounded-full bg-[#0b9a55] text-xl text-white" aria-hidden><FaCheck /></span>
-            <p className="mt-3 text-[17px] font-bold">{meta.name} updated</p>
-            <p className="mt-0.5 text-[13.5px] leading-5 text-[#4a4d78]">
+            <span className="flex h-12 w-12 items-center justify-center rounded-full bg-[#0b9a55] text-xl text-white" aria-hidden><FaCheck /></span>
+            <p className="mt-3 text-[15px] font-bold">{meta.name} updated</p>
+            <p className="mt-0.5 text-[12.5px] leading-5 text-[#4a4d78]">
               {edit === "email" ? "Use the new email the next time you sign in. " : edit === "password" ? "Use the new password the next time you sign in. " : ""}
               {informed ? `${informed} can see this change.` : ""}
             </p>
-            <button type="button" onClick={onClose} className="mt-5 h-11 w-full max-w-[220px] rounded-xl bg-gradient-to-r from-[#6b42e0] to-[#5a34cb] text-[14px] font-semibold text-white">Done</button>
+            <button type="button" onClick={onClose} className="mt-5 h-10 w-full max-w-[220px] rounded-xl bg-gradient-to-r from-[#6b42e0] to-[#5a34cb] text-[13px] font-semibold text-white">Done</button>
           </div>
         ) : (
           <>
@@ -151,7 +151,7 @@ export default function EditDetailModal({ orgId, name, edit, profile, onClose, o
               {isAddress ? (
                 <>
                   {other ? (
-                    <button type="button" onClick={() => setAddress({ ...EMPTY, ...other })} className="inline-flex h-9 items-center gap-2 rounded-xl bg-[#ece5ff] px-3 text-[13px] font-semibold text-[#5a34cb] transition hover:bg-[#ddd2fd]">
+                    <button type="button" onClick={() => setAddress({ ...EMPTY, ...other })} className="inline-flex h-9 items-center gap-2 rounded-xl bg-[#ece5ff] px-3 text-[12px] font-semibold text-[#5a34cb] transition hover:bg-[#ddd2fd]">
                       {edit === "current_address" ? <FaHouse aria-hidden /> : <FaLocationDot aria-hidden />} Copy my {edit === "current_address" ? "permanent" : "current"} address
                     </button>
                   ) : null}
@@ -178,41 +178,41 @@ export default function EditDetailModal({ orgId, name, edit, profile, onClose, o
               )}
 
               <section className="rounded-2xl border border-[#e4d8ee] bg-[#f8f4ff] p-3.5" aria-label="Confirm it is you">
-                <h3 className="flex items-center gap-2 text-[14px] font-bold"><FaShieldHalved className="text-[#5a34cb]" aria-hidden /> Confirm it is you, {name}</h3>
+                <h3 className="flex items-center gap-2 text-[13px] font-bold"><FaShieldHalved className="text-[#5a34cb]" aria-hidden /> Confirm it is you, {name}</h3>
                 <div className="mt-3 grid grid-cols-2 gap-1 rounded-xl bg-[#e7dcf6] p-1">
                   {([["password", "Password"], ["code", "Email code"]] as const).map(([id, text]) => (
                     <button key={id} type="button" aria-pressed={by === id} onClick={() => { setBy(id); setError(null); }}
-                      className={`h-9 rounded-lg text-[13px] font-semibold transition ${by === id ? "bg-white text-[#5a34cb] shadow" : "text-[#4a4d78]"}`}>{text}</button>
+                      className={`h-9 rounded-lg text-[12px] font-semibold transition ${by === id ? "bg-white text-[#5a34cb] shadow" : "text-[#4a4d78]"}`}>{text}</button>
                   ))}
                 </div>
                 {by === "password" ? (
                   <div className="mt-3">
                     <div className="flex items-baseline justify-between">
                       <label className={label} htmlFor="confirm-password">Current password</label>
-                      <button type="button" onClick={() => { setBy("code"); setError(null); }} className="text-[13px] font-semibold text-[#5a34cb] hover:underline">Forgot it?</button>
+                      <button type="button" onClick={() => { setBy("code"); setError(null); }} className="text-[12px] font-semibold text-[#5a34cb] hover:underline">Forgot it?</button>
                     </div>
                     <PasswordInput id="confirm-password" value={password} onChange={setPassword} auto="current-password" />
                   </div>
                 ) : !mail.available ? (
-                  <p className="mt-3 rounded-xl bg-[#fff1de] px-3.5 py-2.5 text-[13px] leading-5 text-[#8a4200]">{mail.reason}</p>
+                  <p className="mt-3 rounded-xl bg-[#fff1de] px-3.5 py-2.5 text-[12px] leading-5 text-[#8a4200]">{mail.reason}</p>
                 ) : (
                   <div className="mt-3">
-                    <p className="text-[13px] leading-5 text-[#4a4d78]" aria-live="polite">{sentTo ? <>Code sent to <b className="font-semibold text-[#0b0b4f]">{sentTo}</b>. It works for 10 minutes.</> : <>We will email a 6-digit code to <b className="font-semibold text-[#0b0b4f]">{mail.sent_to}</b>.</>}</p>
+                    <p className="text-[12px] leading-5 text-[#4a4d78]" aria-live="polite">{sentTo ? <>Code sent to <b className="font-semibold text-[#0b0b4f]">{sentTo}</b>. It works for 10 minutes.</> : <>We will email a 6-digit code to <b className="font-semibold text-[#0b0b4f]">{mail.sent_to}</b>.</>}</p>
                     <div className="mt-2.5 flex gap-2">
-                      {sentTo ? <input aria-label="6-digit code" value={code} onChange={(e) => setCode(e.target.value.replace(/\D/g, "").slice(0, 6))} inputMode="numeric" autoComplete="one-time-code" placeholder="••••••" className={`${field} min-w-0 flex-1 text-center text-[18px]! font-bold tracking-[0.35em]`} /> : null}
+                      {sentTo ? <input aria-label="6-digit code" value={code} onChange={(e) => setCode(e.target.value.replace(/\D/g, "").slice(0, 6))} inputMode="numeric" autoComplete="one-time-code" placeholder="••••••" className={`${field} min-w-0 flex-1 text-center text-[16px]! font-bold tracking-[0.35em]`} /> : null}
                       <button type="button" onClick={sendCode} disabled={busy !== null || wait > 0}
-                        className={`inline-flex h-11 items-center justify-center gap-2 whitespace-nowrap rounded-xl bg-[#ece5ff] px-4 text-[13.5px] font-semibold text-[#5a34cb] transition hover:bg-[#ddd2fd] disabled:opacity-60 ${sentTo ? "" : "w-full"}`}>
+                        className={`inline-flex h-10 items-center justify-center gap-2 whitespace-nowrap rounded-xl bg-[#ece5ff] px-4 text-[12.5px] font-semibold text-[#5a34cb] transition hover:bg-[#ddd2fd] disabled:opacity-60 ${sentTo ? "" : "w-full"}`}>
                         <FaPaperPlane aria-hidden /> {busy === "send" ? "Sending…" : wait ? `Resend in ${wait}s` : sentTo ? "Resend" : "Send code"}
                       </button>
                     </div>
                   </div>
                 )}
               </section>
-              {error ? <p className="rounded-xl bg-[#fdd9de] px-3.5 py-2.5 text-[13px] text-[#a50e30]" role="alert">{error}</p> : null}
+              {error ? <p className="rounded-xl bg-[#fdd9de] px-3.5 py-2.5 text-[12px] text-[#a50e30]" role="alert">{error}</p> : null}
             </div>
             <footer className="flex shrink-0 gap-2.5 border-t border-[#e9e0ee] px-5 pt-3.5 pb-[calc(0.875rem+env(safe-area-inset-bottom))]">
-              <button type="button" onClick={onClose} className="h-11 flex-1 rounded-xl border border-[#ddd3e8] bg-white text-[14px] font-semibold transition hover:bg-[#f1ecff]">Cancel</button>
-              <button type="submit" disabled={busy !== null || (by === "code" && !sentTo)} className="h-11 flex-1 rounded-xl bg-gradient-to-r from-[#6b42e0] to-[#5a34cb] text-[14px] font-semibold text-white transition hover:brightness-110 disabled:opacity-50">{busy === "save" ? "Saving…" : "Save change"}</button>
+              <button type="button" onClick={onClose} className="h-10 flex-1 rounded-xl border border-[#ddd3e8] bg-white text-[13px] font-semibold transition hover:bg-[#f1ecff]">Cancel</button>
+              <button type="submit" disabled={busy !== null || (by === "code" && !sentTo)} className="h-10 flex-1 rounded-xl bg-gradient-to-r from-[#6b42e0] to-[#5a34cb] text-[13px] font-semibold text-white transition hover:brightness-110 disabled:opacity-50">{busy === "save" ? "Saving…" : "Save change"}</button>
             </footer>
           </>
         )}

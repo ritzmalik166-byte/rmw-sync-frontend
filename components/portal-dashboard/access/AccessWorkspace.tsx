@@ -124,8 +124,8 @@ function Workspace({ start }: { start: Tab }) {
         }}>
         {TABS.map((t) => (
           <button key={t.id} id={`access-tab-${t.id}`} type="button" role="tab" aria-selected={tab === t.id} aria-controls="access-panel" tabIndex={tab === t.id ? 0 : -1} onClick={() => go(t.id)}
-            className={`flex min-h-[50px] min-w-0 items-center justify-center gap-2.5 rounded-xl px-1 text-[14px] font-semibold transition max-sm:flex-col max-sm:gap-1 max-sm:text-[12px] max-sm:leading-[14px] ${tab === t.id ? "bg-[#5f3ad0] text-white shadow" : "text-[#4a4d78] hover:bg-white/70"}`}>
-            <t.icon className="shrink-0 text-[15px]" aria-hidden /><span className="truncate max-sm:hidden">{t.label}</span><span className="max-w-full truncate sm:hidden">{t.short}</span>
+            className={`flex min-h-[50px] min-w-0 items-center justify-center gap-2.5 rounded-xl px-1 text-[13px] font-semibold transition max-sm:flex-col max-sm:gap-1 max-sm:text-[11.5px] max-sm:leading-[14px] ${tab === t.id ? "bg-[#5f3ad0] text-white shadow" : "text-[#4a4d78] hover:bg-white/70"}`}>
+            <t.icon className="shrink-0 text-[13.5px]" aria-hidden /><span className="truncate max-sm:hidden">{t.label}</span><span className="max-w-full truncate sm:hidden">{t.short}</span>
           </button>
         ))}
       </div>
@@ -156,10 +156,10 @@ function Workspace({ start }: { start: Tab }) {
 
       <div className={`pointer-events-none fixed inset-x-0 z-[100001] flex justify-center px-4 ${!wide && sheet ? "top-4" : "bottom-[calc(5.25rem+env(safe-area-inset-bottom))] lg:bottom-28"}`} role="status" aria-live="polite">
         {toast ? (
-          <div className={`success-banner-enter pointer-events-auto flex max-w-md items-center gap-3 rounded-2xl py-2 pl-4 pr-2 text-[14px] font-medium leading-5 text-white shadow-[0_12px_30px_rgba(30,18,90,0.35)] ${toast.ok ? "bg-[#221a59]" : "bg-[#b80f36]"}`}>
+          <div className={`success-banner-enter pointer-events-auto flex max-w-md items-center gap-3 rounded-2xl py-2 pl-4 pr-2 text-[13px] font-medium leading-5 text-white shadow-[0_12px_30px_rgba(30,18,90,0.35)] ${toast.ok ? "bg-[#221a59]" : "bg-[#b80f36]"}`}>
             {toast.ok ? <FaCircleCheck className="shrink-0 text-[#6fe0a3]" aria-hidden /> : <FaCircleExclamation className="shrink-0" aria-hidden />}
             <span className="min-w-0 [overflow-wrap:anywhere]">{toast.text}</span>
-            <button type="button" onClick={() => setToast(null)} aria-label="Dismiss" className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl hover:bg-white/15"><FaXmark aria-hidden /></button>
+            <button type="button" onClick={() => setToast(null)} aria-label="Dismiss" className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl hover:bg-white/15"><FaXmark aria-hidden /></button>
           </div>
         ) : null}
       </div>
@@ -176,10 +176,10 @@ function PeopleColumn({ data, drafts, selected, onSelect }: { data: AccessData; 
       <div className="shrink-0"><SearchBox value={query} onChange={setQuery} label="Search people" /></div>
       <div role="group" aria-label="Show" className="mt-2.5 grid shrink-0 grid-cols-3 gap-1 rounded-xl bg-[#ece5f5] p-1">
         {(["all", "employee", "management"] as const).map((k) => (
-          <button key={k} type="button" aria-pressed={only === k} onClick={() => setOnly(k)} className={`h-9 min-w-0 rounded-lg px-1 text-[12.5px] font-semibold capitalize tracking-[-0.01em] transition ${only === k ? "bg-white text-[#5a34cb] shadow-sm" : "text-[#4a4d78] hover:bg-white/60"}`}>{k === "management" ? "Manage" : k}</button>
+          <button key={k} type="button" aria-pressed={only === k} onClick={() => setOnly(k)} className={`h-9 min-w-0 rounded-lg px-1 text-[11.5px] font-semibold capitalize tracking-[-0.01em] transition ${only === k ? "bg-white text-[#5a34cb] shadow-sm" : "text-[#4a4d78] hover:bg-white/60"}`}>{k === "management" ? "Manage" : k}</button>
         ))}
       </div>
-      <p className="px-1 pb-1.5 pt-2.5 text-[12.5px] text-[#4a4d78]">{count(shown.length, "person", "people")}</p>
+      <p className="px-1 pb-1.5 pt-2.5 text-[11.5px] text-[#4a4d78]">{count(shown.length, "person", "people")}</p>
       <ul className="min-h-0 space-y-1 lg:-mr-1.5 lg:overflow-y-auto lg:overscroll-contain lg:pr-1.5">
         {shown.map((p) => {
           const on = selected === p.user_id;
@@ -187,9 +187,9 @@ function PeopleColumn({ data, drafts, selected, onSelect }: { data: AccessData; 
             <li key={p.user_id}>
               <button type="button" onClick={() => onSelect(p.user_id)} aria-current={on || undefined}
                 className={`flex min-h-[56px] w-full items-center gap-3 rounded-xl px-2 py-1.5 text-left transition ${on ? "bg-[#ece5ff] ring-1 ring-inset ring-[#5a34cb]/35" : "hover:bg-[#f6f2ff]"}`}>
-                <UserAvatar name={p.user_name} image={p.user_image} className="h-10 w-10 rounded-xl text-[15px]" />
-                <span className="min-w-0 flex-1"><span className="block truncate text-[14px] font-semibold leading-[19px]">{p.user_name}</span><span className="block truncate text-[12.5px] leading-[17px] text-[#4a4d78]">{placeOf(p)}</span></span>
-                {drafts[p.user_id] ? <span className="shrink-0 rounded-md bg-[#ffe6c4] px-1.5 text-[11.5px] font-semibold leading-5 text-[#9a4a00]">Not saved</span> : p.dashboard === "management" ? <DashboardPill type="management" small /> : null}
+                <UserAvatar name={p.user_name} image={p.user_image} className="h-9 w-9 rounded-xl text-[13.5px]" />
+                <span className="min-w-0 flex-1"><span className="block truncate text-[13px] font-semibold leading-[19px]">{p.user_name}</span><span className="block truncate text-[11.5px] leading-[17px] text-[#4a4d78]">{placeOf(p)}</span></span>
+                {drafts[p.user_id] ? <span className="shrink-0 rounded-md bg-[#ffe6c4] px-1.5 text-[11px] font-semibold leading-5 text-[#9a4a00]">Not saved</span> : p.dashboard === "management" ? <DashboardPill type="management" small /> : null}
               </button>
             </li>
           );

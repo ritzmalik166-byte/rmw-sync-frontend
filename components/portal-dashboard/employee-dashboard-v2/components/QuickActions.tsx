@@ -124,7 +124,7 @@ export default function QuickActions({
             <Link
               key={action.key}
               href={href}
-              className="group relative inline-flex shrink-0 items-center gap-2 rounded-xl border border-slate-200/90 bg-white px-3 py-2.5 text-xs font-semibold text-slate-700 shadow-sm transition hover:-translate-y-0.5 hover:border-[#008CD3]/25 hover:shadow-md sm:text-[13px]"
+              className="group relative inline-flex shrink-0 items-center gap-2 rounded-xl border border-slate-200/90 bg-white px-3 py-2.5 text-xs font-semibold text-slate-700 shadow-sm transition hover:-translate-y-0.5 hover:border-[#008CD3]/25 hover:shadow-md sm:text-[12px]"
             >
               <span className={iconBadgeCls(action.variant)}>
                 <Icon className="h-3.5 w-3.5" aria-hidden />

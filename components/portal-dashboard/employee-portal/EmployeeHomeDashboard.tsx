@@ -64,12 +64,12 @@ export default function EmployeeHomeDashboard() {
   const shiftLabel = shiftName ? `${fmtShiftTime(shiftFrom)} - ${fmtShiftTime(shiftTo)}` : "Not assigned";
   const todayLabel = fmtDate(todayIso, { weekday: "short", day: "2-digit", month: "short" });
   const checkInLabel = today?.check_in ? fmtTime(today.check_in) : "Not yet";
-  const linkCls = "whitespace-nowrap text-[14px] font-semibold text-[#0b7bea] hover:underline";
+  const linkCls = "whitespace-nowrap text-[13px] font-semibold text-[#0b7bea] hover:underline";
 
   return (
     <div className="space-y-4 text-[#0b0b4f]">
       {notice ? (
-        <p role="status" className="flex items-center justify-between gap-3 rounded-xl bg-[#c9ecd0] px-4 py-2.5 text-[13.5px] font-medium text-[#0a7040]">
+        <p role="status" className="flex items-center justify-between gap-3 rounded-xl bg-[#c9ecd0] px-4 py-2.5 text-[12.5px] font-medium text-[#0a7040]">
           {notice}
           <button type="button" onClick={() => setNotice(null)} className="font-semibold underline">Dismiss</button>
         </p>
@@ -90,19 +90,19 @@ export default function EmployeeHomeDashboard() {
             <div className="relative flex flex-1 flex-col gap-4 px-4 pb-4 pt-5 sm:flex-row sm:items-start sm:justify-between sm:px-6">
               <div className="flex min-w-0 items-center gap-4 sm:gap-7">
                 <div className="relative shrink-0">
-                  <UserAvatar name={profile.user_name} image={image} loading={imageLoading} className="h-[74px] w-[74px] rounded-[14px] text-[34px] ring-2 ring-white/80" />
+                  <UserAvatar name={profile.user_name} image={image} loading={imageLoading} className="h-[65px] w-[65px] rounded-[14px] text-[28.5px] ring-2 ring-white/80" />
                   <span
                     className={`absolute -bottom-1 -right-1 h-[18px] w-[18px] rounded-full border-2 border-white ${checkedIn ? "bg-[#0ba968]" : "bg-slate-300"}`}
                     title={checkedIn ? "Checked in" : "Not checked in"}
                   />
                 </div>
                 <div className="min-w-0">
-                  <span className="inline-flex h-6 items-center gap-1.5 rounded-lg bg-[#c9ecd0] px-2 text-[13px] font-medium text-[#0a7040]">
+                  <span className="inline-flex h-6 items-center gap-1.5 rounded-lg bg-[#c9ecd0] px-2 text-[12px] font-medium text-[#0a7040]">
                     <span className="flex h-3.5 w-3.5 items-center justify-center rounded-full bg-[#0b8f50] text-[8px] text-white"><FaCheck aria-hidden /></span>
                     {greeting()}
                   </span>
-                  <h2 className="mt-1 truncate text-[27px] font-bold leading-8 tracking-[-0.03em]">{profile.user_name}</h2>
-                  <p className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-[14px]">
+                  <h2 className="mt-1 truncate text-[22.5px] font-bold leading-8 tracking-[-0.03em]">{profile.user_name}</h2>
+                  <p className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-[13px]">
                     <span>{profile.emp_code ?? profile.device_code ?? "—"}</span>
                     <span className="h-4 w-px bg-[#c9bfc4]" aria-hidden />
                     <span className="capitalize">{profile.role_name ?? "Employee"}</span>
@@ -115,7 +115,7 @@ export default function EmployeeHomeDashboard() {
                 </div>
               </div>
               <Link href={`${base}/my-info`}
-                className="inline-flex h-10 shrink-0 items-center justify-center gap-2.5 rounded-xl border border-[#ded8e6] bg-[#fbf7f8] px-4 text-[14.5px] font-semibold shadow-[0_2px_5px_rgba(88,70,140,0.1)] transition hover:border-[#5a34cb] hover:text-[#5a34cb] sm:mt-2.5">
+                className="inline-flex h-9 shrink-0 items-center justify-center gap-2.5 rounded-xl border border-[#ded8e6] bg-[#fbf7f8] px-4 text-[13px] font-semibold shadow-[0_2px_5px_rgba(88,70,140,0.1)] transition hover:border-[#5a34cb] hover:text-[#5a34cb] sm:mt-2.5">
                 <FaUser aria-hidden /> View my info
               </Link>
             </div>
@@ -128,9 +128,9 @@ export default function EmployeeHomeDashboard() {
               ].map((x, idx) => (
                 <div key={x.k} className={`flex min-w-0 items-center justify-between gap-1 ${idx % 2 ? "border-l border-[#d9cfd2] pl-3 md:pl-6" : ""} ${idx === 2 ? "md:border-l md:border-[#d9cfd2] md:pl-6" : ""}`}>
                   <div className="min-w-0">
-                    <dt className="text-[11px] uppercase leading-4 text-[#4a4d78] min-[1500px]:text-[12px]">{x.k}</dt>
-                    <dd className="mt-2 flex items-center gap-2 whitespace-nowrap text-[14px] font-bold leading-6 tracking-[-0.02em] tabular-nums min-[1500px]:text-[16.5px]">
-                      <span className="hidden shrink-0 text-[19px] sm:block md:max-[1499px]:hidden" aria-hidden>{x.icon}</span>
+                    <dt className="text-[11px] uppercase leading-4 text-[#4a4d78] min-[1500px]:text-[11.5px]">{x.k}</dt>
+                    <dd className="mt-2 flex items-center gap-2 whitespace-nowrap text-[13px] font-bold leading-6 tracking-[-0.02em] tabular-nums min-[1500px]:text-[14.5px]">
+                      <span className="hidden shrink-0 text-[16.5px] sm:block md:max-[1499px]:hidden" aria-hidden>{x.icon}</span>
                       {x.v}
                     </dd>
                   </div>
@@ -153,7 +153,7 @@ export default function EmployeeHomeDashboard() {
             subtitle={today?.check_in ? "Recorded by biometric machine" : "No punch recorded yet today"}
             action={
               <button type="button" onClick={reload} aria-label="Refresh attendance"
-                className="inline-flex h-[38px] items-center gap-3 rounded-xl border border-[#e0dae6] bg-[#fcf8f8] px-3.5 text-[14.5px] font-medium shadow-[0_2px_4px_rgba(88,70,140,0.1)] transition hover:border-[#5a34cb] hover:text-[#5a34cb]">
+                className="inline-flex h-[38px] items-center gap-3 rounded-xl border border-[#e0dae6] bg-[#fcf8f8] px-3.5 text-[13px] font-medium shadow-[0_2px_4px_rgba(88,70,140,0.1)] transition hover:border-[#5a34cb] hover:text-[#5a34cb]">
                 <FaRotateRight className={loading ? "animate-spin" : ""} aria-hidden /> <span className="hidden sm:inline xl:max-[1499px]:hidden">Refresh</span>
               </button>
             }
@@ -165,13 +165,13 @@ export default function EmployeeHomeDashboard() {
                 { k: "Worked", v: fmtDuration(today?.duration_min), icon: <FaBriefcase />, bg: "bg-[#deecfd]", fg: "text-[#0b70e0]" },
               ].map((t) => (
                 <div key={t.k} className={`rounded-xl px-1 pb-2 pt-3 ${t.bg}`}>
-                  <span className={`flex justify-center text-[23px] ${t.fg}`} aria-hidden>{t.icon}</span>
-                  <p className="mt-1.5 text-[12px] uppercase leading-5 text-[#3b3f6b]">{t.k}</p>
-                  <p className="text-[15.5px] font-bold leading-5 tracking-[-0.02em] tabular-nums">{t.v}</p>
+                  <span className={`flex justify-center text-[19.5px] ${t.fg}`} aria-hidden>{t.icon}</span>
+                  <p className="mt-1.5 text-[11.5px] uppercase leading-5 text-[#3b3f6b]">{t.k}</p>
+                  <p className="text-[14px] font-bold leading-5 tracking-[-0.02em] tabular-nums">{t.v}</p>
                 </div>
               ))}
             </div>
-            <div className="mt-2.5 flex items-center justify-between text-[13.5px]">
+            <div className="mt-2.5 flex items-center justify-between text-[12.5px]">
               {today ? <HomeStatus status={today.check_in && today.status === "pending" ? "present" : today.status} /> : <span />}
               <span className="text-[#4a4d78]">{punchCount} punch{punchCount === 1 ? "" : "es"} today</span>
             </div>
@@ -215,7 +215,7 @@ export default function EmployeeHomeDashboard() {
                     </BarChart>
                   </ResponsiveContainer>
                 </div>
-                <ul className="mt-2 flex flex-wrap justify-center gap-x-4 gap-y-1 text-[12.5px] text-[#23265a]">
+                <ul className="mt-2 flex flex-wrap justify-center gap-x-4 gap-y-1 text-[11.5px] text-[#23265a]">
                   {TREND_LEGEND.map((t) => (
                     <li key={t.key} className="flex items-center gap-1.5"><span className="h-3.5 w-3.5 rounded-full" style={{ background: t.color }} />{t.name}</li>
                   ))}
@@ -234,7 +234,7 @@ export default function EmployeeHomeDashboard() {
 
         <div className="grid min-w-0 gap-4 md:grid-cols-2 xl:grid-cols-1">
           <HomeCard icon={<FaBriefcase />} title="Leave balance" subtitle={<>Company leave types<span className="hidden sm:inline"> from biometric (eSSL)</span></>}
-            action={<Link href={`${base}/my-leaves?apply=1`} className="inline-flex h-[38px] items-center whitespace-nowrap rounded-lg bg-gradient-to-r from-[#6b42e0] to-[#5a34cb] px-3.5 text-[14px] font-semibold text-white shadow-[0_3px_8px_rgba(90,52,203,0.3)] transition hover:brightness-110">Apply leave</Link>}>
+            action={<Link href={`${base}/my-leaves?apply=1`} className="inline-flex h-[38px] items-center whitespace-nowrap rounded-lg bg-gradient-to-r from-[#6b42e0] to-[#5a34cb] px-3.5 text-[13px] font-semibold text-white shadow-[0_3px_8px_rgba(90,52,203,0.3)] transition hover:brightness-110">Apply leave</Link>}>
             {leaves.length ? (
               <>
               <MobileLeaveRings leaves={leaves} />
@@ -243,14 +243,14 @@ export default function EmployeeHomeDashboard() {
                   const pct = l.total_leaves ? Math.min(100, Math.max(0, Math.round((l.remaining_leaves / l.total_leaves) * 100))) : 0;
                   return (
                     <li key={l.leave_type_id}>
-                      <div className="flex items-center justify-between text-[14px] leading-5">
+                      <div className="flex items-center justify-between text-[13px] leading-5">
                         <span className="font-semibold">{l.leave_type_name} {l.short_name ? <span className="font-normal text-[#4a4d78]">({l.short_name})</span> : null}</span>
                         <span className="tabular-nums text-[#4a4d78]"><b className="text-[#0b0b4f]">{l.remaining_leaves}</b> / {l.total_leaves}</span>
                       </div>
                       <div className="mt-1.5 h-[7px] overflow-hidden rounded-full bg-[#e3e6f2]">
                         <div className="h-full rounded-full bg-[#1487f5]" style={{ width: `${pct}%` }} />
                       </div>
-                      <p className="mt-1 text-[12.5px] text-[#4a4d78]">{l.used_leaves} used{Number(l.carry_forward_limit) ? ` · carry forward up to ${Number(l.carry_forward_limit)}` : ""}</p>
+                      <p className="mt-1 text-[11.5px] text-[#4a4d78]">{l.used_leaves} used{Number(l.carry_forward_limit) ? ` · carry forward up to ${Number(l.carry_forward_limit)}` : ""}</p>
                     </li>
                   );
                 })}
@@ -264,12 +264,12 @@ export default function EmployeeHomeDashboard() {
             {recent_punches.length ? (
               <ul className="-my-2 divide-y divide-[#eee6ec]">
                 {recent_punches.map((p) => (
-                  <li key={p.punch_at} className="flex items-center justify-between gap-3 py-2.5 text-[13.5px]">
+                  <li key={p.punch_at} className="flex items-center justify-between gap-3 py-2.5 text-[12.5px]">
                     <span className="flex items-center gap-2.5">
-                      <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#deecfd] text-[#0b70e0]"><FaFingerprint aria-hidden /></span>
-                      <span><span className="font-semibold">{fmtTime(p.punch_at)}</span><span className="block text-[12px] text-[#4a4d78]">{fmtDate(p.punch_at, { weekday: "short", day: "2-digit", month: "short" })}</span></span>
+                      <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-[#deecfd] text-[#0b70e0]"><FaFingerprint aria-hidden /></span>
+                      <span><span className="font-semibold">{fmtTime(p.punch_at)}</span><span className="block text-[11.5px] text-[#4a4d78]">{fmtDate(p.punch_at, { weekday: "short", day: "2-digit", month: "short" })}</span></span>
                     </span>
-                    <span className="text-right text-[12.5px] text-[#4a4d78]">{p.device_name ?? `Device ${p.essl_device_id ?? "—"}`}</span>
+                    <span className="text-right text-[11.5px] text-[#4a4d78]">{p.device_name ?? `Device ${p.essl_device_id ?? "—"}`}</span>
                   </li>
                 ))}
               </ul>
@@ -278,8 +278,8 @@ export default function EmployeeHomeDashboard() {
 
           <HomeCard icon={<FaFingerprint />} title="Biometric enrollment">
             <div className="flex items-center gap-4">
-              <span className="flex h-12 w-12 items-center justify-center rounded-xl bg-[#dcf1de] text-2xl text-[#0a9f55]"><FaFingerprint aria-hidden /></span>
-              <div className="text-[13.5px] text-[#4a4d78]">
+              <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#dcf1de] text-2xl text-[#0a9f55]"><FaFingerprint aria-hidden /></span>
+              <div className="text-[12.5px] text-[#4a4d78]">
                 <p>Machine code <b className="text-[#0b0b4f]">{biometric.device_code ?? "—"}</b></p>
                 <p className="mt-0.5">{biometric.enrolled.length ? biometric.enrolled.map((b) => `${b.templates} ${b.type.toLowerCase()} template${b.templates === 1 ? "" : "s"}`).join(" · ") : "Not enrolled on any device"}</p>
               </div>
@@ -290,8 +290,8 @@ export default function EmployeeHomeDashboard() {
             {holidays.length ? (
               <ul className="space-y-3">
                 {holidays.map((h) => (
-                  <li key={`${h.holiday_date}${h.holiday_name}`} className="flex items-center gap-3 text-[13.5px]">
-                    <span className="flex h-11 w-11 flex-col items-center justify-center rounded-xl bg-[#eee1fd] text-[#6b2fd0]">
+                  <li key={`${h.holiday_date}${h.holiday_name}`} className="flex items-center gap-3 text-[12.5px]">
+                    <span className="flex h-10 w-10 flex-col items-center justify-center rounded-xl bg-[#eee1fd] text-[#6b2fd0]">
                       <span className="text-[10px] font-semibold uppercase leading-none">{fmtDate(h.holiday_date, { month: "short" })}</span>
                       <span className="text-sm font-bold leading-tight">{h.holiday_date.slice(8)}</span>
                     </span>
@@ -299,7 +299,7 @@ export default function EmployeeHomeDashboard() {
                   </li>
                 ))}
               </ul>
-            ) : <p className="text-[13.5px] text-[#4a4d78]">No upcoming holidays published.</p>}
+            ) : <p className="text-[12.5px] text-[#4a4d78]">No upcoming holidays published.</p>}
           </HomeCard>
 
           <HomeCard icon={<FaLink />} title="Quick links" className="md:col-span-2 xl:col-span-1" bodyClassName="grid grid-cols-2 gap-2.5 md:grid-cols-4 xl:grid-cols-2">
@@ -309,14 +309,14 @@ export default function EmployeeHomeDashboard() {
               { href: `${base}/attendance-history`, label: "Regularize", icon: <FaBolt /> },
               { href: `${base}/attendance-history/rules`, label: "Rules & policy", icon: <FaScaleBalanced /> },
             ].map((q) => (
-              <Link key={q.label} href={q.href} className="flex items-center gap-2.5 rounded-xl border border-[#e4dcea] bg-white/60 px-3 py-2.5 text-[13.5px] font-medium transition hover:border-[#5a34cb]/50 hover:bg-[#f1ecff]">
+              <Link key={q.label} href={q.href} className="flex items-center gap-2.5 rounded-xl border border-[#e4dcea] bg-white/60 px-3 py-2.5 text-[12.5px] font-medium transition hover:border-[#5a34cb]/50 hover:bg-[#f1ecff]">
                 <span className="text-[#5a34cb]" aria-hidden>{q.icon}</span>{q.label}
               </Link>
             ))}
           </HomeCard>
         </div>
       </div>
-      {data.last_sync ? <p className="text-right text-[12px] text-[#5c5f82]">Biometric data last synced {new Date(data.last_sync).toLocaleString("en-IN")}</p> : null}
+      {data.last_sync ? <p className="text-right text-[11.5px] text-[#5c5f82]">Biometric data last synced {new Date(data.last_sync).toLocaleString("en-IN")}</p> : null}
 
       {selectedDay ? (
         <DayDetailsModal orgId={orgId} day={selectedDay} onClose={() => setSelectedDay(null)}

@@ -132,7 +132,7 @@ export default function AttendanceSheetOverview({
 
       {!compact ? (
         <div className="rounded-lg border border-[#E4E7EC] bg-white px-3 py-2 shadow-sm">
-          <p className="text-[12px] font-semibold text-[#1F2937]">Month breakdown</p>
+          <p className="text-[11.5px] font-semibold text-[#1F2937]">Month breakdown</p>
           <div className="mt-2">
             <StackedMonthBar segments={kpiSegments} total={kpiTotal} />
           </div>

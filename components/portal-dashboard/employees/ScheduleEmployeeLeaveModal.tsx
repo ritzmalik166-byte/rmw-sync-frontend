@@ -67,11 +67,11 @@ function createEmptyLeaveDraft(): LeaveScheduleDraftRow {
 }
 
 function labelCls() {
-  return "mb-1 block text-[12px] font-medium text-[#374151]";
+  return "mb-1 block text-[11.5px] font-medium text-[#374151]";
 }
 
 function inputCls() {
-  return "w-full border border-[#E4E7EC] bg-white px-3 py-2 text-[14px] text-[#1F2937] outline-none transition placeholder:text-[#9CA3AF] focus:border-[#008CD3] focus:ring-2 focus:ring-[#008CD3]/15";
+  return "w-full border border-[#E4E7EC] bg-white px-3 py-2 text-[13px] text-[#1F2937] outline-none transition placeholder:text-[#9CA3AF] focus:border-[#008CD3] focus:ring-2 focus:ring-[#008CD3]/15";
 }
 
 function rowToPayload(row: LeaveScheduleDraftRow): LeaveAssignInfoPayload {
@@ -271,14 +271,14 @@ export default function ScheduleEmployeeLeaveModal({
       <div className="relative z-10 max-h-[92vh] w-full max-w-3xl overflow-y-auto border border-[#E4E7EC] bg-white p-4 shadow-xl sm:p-5">
         <div className="mb-4 flex items-start justify-between gap-2">
           <div className="flex gap-2.5">
-            <span className="flex h-9 w-9 shrink-0 items-center justify-center bg-[#E8F4FB] text-[#008CD3]">
+            <span className="flex h-8 w-8 shrink-0 items-center justify-center bg-[#E8F4FB] text-[#008CD3]">
               <CalendarDays className="h-4 w-4" aria-hidden />
             </span>
             <div>
-              <h2 id="schedule-leave-title" className="text-[16px] font-semibold text-[#1F2937]">
+              <h2 id="schedule-leave-title" className="text-[14px] font-semibold text-[#1F2937]">
                 Schedule leave
               </h2>
-              <p className="mt-0.5 text-[13px] text-[#6B7280]">
+              <p className="mt-0.5 text-[12px] text-[#6B7280]">
                 Set recurring leave credits for{" "}
                 <span className="font-semibold text-[#1F2937]">{employee.userName}</span>.
               </p>
@@ -298,7 +298,7 @@ export default function ScheduleEmployeeLeaveModal({
         <div className="mb-4 border border-[#D6EAF8] bg-gradient-to-br from-[#F0F9FF] via-white to-[#F9FAFB] p-3.5">
           <div className="flex items-start gap-2.5">
             <Sparkles className="mt-0.5 h-4 w-4 shrink-0 text-[#008CD3]" aria-hidden />
-            <p className="text-[12px] leading-relaxed text-[#6B7280]">
+            <p className="text-[11.5px] leading-relaxed text-[#6B7280]">
               Choose leave types, allocation frequency, leaves per cycle, carry-forward rules, and
               the first credit date. You can assign different schedules per leave type.
             </p>
@@ -306,27 +306,27 @@ export default function ScheduleEmployeeLeaveModal({
         </div>
 
         {error ? (
-          <div className="mb-3 flex items-start gap-2 border border-[#F5C6C2] bg-[#FCE8E6] px-3 py-2 text-[13px] text-[#1F2937]">
+          <div className="mb-3 flex items-start gap-2 border border-[#F5C6C2] bg-[#FCE8E6] px-3 py-2 text-[12px] text-[#1F2937]">
             <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-[#D93025]" aria-hidden />
             <span>{error}</span>
           </div>
         ) : null}
         {success ? (
-          <div className="mb-3 flex items-start gap-2 border border-[#A8DAB5] bg-[#E6F4EA] px-3 py-2 text-[13px] text-[#1F2937]">
+          <div className="mb-3 flex items-start gap-2 border border-[#A8DAB5] bg-[#E6F4EA] px-3 py-2 text-[12px] text-[#1F2937]">
             <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#0F9D58]" aria-hidden />
             <span>{success}</span>
           </div>
         ) : null}
 
         {loadingTypes ? (
-          <div className="mb-4 flex items-center gap-2 text-[13px] text-[#6B7280]">
+          <div className="mb-4 flex items-center gap-2 text-[12px] text-[#6B7280]">
             <Loader2 className="h-4 w-4 animate-spin text-[#008CD3]" aria-hidden />
             Loading leave types…
           </div>
         ) : null}
 
         {typesError ? (
-          <div className="mb-4 flex items-start gap-2 border border-[#F5C6C2] bg-[#FCE8E6] px-3 py-2 text-[13px] text-[#1F2937]">
+          <div className="mb-4 flex items-start gap-2 border border-[#F5C6C2] bg-[#FCE8E6] px-3 py-2 text-[12px] text-[#1F2937]">
             <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-[#D93025]" aria-hidden />
             <span>{typesError}</span>
           </div>
@@ -335,13 +335,13 @@ export default function ScheduleEmployeeLeaveModal({
         {!loadingTypes && !typesError && leaveTypes.length === 0 ? (
           <div className="mb-4 border border-dashed border-[#E4E7EC] bg-[#F9FAFB] px-4 py-6 text-center">
             <CalendarClock className="mx-auto mb-2 h-7 w-7 text-[#9CA3AF]" aria-hidden />
-            <p className="text-[14px] font-medium text-[#374151]">No leave types yet</p>
-            <p className="mt-1 text-[12px] text-[#6B7280]">
+            <p className="text-[13px] font-medium text-[#374151]">No leave types yet</p>
+            <p className="mt-1 text-[11.5px] text-[#6B7280]">
               Create leave types under Company Leave Management first.
             </p>
             <Link
               href={manageLeaveTypesUrl}
-              className="mt-3 inline-block text-[13px] font-medium text-[#008CD3] underline-offset-2 hover:underline"
+              className="mt-3 inline-block text-[12px] font-medium text-[#008CD3] underline-offset-2 hover:underline"
               onClick={handleClose}
             >
               Manage leave types
@@ -361,14 +361,14 @@ export default function ScheduleEmployeeLeaveModal({
                     <span className="flex h-6 w-6 items-center justify-center rounded-full bg-[#008CD3] text-[10px] font-bold text-white">
                       {index + 1}
                     </span>
-                    <span className="text-[13px] font-semibold text-[#1F2937]">
+                    <span className="text-[12px] font-semibold text-[#1F2937]">
                       Leave assignment{rows.length > 1 ? ` ${index + 1}` : ""}
                     </span>
                   </div>
                   {rows.length > 1 ? (
                     <button
                       type="button"
-                      className="text-[12px] font-medium text-[#D93025] hover:underline"
+                      className="text-[11.5px] font-medium text-[#D93025] hover:underline"
                       onClick={() => setRows((prev) => prev.filter((r) => r.key !== row.key))}
                       disabled={submitting}
                     >
@@ -472,7 +472,7 @@ export default function ScheduleEmployeeLeaveModal({
                             }`}
                           >
                             <span
-                              className={`block text-[12px] font-semibold ${
+                              className={`block text-[11.5px] font-semibold ${
                                 selected ? "text-[#008CD3]" : "text-[#1F2937]"
                               }`}
                             >
@@ -504,7 +504,7 @@ export default function ScheduleEmployeeLeaveModal({
                         className="mt-0.5 h-4 w-4 rounded border-[#E4E7EC] text-[#008CD3] focus:ring-[#008CD3]/30"
                       />
                       <span>
-                        <span className="block text-[13px] font-medium text-[#1F2937]">
+                        <span className="block text-[12px] font-medium text-[#1F2937]">
                           Allow carry forward
                         </span>
                         <span className="mt-0.5 block text-[11px] text-[#6B7280]">
@@ -540,7 +540,7 @@ export default function ScheduleEmployeeLeaveModal({
             {rows.length < leaveTypes.length ? (
               <button
                 type="button"
-                className="inline-flex min-h-[40px] w-full items-center justify-center gap-1.5 border border-dashed border-[#008CD3]/50 bg-[#E8F4FB] px-4 py-2 text-[13px] font-medium text-[#008CD3] transition hover:bg-[#008CD3]/10 disabled:opacity-50"
+                className="inline-flex min-h-[40px] w-full items-center justify-center gap-1.5 border border-dashed border-[#008CD3]/50 bg-[#E8F4FB] px-4 py-2 text-[12px] font-medium text-[#008CD3] transition hover:bg-[#008CD3]/10 disabled:opacity-50"
                 onClick={() => setRows((prev) => [...prev, createEmptyLeaveDraft()])}
                 disabled={submitting}
               >
@@ -554,14 +554,14 @@ export default function ScheduleEmployeeLeaveModal({
                 type="button"
                 disabled={submitting}
                 onClick={handleClose}
-                className="inline-flex min-h-[40px] items-center justify-center border border-[#E4E7EC] bg-white px-4 py-2 text-[14px] font-medium text-[#374151] transition hover:bg-[#F9FAFB] disabled:opacity-50"
+                className="inline-flex min-h-[40px] items-center justify-center border border-[#E4E7EC] bg-white px-4 py-2 text-[13px] font-medium text-[#374151] transition hover:bg-[#F9FAFB] disabled:opacity-50"
               >
                 Cancel
               </button>
               <button
                 type="submit"
                 disabled={submitting}
-                className="inline-flex min-h-[40px] items-center justify-center gap-1.5 bg-[#008CD3] px-4 py-2 text-[14px] font-medium text-white transition hover:bg-[#0070AA] disabled:opacity-50"
+                className="inline-flex min-h-[40px] items-center justify-center gap-1.5 bg-[#008CD3] px-4 py-2 text-[13px] font-medium text-white transition hover:bg-[#0070AA] disabled:opacity-50"
               >
                 {submitting ? (
                   <Loader2 className="h-4 w-4 animate-spin" aria-hidden />

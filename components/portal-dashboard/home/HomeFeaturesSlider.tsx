@@ -150,13 +150,13 @@ function FavouriteToolCard({
         </span>
       ) : null}
       <span
-        className={`flex h-14 w-14 items-center justify-center rounded-2xl border bg-white shadow-sm ${
+        className={`flex h-12 w-12 items-center justify-center rounded-2xl border bg-white shadow-sm ${
           active ? "border-[#008CD3]/30 text-[#008CD3]" : "border-white/80"
         }`}
       >
         <Icon className="h-7 w-7" aria-hidden />
       </span>
-      <span className="line-clamp-3 text-[15px] font-semibold leading-snug text-[#1F2937] sm:text-[16px]">
+      <span className="line-clamp-3 text-[13.5px] font-semibold leading-snug text-[#1F2937] sm:text-[14px]">
         {tile.label}
       </span>
     </Link>
@@ -207,15 +207,15 @@ function ModuleToolsStrip({
     <div className="space-y-4">
       <div className="flex flex-wrap items-center gap-3">
         <span
-          className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border ${tone}`}
+          className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border ${tone}`}
         >
           <Icon className="h-5 w-5" aria-hidden />
         </span>
         <div className="min-w-0 flex-1">
-          <h3 className="text-[18px] font-semibold text-[#1F2937] sm:text-[20px]">
+          <h3 className="text-[16px] font-semibold text-[#1F2937] sm:text-[17px]">
             {group.label}
           </h3>
-          <p className="mt-0.5 text-[14px] text-[#5C6978] sm:text-[15px]">
+          <p className="mt-0.5 text-[13px] text-[#5C6978] sm:text-[13.5px]">
             {group.description} · {group.items.length} tool
             {group.items.length === 1 ? "" : "s"}
           </p>
@@ -340,9 +340,9 @@ export default function HomeFeaturesSlider({
   if (orderedGroups.length === 0) {
     return (
       <section className="w-full rounded-2xl border border-dashed border-[#E4E7EC] bg-white px-6 py-14 text-center">
-        <Layers className="mx-auto h-12 w-12 text-[#D1D5DB]" aria-hidden />
-        <p className="mt-3 text-[16px] font-semibold text-[#374151]">No modules available</p>
-        <p className="mt-1 text-[14px] text-[#6B7280]">
+        <Layers className="mx-auto h-10 w-10 text-[#D1D5DB]" aria-hidden />
+        <p className="mt-3 text-[14px] font-semibold text-[#374151]">No modules available</p>
+        <p className="mt-1 text-[13px] text-[#6B7280]">
           Features assigned to your role will appear here.
         </p>
       </section>
@@ -353,14 +353,14 @@ export default function HomeFeaturesSlider({
     <section className="card-fade-in w-full">
       <div className="mb-5 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div className="flex items-start gap-4">
-          <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-[#008CD3] text-white shadow-md">
+          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-[#008CD3] text-white shadow-md">
             <Sparkles className="h-6 w-6" aria-hidden />
           </span>
           <div>
-            <h2 className="text-[20px] font-semibold text-[#1F2937] sm:text-[22px]">
+            <h2 className="text-[17px] font-semibold text-[#1F2937] sm:text-[18.5px]">
               Workspace modules
             </h2>
-            <p className="mt-1 text-[14px] text-[#5C6978] sm:text-[15px]">
+            <p className="mt-1 text-[13px] text-[#5C6978] sm:text-[13.5px]">
               {orderedGroups.length} modules · {tiles.length} tools available · pick a module or drag to browse
             </p>
           </div>
@@ -370,7 +370,7 @@ export default function HomeFeaturesSlider({
             type="button"
             onClick={() => scrollTabs(-1)}
             disabled={!canScrollTabsLeft}
-            className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-[#E4E7EC] bg-white text-[#6B7280] shadow-sm transition hover:border-[#008CD3]/30 hover:text-[#008CD3] disabled:opacity-35"
+            className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-[#E4E7EC] bg-white text-[#6B7280] shadow-sm transition hover:border-[#008CD3]/30 hover:text-[#008CD3] disabled:opacity-35"
             aria-label="Scroll modules left"
           >
             <ChevronLeft className="h-5 w-5" />
@@ -379,7 +379,7 @@ export default function HomeFeaturesSlider({
             type="button"
             onClick={() => scrollTabs(1)}
             disabled={!canScrollTabsRight}
-            className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-[#E4E7EC] bg-white text-[#6B7280] shadow-sm transition hover:border-[#008CD3]/30 hover:text-[#008CD3] disabled:opacity-35"
+            className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-[#E4E7EC] bg-white text-[#6B7280] shadow-sm transition hover:border-[#008CD3]/30 hover:text-[#008CD3] disabled:opacity-35"
             aria-label="Scroll modules right"
           >
             <ChevronRight className="h-5 w-5" />
@@ -416,18 +416,18 @@ export default function HomeFeaturesSlider({
               }`}
             >
               <span
-                className={`flex h-10 w-10 items-center justify-center rounded-xl ${
+                className={`flex h-9 w-9 items-center justify-center rounded-xl ${
                   isActive ? "bg-white/20 text-white" : tone
                 }`}
               >
                 <Icon className="h-5 w-5" aria-hidden />
               </span>
               <span className="min-w-0">
-                <span className="block whitespace-nowrap text-[15px] font-semibold sm:text-[16px]">
+                <span className="block whitespace-nowrap text-[13.5px] font-semibold sm:text-[14px]">
                   {group.label}
                 </span>
                 <span
-                  className={`block text-[12px] font-medium sm:text-[13px] ${
+                  className={`block text-[11.5px] font-medium sm:text-[12px] ${
                     isActive ? "text-white/90" : "text-[#9CA3AF]"
                   }`}
                 >
@@ -441,7 +441,7 @@ export default function HomeFeaturesSlider({
 
       <div className="rounded-2xl border border-[#E4E7EC]/90 bg-white px-5 py-6 shadow-[0_4px_24px_rgba(15,23,42,0.05)] sm:px-7 sm:py-7">
         <div className="mb-5 flex items-center justify-between gap-3">
-          <p className="text-[13px] font-semibold uppercase tracking-wide text-[#9CA3AF]">
+          <p className="text-[12px] font-semibold uppercase tracking-wide text-[#9CA3AF]">
             Quick access · drag to scroll
           </p>
           <div className="flex items-center gap-2">
@@ -449,7 +449,7 @@ export default function HomeFeaturesSlider({
               type="button"
               onClick={() => scrollTools(-1)}
               disabled={!canScrollToolsLeft}
-              className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-[#E4E7EC] bg-[#FAFAFA] text-[#6B7280] transition hover:border-[#008CD3]/30 hover:text-[#008CD3] disabled:opacity-35"
+              className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-[#E4E7EC] bg-[#FAFAFA] text-[#6B7280] transition hover:border-[#008CD3]/30 hover:text-[#008CD3] disabled:opacity-35"
               aria-label="Scroll tools left"
             >
               <ChevronLeft className="h-4 w-4" />
@@ -458,7 +458,7 @@ export default function HomeFeaturesSlider({
               type="button"
               onClick={() => scrollTools(1)}
               disabled={!canScrollToolsRight}
-              className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-[#E4E7EC] bg-[#FAFAFA] text-[#6B7280] transition hover:border-[#008CD3]/30 hover:text-[#008CD3] disabled:opacity-35"
+              className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-[#E4E7EC] bg-[#FAFAFA] text-[#6B7280] transition hover:border-[#008CD3]/30 hover:text-[#008CD3] disabled:opacity-35"
               aria-label="Scroll tools right"
             >
               <ChevronRight className="h-4 w-4" />

@@ -23,18 +23,18 @@ export function PageHero({ eyebrow, title, text, art, facts, actions, keepFacts 
 
       <div className="relative grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-4 sm:gap-x-6">
         <div className="min-w-0 sm:self-end">
-          <span className="inline-flex max-w-full items-center gap-1.5 rounded-full bg-white/15 px-2.5 py-1 text-[12px] font-semibold leading-4 ring-1 ring-white/20"><span className="truncate">{eyebrow}</span></span>
-          <h2 className="mt-2 line-clamp-3 break-words text-[22px] font-bold leading-7 tracking-[-0.03em] sm:text-[28px] sm:leading-9">{title}</h2>
-          <p className="mt-1 text-[13.5px] leading-5 text-[#e6e0ff] sm:text-[14.5px] sm:leading-[21px]">{text}</p>
+          <span className="inline-flex max-w-full items-center gap-1.5 rounded-full bg-white/15 px-2.5 py-1 text-[11.5px] font-semibold leading-4 ring-1 ring-white/20"><span className="truncate">{eyebrow}</span></span>
+          <h2 className="mt-2 line-clamp-3 break-words text-[18.5px] font-bold leading-7 tracking-[-0.03em] sm:text-[23.5px] sm:leading-9">{title}</h2>
+          <p className="mt-1 text-[12.5px] leading-5 text-[#e6e0ff] sm:text-[13px] sm:leading-[21px]">{text}</p>
         </div>
         <div className="flex items-center justify-center gap-5 self-center sm:row-span-2">{art}</div>
         <dl className={`col-span-2 grid grid-flow-col auto-cols-fr rounded-[20px] bg-white/10 py-3 ring-1 ring-white/15 sm:order-last ${keepFacts ? "" : "lg:hidden"}`}>
           {facts.map((f) => (
             <div key={f.label} className="flex min-w-0 flex-col items-center gap-1.5 px-1.5 text-center not-first:border-l not-first:border-white/15 sm:flex-row sm:justify-center sm:gap-3 sm:px-3 sm:text-left">
-              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[10px] bg-white/15 text-[14px] sm:h-10 sm:w-10 sm:rounded-xl sm:text-[17px]" aria-hidden>{f.icon}</span>
+              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[10px] bg-white/15 text-[13px] sm:h-9 sm:w-9 sm:rounded-xl sm:text-[15px]" aria-hidden>{f.icon}</span>
               <div className="flex min-w-0 max-w-full flex-col-reverse">
-                <dt className="text-[11.5px] leading-4 text-[#d9d2fa] sm:text-[12.5px]">{f.label}</dt>
-                <dd className="truncate text-[16px] font-bold leading-5 tracking-[-0.02em] tabular-nums sm:text-[18px] sm:leading-6">{f.value}</dd>
+                <dt className="text-[11px] leading-4 text-[#d9d2fa] sm:text-[11.5px]">{f.label}</dt>
+                <dd className="truncate text-[16px] font-bold leading-5 tracking-[-0.02em] tabular-nums sm:text-[16px] sm:leading-6">{f.value}</dd>
               </div>
             </div>
           ))}
@@ -47,7 +47,7 @@ export function PageHero({ eyebrow, title, text, art, facts, actions, keepFacts 
 
 export function HeroButton({ icon, children, onClick, disabled }: { icon: ReactNode; children: ReactNode; onClick: () => void; disabled?: boolean }) {
   return (
-    <button type="button" onClick={onClick} disabled={disabled} className="flex h-11 items-center justify-center gap-2.5 rounded-xl bg-white px-3 text-[14px] min-[360px]:px-5 font-bold text-[#4a2fae] transition hover:bg-[#f1ecff] active:scale-[0.98] disabled:opacity-55 max-sm:flex-1">
+    <button type="button" onClick={onClick} disabled={disabled} className="flex h-10 items-center justify-center gap-2.5 rounded-xl bg-white px-3 text-[13px] min-[360px]:px-5 font-bold text-[#4a2fae] transition hover:bg-[#f1ecff] active:scale-[0.98] disabled:opacity-55 max-sm:flex-1">
       <span aria-hidden>{icon}</span> {children}
     </button>
   );
@@ -55,7 +55,7 @@ export function HeroButton({ icon, children, onClick, disabled }: { icon: ReactN
 
 export function HeroRefresh({ busy, onClick }: { busy: boolean; onClick: () => void }) {
   return (
-    <button type="button" onClick={onClick} disabled={busy} aria-label="Refresh" title="Refresh" className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-white/15 ring-1 ring-white/25 transition hover:bg-white/25 disabled:opacity-50">
+    <button type="button" onClick={onClick} disabled={busy} aria-label="Refresh" title="Refresh" className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white/15 ring-1 ring-white/25 transition hover:bg-white/25 disabled:opacity-50">
       <FaRotateRight className={busy ? "animate-spin" : ""} aria-hidden />
     </button>
   );

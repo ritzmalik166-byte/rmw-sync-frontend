@@ -41,12 +41,12 @@ function DashboardSection({
     <section className="overflow-hidden rounded-2xl border border-[#E4E7EC] bg-white shadow-[0_2px_16px_rgba(15,23,42,0.04)]">
       <div className="flex flex-col gap-3 border-b border-[#EEF2F6] bg-gradient-to-r from-[#F8FAFC] via-white to-white px-5 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-6">
         <div className="flex items-start gap-3">
-          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#E8F4FC] text-[#008CD3]">
+          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#E8F4FC] text-[#008CD3]">
             {icon}
           </span>
           <div>
-            <h3 className="text-[16px] font-semibold text-[#1F2937] sm:text-[17px]">{title}</h3>
-            <p className="mt-0.5 text-[13px] text-[#6B7280] sm:text-[14px]">{description}</p>
+            <h3 className="text-[16px] font-semibold text-[#1F2937] sm:text-[15px]">{title}</h3>
+            <p className="mt-0.5 text-[12px] text-[#6B7280] sm:text-[13px]">{description}</p>
           </div>
         </div>
         {action ? <div className="shrink-0">{action}</div> : null}
@@ -86,16 +86,16 @@ function KpiCard({
     <div className={`rounded-2xl border p-4 shadow-sm sm:p-5 ${cardTone[tone]}`}>
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
-          <p className="text-[12px] font-semibold uppercase tracking-wide text-[#9CA3AF] sm:text-[13px]">
+          <p className="text-[11.5px] font-semibold uppercase tracking-wide text-[#9CA3AF] sm:text-[12px]">
             {label}
           </p>
-          <p className="mt-1.5 truncate text-[22px] font-bold tabular-nums text-[#1F2937] sm:text-[26px]">
+          <p className="mt-1.5 truncate text-[18.5px] font-bold tabular-nums text-[#1F2937] sm:text-[22px]">
             {value}
           </p>
-          <p className="mt-1 line-clamp-2 text-[12px] text-[#6B7280] sm:text-[13px]">{hint}</p>
+          <p className="mt-1 line-clamp-2 text-[11.5px] text-[#6B7280] sm:text-[12px]">{hint}</p>
         </div>
         <span
-          className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border bg-white/80 ${iconTone[tone]}`}
+          className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border bg-white/80 ${iconTone[tone]}`}
         >
           {icon}
         </span>
@@ -169,10 +169,10 @@ export default function HomeDashboardTab({
                 </span>
                 <span className={roleBadgeClass(roleKey)}>{roleBadgeLabel}</span>
               </div>
-              <h2 className="mt-3 text-[22px] font-semibold tracking-tight text-white sm:text-[26px]">
+              <h2 className="mt-3 text-[18.5px] font-semibold tracking-tight text-white sm:text-[22px]">
                 {orgTitle}
               </h2>
-              <p className="mt-1.5 text-[14px] text-white/80 sm:text-[15px]">
+              <p className="mt-1.5 text-[13px] text-white/80 sm:text-[13.5px]">
                 Welcome back, {displayName} · {formatDashboardDate(now)}
               </p>
             </div>
@@ -180,7 +180,7 @@ export default function HomeDashboardTab({
               type="button"
               onClick={onRefresh}
               disabled={refreshing}
-              className="inline-flex h-11 shrink-0 items-center justify-center gap-2 self-start rounded-xl border border-white/25 bg-white/10 px-4 text-[13px] font-semibold text-white backdrop-blur-sm transition hover:bg-white/20 disabled:opacity-50 lg:self-center"
+              className="inline-flex h-10 shrink-0 items-center justify-center gap-2 self-start rounded-xl border border-white/25 bg-white/10 px-4 text-[12px] font-semibold text-white backdrop-blur-sm transition hover:bg-white/20 disabled:opacity-50 lg:self-center"
             >
               <RefreshCw className={`h-4 w-4 ${refreshing ? "animate-spin" : ""}`} aria-hidden />
               Refresh data
@@ -275,7 +275,7 @@ export default function HomeDashboardTab({
         description="Real-time team presence and company holiday calendar"
         icon={<UsersRound className="h-5 w-5" aria-hidden />}
         action={
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-3 py-1 text-[12px] font-semibold text-emerald-700">
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-3 py-1 text-[11.5px] font-semibold text-emerald-700">
             <span className="h-2 w-2 animate-pulse rounded-full bg-emerald-500" aria-hidden />
             Live
           </span>

@@ -32,9 +32,9 @@ export function useOrgList<T>(orgId: number, fetcher: (token: string, orgId: num
 export function EmptyBox({ icon, title, children, action }: { icon: ReactNode; title: string; children?: ReactNode; action?: ReactNode }) {
   return (
     <div className="flex flex-col items-center rounded-2xl border border-dashed border-[#ddd3e2] bg-white/40 px-4 py-8 text-center">
-      <span className="flex h-14 w-14 items-center justify-center rounded-2xl bg-[#ece5ff] text-[24px] text-[#5a34cb]" aria-hidden>{icon}</span>
-      <p className="mt-3 text-[15px] font-semibold">{title}</p>
-      {children ? <p className="mt-0.5 max-w-[360px] text-[13px] leading-[18px] text-[#4a4d78]">{children}</p> : null}
+      <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#ece5ff] text-[20px] text-[#5a34cb]" aria-hidden>{icon}</span>
+      <p className="mt-3 text-[13.5px] font-semibold">{title}</p>
+      {children ? <p className="mt-0.5 max-w-[360px] text-[12px] leading-[18px] text-[#4a4d78]">{children}</p> : null}
       {action ? <div className="mt-3">{action}</div> : null}
     </div>
   );
@@ -48,6 +48,6 @@ export const LoadingRows = () => (
 
 export const CARD_GRID = "grid gap-2.5 md:grid-cols-2 min-[1500px]:grid-cols-3";
 export const TILE = "flex min-w-0 flex-col rounded-2xl border border-[#ebe2ee] bg-white/80 p-3.5 transition hover:border-[#5a34cb]/40";
-export const ICON_BTN = "flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-[13px] transition";
+export const ICON_BTN = "flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-[12px] transition";
 export const EDIT_BTN = `${ICON_BTN} bg-[#ece5ff] text-[#5a34cb] hover:bg-[#5a34cb] hover:text-white`;
 export const DELETE_BTN = `${ICON_BTN} bg-[#fdd9de] text-[#b80f36] hover:bg-[#d8123f] hover:text-white`;
