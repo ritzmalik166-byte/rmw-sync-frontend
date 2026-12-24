@@ -9,7 +9,8 @@ import Input from "@/components/website/ui/Input";
 import Loader from "@/components/website/ui/Loader";
 import Modal from "@/components/website/ui/Modal";
 import AuthShell from "@/components/website/layout/AuthShell";
-import { type ApiError, getMe, loginUser } from "@/services/auth";
+import LoginOtpStep from "@/components/website/ui/LoginOtpStep";
+import { type ApiError, getMe, loginUser, type OtpLogin } from "@/services/auth";
 
 const LOGIN_REDIRECT_TO_CREATE_ORG_MESSAGES = new Set([
   "error fetching user role name",
@@ -26,6 +27,7 @@ export default function LoginPage() {
   });
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [errorMessage, setErrorMessage] = useState("");
+  const [otpLogin, setOtpLogin] = useState<OtpLogin | null>(null);
 
   useEffect(() => {
     const token = localStorage.getItem("token");
@@ -58,6 +60,24 @@ export default function LoginPage() {
     };
   }, [router]);
 
+  const openSession = async (token: string) => {
+    localStorage.setItem("token", token);
+
+    try {
+      const me: any = await getMe(token);
+      const role = String(me?.role ?? "").trim().toLowerCase();
+      if (role === "super_admin") {
+        router.replace("/super-admin-panel");
+      } else if (role === "admin") {
+        router.replace("/portal");
+      } else {
+        router.replace("/dashboard");
+      }
+    } catch {
+      router.replace("/dashboard");
+    }
+  };
+
   const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     setIsSubmitting(true);
@@ -65,24 +85,11 @@ export default function LoginPage() {
 
     try {
       const result = await loginUser(formData);
-      localStorage.setItem("token", result.token);
-
-      try {
-        const me: any = await getMe(result.token);
-        const role = String(me?.role ?? "").trim().toLowerCase();
-        if (role === "super_admin") {
-          router.replace("/super-admin-panel");
-        } else if (role === "admin") {
-          router.replace("/portal");
-        } else if (role === "hr" || role === "manager" || role === "employee") {
-          router.replace("/dashboard");
-        } else {
-          router.replace("/dashboard");
-        }
-      } catch {
-        router.replace("/dashboard");
+      if (result.otp_required) {
+        setOtpLogin(result);
+      } else {
+        await openSession(result.token);
       }
-      return;
     } catch (error) {
       const apiError = error as ApiError;
       const message = (apiError.message || "").trim().toLowerCase();
@@ -101,6 +108,8 @@ export default function LoginPage() {
         setErrorMessage("Invalid credentials");
       } else if (apiError.status === 400) {
         setErrorMessage("All fields required");
+      } else if (apiError.status === 403) {
+        setErrorMessage(apiError.message);
       } else {
         setErrorMessage("Something went wrong");
       }
@@ -127,6 +136,16 @@ export default function LoginPage() {
           </>
         }
       >
+        {otpLogin ? (
+          <LoginOtpStep
+            login={otpLogin}
+            onVerified={openSession}
+            onBack={() => {
+              setOtpLogin(null);
+              setFormData((prev) => ({ ...prev, password: "" }));
+            }}
+          />
+        ) : (
         <form className="space-y-5" onSubmit={handleSubmit}>
           <Input
             label="Email"
@@ -151,6 +170,7 @@ export default function LoginPage() {
             {isSubmitting ? <Loader text="Logging in..." /> : "Login"}
           </Button>
         </form>
+        )}
       </AuthShell>
 
       <Modal

@@ -23,10 +23,17 @@ type RegisterResponse = {
   status?: number;
 };
 
-type LoginResponse = {
+type SessionResponse = {
   token: string;
   message?: string;
 };
+
+export type OtpChannel = { channel: "sms" | "email"; sent_to: string };
+export type OtpLogin = { otp_required: true; login_token: string; channels: OtpChannel[]; message?: string };
+type OtpSent = OtpChannel & { minutes: number; wait_seconds: number };
+
+/** A session only when login codes are switched off on the server. */
+type LoginResponse = OtpLogin | (SessionResponse & { otp_required?: false });
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:3000";
 
@@ -64,7 +71,7 @@ type GetMeResponse = {
   message?: string;
 };
 
-export type ApiError = Error & { status?: number; user_id?: string | number };
+export type ApiError = Error & { status?: number; code?: string; user_id?: string | number };
 
 export const registerUser = async (data: RegisterPayload): Promise<RegisterResponse> => {
   const res = await fetch(`${API_URL}/api/register/user`, {
@@ -84,8 +91,8 @@ export const registerUser = async (data: RegisterPayload): Promise<RegisterRespo
   return { ...result, status: res.status };
 };
 
-export const loginUser = async (data: LoginPayload): Promise<LoginResponse> => {
-  const res = await fetch(`${API_URL}/api/auth/login`, {
+const postLogin = async <T>(path: string, data: object): Promise<T> => {
+  const res = await fetch(`${API_URL}/api/auth/${path}`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(data),
@@ -96,6 +103,7 @@ export const loginUser = async (data: LoginPayload): Promise<LoginResponse> => {
   if (!res.ok) {
     const error: ApiError = new Error(result.message || "Something went wrong");
     error.status = res.status;
+    error.code = result.code;
     if (result.user_id != null) {
       error.user_id = result.user_id;
     }
@@ -104,6 +112,14 @@ export const loginUser = async (data: LoginPayload): Promise<LoginResponse> => {
 
   return result;
 };
+
+export const loginUser = (data: LoginPayload) => postLogin<LoginResponse>("login", data);
+
+export const sendLoginOtp = (login_token: string, channel: OtpChannel["channel"]) =>
+  postLogin<OtpSent>("login/send-otp", { login_token, channel });
+
+export const verifyLoginOtp = (login_token: string, otp: string) =>
+  postLogin<SessionResponse>("login/verify-otp", { login_token, otp });
 
 export const getMe = async (token: string): Promise<GetMeResponse> => { 
   
