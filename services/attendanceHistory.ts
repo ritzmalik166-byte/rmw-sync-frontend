@@ -175,6 +175,8 @@ export type EmployeeAttendanceRow = {
   attendance_date: string;
   is_late?: boolean;
   is_active_employee: boolean;
+  /** Punched in November 2026; the same rule as the Employees page. */
+  active_in_november?: boolean;
   total_attendance_days: number;
   total_present_days: number;
   total_absent_days: number;

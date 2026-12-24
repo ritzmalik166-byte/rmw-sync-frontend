@@ -458,7 +458,7 @@ export default function ManagementHome({ organization, user, orgId }: { organiza
     window.setTimeout(() => setRefreshing(false), 900);
   }
 
-  const people = useMemo<Person[]>(() => (attendance.data?.employees_attendance_data ?? []).filter((r) => r.is_active_employee !== false).map((row) => ({ row, bucket: bucketOf(row) })), [attendance.data]);
+  const people = useMemo<Person[]>(() => (attendance.data?.employees_attendance_data ?? []).filter((r) => r.is_active_employee !== false && r.active_in_november !== false).map((row) => ({ row, bucket: bucketOf(row) })), [attendance.data]);
   const n = (b: Bucket) => people.filter((p) => p.bucket === b).length;
   const known = Boolean(attendance.data);
   const arrived = n("in") + n("late") + n("half");
