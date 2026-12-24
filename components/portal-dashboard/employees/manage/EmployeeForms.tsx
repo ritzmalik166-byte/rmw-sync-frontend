@@ -2,13 +2,13 @@
 
 import Link from "next/link";
 import { useEffect, useState, type FormEvent, type ReactNode } from "react";
-import { FaBoxOpen, FaCalendarPlus, FaCheck, FaFileArrowUp, FaPlus, FaTrashCan, FaUserPen, FaUserShield } from "react-icons/fa6";
+import { FaBoxOpen, FaCalendarPlus, FaCheck, FaFileArrowUp, FaPlus, FaTrashCan, FaUserPen } from "react-icons/fa6";
 import { BTN } from "@/components/portal-dashboard/employee-portal/leaves/leaveUi";
 import { assetType, ErrorNote, FIELD, LABEL } from "@/components/portal-dashboard/employee-portal/assets/assetUi";
 import { allocationDateFromMonthValue, defaultAllocationDate, formatAllocationDateLabel, isLastDayOfMonthYmd, minAllocationMonthValue, monthValueFromAllocationDate } from "@/lib/leaveScheduleDate";
 import {
-  EMPLOYEE_ASSET_TYPES, getOrganizationRoles, updateUserDetails, updateUserRoleAssignment, uploadEmployeeAssetsBatch, uploadEmployeeDocuments,
-  type EmployeeOnboardingDocumentField, type OrgRoleRow, type OrgUserRow,
+  EMPLOYEE_ASSET_TYPES, updateUserDetails, uploadEmployeeAssetsBatch, uploadEmployeeDocuments,
+  type EmployeeOnboardingDocumentField, type OrgUserRow,
 } from "@/services/adminUser";
 import { getLeaveTypesForEmployee, leaveOnboardEmployee, type AllocationFrequency, type LeaveTypeRow } from "@/services/leaveManagement";
 import { FormFooter, FormPanel, Spinner, Star, type FormProps } from "./employeesUi";
@@ -81,55 +81,6 @@ export function EditPersonForm({ orgId, person, row, onClose, onDone }: FormProp
           {f.password ? <Field label="Repeat new password" required><input type="password" autoComplete="new-password" className={FIELD} value={f.confirm} onChange={set("confirm")} disabled={busy} /></Field> : null}
         </div>
         <Actions busy={busy} onClose={onClose} label="Save details" icon={<FaCheck aria-hidden />} />
-      </form>
-    </FormPanel>
-  );
-}
-
-export function RoleForm({ orgId, person, row, viewerRole, onClose, onDone }: FormProps & { row: OrgUserRow; viewerRole: string }) {
-  const current = String(row.role_id ?? "");
-  const [roles, setRoles] = useState<OrgRoleRow[] | null>(null);
-  const [picked, setPicked] = useState(current);
-  const { busy, error, setError, save } = useSave();
-  useEffect(() => {
-    let cancelled = false;
-    getOrganizationRoles(localStorage.getItem("token") ?? "", orgId)
-      .then((list) => !cancelled && setRoles(list))
-      .catch((e: unknown) => { if (!cancelled) { setRoles([]); setError(e instanceof Error ? e.message : "Could not load the roles."); } });
-    return () => { cancelled = true; };
-  }, [orgId, setError]);
-  function submit(e: FormEvent) {
-    e.preventDefault();
-    // HR updates the role assignment itself, admins the role
-    const previous = Number(viewerRole === "hr" ? (row.user_role_assignment_id ?? row.role_id) : row.role_id);
-    if (Number.isNaN(previous)) return setError("Could not find this person's current role.");
-    const label = roleName(roles?.find((r) => String(r.id) === picked)?.role_name);
-    void save(async (token) => {
-      await updateUserRoleAssignment(token, { user_id: person.id, organization_id: orgId, new_role_id: Number(picked), previous_role_id: previous });
-      onDone(`${person.name} is now ${label}.`, true);
-    });
-  }
-  return (
-    <FormPanel icon={<FaUserShield />} title="Change role" subtitle={`${person.name} · now ${person.role}`} busy={busy} onClose={onClose}>
-      <form onSubmit={submit} className="space-y-4">
-        {error ? <ErrorNote>{error}</ErrorNote> : null}
-        <fieldset disabled={busy}>
-          <legend className={LABEL}>Choose the new role</legend>
-          <div className="grid grid-cols-2 gap-2.5 md:grid-cols-3 xl:grid-cols-5">
-            {roles === null ? [0, 1, 2, 3, 4].map((i) => <span key={i} className="h-[54px] animate-pulse rounded-2xl bg-[#efe8f3]" />) : roles.map((r) => {
-              const id = String(r.id), on = picked === id;
-              return (
-                <button key={id} type="button" aria-pressed={on} onClick={() => setPicked(id)}
-                  className={`flex min-h-[54px] min-w-0 items-center justify-between gap-2 rounded-2xl border px-3.5 py-2 text-left transition ${on ? "border-[#6b42e0] bg-[#f1ecff]" : "border-[#e9e0ee] bg-white/70 hover:border-[#5a34cb]/50"}`}>
-                  <span className="min-w-0"><span className="block break-words text-[14px] font-semibold leading-5">{roleName(r.role_name)}</span>{id === current ? <span className="block text-[12px] leading-4 text-[#4a4d78]">Current role</span> : null}</span>
-                  <span className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-[10px] ${on ? "bg-[#5a34cb] text-white" : "border-2 border-[#d5cbe6] bg-white"}`} aria-hidden>{on ? <FaCheck /> : null}</span>
-                </button>
-              );
-            })}
-          </div>
-          {roles?.length === 0 && !error ? <p className="text-[13.5px] text-[#4a4d78]">No roles yet. Add them in Settings → Roles.</p> : null}
-        </fieldset>
-        <Actions busy={busy} onClose={onClose} label="Change role" icon={<FaCheck aria-hidden />} disabled={!picked || picked === current} />
       </form>
     </FormPanel>
   );

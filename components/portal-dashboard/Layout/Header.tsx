@@ -1,10 +1,10 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useParams, usePathname, useRouter } from "next/navigation";
 import { LayoutGrid } from "lucide-react";
-import { FaBuilding, FaLeaf, FaRightFromBracket, FaUsers } from "react-icons/fa6";
+import { FaBuilding, FaLeaf, FaRightFromBracket, FaUser, FaUsers } from "react-icons/fa6";
 import HeaderNotificationsPanel from "@/components/portal-dashboard/Layout/HeaderNotificationsPanel";
 import { useManagementDashboardContext } from "@/components/portal-dashboard/Layout/ManagementDashboardContext";
 import { useManagementShell, type ShellNavSection } from "@/components/portal-dashboard/Layout/ManagementShellContext";
@@ -14,13 +14,12 @@ import UserHeaderFeatureSearch from "@/components/portal-dashboard/user-layout/U
 import { SettingsMenu } from "@/components/portal-dashboard/user-layout/UserHeaderSettings";
 import { activeTeamAssignments, displayTeamTitle, fetchEmployeeTeamAssignments, teamGroupHref, type EmployeeTeamAssignment } from "@/lib/employeeTeams";
 import { buildManagementDashboardNavTiles } from "@/lib/managementDashboardNav";
+import { isCurrentUserOrgAdmin } from "@/lib/orgAdminAccess";
 
 const TILES: Record<string, string> = {
   "manage-organization-information": "bg-[#ece5ff] text-[#5a34cb]",
   "employees-features-management": "bg-[#ffe6c4] text-[#c85a00]",
   "dashboard-management": "bg-[#deecfd] text-[#0b62c8]",
-  "company-ip-addresses-management": "bg-[#c9ecd0] text-[#0a7040]",
-  "employees-roles-management": "bg-[#fdd9de] text-[#d3123f]",
   rules: "bg-[#ece5ff] text-[#5a34cb]",
 };
 
@@ -94,6 +93,12 @@ export default function Header() {
   const title = section?.name ?? (isHome ? "Dashboard" : titleFromPath(pathname));
   const subLinks = section && section.children.length > 1 ? section.children : [];
   const activeSub = subLinks.filter((c) => under(pathname, c.path)).sort((a, b) => b.path!.length - a.path!.length)[0]?.id;
+  // phones: the strip of pages is wider than the screen, so bring the open one into view
+  const strip = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const box = strip.current, link = box?.querySelector<HTMLElement>("[aria-current=page]");
+    if (box && link) box.scrollLeft += link.getBoundingClientRect().left - box.getBoundingClientRect().left - (box.clientWidth - link.offsetWidth) / 2;
+  }, [activeSub]);
   const organization = navSections.find((s) => s.id === "manage-organization-information");
 
   // Only pages this person may open are in navSections, so search can never offer a blocked one.
@@ -175,10 +180,15 @@ export default function Header() {
               {accountOpen ? (
                 <>
                   <div className="fixed inset-0 z-10" onClick={() => setAccountOpen(false)} aria-hidden />
-                  <div className="notifications-panel-enter hrms-popup absolute right-0 top-[calc(100%+10px)] z-20 w-48 p-1.5">
+                  <div className="notifications-panel-enter hrms-popup absolute right-0 top-[calc(100%+10px)] z-20 w-56 p-1.5">
                     <Link href={account.href} onClick={() => setAccountOpen(false)} className="flex h-10 items-center gap-3 rounded-xl px-3 text-[14px] font-medium text-[#0b0b4f] hover:bg-[#f1ecff]">
                       <span className="text-[#5a34cb]" aria-hidden>{account.icon}</span> {account.label}
                     </Link>
+                    {isCurrentUserOrgAdmin(user?.user_role_name) ? null : (
+                      <Link href={`/user-dashboard/${orgId}/home`} onClick={() => setAccountOpen(false)} className="flex h-10 items-center gap-3 rounded-xl px-3 text-[14px] font-medium text-[#0b0b4f] hover:bg-[#f1ecff]">
+                        <FaUser className="text-[#5a34cb]" aria-hidden /> Employee dashboard
+                      </Link>
+                    )}
                     <button
                       type="button"
                       onClick={() => { setAccountOpen(false); setShowLogoutConfirm(true); }}
@@ -195,7 +205,7 @@ export default function Header() {
 
         {subLinks.length ? (
           <nav className="w-full px-3 pb-2.5 pt-0.5 sm:px-5 lg:pb-4 lg:pl-[34px] lg:pr-6 lg:pt-0" aria-label={`${title} pages`}>
-            <div className="flex w-fit max-w-full gap-1 overflow-x-auto rounded-2xl border border-[#e0d6ea] bg-white/80 p-1.5 shadow-[0_4px_12px_rgba(88,70,140,0.12),inset_0_1px_0_#fff] [scrollbar-width:none]">
+            <div ref={strip} className="flex w-fit max-w-full gap-1 overflow-x-auto rounded-2xl border border-[#e0d6ea] bg-white/80 p-1.5 shadow-[0_4px_12px_rgba(88,70,140,0.12),inset_0_1px_0_#fff] [scrollbar-width:none]">
               {subLinks.map((link) => {
                 const active = link.id === activeSub;
                 return (

@@ -130,6 +130,14 @@ export const USER_DASHBOARD_NAV_ITEMS: UserDashboardNavItem[] = [
   },
 ];
 
+/** The feature HR can switch off for each item (server/config/accessCatalog.js). Items not listed are always there. */
+const NAV_FEATURE: Record<string, string> = {
+  "my-team": "my-team", assets: "my-assets", "my-leaves": "my-leaves", "attendance-history": "my-attendance", "tasks-management": "my-tasks", chat: "my-chat",
+  "my-salary": "my-salary", "shift-attendance": "my-shift-attendance", "shift-salary": "my-shift-salary", "exit-process": "my-exit",
+};
+/** `off`: the switched-off features of the signed-in person, from useMyAccess. */
+export const isNavItemOff = (id: string, off?: string[]) => Boolean(NAV_FEATURE[id] && off?.includes(NAV_FEATURE[id]));
+
 /** Sidebar sections. Ids refer to USER_DASHBOARD_NAV_ITEMS; exit-process lives in the header settings menu instead. */
 export const USER_SIDEBAR_GROUPS: { title: string; ids: string[] }[] = [
   { title: "Overview", ids: ["dashboard"] },

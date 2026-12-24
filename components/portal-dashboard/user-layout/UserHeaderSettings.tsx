@@ -5,7 +5,8 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { FaGear, FaRightFromBracket, FaScaleBalanced } from "react-icons/fa6";
 import type { SidebarIcon } from "@/components/portal-dashboard/PortalSidebar";
-import { userDashboardRouteActive } from "@/lib/userDashboardNav";
+import { useMyAccess } from "@/lib/featureAccess";
+import { isNavItemOff, userDashboardRouteActive } from "@/lib/userDashboardNav";
 
 const LINKS = [
   { path: "attendance-history/rules", label: "Rules & Policy", description: "Shift, leave & attendance rules", icon: FaScaleBalanced, tile: "bg-[#ece5ff] text-[#5a34cb]" },
@@ -17,9 +18,10 @@ export type SettingsLink = { href: string; label: string; description: string; i
 /** Gear menu in the header for the pages that are not everyday navigation. */
 export default function UserHeaderSettings({ orgId }: { orgId: string }) {
   const pathname = usePathname();
+  const off = useMyAccess(orgId)?.off;
   return (
     <SettingsMenu
-      links={LINKS.map((link) => {
+      links={LINKS.filter((link) => !isNavItemOff(link.path.split("/")[0], off)).map((link) => {
         const href = `/user-dashboard/${orgId}/${link.path}`;
         return { ...link, href, active: userDashboardRouteActive(pathname, href) };
       })}

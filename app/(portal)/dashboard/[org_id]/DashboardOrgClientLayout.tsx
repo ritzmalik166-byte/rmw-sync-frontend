@@ -1,6 +1,6 @@
 "use client";
 
-import { useParams } from "next/navigation";
+import { useParams, usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import Header from "@/components/portal-dashboard/Layout/Header";
 import LeftSideBar from "@/components/portal-dashboard/Layout/LeftSideBar";
@@ -12,6 +12,8 @@ import UserDashboard from "@/components/portal-dashboard/user-layout/Dashboard";
 import { useManagementDashboardData } from "@/components/portal-dashboard/Layout/useManagementDashboardData";
 import OrgFeatureRouteGuard from "@/components/portal-dashboard/Layout/OrgFeatureRouteGuard";
 import { useIsSyncConnectionRoute } from "@/lib/useIsSyncConnectionRoute";
+import FeatureGate from "@/components/portal-dashboard/access/FeatureGate";
+import { useMyAccess } from "@/lib/featureAccess";
 
 function ManagementDashboardLayout({
   children,
@@ -56,7 +58,7 @@ function ManagementDashboardLayout({
           >
             <Header />
             <div className={containScroll ? "min-h-0 flex-1 overflow-hidden" : "flex-1"}>
-              <RightMainSide containScroll={containScroll}>{children}</RightMainSide>
+              <RightMainSide containScroll={containScroll}><FeatureGate>{children}</FeatureGate></RightMainSide>
             </div>
           </section>
         </main>
@@ -112,7 +114,14 @@ export default function DashboardOrgClientLayout({
     };
   }, [isSyncConnection]);
 
-  const isManagement = dashboardType === "management";
+  // The server knows best: a feature may have been switched on or off since the last sign-in.
+  const access = useMyAccess(String(orgId ?? ""));
+  const isManagement = (access?.dashboard ?? dashboardType) === "management";
+  const router = useRouter();
+  const onHome = usePathname() === `/dashboard/${orgId}/home`;
+  useEffect(() => {
+    if (onHome && access?.dashboard === "employee") router.replace(`/user-dashboard/${orgId}/home`);
+  }, [onHome, access, orgId, router]);
 
   return (
     <>

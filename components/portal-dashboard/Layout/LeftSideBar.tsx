@@ -4,13 +4,14 @@ import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import { useParams, usePathname } from "next/navigation";
 import {
   FaAddressBook, FaBoxOpen, FaBuilding, FaBusinessTime, FaCalendarCheck, FaCalendarDays, FaChartColumn, FaClipboardList, FaClock, FaClockRotateLeft, FaCoins, FaCommentDots, FaFingerprint, FaGift, FaHouse,
-  FaKey, FaLeaf, FaListCheck, FaMoneyBillWave, FaNetworkWired, FaPaperPlane, FaPlus, FaScaleBalanced, FaShieldHalved, FaSitemap, FaTableColumns,
-  FaUmbrellaBeach, FaUserCheck, FaUserPlus, FaUserShield, FaUserTie, FaUsers, FaWifi,
+  FaKey, FaLeaf, FaListCheck, FaMoneyBillWave, FaPaperPlane, FaScaleBalanced, FaSitemap, FaTableColumns,
+  FaUmbrellaBeach, FaUserCheck, FaUserPlus, FaUserShield, FaUserTie, FaUsers,
 } from "react-icons/fa6";
 import PortalSidebar, { readTokenUser, subscribeNoop, type SidebarIcon, type SidebarLink } from "@/components/portal-dashboard/PortalSidebar";
 import { useEmployeeProfile } from "@/components/portal-dashboard/user-layout/EmployeeProfileContext";
 import { useManagementDashboardContext } from "@/components/portal-dashboard/Layout/ManagementDashboardContext";
 import { useManagementShellOptional } from "@/components/portal-dashboard/Layout/ManagementShellContext";
+import { useMyAccess } from "@/lib/featureAccess";
 import { isCurrentUserOrgAdmin } from "@/lib/orgAdminAccess";
 import {
   fetchOrganizationFeatureGroups,
@@ -21,7 +22,11 @@ import {
   type OrgFeatureGroup,
 } from "@/lib/orgFeatureAccess";
 
-type NavChild = { id: string; label: string; icon: SidebarIcon; path: string };
+type NavChild = {
+  id: string; label: string; icon: SidebarIcon; path: string;
+  /** The feature this page belongs to, when it is not the one of the item it sits under. */
+  feature?: string;
+};
 type NavItem = {
   /** Also the feature that unlocks it, unless `features` lists others. Children are unlocked one by one by their id. */
   id: string; label: string; description?: string; icon: SidebarIcon; path: string; children?: NavChild[];
@@ -41,6 +46,7 @@ const GROUPS: { title: string; items: NavItem[] }[] = [
       { id: "background-verification", label: "Background check", icon: FaUserShield, path: "/organization-employees/background-verification" },
       { id: "employee-leave-management", label: "Leave requests", icon: FaCalendarCheck, path: "/organization-employees/manage-employee-leaves" },
       { id: "team-management", label: "Teams & departments", icon: FaSitemap, path: "/organization-employees/manage-teams" },
+      { id: "manage-roles", label: "Roles & designations", icon: FaUserTie, path: "/organization-employees/roles-designations", feature: "employees-roles-management" },
     ] },
     { id: "task-management", label: "Tasks", description: "Assign work and follow its progress", icon: FaListCheck, path: "/tasks-management/manage-employees-tasks", children: [
       { id: "manage-employees-tasks", label: "All tasks", icon: FaClipboardList, path: "/tasks-management/manage-employees-tasks" },
@@ -77,19 +83,13 @@ const GROUPS: { title: string; items: NavItem[] }[] = [
 
 /** Set up once, opened rarely: these live in the header's Settings popup, not in the sidebar. */
 const SETTINGS: NavItem[] = [
-  { id: "manage-organization-information", label: "Organization", description: "Company profile, owner and office addresses", icon: FaBuilding, path: "/organization-settings/manage-organization-information" },
+  { id: "manage-organization-information", label: "Organization", description: "Company profile, addresses and office IPs", icon: FaBuilding, path: "/organization-settings/manage-organization-information", features: ["manage-organization-information", "company-ip-addresses-management"] },
   { id: "employees-features-management", label: "Feature Access", description: "Who can open which feature", icon: FaKey, path: "/organization-features/manage-organization-features", section: "/organization-features", children: [
-    { id: "manage-organization-features", label: "Company features", icon: FaShieldHalved, path: "/organization-features/manage-organization-features" },
-    { id: "assign-features-to-the-employee", label: "Employee access", icon: FaUserCheck, path: "/organization-features/assign-features-to-the-employee" },
+    { id: "manage-organization-features", label: "Feature access", icon: FaKey, path: "/organization-features/manage-organization-features" },
   ] },
   { id: "dashboard-management", label: "Dashboards", description: "Which dashboard each person uses", icon: FaTableColumns, path: "/dashboard-management/manage-assigned-dashboards", section: "/dashboard-management", children: [
-    { id: "assign-dashboard-to-employee", label: "Assign dashboard", icon: FaTableColumns, path: "/dashboard-management/assign-dashboard-to-employee" },
+    { id: "manage-assigned-dashboards", label: "Dashboards", icon: FaTableColumns, path: "/dashboard-management/manage-assigned-dashboards" },
   ] },
-  { id: "company-ip-addresses-management", label: "Office IPs", description: "Networks allowed for the office", icon: FaWifi, path: "/organization-settings/create-new-ip-address", children: [
-    { id: "create-new-ip-address", label: "Add IP address", icon: FaPlus, path: "/organization-settings/create-new-ip-address" },
-    { id: "manage-ip-addresses", label: "All IP addresses", icon: FaNetworkWired, path: "/organization-settings/manage-ip-addresses" },
-  ] },
-  { id: "employees-roles-management", label: "Roles", description: "Job roles and what they can do", icon: FaUserTie, path: "/organization-roles/manage-roles", section: "/organization-roles", features: ["employees-roles-management", "organization-roles"] },
   { id: "rules", label: "Rules & Policy", description: "Shift, late, half-day and leave rules", icon: FaScaleBalanced, path: "/attendance-management/manage-attendance/rules", features: [] },
 ];
 
@@ -106,6 +106,9 @@ const MY_ATTENDANCE: NavItem = { id: "my-attendance", label: "My Attendance", de
 ] };
 const MY_LEAVES: NavItem = { id: "my-leaves", label: "My Leaves", description: "Your leave balance and requests", icon: FaLeaf, path: "/my-leaves", features: [] };
 
+/** Their own pages that HR can switch off (lib/featureAccess.ts). */
+const OWN_FEATURES: Record<string, string> = { "my-attendance": "my-attendance", "my-leaves": "my-leaves", assets: "my-assets", chat: "my-chat" };
+
 /** Phone tabs in order of importance; the first five a person may open are shown. */
 const ADMIN_TABS = ["home", "employee-management", "company-attendance-management", "payroll-management", "chat"];
 const STAFF_TABS = ["home", "employee-management", "my-attendance", "my-leaves", "chat", "company-attendance-management", "assets"];
@@ -116,9 +119,8 @@ function allowed(item: NavItem, granted: OrgFeatureGroup[]): NavItem | null {
   const keys = item.features ?? [item.id];
   if (!keys.length) return item;
   const key = keys.find((k) => organizationHasParentFeature(granted, k));
-  if (!key) return null;
-  if (!item.children) return item;
-  const children = item.children.filter((c) => organizationHasSubFeature(granted, key, c.id));
+  if (!item.children) return key ? item : null;
+  const children = item.children.filter((c) => (c.feature ?? key) !== undefined && organizationHasSubFeature(granted, c.feature ?? key, c.id));
   if (!children.length) return null;
   // open a page they may see, not one that was not granted to them
   const ownPath = children.some((c) => c.path === item.path) || !item.children.some((c) => c.path === item.path);
@@ -138,6 +140,8 @@ export default function LeftSideBar() {
   const tokenUser = useMemo(() => readTokenUser(token), [token]);
   const role = ctx?.user?.user_role_name ?? tokenUser?.user_role_name ?? null;
   const isAdmin = Boolean(role) && isCurrentUserOrgAdmin(role);
+
+  const off = useMyAccess(orgId)?.off;
 
   const [granted, setGranted] = useState<OrgFeatureGroup[]>([]);
   const [loaded, setLoaded] = useState(false);
@@ -170,10 +174,10 @@ export default function LeftSideBar() {
       home: visible([HOME])[0] as NavItem | undefined,
       groups: [
         ...main,
-        { title: "Workspace", items: isAdmin ? [CHAT, assets] : [MY_ATTENDANCE, MY_LEAVES, assets, CHAT] },
+        { title: "Workspace", items: isAdmin ? [CHAT, assets] : [MY_ATTENDANCE, MY_LEAVES, assets, CHAT].filter((i) => !off?.includes(OWN_FEATURES[i.id])) },
       ].filter((g) => g.items.length > 0),
     };
-  }, [isAdmin, loaded, granted]);
+  }, [isAdmin, loaded, granted, off]);
 
   // What the route guard lets this person open. Chat, assets and their own pages are always open.
   useEffect(() => {
@@ -215,7 +219,7 @@ export default function LeftSideBar() {
       home={toLink(home ?? HOME)}
       groups={links}
       tabs={tabs}
-      action={isAdmin ? { label: "Leave Requests", icon: FaCalendarCheck, href: `${base}/organization-employees/manage-employee-leaves` } : { label: "Apply Leave", icon: FaPaperPlane, href: `${base}/my-leaves?apply=1` }}
+      action={isAdmin ? { label: "Leave Requests", icon: FaCalendarCheck, href: `${base}/organization-employees/manage-employee-leaves` } : off?.includes("my-leaves") ? undefined : { label: "Apply Leave", icon: FaPaperPlane, href: `${base}/my-leaves?apply=1` }}
       account={{
         name: profile.name ?? ctx?.user?.user_name, image: profile.image, loading: profile.loading && Boolean(ctx?.loading),
         email: ctx?.user?.user_email ?? tokenUser?.user_email, role: role ?? "management",

@@ -7,6 +7,7 @@ import { ManagementShellProvider } from "@/components/portal-dashboard/Layout/Ma
 import { EmployeeProfileProvider } from "@/components/portal-dashboard/user-layout/EmployeeProfileContext";
 import { ColleagueProfileProvider } from "@/components/portal-dashboard/colleague/ColleagueProfile";
 import { useIsSyncConnectionRoute } from "@/lib/useIsSyncConnectionRoute";
+import FeatureGate from "@/components/portal-dashboard/access/FeatureGate";
 import { useEffect } from "react";
 
 function UserDashboardComponent({
@@ -34,7 +35,7 @@ function UserDashboardComponent({
       >
         <UserHeader />
         <div className={containScroll ? "min-h-0 flex-1 overflow-hidden" : "flex-1"}>
-          <RightMainSide containScroll={containScroll}>{children}</RightMainSide>
+          <RightMainSide containScroll={containScroll}><FeatureGate>{children}</FeatureGate></RightMainSide>
         </div>
       </section>
     </main>

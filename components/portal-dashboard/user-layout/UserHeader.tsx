@@ -1,10 +1,10 @@
 "use client";
 
-import { useCallback, useState } from "react";
+import { useCallback, useMemo, useState } from "react";
 import Link from "next/link";
 import { useParams, usePathname, useRouter } from "next/navigation";
 import { LayoutGrid } from "lucide-react";
-import { FaRightFromBracket, FaUser } from "react-icons/fa6";
+import { FaRightFromBracket, FaTableColumns, FaUser } from "react-icons/fa6";
 import UserHeaderNotifications from "@/components/portal-dashboard/user-layout/UserHeaderNotifications";
 import UserHeaderSettings from "@/components/portal-dashboard/user-layout/UserHeaderSettings";
 import UserAvatar from "@/components/portal-dashboard/user-layout/UserAvatar";
@@ -12,11 +12,14 @@ import { useEmployeeProfile } from "@/components/portal-dashboard/user-layout/Em
 import UserHeaderFeatureSearch from "@/components/portal-dashboard/user-layout/UserHeaderFeatureSearch";
 import { useManagementShell } from "@/components/portal-dashboard/Layout/ManagementShellContext";
 import { btnGhostCls } from "@/components/portal-dashboard/home/dashboardTokens";
+import { useMyAccess } from "@/lib/featureAccess";
 import { useStructureAccess } from "@/lib/orgStructure";
 import {
   USER_BOTTOM_TABS,
   USER_DASHBOARD_NAV_ITEMS,
   USER_NAV_CHILDREN,
+  buildUserFeatureSearchCatalog,
+  isNavItemOff,
   resolveUserDashboardHref,
   userDashboardRouteActive,
 } from "@/lib/userDashboardNav";
@@ -31,6 +34,7 @@ export default function UserHeader() {
   const [accountOpen, setAccountOpen] = useState(false);
   const pathname = usePathname();
   const profile = useEmployeeProfile();
+  const access = useMyAccess(orgId);
   const firstName = profile.name?.split(/\s+/)[0];
 
   // Section of the current route (for the page title) and its sub-page links, if any.
@@ -41,6 +45,8 @@ export default function UserHeader() {
   const isHome = section?.id === "dashboard";
   const mayManage = useStructureAccess(orgId)?.can_create ?? false;
   const subLinks = (section ? USER_NAV_CHILDREN[section.id] ?? [] : []).filter((c) => !c.managers || mayManage);
+
+  const searchEntries = useMemo(() => buildUserFeatureSearchCatalog(orgId).filter((e) => !isNavItemOff(e.id, access?.off)), [orgId, access]);
 
   const confirmLogout = useCallback(() => {
     try {
@@ -105,7 +111,7 @@ export default function UserHeader() {
 
           <div className="flex shrink-0 items-center gap-2 lg:min-w-0 lg:flex-1 lg:shrink lg:pt-[21px]">
             <div className="min-w-0 lg:flex-1 lg:pl-6">
-              <UserHeaderFeatureSearch />
+              <UserHeaderFeatureSearch entries={searchEntries} />
             </div>
             <div className="lg:ml-5">
               <UserHeaderNotifications orgId={orgId} />
@@ -126,10 +132,15 @@ export default function UserHeader() {
               {accountOpen ? (
                 <>
                   <div className="fixed inset-0 z-10" onClick={() => setAccountOpen(false)} aria-hidden />
-                  <div className="notifications-panel-enter hrms-popup absolute right-0 top-[calc(100%+10px)] z-20 w-48 p-1.5">
+                  <div className="notifications-panel-enter hrms-popup absolute right-0 top-[calc(100%+10px)] z-20 w-60 p-1.5">
                     <Link href={`/user-dashboard/${orgId}/my-info`} onClick={() => setAccountOpen(false)} className="flex h-10 items-center gap-3 rounded-xl px-3 text-[14px] font-medium text-[#0b0b4f] hover:bg-[#f1ecff]">
                       <FaUser className="text-[#5a34cb]" aria-hidden /> My Info
                     </Link>
+                    {access?.dashboard === "management" ? (
+                      <Link href={`/dashboard/${orgId}/home`} onClick={() => setAccountOpen(false)} className="flex h-10 items-center gap-3 rounded-xl px-3 text-[14px] font-medium text-[#0b0b4f] hover:bg-[#f1ecff]">
+                        <FaTableColumns className="text-[#5a34cb]" aria-hidden /> Management dashboard
+                      </Link>
+                    ) : null}
                     <button
                       type="button"
                       onClick={() => { setAccountOpen(false); setShowLogoutConfirm(true); }}

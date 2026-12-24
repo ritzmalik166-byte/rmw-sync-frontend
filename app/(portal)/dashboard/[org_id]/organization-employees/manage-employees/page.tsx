@@ -12,8 +12,9 @@ import { useManagementShell } from "@/components/portal-dashboard/Layout/Managem
 import { ErrorNote, FIELD } from "@/components/portal-dashboard/employee-portal/assets/assetUi";
 import { HomeCard } from "@/components/portal-dashboard/employee-portal/homeUi";
 import { BTN, LeaveSheet } from "@/components/portal-dashboard/employee-portal/leaves/leaveUi";
-import { AssignAssetsForm, DocumentsForm, EditPersonForm, RoleForm, roleName, ScheduleLeaveForm } from "@/components/portal-dashboard/employees/manage/EmployeeForms";
+import { AssignAssetsForm, DocumentsForm, EditPersonForm, roleName, ScheduleLeaveForm } from "@/components/portal-dashboard/employees/manage/EmployeeForms";
 import { SearchBox, TeamScene, type Person } from "@/components/portal-dashboard/employees/manage/employeesUi";
+import { PersonPositionDialog } from "@/components/portal-dashboard/positions/PositionDialogs";
 import TicketsForm from "@/components/portal-dashboard/employees/manage/TicketsForm";
 import UserAvatar from "@/components/portal-dashboard/user-layout/UserAvatar";
 import { clearManageOrgUsersCache, readManageOrgUsersCache, shouldRefreshManageOrgUsersCache, writeManageOrgUsersCache } from "@/lib/employeeManagementCache";
@@ -64,7 +65,6 @@ export default function ManageEmployeesPage() {
   const { navSections } = useManagementShell();
   const orgParam = String(params?.org_id ?? "");
   const orgId = Number(ctx?.organization?.id ?? orgParam);
-  const viewerRole = (ctx?.user?.user_role_name ?? "").trim().toLowerCase();
   const base = `/dashboard/${orgParam}`;
   const can = (path: string) => navSections.some((s) => [s.path, ...s.children.map((c) => c.path)].includes(base + path));
 
@@ -150,7 +150,7 @@ export default function ManageEmployeesPage() {
   const actions = (p: Person) => {
     const locked = p.group === "left" || Boolean(p.leaving);
     return ([
-      { kind: "edit", label: "Edit details", icon: <FaUserPen />, off: locked }, { kind: "role", label: "Change role", icon: <FaUserShield />, off: locked },
+      { kind: "edit", label: "Edit details", icon: <FaUserPen />, off: locked }, { kind: "role", label: "Role & designation", icon: <FaUserShield />, off: locked || !can("/organization-employees/roles-designations") },
       { kind: "documents", label: "Add documents", icon: <FaFileArrowUp /> }, { kind: "leave", label: "Schedule leave", icon: <FaCalendarPlus /> }, { kind: "assets", label: "Assign assets", icon: <FaBoxOpen /> },
     ] as { kind: FormKind; label: string; icon: ReactNode; off?: boolean }[]).filter((a) => !a.off);
   };
@@ -261,7 +261,7 @@ export default function ManageEmployeesPage() {
 
       {form?.kind === "tickets" ? <TicketsForm orgId={orgId} people={people.filter((p) => p.group !== "left" && !p.leaving)} onClose={close} onDone={done} /> : null}
       {common && targetRow && form?.kind === "edit" ? <EditPersonForm key={form.id} {...common} row={targetRow} /> : null}
-      {common && targetRow && form?.kind === "role" ? <RoleForm key={form.id} {...common} row={targetRow} viewerRole={viewerRole} /> : null}
+      {target && form?.kind === "role" ? <PersonPositionDialog key={form.id} orgId={orgParam} userId={Number(target.id)} name={target.name} onClose={close} onDone={(message) => done(message, true)} /> : null}
       {common && form?.kind === "documents" ? <DocumentsForm key={form.id} {...common} /> : null}
       {common && form?.kind === "leave" ? <ScheduleLeaveForm key={form.id} {...common} leaveTypesHref={can("/organization-leave/manage-leave-types") ? `${base}/organization-leave/manage-leave-types` : undefined} /> : null}
       {common && form?.kind === "assets" ? <AssignAssetsForm key={form.id} {...common} /> : null}

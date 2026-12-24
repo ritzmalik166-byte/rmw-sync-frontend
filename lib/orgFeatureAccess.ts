@@ -49,6 +49,9 @@ const ALWAYS_ALLOWED_SUFFIXES = [
   "/asset-management",
   "/asset-handover", // the old address, sends people on
   "/organization-settings/create-company-shifts", // the old address, sends people on
+  "/organization-settings/create-new-ip-address", // now part of the organization page
+  "/organization-settings/manage-ip-addresses",
+  "/organization-roles", // the old address, sends people on
   "/sync-connection",
   "/map-users-with-emp-code",
 ];
