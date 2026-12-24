@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 
-import Loader from "@/components/website/ui/Loader";
+import { Loader } from "../_components/ui";
 import { getMe, type ApiError } from "@/services/auth";
 
 const USER_DASHBOARD_CACHE_KEY = "website_dashboard_data_v1";
@@ -162,8 +162,8 @@ export default function WebsiteDashboardPage() {
   }, [router]);
 
   const portalTitle = useMemo(() => {
-    if (payload.dashboardType === "management") return "Team Portal Entrance";
-    return "My Portal Entrance";
+    if (payload.dashboardType === "management") return "Team portal";
+    return "My portal";
   }, [payload.dashboardType]);
 
   const portalSubtitle = useMemo(() => {
@@ -176,27 +176,27 @@ export default function WebsiteDashboardPage() {
   if (isLoading) {
     return (
       <div className="flex min-h-[60vh] items-center justify-center">
-        <Loader text="Loading your portal..." />
+        <Loader text="Loading your portal…" />
       </div>
     );
   }
 
   return (
-    <section className="space-y-8">
-      <div className="overflow-hidden rounded-3xl bg-gradient-to-r from-[#082B4D] via-[#1E2A75] to-[#008CD3] p-8 text-white shadow-xl">
-        <p className="text-sm uppercase tracking-[0.16em] text-white/70">{portalTitle}</p>
-        <h1 className="mt-2 text-3xl font-bold sm:text-4xl">
+    <section className="space-y-6">
+      <div className="on-dark rounded-2xl night p-6 sm:p-10">
+        <p className="t-sm">{portalTitle}</p>
+        <h1 className="t-h1 mt-2">
           Welcome back, {payload.user?.user_name || "User"}
         </h1>
-        <p className="mt-3 max-w-2xl text-sm text-white/80 sm:text-base">{portalSubtitle}</p>
+        <p className="t-body mt-3 max-w-2xl">{portalSubtitle}</p>
         <div className="mt-6 flex flex-wrap gap-2">
-          <span className="inline-flex items-center rounded-full bg-white/15 px-4 py-2 text-sm font-medium capitalize">
+          <span className="inline-flex items-center t-sm rounded-lg bg-white/10 px-3 py-1.5 font-medium text-white capitalize">
             Role: {payload.role || "—"}
           </span>
-          <span className="inline-flex items-center rounded-full bg-white/15 px-4 py-2 text-sm font-medium">
+          <span className="inline-flex items-center t-sm rounded-lg bg-white/10 px-3 py-1.5 font-medium text-white">
             {dashboardTypeLabel(payload.dashboardType)}
           </span>
-          <span className="inline-flex items-center rounded-full bg-white/15 px-4 py-2 text-sm font-medium">
+          <span className="inline-flex items-center t-sm rounded-lg bg-white/10 px-3 py-1.5 font-medium text-white">
             {payload.organizations.length} Organization
             {payload.organizations.length === 1 ? "" : "s"}
           </span>
@@ -204,31 +204,31 @@ export default function WebsiteDashboardPage() {
       </div>
 
       {errorMessage ? (
-        <div className="rounded-2xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700">
+        <div className="rounded-2xl border border-rose-200 bg-rose-50 px-4 py-3 t-sm text-rose-800">
           {errorMessage}
         </div>
       ) : null}
 
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)]">
-        <article className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-          <h2 className="text-sm font-semibold uppercase tracking-[0.12em] text-slate-500">
+        <article className="card p-5 sm:p-6 self-start">
+          <h2 className="t-h3">
             Your profile
           </h2>
-          <div className="mt-4 space-y-3 text-sm text-slate-600">
+          <div className="mt-4 space-y-3 t-sm">
             <p>
-              <span className="font-semibold text-slate-800">Name:</span>{" "}
+              <span className="font-medium text-[var(--ink)]">Name:</span>{" "}
               {payload.user?.user_name || "—"}
             </p>
             <p>
-              <span className="font-semibold text-slate-800">Email:</span>{" "}
+              <span className="font-medium text-[var(--ink)]">Email:</span>{" "}
               {payload.user?.user_email || "—"}
             </p>
             <p>
-              <span className="font-semibold text-slate-800">Phone:</span>{" "}
+              <span className="font-medium text-[var(--ink)]">Phone:</span>{" "}
               {payload.user?.user_phone || "—"}
             </p>
             <p>
-              <span className="font-semibold text-slate-800">Member since:</span>{" "}
+              <span className="font-medium text-[var(--ink)]">Member since:</span>{" "}
               {payload.user?.created_at
                 ? new Date(payload.user.created_at).toLocaleDateString()
                 : "—"}
@@ -238,14 +238,14 @@ export default function WebsiteDashboardPage() {
 
         <div className="space-y-4">
           <div>
-            <h2 className="text-lg font-bold text-[#082B4D]">Your organizations</h2>
-            <p className="mt-1 text-sm text-slate-500">
+            <h2 className="t-h3">Your companies</h2>
+            <p className="mt-1 t-sm">
               Select an organization to enter your {payload.dashboardType === "management" ? "management" : "employee"} dashboard.
             </p>
           </div>
 
           {payload.organizations.length === 0 ? (
-            <div className="rounded-2xl border border-dashed border-slate-200 bg-slate-50 px-4 py-8 text-center text-sm text-slate-500">
+            <div className="rounded-2xl border border-dashed border-[#cdc3e2] bg-white px-4 py-8 text-center t-sm">
               No organization found for this account.
             </div>
           ) : (
@@ -256,23 +256,22 @@ export default function WebsiteDashboardPage() {
               return (
                 <article
                   key={String(org.id)}
-                  className="group relative overflow-hidden rounded-2xl border border-slate-200 bg-white p-6 shadow-sm transition-all hover:-translate-y-0.5 hover:shadow-lg"
+                  className="card p-5 sm:p-6"
                 >
-                  <div className="absolute -right-10 -top-10 h-32 w-32 rounded-full bg-sky-100/70 blur-2xl transition-all group-hover:bg-sky-200/80" />
                   <div className="relative z-10 space-y-4">
                     <div className="flex items-start justify-between gap-4">
                       <div>
-                        <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#008CD3]">
-                          Organization #{String(org.id)}
+                        <p className="t-sm">
+                          Company #{String(org.id)}
                         </p>
-                        <h3 className="mt-1 text-xl font-bold text-[#082B4D]">
-                          {org.org_name || `Organization #${String(org.id)}`}
+                        <h3 className="mt-1 t-h3">
+                          {org.org_name || `Company #${String(org.id)}`}
                         </h3>
                       </div>
                       <span
-                        className={`rounded-full px-3 py-1 text-xs font-medium ${
+                        className={`t-sm rounded-md px-2 py-0.5 font-medium ${
                           orgDashboardType === "management"
-                            ? "bg-indigo-50 text-indigo-700"
+                            ? "bg-sky-50 text-sky-800"
                             : "bg-emerald-50 text-emerald-700"
                         }`}
                       >
@@ -280,17 +279,17 @@ export default function WebsiteDashboardPage() {
                       </span>
                     </div>
 
-                    <div className="space-y-2 text-sm text-slate-600">
+                    <div className="space-y-2 t-sm">
                       <p>
-                        <span className="font-semibold text-slate-800">Email:</span>{" "}
+                        <span className="font-medium text-[var(--ink)]">Email:</span>{" "}
                         {org.org_email || "—"}
                       </p>
                       <p>
-                        <span className="font-semibold text-slate-800">Phone:</span>{" "}
+                        <span className="font-medium text-[var(--ink)]">Phone:</span>{" "}
                         {org.org_phone || "—"}
                       </p>
                       <p>
-                        <span className="font-semibold text-slate-800">Created:</span>{" "}
+                        <span className="font-medium text-[var(--ink)]">Created:</span>{" "}
                         {org.created_at
                           ? new Date(org.created_at).toLocaleDateString()
                           : "—"}
@@ -305,7 +304,7 @@ export default function WebsiteDashboardPage() {
                         localStorage.setItem("dashboard_type", dashboardType);
                         sessionStorage.setItem("org_details", JSON.stringify(org));
                       }}
-                      className="inline-flex w-full items-center justify-center rounded-xl bg-[#082B4D] px-4 py-3 text-sm font-semibold text-white transition-all hover:bg-[#151e59]"
+                      className="btn btn-primary w-full"
                     >
                       Enter {orgDashboardType === "management" ? "Management" : "Employee"} Dashboard
                     </Link>

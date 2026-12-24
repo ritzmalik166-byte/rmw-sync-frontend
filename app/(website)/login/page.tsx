@@ -4,12 +4,9 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 
-import Button from "@/components/website/ui/Button";
-import Input from "@/components/website/ui/Input";
-import Loader from "@/components/website/ui/Loader";
-import Modal from "@/components/website/ui/Modal";
-import AuthShell from "@/components/website/layout/AuthShell";
-import LoginOtpStep from "@/components/website/ui/LoginOtpStep";
+import AuthShell from "../_components/AuthShell";
+import LoginOtpStep from "../_components/LoginOtpStep";
+import { Input, Loader, Modal } from "../_components/ui";
 import { type ApiError, getMe, loginUser, type OtpLogin } from "@/services/auth";
 
 const LOGIN_REDIRECT_TO_CREATE_ORG_MESSAGES = new Set([
@@ -105,13 +102,13 @@ export default function LoginPage() {
       }
 
       if (apiError.status === 401) {
-        setErrorMessage("Invalid credentials");
+        setErrorMessage("The email or password is not correct. Please check both and try again.");
       } else if (apiError.status === 400) {
-        setErrorMessage("All fields required");
+        setErrorMessage("Enter both your email and password.");
       } else if (apiError.status === 403) {
         setErrorMessage(apiError.message);
       } else {
-        setErrorMessage("Something went wrong");
+        setErrorMessage("Something went wrong on our side. Please try again in a moment.");
       }
     } finally {
       setIsSubmitting(false);
@@ -121,16 +118,14 @@ export default function LoginPage() {
   return (
     <>
       <AuthShell
-        eyebrow="Welcome back"
-        title={<>Sign in to <span className="lp-gradient-text">RMW-HR</span></>}
-        subtitle="Sign in to continue managing your portal."
-        panelTitle={<>Attendance, leave &amp; HR, <span className="lp-gradient-text">finally in sync.</span></>}
-        panelText="Pick up right where your team left off: live punches, approvals and payroll inputs in one place."
-        points={["Real-time biometric attendance", "Leave, regularization & comp-off approvals", "Payroll-ready reports in a click"]}
+        title="Log in to RMW-HR"
+        subtitle="Use the email and password for your company account."
+        panelTitle="Your team's day, already up to date"
+        points={["Today's attendance as people arrive", "Leave and correction requests to review", "Month-end sheet for payroll"]}
         footer={
           <>
             New here?{" "}
-            <Link href="/register" className="font-semibold text-[#B47A1E] underline-offset-4 hover:text-[#875512] hover:underline">
+            <Link href="/register" className="link">
               Create an account
             </Link>
           </>
@@ -150,8 +145,8 @@ export default function LoginPage() {
           <Input
             label="Email"
             name="email"
+            autoComplete="username"
             type="email"
-            placeholder="Enter your email"
             value={formData.email}
             onChange={(value) => setFormData((prev) => ({ ...prev, email: value }))}
             required
@@ -159,25 +154,25 @@ export default function LoginPage() {
           <Input
             label="Password"
             name="password"
+            autoComplete="current-password"
             type="password"
-            placeholder="Enter your password"
             value={formData.password}
             onChange={(value) => setFormData((prev) => ({ ...prev, password: value }))}
             required
           />
 
-          <Button type="submit" className="w-full" disabled={isSubmitting}>
-            {isSubmitting ? <Loader text="Logging in..." /> : "Login"}
-          </Button>
+          <button type="submit" className="btn btn-primary w-full" disabled={isSubmitting}>
+            {isSubmitting ? <Loader text="Logging in…" /> : "Log in"}
+          </button>
         </form>
         )}
       </AuthShell>
 
       <Modal
         isOpen={Boolean(errorMessage)}
-        title="Error"
+        title="We could not log you in"
         message={errorMessage}
-        buttonLabel="Close"
+        buttonLabel="Try again"
         onClose={() => setErrorMessage("")}
       />
     </>

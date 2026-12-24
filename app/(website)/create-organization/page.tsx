@@ -3,10 +3,7 @@
 import { Suspense, useMemo, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 
-import Button from "@/components/website/ui/Button";
-import Input from "@/components/website/ui/Input";
-import Loader from "@/components/website/ui/Loader";
-import Modal from "@/components/website/ui/Modal";
+import { Input, Loader, Modal } from "../_components/ui";
 import { type ApiError } from "@/services/auth";
 import { createOrganization } from "@/services/organization";
 
@@ -37,7 +34,7 @@ function CreateOrganizationContent() {
     setErrorMessage("");
 
     if (!ownerId) {
-      setErrorMessage("User not found");
+      setErrorMessage("We could not find your account. Please register or log in again.");
       setIsSubmitting(false);
       return;
     }
@@ -54,11 +51,11 @@ function CreateOrganizationContent() {
       const apiError = error as ApiError;
 
       if (apiError.status === 400) {
-        setErrorMessage("All fields are required");
+        setErrorMessage("Please fill in every field.");
       } else if (apiError.status === 404) {
-        setErrorMessage("User not found");
+        setErrorMessage("We could not find your account. Please register or log in again.");
       } else {
-        setErrorMessage("Failed to create organization");
+        setErrorMessage("Something went wrong on our side. Please try again in a moment.");
       }
     } finally {
       setIsSubmitting(false);
@@ -67,48 +64,45 @@ function CreateOrganizationContent() {
 
   return (
     <div className="mx-auto flex w-full max-w-xl items-center justify-center">
-      <section className="w-full rounded-2xl border border-slate-200 bg-[#FFFFFF] p-8 shadow-sm">
-        <h1 className="text-3xl font-bold text-[#0C123A]">Create Your Organization</h1>
-        <p className="mt-2 text-sm text-slate-600">Set up your organization profile to continue onboarding.</p>
+      <section className="card w-full p-5 sm:p-10">
+        <h1 className="t-h1">Add your company</h1>
+        <p className="t-body mt-2">These details appear on your portal. You can change them later.</p>
 
-        <form className="mt-6 space-y-4" onSubmit={handleSubmit}>
+        <form className="mt-8 space-y-5" onSubmit={handleSubmit}>
           <Input
-            label="Organization Name"
+            label="Company name"
             name="organization_name"
-            placeholder="Enter organization name"
             value={orgData.organization_name}
             onChange={(value) => setOrgData((prev) => ({ ...prev, organization_name: value }))}
             required
           />
           <Input
-            label="Organization Email"
+            label="Company email"
             name="organization_email"
             type="email"
-            placeholder="Enter organization email"
             value={orgData.organization_email}
             onChange={(value) => setOrgData((prev) => ({ ...prev, organization_email: value }))}
             required
           />
           <Input
-            label="Organization Phone"
+            label="Company phone"
             name="organization_phone"
             type="tel"
-            placeholder="Enter organization phone"
             value={orgData.organization_phone}
             onChange={(value) => setOrgData((prev) => ({ ...prev, organization_phone: value }))}
             required
           />
 
-          <Button type="submit" className="w-full" disabled={isSubmitting}>
-            {isSubmitting ? <Loader text="Creating Organization..." /> : "Create Organization"}
-          </Button>
+          <button type="submit" className="btn btn-primary w-full" disabled={isSubmitting}>
+            {isSubmitting ? <Loader text="Saving…" /> : "Save and continue"}
+          </button>
         </form>
       </section>
 
       <Modal
         isOpen={showSuccessModal}
-        title="Organization Created"
-        message="Organization created successfully"
+        title="Your company is ready"
+        message="Log in to open your portal and add employees."
         buttonLabel="Continue"
         onClose={() => {
           setShowSuccessModal(false);
@@ -118,7 +112,7 @@ function CreateOrganizationContent() {
 
       <Modal
         isOpen={Boolean(errorMessage)}
-        title="Error"
+        title="We could not save your company"
         message={errorMessage}
         buttonLabel="Close"
         onClose={() => setErrorMessage("")}
@@ -129,7 +123,7 @@ function CreateOrganizationContent() {
 
 export default function CreateOrganizationPage() {
   return (
-    <Suspense fallback={<div className="mx-auto w-full max-w-xl p-8 text-center text-sm text-slate-500">Loading...</div>}>
+    <Suspense fallback={<div className="py-20 text-center"><Loader /></div>}>
       <CreateOrganizationContent />
     </Suspense>
   );

@@ -4,11 +4,8 @@ import Link from "next/link";
 import { Suspense, useMemo, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 
-import Button from "@/components/website/ui/Button";
-import Input from "@/components/website/ui/Input";
-import Loader from "@/components/website/ui/Loader";
-import Modal from "@/components/website/ui/Modal";
-import AuthShell from "@/components/website/layout/AuthShell";
+import AuthShell from "../_components/AuthShell";
+import { Input, Loader, Modal } from "../_components/ui";
 import { type ApiError, registerUser } from "@/services/auth";
 
 const planLabels: Record<string, string> = {
@@ -58,7 +55,7 @@ function RegisterPageContent() {
     try {
       const result = await registerUser(formData);
       if (result.status !== 200) {
-        setErrorMessage("Something went wrong");
+        setErrorMessage("Something went wrong on our side. Please try again in a moment.");
         return;
       }
 
@@ -73,11 +70,11 @@ function RegisterPageContent() {
       const apiError = error as ApiError;
 
       if (apiError.status === 409) {
-        setErrorMessage("User already exists");
+        setErrorMessage("An account with this email already exists. Try logging in instead.");
       } else if (apiError.status === 400) {
-        setErrorMessage("All fields required");
+        setErrorMessage("Please fill in every field.");
       } else {
-        setErrorMessage("Something went wrong");
+        setErrorMessage("Something went wrong on our side. Please try again in a moment.");
       }
     } finally {
       setIsSubmitting(false);
@@ -87,31 +84,29 @@ function RegisterPageContent() {
   return (
     <>
       <AuthShell
-        eyebrow="Get started"
-        title={<>Create your <span className="lp-gradient-text">account</span></>}
-        subtitle="Create your account to start using the portal."
-        panelTitle={<>Set up your HR suite in <span className="lp-gradient-text">minutes.</span></>}
-        panelText="One account for attendance, leave, tasks, team chat and exit management, scaling with your team."
-        points={["Free for up to 10 employees", "Biometric device & IP-safe check-in", "Upgrade or customise anytime"]}
+        title="Create your account"
+        subtitle="Next, you will add your company details."
+        panelTitle="Set up attendance and leave in one place"
+        points={["Free for up to 10 employees", "Office-only web check-in", "Change your plan or add modules later"]}
         footer={
           <>
             Already have an account?{" "}
-            <Link href="/login" className="font-semibold text-[#B47A1E] underline-offset-4 hover:text-[#875512] hover:underline">
-              Login
+            <Link href="/login" className="link">
+              Log in
             </Link>
           </>
         }
       >
-        <div className="mb-6 flex items-center justify-between gap-3 rounded-xl border border-[#D0922A]/30 bg-gradient-to-r from-[#FCF5E6] to-white px-4 py-3">
-          <span className="text-xs font-semibold uppercase tracking-[0.14em] text-[#875512]">Selected plan</span>
-          <span className="lp-metal-gold rounded-full px-3 py-1 text-xs font-semibold">{selectedPlanLabel}</span>
-        </div>
+        <p className="t-sm mb-6 flex flex-wrap items-center justify-between gap-2 rounded-lg bg-[var(--tint)] px-4 py-3">
+          <span>Plan: <b className="text-[var(--ink)]">{selectedPlanLabel}</b></span>
+          <Link href="/pricing" className="link">Change</Link>
+        </p>
 
         <form className="space-y-5" onSubmit={handleSubmit}>
           <Input
-            label="Name"
+            label="Full name"
             name="name"
-            placeholder="Enter your name"
+            autoComplete="name"
             value={formData.name}
             onChange={(value) => setFormData((prev) => ({ ...prev, name: value }))}
             required
@@ -119,8 +114,8 @@ function RegisterPageContent() {
           <Input
             label="Email"
             name="email"
+            autoComplete="email"
             type="email"
-            placeholder="Enter your email"
             value={formData.email}
             onChange={(value) => setFormData((prev) => ({ ...prev, email: value }))}
             required
@@ -128,8 +123,8 @@ function RegisterPageContent() {
           <Input
             label="Password"
             name="password"
+            autoComplete="new-password"
             type="password"
-            placeholder="Enter password"
             value={formData.password}
             onChange={(value) => setFormData((prev) => ({ ...prev, password: value }))}
             required
@@ -137,23 +132,23 @@ function RegisterPageContent() {
           <Input
             label="Phone"
             name="phone"
+            autoComplete="tel"
             type="tel"
-            placeholder="Enter phone number"
             value={formData.phone}
             onChange={(value) => setFormData((prev) => ({ ...prev, phone: value }))}
             required
           />
 
-          <Button type="submit" className="w-full" disabled={isSubmitting}>
-            {isSubmitting ? <Loader text="Creating Account..." /> : "Create Account"}
-          </Button>
+          <button type="submit" className="btn btn-primary w-full" disabled={isSubmitting}>
+            {isSubmitting ? <Loader text="Creating account…" /> : "Create account"}
+          </button>
         </form>
       </AuthShell>
 
       <Modal
         isOpen={showSuccessModal}
-        title="Account Created"
-        message="Account created successfully"
+        title="Account created"
+        message="Next, add your company details to finish setting up."
         buttonLabel="Continue"
         onClose={() => {
           setShowSuccessModal(false);
@@ -163,7 +158,7 @@ function RegisterPageContent() {
 
       <Modal
         isOpen={Boolean(errorMessage)}
-        title="Error"
+        title="We could not create your account"
         message={errorMessage}
         buttonLabel="Close"
         onClose={() => setErrorMessage("")}
@@ -174,7 +169,7 @@ function RegisterPageContent() {
 
 export default function RegisterPage() {
   return (
-    <Suspense fallback={<div className="mx-auto w-full max-w-xl p-8 text-center text-sm text-slate-500">Loading...</div>}>
+    <Suspense fallback={<div className="py-20 text-center"><Loader /></div>}>
       <RegisterPageContent />
     </Suspense>
   );

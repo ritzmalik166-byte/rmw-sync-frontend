@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 
-import Loader from "@/components/website/ui/Loader";
+import { Loader } from "../_components/ui";
 import { getMe, type ApiError } from "@/services/auth";
 
 const ADMIN_ORGS_SESSION_KEY = "admin_org_data";
@@ -121,27 +121,27 @@ export default function AdminPortalPage() {
   if (isLoading) {
     return (
       <div className="flex min-h-[60vh] items-center justify-center">
-        <Loader text="Loading admin panel..." />
+        <Loader text="Loading admin panel…" />
       </div>
     );
   }
 
   return (
-    <section className="space-y-8">
-      <div className="overflow-hidden rounded-3xl bg-gradient-to-r from-[#082B4D] via-[#1E2A75] to-[#4F46E5] p-8 text-white shadow-xl">
-        <p className="text-sm uppercase tracking-[0.16em] text-white/70">Admin Portal</p>
-        <h1 className="mt-2 text-3xl font-bold sm:text-4xl">Manage Your Organizations</h1>
-        <p className="mt-3 max-w-2xl text-sm text-white/80 sm:text-base">
+    <section className="space-y-6">
+      <div className="on-dark rounded-2xl night p-6 sm:p-10">
+        <p className="t-sm">Admin Portal</p>
+        <h1 className="t-h1 mt-2">Manage Your Organizations</h1>
+        <p className="t-body mt-3 max-w-2xl">
           Centralized access to all organizations you own. Select one organization to enter and
           continue managing attendance, users, and roles.
         </p>
-        <div className="mt-6 inline-flex items-center rounded-full bg-white/15 px-4 py-2 text-sm font-medium">
+        <div className="mt-6 inline-flex items-center t-sm rounded-lg bg-white/10 px-3 py-1.5 font-medium text-white">
           {totalOrganizations} Organization{totalOrganizations === 1 ? "" : "s"}
         </div>
       </div>
 
       {errorMessage ? (
-        <div className="rounded-2xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700">
+        <div className="rounded-2xl border border-rose-200 bg-rose-50 px-4 py-3 t-sm text-rose-800">
           {errorMessage}
         </div>
       ) : null}
@@ -150,34 +150,33 @@ export default function AdminPortalPage() {
         {organizations.map((organization) => (
           <article
             key={organization.id}
-            className="group relative overflow-hidden rounded-2xl border border-slate-200 bg-white p-6 shadow-sm transition-all hover:-translate-y-1 hover:shadow-xl"
+            className="card p-5 sm:p-6"
           >
-            <div className="absolute -right-10 -top-10 h-32 w-32 rounded-full bg-indigo-100/70 blur-2xl transition-all group-hover:bg-indigo-200/80" />
             <div className="relative z-10 space-y-4">
               <div className="flex items-start justify-between gap-4">
                 <div>
-                  <p className="text-xs font-semibold uppercase tracking-[0.14em] text-indigo-600">
-                    Organization #{organization.id}
+                  <p className="t-sm">
+                    Company #{organization.id}
                   </p>
-                  <h2 className="mt-1 text-xl font-bold text-[#082B4D]">{organization.org_name}</h2>
+                  <h2 className="mt-1 t-h3">{organization.org_name}</h2>
                 </div>
-                <span className="rounded-full bg-emerald-50 px-3 py-1 text-xs font-medium text-emerald-700">
+                <span className="t-sm rounded-md bg-emerald-50 px-2 py-0.5 font-medium text-emerald-700">
                   Active
                 </span>
               </div>
 
-              <div className="space-y-2 text-sm text-slate-600">
+              <div className="space-y-2 t-sm">
                 <p>
-                  <span className="font-semibold text-slate-800">Email:</span> {organization.org_email}
+                  <span className="font-medium text-[var(--ink)]">Email:</span> {organization.org_email}
                 </p>
                 <p>
-                  <span className="font-semibold text-slate-800">Phone:</span> {organization.org_phone}
+                  <span className="font-medium text-[var(--ink)]">Phone:</span> {organization.org_phone}
                 </p>
                 <p>
-                  <span className="font-semibold text-slate-800">Owner ID:</span> {organization.owner_id}
+                  <span className="font-medium text-[var(--ink)]">Owner ID:</span> {organization.owner_id}
                 </p>
                 <p>
-                  <span className="font-semibold text-slate-800">Created:</span>{" "}
+                  <span className="font-medium text-[var(--ink)]">Created:</span>{" "}
                   {organization.created_at
                     ? new Date(organization.created_at).toLocaleString()
                     : "N/A"}
@@ -186,7 +185,7 @@ export default function AdminPortalPage() {
 
               <Link
                 href={`/dashboard/${organization.id}/home`}
-                className="inline-flex w-full items-center justify-center rounded-xl bg-[#082B4D] px-4 py-3 text-sm font-semibold text-white transition-all hover:bg-[#151e59]"
+                className="btn btn-primary w-full"
               >
                 Enter Organization
               </Link>
