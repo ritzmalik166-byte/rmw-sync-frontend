@@ -174,7 +174,7 @@ function People({ data, nameOf, onAssign }: { data: ShiftSetupData; nameOf: (id:
               <li key={p.user_id} className="min-w-0">
                 <button type="button" aria-pressed={on} onClick={() => toggle(p.user_id)} className={`flex h-full w-full items-center gap-3 rounded-2xl border px-3 py-2 text-left transition ${on ? "border-[#5a34cb] bg-[#f1ecff]" : "border-[#ebe2ee] bg-white/70 hover:border-[#5a34cb]/50"}`}>
                   <span className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-md border-2 text-[10px] ${on ? "border-[#5a34cb] bg-[#5a34cb] text-white" : "border-[#c9c0d8] bg-white text-transparent"}`} aria-hidden><FaCheck /></span>
-                  <UserAvatar name={p.user_name} image={p.user_image} className="h-8 w-8 rounded-full text-[13.5px]" />
+                  <UserAvatar view={false} name={p.user_name} image={p.user_image} className="h-8 w-8 rounded-full text-[13.5px]" />
                   <span className="min-w-0 flex-1">
                     <span className="block truncate text-[13px] font-semibold leading-5">{p.user_name}<span className="font-normal text-[#4a4d78]"> · {p.department_name ?? "No department"}</span></span>
                     <span className="block truncate text-[11.5px] leading-[18px] text-[#4a4d78]">{nameOf(p.shift_id) ?? "Company standard hours"}</span>

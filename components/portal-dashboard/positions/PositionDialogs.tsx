@@ -78,16 +78,17 @@ export function DeleteDialog({ kind, item, p, busy, change, onClose, onDone }: C
   const id = useId();
   const [target, setTarget] = useState("");
   const { error, run } = useSubmit({ change, onDone });
-  const holders = p.holders(kind, item.id), label = itemLabel(kind, item);
+  const holders = p.holders(kind, item.id), label = itemLabel(kind, item), inactive = item.hidden_holders ?? 0, total = holders.length + inactive;
   const others = (kind === "role" ? p.roles.filter((r) => r.can_give) : p.designations).filter((x) => x.id !== item.id);
   return (
-    <Dialog title={`Delete ${label}?`} subtitle={holders.length ? `${count(holders.length, "person has", "people have")} this ${kind}` : `Nobody has this ${kind}`} onClose={() => !busy && onClose()}
-      footer={<Footer busy={busy} onClose={onClose} form={id} label={`Delete ${kind}`} danger disabled={kind === "role" && holders.length > 0 && !target} />}>
+    <Dialog title={`Delete ${label}?`} subtitle={total ? `${count(total, "person has", "people have")} this ${kind}` : `Nobody has this ${kind}`} onClose={() => !busy && onClose()}
+      footer={<Footer busy={busy} onClose={onClose} form={id} label={`Delete ${kind}`} danger disabled={kind === "role" && total > 0 && !target} />}>
       <form id={id} className="space-y-4" onSubmit={(e) => { e.preventDefault(); void run([{ method: "DELETE", path: `${kind}s/${item.id}`, body: { move_to: Number(target) || undefined } }], `${label} was deleted.`); }}>
         {error ? <ErrorNote>{error}</ErrorNote> : null}
-        {holders.length ? (
+        {total ? (
           <>
-            <Faces people={holders} max={8} />
+            {holders.length ? <Faces people={holders} max={8} /> : null}
+            {inactive ? <Hint>{count(inactive, "inactive person has", "inactive people have")} it too and will be moved as well.</Hint> : null}
             <div>
               <label htmlFor={`${id}-to`} className={LABEL}>Give them instead</label>
               <select id={`${id}-to`} className={FIELD} value={target} onChange={(e) => setTarget(e.target.value)}>

@@ -55,6 +55,7 @@ const ALWAYS_ALLOWED_SUFFIXES = [
   "/organization-settings/manage-ip-addresses",
   "/organization-roles", // the old address, sends people on
   "/sync-connection",
+  "/meetings",
   "/map-users-with-emp-code",
 ];
 

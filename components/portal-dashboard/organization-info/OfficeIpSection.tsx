@@ -8,7 +8,8 @@ import { BTN, LeaveSheet, plural } from "@/components/portal-dashboard/employee-
 import { SearchBox, Spinner, Star } from "@/components/portal-dashboard/employees/manage/employeesUi";
 import UserAvatar from "@/components/portal-dashboard/user-layout/UserAvatar";
 import { fmtDate } from "@/lib/employeePortal";
-import { getAllOrgUsers, type OrgUserRow } from "@/services/adminUser";
+import ActiveTabs, { isWho, type Who } from "@/components/portal-dashboard/ActiveTabs";
+import { getAllOrgUsers, isWorkingUser, type OrgUserRow } from "@/services/adminUser";
 import { addCompanyIPAddress, assignIpToEmployee, deleteCompanyIPAddress, unassignIpFromEmployee, updateCompanyIPAddressLabel, type CompanyIpRow } from "@/services/organizationSettings";
 import { CARD_GRID, DELETE_BTN, EDIT_BTN, EmptyBox, LoadingRows, TILE, messageOf, signedIn, type Loaded } from "./infoUi";
 
@@ -155,6 +156,7 @@ function PeopleSheet({ row, onClose }: { row: CompanyIpRow; onClose: (changed: b
   const ipId = Number(row.id);
   const [users, setUsers] = useState<OrgUserRow[] | null>(null);
   const [on, setOn] = useState<Set<string>>(new Set());
+  const [who, setWho] = useState<Who>("active");
   const [search, setSearch] = useState("");
   const [saving, setSaving] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -189,11 +191,13 @@ function PeopleSheet({ row, onClose }: { row: CompanyIpRow; onClose: (changed: b
   }
 
   const q = search.trim().toLowerCase();
-  const shown = (users ?? []).filter((u) => !q || [u.user_name, u.user_email, u.emp_code].some((v) => String(v ?? "").toLowerCase().includes(q)));
+  const working = (users ?? []).filter(isWorkingUser).length;
+  const shown = (users ?? []).filter((u) => isWho(who, isWorkingUser(u)) && (!q || [u.user_name, u.user_email, u.emp_code].some((v) => String(v ?? "").toLowerCase().includes(q))));
   const close = () => onClose(changed);
   return (
     <LeaveSheet icon={<FaUsers />} title="Assign people" subtitle={[row.label?.trim(), row.ip_address].filter(Boolean).join(" · ")} busy={saving !== null} onClose={close}
       footer={<button type="button" className={BTN.primary} disabled={saving !== null} onClick={close}>Done</button>}>
+      <div className="mb-2.5"><ActiveTabs value={who} onChange={setWho} active={working} inactive={(users?.length ?? 0) - working} /></div>
       <SearchBox value={search} onChange={setSearch} placeholder="Search name, email or code" />
       <p className="mb-2.5 mt-2 text-[12px] text-[#4a4d78]" aria-live="polite">{users ? `${on.size} assigned` : "Loading employees…"}</p>
       {error ? <div className="mb-2.5"><ErrorNote>{error}</ErrorNote></div> : null}

@@ -102,7 +102,7 @@ export function PeopleList({ choices, value, onChange, single, autoFocus, short 
             <li key={p.user_id}>
               <button type="button" role="option" aria-selected={on} disabled={Boolean(blocked)} onClick={() => toggle(p.user_id)}
                 className={`flex min-h-12 w-full items-center gap-3 rounded-lg px-2 py-1.5 text-left transition disabled:opacity-55 ${on ? "bg-[#ece5ff]" : "enabled:hover:bg-[#f6f2ff]"}`}>
-                <UserAvatar name={p.user_name} image={p.user_image} className="h-8 w-8 rounded-full text-[13.5px]" />
+                <UserAvatar view={false} name={p.user_name} image={p.user_image} className="h-8 w-8 rounded-full text-[13.5px]" />
                 <span className="min-w-0 flex-1"><span className="block truncate text-[13px] font-semibold leading-[18px]">{p.user_name}</span><span className="block truncate text-[11.5px] leading-4 text-[#4a4d78]">{blocked ?? note ?? personNote(p)}</span></span>
                 <span className={`flex h-5 w-5 shrink-0 items-center justify-center border-2 text-[10px] ${single ? "rounded-full" : "rounded-md"} ${on ? "border-[#5a34cb] bg-[#5a34cb] text-white" : "border-[#c9c0d8] bg-white text-transparent"}`} aria-hidden><FaCheck /></span>
               </button>

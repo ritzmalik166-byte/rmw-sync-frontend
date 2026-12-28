@@ -6,7 +6,7 @@ import { Fragment, type ReactNode, useCallback, useEffect, useMemo, useState } f
 import {
   FaAddressCard, FaArrowLeft, FaArrowRightFromBracket, FaArrowRightToBracket, FaArrowRotateRight, FaBriefcase, FaBuilding, FaBuildingColumns, FaCalendarCheck,
   FaCalendarDay, FaChartSimple, FaCheck, FaClock, FaClockRotateLeft, FaCopy, FaDownload, FaEnvelope, FaEye, FaFileArrowUp, FaFileLines, FaFingerprint, FaFolderOpen,
-  FaHeart, FaHouse, FaIdBadge, FaImage, FaLaptop, FaListUl, FaLocationDot, FaMobileScreenButton, FaPen, FaPenToSquare, FaPhone, FaPlane, FaPlus, FaRegClock,
+  FaHeart, FaHouse, FaIdBadge, FaLaptop, FaListUl, FaLocationDot, FaMobileScreenButton, FaPen, FaPenToSquare, FaPhone, FaPlane, FaPlus, FaRegClock,
   FaRightFromBracket, FaShieldHalved, FaTrashCan, FaUserCheck, FaUserGroup, FaWifi, FaXmark,
 } from "react-icons/fa6";
 import { readOrganizationFeatureSnapshot } from "@/lib/orgFeatureAccess";
@@ -106,6 +106,7 @@ import {
   writeEmployeeDetailCache,
   writeEmployeeShiftsCache,
 } from "@/lib/employeeManagementCache";
+import { openPhoto } from "@/components/portal-dashboard/photo/PhotoViewer";
 import UserAvatar from "@/components/portal-dashboard/user-layout/UserAvatar";
 import { HomeCard, HomeEmpty, HomeSkeleton, ProgressRing } from "@/components/portal-dashboard/employee-portal/homeUi";
 import { HistoryHero, HistoryTiles, HistoryViewSwitch } from "@/components/portal-dashboard/employee-portal/historyUi";
@@ -157,11 +158,6 @@ export default function GetEmployeeClient({ userId }: { userId: string }) {
   const [view, setView] = useState<View>("profile");
   const [copied, setCopied] = useState<string | null>(null);
   const employeesHref = `/dashboard/${orgId}/organization-employees/manage-employees`;
-  const [photoZoom, setPhotoZoom] = useState<{
-    imageUrl: string;
-    alt: string;
-  } | null>(null);
-
   const [addressEditing, setAddressEditing] = useState(false);
   const [addressAdding, setAddressAdding] = useState(false);
   const [addressDrafts, setAddressDrafts] = useState<AddressDraft[]>([]);
@@ -279,10 +275,6 @@ export default function GetEmployeeClient({ userId }: { userId: string }) {
   const [attendanceRefreshing, setAttendanceRefreshing] = useState(false);
   const [attendanceError, setAttendanceError] = useState<string | null>(null);
   const [exportOpen, setExportOpen] = useState(false);
-
-  const openPhotoZoom = useCallback((imageUrl: string, alt: string) => {
-    setPhotoZoom({ imageUrl, alt });
-  }, []);
 
   const loadEmployee = useCallback(
     async (isRefresh = false) => {
@@ -1972,9 +1964,9 @@ export default function GetEmployeeClient({ userId }: { userId: string }) {
       <div className="grid gap-[14px] xl:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
         <HistoryHero title={employeeName} subtitle={[role === "—" ? "Employee" : role, orgName].join(" · ")}
           art={(
-            <button type="button" disabled={!canZoom} onClick={() => openPhotoZoom(profileImageUrl ?? "", employeeName)} aria-label={`View ${employeeName}'s photo`}
+            <button type="button" disabled={!canZoom} onClick={() => openPhoto(employeeName, profileImageUrl ?? "")} aria-label={`View ${employeeName}'s photo`}
               className="shrink-0 rounded-full bg-gradient-to-br from-[#fba806] via-[#f3184a] to-[#6b42e0] p-[3px] shadow-[0_6px_14px_rgba(90,52,203,0.28)] transition enabled:active:scale-95">
-              <UserAvatar name={employeeName} image={profileImageUrl} className="h-[62px] w-[62px] rounded-full border-[3px] border-[#fbf0e6] text-[25px] sm:h-[81px] sm:w-[81px] sm:text-[33.5px]" />
+              <UserAvatar view={false} name={employeeName} image={profileImageUrl} className="h-[62px] w-[62px] rounded-full border-[3px] border-[#fbf0e6] text-[25px] sm:h-[81px] sm:w-[81px] sm:text-[33.5px]" />
             </button>
           )}
           actions={(
@@ -2257,10 +2249,6 @@ export default function GetEmployeeClient({ userId }: { userId: string }) {
             ) : <AddTile icon={<FaLaptop />} title="Assign assets" text="Laptop, phone or other equipment" onClick={openAssetAdd} />}
           </HomeCard>
         </div>
-      ) : null}
-
-      {photoZoom ? (
-        <LeaveSheet icon={<FaImage />} title={photoZoom.alt} subtitle="Profile photo" onClose={() => setPhotoZoom(null)}><img src={photoZoom.imageUrl} alt={photoZoom.alt} className="max-h-[60dvh] w-full rounded-xl object-contain" /></LeaveSheet>
       ) : null}
 
       {completeOpen && exitRow ? (

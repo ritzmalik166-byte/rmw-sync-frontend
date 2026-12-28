@@ -1,5 +1,6 @@
 import SocketProvider from "@/components/sockets/Socket.Provider";
 import UserDashboardOrgClientLayout from "./UserDashboardOrgClientLayout";
+import OrgMeetingAlerts from "@/components/meetings/OrgMeetingAlerts";
 import { generateOrgStaticParams } from "@/lib/static-export";
 
 export function generateStaticParams() {
@@ -13,7 +14,7 @@ export default function UserDashboardOrgLayout({
 }) {
   return (
     <UserDashboardOrgClientLayout>
-      <SocketProvider>{children}</SocketProvider>
+      <SocketProvider>{children}<OrgMeetingAlerts /></SocketProvider>
     </UserDashboardOrgClientLayout>
   );
 }

@@ -1260,6 +1260,10 @@ export type OrgUserRow = {
   created_at?: string;
   /** `apt_org_members.is_active` — 0 when employee has left the organization */
   is_active?: number | boolean | string | null;
+  /** 1: punched in since 1 November 2026 (server/services/org/activity.js). */
+  working?: number | boolean;
+  /** Last day with a check-in. */
+  last_attendance?: string | null;
   exit_process_action_type?: string | null;
   exit_process_application_status?: string | null;
   /** `team_members.team_id` from `get_all_users` (null if not on a team). */
@@ -1324,6 +1328,9 @@ export function dedupeOrgUserRows(rows: OrgUserRow[]): OrgUserRow[] {
   }
   return [...byUserId.values()];
 }
+
+/** Active employees only: for everything where somebody is chosen. */
+export const isWorkingUser = (row: OrgUserRow) => (row.working === undefined || Number(row.working) === 1) && !/^(0|false)$/i.test(String(row.is_active ?? 1));
 
 /** Stable unique key for rendering user picker lists. */
 export function orgUserListKey(row: OrgUserRow, prefix = "user"): string {

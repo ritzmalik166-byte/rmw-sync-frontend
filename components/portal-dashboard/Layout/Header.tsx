@@ -175,7 +175,7 @@ export default function Header() {
                 aria-label="Account menu"
                 className="block rounded-full shadow-[0_4px_12px_rgba(60,45,120,0.25)] transition active:scale-95"
               >
-                <UserAvatar name={name} image={profile.image} loading={!name && profile.loading} className="h-9 w-9 rounded-full border-2 border-white text-[15px] lg:h-[51px] lg:w-[51px] lg:border-[3px] lg:text-[21px]" />
+                <UserAvatar view={false} name={name} image={profile.image} loading={!name && profile.loading} className="h-9 w-9 rounded-full border-2 border-white text-[15px] lg:h-[51px] lg:w-[51px] lg:border-[3px] lg:text-[21px]" />
               </button>
               {accountOpen ? (
                 <>

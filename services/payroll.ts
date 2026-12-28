@@ -109,7 +109,7 @@ export function pfLimitText(slip: Pick<Payslip, "calc">) {
 export type SalaryMonth = Omit<Payslip, "id" | "generated_at" | "finalized_at">;
 
 export type PayrollEmployeeRow = {
-  user_id: number; user_name: string; user_email: string; user_image: string | null; emp_code: string | null;
+  user_id: number; user_name: string; user_email: string; user_image: string | null; emp_code: string | null; working?: boolean;
   role_name: string | null; department_name: string | null;
   structure: { id: number; effective_from: string; monthly_gross: number; basic: number; pf_enabled: number; pf_wage_mode: string; split_mode: string } | null;
   summary: {

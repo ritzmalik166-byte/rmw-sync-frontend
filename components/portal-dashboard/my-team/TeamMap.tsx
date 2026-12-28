@@ -109,7 +109,7 @@ export default function TeamMap({ data, meId, focusId }: { data: TeamMapData; me
             {found.slice(0, 20).map((p) => (
               <li key={p.user_id} className="flex items-center rounded-xl transition hover:bg-[#f1ecff]">
                 <button type="button" onClick={() => pick(p.user_id)} className="flex min-w-0 flex-1 items-center gap-2.5 p-1.5 text-left">
-                  <UserAvatar name={p.user_name} image={p.user_image} className="h-8 w-8 rounded-full text-[13.5px]" />
+                  <UserAvatar view={false} name={p.user_name} image={p.user_image} className="h-8 w-8 rounded-full text-[13.5px]" />
                   <span className="min-w-0"><span className="block truncate text-[12.5px] font-semibold leading-[18px] text-[#0b0b4f]">{p.user_name}{p.user_id === meId ? " (you)" : ""}</span><span className="block truncate text-[11.5px] leading-4 text-[#4a4d78]">{personNote(p)}</span></span>
                 </button>
                 <button type="button" onClick={() => openProfile(p)} className="mr-1.5 shrink-0 rounded-lg bg-[#ece5ff] px-2 py-1 text-[11.5px] font-semibold text-[#5a34cb] hover:bg-[#dfd4ff]" aria-label={`View ${p.user_name}’s profile`}>Profile</button>

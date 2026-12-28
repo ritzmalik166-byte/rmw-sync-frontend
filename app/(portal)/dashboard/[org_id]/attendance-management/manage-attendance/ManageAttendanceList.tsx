@@ -7,6 +7,7 @@ import {
   FaArrowRightFromBracket, FaArrowRightToBracket, FaBookOpen, FaBuildingUser, FaChevronLeft, FaChevronRight, FaClipboardList,
   FaClock, FaClockRotateLeft, FaDownload, FaHourglassHalf, FaLayerGroup, FaLinkSlash, FaRotateRight, FaSliders, FaUserXmark, FaUsers,
 } from "react-icons/fa6";
+import ActiveTabs from "@/components/portal-dashboard/ActiveTabs";
 import ExportAllEmployeesAttendanceModal from "@/components/portal-dashboard/attendance/ExportAllEmployeesAttendanceModal";
 import ExportAttendanceHistoryModal from "@/components/portal-dashboard/attendance/ExportAttendanceHistoryModal";
 import { ErrorNote, FIELD } from "@/components/portal-dashboard/employee-portal/assets/assetUi";
@@ -65,7 +66,7 @@ function toPerson(row: EmployeeAttendanceRow): Person {
   return {
     key: userId ? `u-${userId}` : `d-${code || row.biometric_employee_id || name}`,
     row, name, code: code || "No code", role, image: row.employee_profile_img || null, userId,
-    active: row.is_active_employee !== false, bucket: bucketOf(row), open: Boolean(row.attendance_check_in_time && !row.attendance_check_out_time),
+    active: row.is_active_employee !== false && row.working !== false, bucket: bucketOf(row), open: Boolean(row.attendance_check_in_time && !row.attendance_check_out_time),
     minutes: (Number(row.employee_working_hours) || 0) * 60,
     search: `${name} ${code} ${row.biometric_employee_code ?? ""} ${role} ${row.employee_email ?? ""} ${row.employee_phone ?? ""}`.toLowerCase(),
   };
@@ -151,6 +152,7 @@ export default function ManageAttendanceList() {
 
   const [tab, setTab] = useState<Tab>("people");
   const [filter, setFilter] = useState<Filter>("all");
+  /** The tab with inactive people. */
   const [left, setLeft] = useState(false);
   const [role, setRole] = useState("");
   const [sort, setSort] = useState<Sort>("name");
@@ -236,8 +238,8 @@ export default function ManageAttendanceList() {
   const num = (n: ReactNode) => (rows ? n : "–");
   const openPerson = openKey ? all.find((p) => p.key === openKey) : undefined;
 
-  const filterName = filter === "all" ? (left ? "People who left" : "Everyone") : filter === "open" ? (isToday ? "In the office now" : "No check-out") : BUCKETS[filter].label;
-  const extra = [role, left, sort !== "name"].filter(Boolean).length;
+  const filterName = filter === "all" ? (left ? "Inactive employees" : "Active employees") : filter === "open" ? (isToday ? "In the office now" : "No check-out") : BUCKETS[filter].label;
+  const extra = [role, sort !== "name"].filter(Boolean).length;
   const filtered = Boolean(filter !== "all" || extra || query.trim());
 
   const goTo = (day: string) => {
@@ -246,7 +248,7 @@ export default function ManageAttendanceList() {
     setNotice(null); setLimit(PAGE); setOpenKey(null); setRows(null); setError(null); setLoading(true); setDate(day);
   };
   const choose = (f: Filter) => { setFilter(f); setLeft(false); setLimit(PAGE); setTab("people"); };
-  const clear = () => { setFilter("all"); setLeft(false); setRole(""); setSort("name"); setQuery(""); setLimit(PAGE); };
+  const clear = () => { setFilter("all"); setRole(""); setSort("name"); setQuery(""); setLimit(PAGE); };
   const historyHref = (p: Person) => (p.userId ? `${base}/0?employee_id=${encodeURIComponent(p.userId)}` : null);
 
   const [year, month] = date.split("-").map(Number);
@@ -425,15 +427,15 @@ export default function ManageAttendanceList() {
           icon={<FaClipboardList />} iconClassName={`${icon} bg-[#e9e5f1]`} title={filterName}
           subtitle={first ? "Loading…" : failed ? "Could not load" : people(found.length)}
           action={filtered ? <button type="button" className={`${BTN.plain} h-9! px-3!`} onClick={clear}>Clear filters</button> : null}>
-          <div className="mb-2.5 grid shrink-0 grid-cols-[minmax(0,1fr)_44px] gap-2.5 lg:grid-cols-[minmax(0,1.5fr)_repeat(3,minmax(0,1fr))]">
+          <div className="mb-2.5 shrink-0"><ActiveTabs value={left ? "inactive" : "active"} active={active.length} inactive={all.length - active.length} onChange={(w) => { setLeft(w === "inactive"); setFilter("all"); setRole(""); setLimit(PAGE); }} /></div>
+          <div className="mb-2.5 grid shrink-0 grid-cols-[minmax(0,1fr)_44px] gap-2.5 lg:grid-cols-[minmax(0,1.5fr)_repeat(2,minmax(0,1fr))]">
             <SearchBox value={query} onChange={(v) => { setQuery(v); setLimit(PAGE); }} placeholder="Search people" />
             <button type="button" aria-expanded={more} aria-label="More filters" onClick={() => setMore((v) => !v)} className={`relative flex h-10 items-center justify-center rounded-xl border transition lg:hidden ${more ? "border-[#5a34cb] bg-[#5a34cb] text-white" : "border-[#ddd3e8] bg-white text-[#5a34cb]"}`}>
               <FaSliders aria-hidden />{extra ? <span className="absolute -right-1.5 -top-1.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-[#d8123f] px-1 text-[11px] font-bold text-white">{extra}</span> : null}
             </button>
-            <div className={`col-span-2 grid-cols-2 gap-2.5 sm:grid-cols-3 lg:contents ${more ? "grid" : "hidden"}`}>
+            <div className={`col-span-2 grid-cols-2 gap-2.5 lg:contents ${more ? "grid" : "hidden"}`}>
               <select aria-label="Role" className={FIELD} value={role} onChange={(e) => { setRole(e.target.value); setLimit(PAGE); }}><option value="">All roles</option>{roles.map((r) => <option key={r}>{r}</option>)}</select>
-              <select aria-label="Employment" className={FIELD} value={left ? "left" : "active"} onChange={(e) => { setLeft(e.target.value === "left"); setFilter("all"); setRole(""); setLimit(PAGE); }}><option value="active">Active ({num(active.length)})</option><option value="left">Inactive ({num(all.length - active.length)})</option></select>
-              <select aria-label="Sort by" className={`${FIELD} max-sm:col-span-2`} value={sort} onChange={(e) => { setSort(e.target.value as Sort); setLimit(PAGE); }}>{(Object.keys(SORTS) as Sort[]).map((s) => <option key={s} value={s}>{SORTS[s].label}</option>)}</select>
+              <select aria-label="Sort by" className={FIELD} value={sort} onChange={(e) => { setSort(e.target.value as Sort); setLimit(PAGE); }}>{(Object.keys(SORTS) as Sort[]).map((s) => <option key={s} value={s}>{SORTS[s].label}</option>)}</select>
             </div>
           </div>
           <div className="-mx-4 flex shrink-0 gap-1.5 overflow-x-auto px-4 pb-3 [scrollbar-width:none] sm:-mx-[21px] sm:px-[21px] lg:mx-0 lg:flex-wrap lg:overflow-visible lg:px-0" role="group" aria-label="Filter people">

@@ -1,5 +1,6 @@
 "use client";
 
+import UserAvatar from "@/components/portal-dashboard/user-layout/UserAvatar";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useParams } from "next/navigation";
 import {
@@ -13,6 +14,7 @@ import {
   UserRound,
   Users,
 } from "lucide-react";
+import ActiveTabs, { isWho, type Who } from "@/components/portal-dashboard/ActiveTabs";
 import PortalPageLoader from "@/components/portal-dashboard/ui/PortalPageLoader";
 import PortalResponseModal, {
   type PortalResponseVariant,
@@ -74,6 +76,7 @@ export default function MapUsersWithEmpCodePage() {
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [rows, setRows] = useState<EditableRow[]>([]);
+  const [who, setWho] = useState<Who>("active");
   const [search, setSearch] = useState("");
   const [filter, setFilter] = useState<"all" | "mapped" | "unmapped" | "changed">(
     "all",
@@ -138,9 +141,13 @@ export default function MapUsersWithEmpCodePage() {
     void loadUsers("initial");
   }, [loadUsers]);
 
+  const working = (row: EditableRow) => row.working === undefined || Number(row.working) === 1;
+  const activeCount = rows.filter(working).length;
+  const inTab = useMemo(() => rows.filter((r) => isWho(who, r.working === undefined || Number(r.working) === 1)), [rows, who]);
+
   const stats = useMemo(() => {
-    const total = rows.length;
-    const mapped = rows.filter((r) => String(r.emp_code ?? "").trim()).length;
+    const total = inTab.length;
+    const mapped = inTab.filter((r) => String(r.emp_code ?? "").trim()).length;
     const changed = rows.filter(
       (r) =>
         r.draftEmpCode.trim().toUpperCase() !==
@@ -152,11 +159,11 @@ export default function MapUsersWithEmpCodePage() {
       unmapped: total - mapped,
       changed,
     };
-  }, [rows]);
+  }, [rows, inTab]);
 
   const visibleRows = useMemo(() => {
     const q = search.trim().toLowerCase();
-    return rows.filter((row) => {
+    return inTab.filter((row) => {
       const code = row.draftEmpCode.trim();
       const savedCode = String(row.emp_code ?? "").trim();
       const matchesSearch =
@@ -175,7 +182,7 @@ export default function MapUsersWithEmpCodePage() {
       }
       return true;
     });
-  }, [rows, search, filter]);
+  }, [inTab, search, filter]);
 
   const duplicateCodes = useMemo(() => {
     const counts = new Map<string, number>();
@@ -312,9 +319,11 @@ export default function MapUsersWithEmpCodePage() {
             </div>
           </div>
 
+          <div className="border-b border-[#E4E7EC] px-5 py-4 sm:px-6"><ActiveTabs value={who} onChange={setWho} active={activeCount} inactive={rows.length - activeCount} /></div>
+
           <div className="grid gap-3 border-b border-[#E4E7EC] px-5 py-4 sm:grid-cols-2 lg:grid-cols-4 sm:px-6">
             {[
-              { label: "Total employees", value: stats.total, icon: Users },
+              { label: who === "active" ? "Active employees" : "Inactive employees", value: stats.total, icon: Users },
               { label: "Mapped", value: stats.mapped, icon: BadgeCheck },
               { label: "Unmapped", value: stats.unmapped, icon: UserRound },
               { label: "Pending changes", value: stats.changed, icon: Hash },
@@ -413,11 +422,7 @@ export default function MapUsersWithEmpCodePage() {
                         <td className="px-5 py-4 sm:px-6">
                           <div className="flex items-center gap-3">
                             {row.user_image ? (
-                              <img
-                                src={row.user_image}
-                                alt=""
-                                className="h-9 w-9 rounded-full object-cover ring-1 ring-[#E4E7EC]"
-                              />
+                              <UserAvatar name={row.user_name} image={row.user_image} className="h-9 w-9 rounded-full text-sm ring-1 ring-[#E4E7EC]" />
                             ) : (
                               <div
                                 className={`flex h-9 w-9 items-center justify-center rounded-full text-sm font-semibold ${avatarColorClass(row.user_name)}`}

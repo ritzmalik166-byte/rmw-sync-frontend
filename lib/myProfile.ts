@@ -31,24 +31,27 @@ export const updateMyDetail = (orgId: string, field: EditableField, value: unkno
 
 export const sendProfileCode = (orgId: string) => request<{ sent_to: string; minutes: number; wait_seconds: number }>(orgId, "/code", "POST");
 
-/** Crops to a square and shrinks it first, so large phone photos upload quickly and lose their location data. */
-export async function uploadMyPhoto(orgId: string, file: File) {
-  const picture = await createImageBitmap(file).catch(() => { throw new Error("This file could not be opened. Choose a JPG, PNG or WebP photo."); });
-  const side = Math.min(picture.width, picture.height);
-  const size = Math.min(640, side);
-  const canvas = document.createElement("canvas");
-  canvas.width = canvas.height = size;
-  const ctx = canvas.getContext("2d");
-  if (!ctx) throw new Error("This browser cannot prepare the photo.");
-  ctx.fillStyle = "#fff";
-  ctx.fillRect(0, 0, size, size);
-  ctx.drawImage(picture, (picture.width - side) / 2, (picture.height - side) / 2, side, side, 0, 0, size, size);
-  picture.close();
-  const blob = await new Promise<Blob | null>((done) => canvas.toBlob(done, "image/jpeg", 0.9));
-  if (!blob) throw new Error("This photo could not be prepared. Try another one.");
+/** Sends a finished photo. `onProgress` gets the part that was really sent, from 0 to 1; the server then still needs a moment to store it. */
+export function uploadMyPhoto(orgId: string, photo: Blob, onProgress: (sent: number) => void) {
   const form = new FormData();
-  form.append("file", blob, "photo.jpg");
-  return request<{ user_image: string }>(orgId, "/photo", "POST", form);
+  form.append("file", photo, "photo.jpg");
+  // fetch cannot tell how much of an upload was sent
+  return new Promise<{ user_image: string }>((done, fail) => {
+    const xhr = new XMLHttpRequest();
+    xhr.open("POST", `${API_URL}/api/my-profile/photo?org_id=${orgId}`);
+    xhr.setRequestHeader("Authorization", `Bearer ${localStorage.getItem("token") ?? ""}`);
+    xhr.timeout = 90_000;
+    xhr.upload.onprogress = (e) => { if (e.lengthComputable) onProgress(e.loaded / e.total); };
+    xhr.onload = () => {
+      let json: { message?: string; data?: { user_image: string } } = {};
+      try { json = JSON.parse(xhr.responseText); } catch { /* handled below */ }
+      if (xhr.status >= 200 && xhr.status < 300 && json.data) done(json.data);
+      else fail(new Error(json.message || `The photo could not be uploaded (${xhr.status}).`));
+    };
+    xhr.onerror = () => fail(new Error("Could not reach the server. Check your connection and try again."));
+    xhr.ontimeout = () => fail(new Error("The upload took too long. Check your connection and try again."));
+    xhr.send(form);
+  });
 }
 
 export const addressLine = (a: Address | null) =>

@@ -103,8 +103,8 @@ export function ApproverList({ reviewers }: { reviewers: Review[] }) {
 export const ROLE_LABEL: Record<string, string> = { reporting_manager: "Reporting manager", hr: "HR", admin: "Admin", asset_manager: "Asset manager" };
 
 /** Themed popup: centred on larger screens, a bottom sheet on phones. */
-export function LeaveSheet({ icon, title, subtitle, onClose, children, footer, busy = false }: {
-  icon: ReactNode; title: string; subtitle?: ReactNode; onClose: () => void; children: ReactNode; footer?: ReactNode; busy?: boolean;
+export function LeaveSheet({ icon, title, subtitle, onClose, children, footer, busy = false, wide = false }: {
+  icon: ReactNode; title: string; subtitle?: ReactNode; onClose: () => void; children: ReactNode; footer?: ReactNode; busy?: boolean; wide?: boolean;
 }) {
   const closeRef = useRef<HTMLButtonElement>(null);
   useEffect(() => {
@@ -122,7 +122,7 @@ export function LeaveSheet({ icon, title, subtitle, onClose, children, footer, b
     <div role="dialog" aria-modal="true" aria-label={title}
       className="drawer-backdrop-enter fixed inset-0 z-[100000] flex items-end justify-center bg-[#140d40]/55 backdrop-blur-[3px] [font-family:var(--font-inter),system-ui,sans-serif] sm:items-center sm:p-4"
       onMouseDown={(e) => e.target === e.currentTarget && !busy && onClose()}>
-      <div className="hrms-popup success-banner-enter flex max-h-[calc(100dvh-2rem)] w-full max-w-[540px] flex-col text-[#0b0b4f] max-sm:max-w-none max-sm:rounded-b-none!">
+      <div className={`hrms-popup success-banner-enter flex max-h-[calc(100dvh-2rem)] w-full ${wide ? "max-w-[840px]" : "max-w-[540px]"} flex-col text-[#0b0b4f] max-sm:max-w-none max-sm:rounded-b-none!`}>
         <header className="hrms-popup-header relative flex shrink-0 items-center gap-3 px-5 py-4 max-sm:pt-6 max-sm:before:absolute max-sm:before:left-1/2 max-sm:before:top-2.5 max-sm:before:h-1 max-sm:before:w-10 max-sm:before:-translate-x-1/2 max-sm:before:rounded-full max-sm:before:bg-white/45">
           <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-white/15 text-[16.5px]" aria-hidden>{icon}</span>
           <div className="min-w-0 flex-1">

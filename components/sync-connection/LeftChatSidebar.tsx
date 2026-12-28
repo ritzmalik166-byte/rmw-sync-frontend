@@ -1,5 +1,6 @@
 "use client";
 
+import { MeetingsChatRow } from "@/components/meetings/MeetingChat";
 import Link from "next/link";
 import { useParams, usePathname, useRouter } from "next/navigation";
 import { useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
@@ -362,6 +363,8 @@ export default function LeftChatSidebar() {
             </ul>
           </section>
         ) : null}
+
+        {activeTab === "individual" && !showNewChatPicker && !q ? <MeetingsChatRow orgId={orgId} /> : null}
 
         {soon ? <Empty icon={activeTab === "calls" ? <FaPhone /> : <FaComments />} title={activeTab === "calls" ? "Calls are not available yet" : "Status is not available yet"} text="You can send messages and files to anyone in the company." /> : showNewChatPicker ? (
           loadingOrgUsers && !orgUsers.length ? <ListSkeleton /> : filteredOrgUsers.length === 0 ? <Empty icon={<FaMagnifyingGlass />} title="Nobody found" text="Check the spelling, or try another name." /> : (

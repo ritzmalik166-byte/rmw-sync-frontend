@@ -2,6 +2,7 @@
 
 import { createContext, useContext, useMemo, type ReactNode } from "react";
 import { useParams } from "next/navigation";
+import PhotoViewerHost from "@/components/portal-dashboard/photo/PhotoViewer";
 import { type ProfileData, useEmployeePortal } from "@/lib/employeePortal";
 
 type EmployeeProfileValue = { name: string | null; image: string | null; orgName: string | null; loading: boolean; reload: () => void };
@@ -17,7 +18,7 @@ export function EmployeeProfileProvider({ children }: { children: ReactNode }) {
   const orgName = data?.organization?.org_name?.trim() || null;
   const pending = loading && !data;
   const value = useMemo(() => ({ name, image, orgName, loading: pending, reload }), [name, image, orgName, pending, reload]);
-  return <EmployeeProfileContext.Provider value={value}>{children}</EmployeeProfileContext.Provider>;
+  return <EmployeeProfileContext.Provider value={value}>{children}<PhotoViewerHost /></EmployeeProfileContext.Provider>;
 }
 
 export function useEmployeeProfile() {

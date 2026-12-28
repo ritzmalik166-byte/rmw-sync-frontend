@@ -31,10 +31,10 @@ export function ShiftSalaryEmployee({ orgId, period, onPeriod, userId, onBack }:
 /** HR: everyone's shift based salary next to the current one. */
 export default function ShiftSalaryList({ orgId, period, onPeriod, onOpen }: Props & { onOpen: (userId: number) => void }) {
   const { data, loading, error, reload } = useEmployeePortal<SalaryListData>(orgId, "/shift-attendance/manage/salary", period);
-  const { list, controls, toCheck, showCheck } = useListFilter(data?.employees ?? []);
+  const { rows, list, controls, toCheck, showCheck } = useListFilter(data?.employees ?? []);
   if (!data) return error ? <ErrorBlock message={error} onRetry={reload} /> : <Loading />;
-  const both = data.employees.filter((e) => e.salary && e.current);
-  const net = data.employees.reduce((t, e) => t + (e.salary?.net_pay ?? 0), 0);
+  const both = rows.filter((e) => e.salary && e.current);
+  const net = rows.reduce((t, e) => t + (e.salary?.net_pay ?? 0), 0);
   const difference = both.reduce((t, e) => t + e.salary!.net_pay - e.current!.net_pay, 0);
   const changed = both.filter((e) => e.salary!.net_pay !== e.current!.net_pay).length;
   return (

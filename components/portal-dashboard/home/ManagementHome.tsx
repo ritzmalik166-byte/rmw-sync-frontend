@@ -2,6 +2,7 @@
 
 import { useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 import Link from "next/link";
+import MeetingCounter from "@/components/meetings/MeetingCounter";
 import {
   FaArrowRightFromBracket, FaArrowRightToBracket, FaBoxOpen, FaBriefcase, FaCalendarCheck, FaCalendarDays, FaChartColumn, FaCheck, FaChevronRight,
   FaCommentDots, FaGift, FaListCheck, FaMagnifyingGlass, FaPaperPlane, FaPeopleGroup, FaPlane, FaRotateRight, FaTriangleExclamation, FaUser, FaUserClock, FaUserPlus, FaUserXmark, FaUsers,
@@ -458,7 +459,7 @@ export default function ManagementHome({ organization, user, orgId }: { organiza
     window.setTimeout(() => setRefreshing(false), 900);
   }
 
-  const people = useMemo<Person[]>(() => (attendance.data?.employees_attendance_data ?? []).filter((r) => r.is_active_employee !== false && r.active_in_november !== false).map((row) => ({ row, bucket: bucketOf(row) })), [attendance.data]);
+  const people = useMemo<Person[]>(() => (attendance.data?.employees_attendance_data ?? []).filter((r) => r.is_active_employee !== false && r.working !== false).map((row) => ({ row, bucket: bucketOf(row) })), [attendance.data]);
   const n = (b: Bucket) => people.filter((p) => p.bucket === b).length;
   const known = Boolean(attendance.data);
   const arrived = n("in") + n("late") + n("half");
@@ -484,6 +485,7 @@ export default function ManagementHome({ organization, user, orgId }: { organiza
 
   return (
     <div className="space-y-4 text-[#0b0b4f]">
+      <MeetingCounter orgId={orgId} />
       {handover.data ? (
         <Link href={`${base}/asset-management`} className="flex items-center gap-3 rounded-2xl border border-[#f8d3ab] bg-[#fff1de] px-4 py-2.5 text-[13px] font-medium text-[#94480a] transition hover:brightness-[0.98]">
           <FaBoxOpen className="shrink-0 text-[16px]" aria-hidden />

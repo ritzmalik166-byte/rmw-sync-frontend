@@ -30,7 +30,7 @@ export default function ChatAvatar({ name, imageUrl, size = "md", showOnline = f
       {isGroup && !imageUrl ? (
         <span className={`${SIZE_MAP[size]} flex items-center justify-center rounded-2xl bg-gradient-to-br from-[#8b5cf6] to-[#4a2fae] text-white`} aria-hidden><FaUsers /></span>
       ) : (
-        <UserAvatar name={name} image={imageUrl} className={`${SIZE_MAP[size]} ${isGroup ? "rounded-2xl" : "rounded-full"}`} />
+        <UserAvatar view={!interactive} name={name} image={imageUrl} className={`${SIZE_MAP[size]} ${isGroup ? "rounded-2xl" : "rounded-full"}`} />
       )}
       {showOnline ? <span className={`absolute bottom-0 right-0 h-3 w-3 rounded-full border-2 border-white ${isOnline ? "bg-[#10b868]" : "bg-[#b9b3c9]"}`} aria-hidden /> : null}
     </>

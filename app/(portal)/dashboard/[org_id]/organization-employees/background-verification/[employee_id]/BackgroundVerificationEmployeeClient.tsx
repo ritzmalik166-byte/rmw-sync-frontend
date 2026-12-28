@@ -1,5 +1,6 @@
 "use client";
 
+import UserAvatar from "@/components/portal-dashboard/user-layout/UserAvatar";
 import Link from "next/link";
 import { useParams, useSearchParams } from "next/navigation";
 import {
@@ -700,12 +701,7 @@ function BackgroundVerificationEmployeeClientContent() {
             <div className="flex flex-col gap-4 sm:flex-row sm:items-start">
               <div className="flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-2xl bg-gradient-to-br from-sky-400 to-[#008CD3] text-[16px] font-semibold text-white shadow-sm">
                 {employee.employee_image ? (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img
-                    src={String(employee.employee_image)}
-                    alt=""
-                    className="h-full w-full object-cover"
-                  />
+                  <UserAvatar name={employee.employee_name} image={String(employee.employee_image)} className="h-full w-full text-[16px]" />
                 ) : (
                   userInitials(employee.employee_name ?? "Employee")
                 )}

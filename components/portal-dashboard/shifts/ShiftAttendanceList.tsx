@@ -3,6 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { FaCheck, FaChevronRight, FaRegClock, FaUsers, FaXmark } from "react-icons/fa6";
+import ActiveTabs, { isWho, type Who } from "@/components/portal-dashboard/ActiveTabs";
 import { HomeCard, HomeEmpty } from "@/components/portal-dashboard/employee-portal/homeUi";
 import { ErrorBlock } from "@/components/portal-dashboard/employee-portal/ui";
 import { HeroRefresh, PageHero } from "@/components/portal-dashboard/home/PageHero";
@@ -14,23 +15,26 @@ import { HeroArt, Loading, MonthStepper, Notice, SELECT, TestTag, chip } from ".
 
 type Month = { year: number; month: number };
 
-/** Search, department and "check" filters shared by the attendance and salary lists. */
-export function useListFilter<T extends Person & { check_shift: boolean }>(rows: T[]) {
+/** The active and inactive tabs, with search, department and "check" filters; `rows` are the people of the chosen tab. Shared by the attendance and salary lists. */
+export function useListFilter<T extends Person & { check_shift: boolean }>(everyone: T[]) {
+  const [who, setWho] = useState<Who>("active");
+  const rows = everyone.filter((r) => isWho(who, r.working)), other = everyone.length - rows.length;
   const [query, setQuery] = useState("");
   const [department, setDepartment] = useState("all");
   const q = query.trim().toLowerCase();
   const departments = [...new Map(rows.filter((r) => r.department_id).map((r) => [String(r.department_id), r.department_name ?? ""]))].sort((a, b) => a[1].localeCompare(b[1]));
   const list = rows.filter((r) => (department === "all" || (department === "check" ? r.check_shift : String(r.department_id) === department)) && (!q || `${r.user_name} ${r.emp_code ?? ""}`.toLowerCase().includes(q)));
   const toCheck = rows.filter((r) => r.check_shift).length;
-  const controls = (
+  const controls = (<>
+    <div className="mb-2.5"><ActiveTabs value={who} active={who === "active" ? rows.length : other} inactive={who === "active" ? other : rows.length} onChange={(w) => { setWho(w); setDepartment("all"); }} /></div>
     <div className="mb-3 grid gap-2 sm:grid-cols-[minmax(0,1fr)_minmax(0,230px)]">
       <SearchBox value={query} onChange={setQuery} label="Name or code" />
       <select aria-label="Filter by department" value={department} onChange={(e) => setDepartment(e.target.value)} className={SELECT}>
         <option value="all">All departments</option>{departments.map(([id, name]) => <option key={id} value={id}>{name}</option>)}{toCheck ? <option value="check">Shift may be wrong ({toCheck})</option> : null}
       </select>
     </div>
-  );
-  return { list, controls, toCheck, showCheck: () => setDepartment("check") };
+  </>);
+  return { rows, list, controls, toCheck, showCheck: () => setDepartment("check") };
 }
 
 /** People whose punches do not fit the shift they are on. */
@@ -56,9 +60,9 @@ function Strip({ days }: { days: AttendanceRow["strip"] }) {
 /** HR: everyone's month, judged by their shift. */
 export default function ShiftAttendanceList({ orgId, period, onPeriod, onOpen }: { orgId: string; period: Month; onPeriod: (p: Month) => void; onOpen: (userId: number) => void }) {
   const { data, loading, error, reload } = useEmployeePortal<AttendanceListData>(orgId, "/shift-attendance/manage/attendance", period);
-  const { list, controls, toCheck, showCheck } = useListFilter(data?.employees ?? []);
+  const { rows, list, controls, toCheck, showCheck } = useListFilter(data?.employees ?? []);
   if (!data) return error ? <ErrorBlock message={error} onRetry={reload} /> : <Loading />;
-  const sum = (key: "present" | "absent" | "late") => data.employees.reduce((t, e) => t + e.summary[key], 0);
+  const sum = (key: "present" | "absent" | "late") => rows.reduce((t, e) => t + e.summary[key], 0);
   const grid = "xl:grid xl:grid-cols-[minmax(170px,1.1fr)_minmax(150px,0.9fr)_minmax(200px,1.5fr)_250px_16px] xl:items-center xl:gap-4";
   return (
     <div className="space-y-4 text-[#0b0b4f]">

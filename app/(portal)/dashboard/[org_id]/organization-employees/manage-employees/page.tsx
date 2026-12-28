@@ -19,9 +19,9 @@ import TicketsForm from "@/components/portal-dashboard/employees/manage/TicketsF
 import UserAvatar from "@/components/portal-dashboard/user-layout/UserAvatar";
 import { clearManageOrgUsersCache, readManageOrgUsersCache, shouldRefreshManageOrgUsersCache, writeManageOrgUsersCache } from "@/lib/employeeManagementCache";
 import { fmtDate } from "@/lib/employeePortal";
-import { dedupeOrgUserRows, getAllOrgUsers, type OrgUserRow } from "@/services/adminUser";
+import { dedupeOrgUserRows, getAllOrgUsers, isWorkingUser, type OrgUserRow } from "@/services/adminUser";
 
-type Group = "active" | "inactive" | "management" | "all";
+type Group = "active" | "inactive" | "management";
 type FormKind = "edit" | "role" | "documents" | "leave" | "assets" | "tickets";
 
 const PAGE = 24;
@@ -40,19 +40,18 @@ function toPerson(row: OrgUserRow): Person {
     email: String(row.user_email ?? "").trim(), phone: phone.replace(/[^\d+]/g, "").length >= 6 ? phone : "",
     joined: row.created_at ? fmtDate(String(row.created_at), { day: "numeric", month: "short", year: "numeric" }) : "—",
     image: String((row as { user_image?: unknown }).user_image ?? "").trim() || null,
-    active: Boolean(Number(row.active_in_november ?? 0)) && !isOff(row.is_active), management: isManagement(role), left: isOff(row.is_active),
+    active: isWorkingUser(row), management: isManagement(role), left: isOff(row.is_active),
     lastSeen: row.last_attendance ? fmtDate(String(row.last_attendance), { day: "numeric", month: "short", year: "numeric" }) : null,
     leaving: action && status ? `${roleName(action)} · ${roleName(status)}` : null,
   };
 }
 
-const inside = (g: Group, p: Person) => g === "all" || (g === "management" ? p.management : p.active === (g === "active"));
+const inside = (g: Group, p: Person) => p.active === (g !== "inactive") && (g !== "management" || p.management);
 
 const TILES = [
-  { id: "active", label: "Active", hint: "Attendance in November", icon: <FaUserCheck />, card: "from-[#e8f8e8] to-[#d9f3e0] border-[#bfe6cb]", tone: "bg-[#0b9a55]" },
-  { id: "inactive", label: "Inactive", hint: "None in November", icon: <FaUserXmark />, card: "from-[#ffecee] to-[#fdd9de] border-[#f9c0c9]", tone: "bg-[#d8123f]" },
+  { id: "active", label: "Active", hint: "Punched in since 1 Nov", icon: <FaUserCheck />, card: "from-[#e8f8e8] to-[#d9f3e0] border-[#bfe6cb]", tone: "bg-[#0b9a55]" },
+  { id: "inactive", label: "Inactive", hint: "No punch since 1 Nov", icon: <FaUserXmark />, card: "from-[#ffecee] to-[#fdd9de] border-[#f9c0c9]", tone: "bg-[#d8123f]" },
   { id: "management", label: "Management", hint: "Admin, HR, managers", icon: <FaUserShield />, card: "from-[#e8f2fe] to-[#d5e8fd] border-[#b7d5f7]", tone: "bg-[#0b62c8]" },
-  { id: "all", label: "Everyone", hint: "Active people first", icon: <FaUsers />, card: "from-[#f6ebfe] to-[#ead9fb] border-[#dcc6f3]", tone: "bg-[#6b2fd0]" },
 ] as const satisfies { id: Group; label: string; hint: string; icon: ReactNode; card: string; tone: string }[];
 
 function StatusBadge({ person }: { person: Person }) {
@@ -153,7 +152,7 @@ export default function ManageEmployeesPage() {
   const actions = (p: Person) => {
     const locked = p.left || Boolean(p.leaving);
     return ([
-      { kind: "edit", label: "Edit details", icon: <FaUserPen />, off: locked }, { kind: "role", label: "Role & designation", icon: <FaUserShield />, off: locked || !can("/organization-employees/roles-designations") },
+      { kind: "edit", label: "Edit details", icon: <FaUserPen />, off: locked }, { kind: "role", label: "Role & designation", icon: <FaUserShield />, off: locked || !p.active || !can("/organization-employees/roles-designations") },
       { kind: "documents", label: "Add documents", icon: <FaFileArrowUp /> }, { kind: "leave", label: "Schedule leave", icon: <FaCalendarPlus /> }, { kind: "assets", label: "Assign assets", icon: <FaBoxOpen /> },
     ] as { kind: FormKind; label: string; icon: ReactNode; off?: boolean }[]).filter((a) => !a.off);
   };
@@ -239,10 +238,10 @@ export default function ManageEmployeesPage() {
         </div>
       </section>
 
-      <div role="group" aria-label="Show" className="grid grid-cols-2 gap-[14px] lg:grid-cols-4">
+      <div role="group" aria-label="Show" className="grid grid-cols-3 gap-2 sm:gap-[14px]">
         {TILES.map((t) => (
           <button key={t.id} type="button" aria-pressed={group === t.id} onClick={() => choose(t.id)}
-            className={`relative flex min-w-0 items-center gap-3 rounded-[18px] border bg-gradient-to-br p-3.5 text-left shadow-[0_5px_14px_rgba(88,70,140,0.1),inset_0_1px_0_#fff] transition hover:-translate-y-0.5 sm:p-4 ${t.card} ${group === t.id ? "ring-2 ring-[#5a34cb]" : ""}`}>
+            className={`relative flex min-w-0 items-center gap-3 rounded-[18px] border bg-gradient-to-br p-3 max-sm:flex-col max-sm:items-start max-sm:gap-1.5 text-left shadow-[0_5px_14px_rgba(88,70,140,0.1),inset_0_1px_0_#fff] transition hover:-translate-y-0.5 sm:p-4 ${t.card} ${group === t.id ? "ring-2 ring-[#5a34cb]" : ""}`}>
             <span className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-[15px] text-white sm:h-10 sm:w-10 sm:text-[17.5px] ${t.tone}`} aria-hidden>{t.icon}</span>
             <span className="min-w-0">
               <span className="block text-[20px] font-bold leading-7 tracking-[-0.03em] tabular-nums sm:text-[22.5px] sm:leading-8">{first ? "–" : count(t.id)}</span>
@@ -262,7 +261,7 @@ export default function ManageEmployeesPage() {
       ) : null}
       {error ? <div className="flex flex-wrap items-center gap-2.5 *:first:flex-1"><ErrorNote>{error}</ErrorNote><button type="button" className={BTN.plain} onClick={() => void load(true)}>Try again</button></div> : null}
 
-      {form?.kind === "tickets" ? <TicketsForm orgId={orgId} people={people.filter((p) => !p.left && !p.leaving)} onClose={close} onDone={done} /> : null}
+      {form?.kind === "tickets" ? <TicketsForm orgId={orgId} people={people.filter((p) => p.active && !p.leaving)} onClose={close} onDone={done} /> : null}
       {common && targetRow && form?.kind === "edit" ? <EditPersonForm key={form.id} {...common} row={targetRow} /> : null}
       {target && form?.kind === "role" ? <PersonPositionDialog key={form.id} orgId={orgParam} userId={Number(target.id)} name={target.name} onClose={close} onDone={(message) => done(message, true)} /> : null}
       {common && form?.kind === "documents" ? <DocumentsForm key={form.id} {...common} /> : null}

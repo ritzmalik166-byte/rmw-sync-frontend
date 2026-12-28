@@ -9,7 +9,8 @@ import type { MapPerson } from "@/lib/teamMap";
 /** Roles and designations (/api/org-positions). The rules live on the server: server/services/org/positions.js. */
 export type Kind = "role" | "designation";
 export type PositionPerson = MapPerson & { emp_code: string | null; role_id: number | null; designation_id: number | null };
-export type Item = { id: number; name: string };
+/** `hidden_holders`: inactive people, who are not listed but hold it too. */
+export type Item = { id: number; name: string; hidden_holders?: number };
 export type RoleItem = Item & {
   /** Checked by name in the code: cannot be renamed or deleted. */
   built_in: boolean;

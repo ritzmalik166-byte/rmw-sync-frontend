@@ -24,7 +24,7 @@ import {
   ChevronRight,
   X,
 } from "lucide-react";
-import { getAllOrgUsers, type OrgUserRow } from "@/services/adminUser";
+import { getAllOrgUsers, isWorkingUser, type OrgUserRow } from "@/services/adminUser";
 import {
   addMemberToOrgTeam,
   fetchOrgTeamById,
@@ -591,7 +591,7 @@ function TeamDetailPageContent() {
     const q = addSearch.trim().toLowerCase();
     return orgUsers.filter((u) => {
       const id = Number(u.id);
-      if (ids.has(id)) return false;
+      if (ids.has(id) || !isWorkingUser(u)) return false;
       if (!q) return true;
       const name = String(u.user_name ?? "").toLowerCase();
       const email = String(u.user_email ?? "").toLowerCase();

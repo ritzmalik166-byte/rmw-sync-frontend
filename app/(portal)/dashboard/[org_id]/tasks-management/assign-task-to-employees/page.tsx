@@ -18,7 +18,7 @@ import PortalPageLoader from "@/components/portal-dashboard/ui/PortalPageLoader"
 import PortalResponseModal, {
   type PortalResponseVariant,
 } from "@/components/portal-dashboard/ui/PortalResponseModal";
-import { getAllOrgUsers, type OrgUserRow } from "@/services/adminUser";
+import { getAllOrgUsers, isWorkingUser, type OrgUserRow } from "@/services/adminUser";
 import { fetchAllOrgTeams, type OrgTeamRow } from "@/services/orgTeams";
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:3000";
@@ -95,13 +95,6 @@ function emptyTaskDraft(): TaskDraft {
     task_start_date: "",
     task_deadline: "",
   };
-}
-
-function isActiveEmployee(row: OrgUserRow) {
-  const active = row.is_active;
-  if (active === undefined || active === null) return true;
-  if (typeof active === "boolean") return active;
-  return Number(active) === 1;
 }
 
 function employeeId(row: OrgUserRow) {
@@ -494,7 +487,7 @@ export default function AssignTaskToEmployeesPage() {
         })),
       ]);
 
-      setEmployees(users.filter(isActiveEmployee));
+      setEmployees(users.filter(isWorkingUser));
       setTeams(teamsData.teams);
     } catch (e) {
       const message =

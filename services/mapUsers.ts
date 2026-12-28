@@ -6,6 +6,8 @@ export type MapUserRow = {
   org_id: number;
   emp_code: string | null;
   is_active: number | boolean;
+  /** 1: punched in since 1 November 2026. */
+  working?: number | boolean;
   member_since?: string | null;
   user_name: string;
   user_email: string;

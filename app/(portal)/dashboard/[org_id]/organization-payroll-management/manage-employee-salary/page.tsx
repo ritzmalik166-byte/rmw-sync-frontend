@@ -7,6 +7,7 @@ import {
   FaArrowRotateRight, FaArrowTrendUp, FaCalculator, FaChevronRight, FaCircleCheck, FaCircleNotch, FaFileExcel, FaFilePdf, FaHourglassHalf, FaIndianRupeeSign,
   FaLayerGroup, FaPiggyBank, FaScissors, FaShieldHeart, FaUser, FaUserTie, FaUserXmark, FaUsers, FaWallet,
 } from "react-icons/fa6";
+import ActiveTabs, { isWho, type Who } from "@/components/portal-dashboard/ActiveTabs";
 import { ErrorNote, FIELD } from "@/components/portal-dashboard/employee-portal/assets/assetUi";
 import { HistoryHero, HistoryTiles } from "@/components/portal-dashboard/employee-portal/historyUi";
 import { HomeCard, HomeEmpty, HomeSkeleton } from "@/components/portal-dashboard/employee-portal/homeUi";
@@ -24,7 +25,7 @@ type Kind = "pdf" | "xlsx";
 type Filter = "all" | "lop" | "waiting" | "unset";
 type Sort = "name" | "high" | "low" | "lop";
 type Person = {
-  id: number; name: string; code: string; department: string; image: string | null; fixed: number | null;
+  id: number; working: boolean; name: string; code: string; department: string; image: string | null; fixed: number | null;
   /** The chosen month's payslip, once calculated. */
   slip: Payslip | null; search: string;
 };
@@ -52,6 +53,7 @@ export default function ManageEmployeeSalaryPage() {
 
   const [query, setQuery] = useState("");
   const [filter, setFilter] = useState<Filter>("all");
+  const [who, setWho] = useState<Who>("active");
   const [department, setDepartment] = useState("");
   const [sort, setSort] = useState<Sort>("name");
   const [ticked, setTicked] = useState<Set<number>>(new Set());
@@ -70,7 +72,7 @@ export default function ManageEmployeeSalaryPage() {
   const month = run.data && `${run.data.year}-${run.data.month}` === monthKey ? run.data : null; // not the month shown before
   const slips = new Map((month?.payslips ?? []).map((s) => [s.user_id, s]));
   const everyone: Person[] = employees.map((e) => {
-    const p = { id: e.user_id, name: e.user_name, code: e.emp_code ?? "", department: e.department_name ?? "", image: e.user_image, fixed: e.structure?.monthly_gross ?? null, slip: slips.get(e.user_id) ?? null };
+    const p = { id: e.user_id, working: e.working !== false, name: e.user_name, code: e.emp_code ?? "", department: e.department_name ?? "", image: e.user_image, fixed: e.structure?.monthly_gross ?? null, slip: slips.get(e.user_id) ?? null };
     return { ...p, search: `${p.name} ${p.code} ${p.department} ${e.user_email}`.toLowerCase() };
   });
   // people who have left still belong to the month they were paid for
@@ -78,16 +80,17 @@ export default function ManageEmployeeSalaryPage() {
   for (const s of month?.payslips ?? []) {
     if (known.has(s.user_id)) continue;
     const name = s.employee?.name ?? `Employee ${s.user_id}`, code = s.employee?.emp_code ?? "", dept = s.employee?.department ?? "";
-    everyone.push({ id: s.user_id, name, code, department: dept, image: null, fixed: s.fixed_gross, slip: s, search: `${name} ${code} ${dept}`.toLowerCase() });
+    everyone.push({ id: s.user_id, working: false, name, code, department: dept, image: null, fixed: s.fixed_gross, slip: s, search: `${name} ${code} ${dept}`.toLowerCase() });
   }
 
+  const inTab = everyone.filter((p) => isWho(who, p.working)), activeCount = everyone.filter((p) => p.working).length;
   const paid = month?.payslips ?? [];
   const sum = (get: (s: Payslip) => number) => paid.reduce((n, s) => n + get(s), 0);
-  const count = (f: Filter) => everyone.filter(passes[f]).length;
+  const count = (f: Filter) => inTab.filter(passes[f]).length;
   const waiting = month ? Math.max(0, month.eligible_employees - employees.filter((e) => slips.has(e.user_id)).length) : 0;
   const closed = month?.run?.status === "finalized";
-  const departments = [...new Set(everyone.map((p) => p.department).filter(Boolean))].sort();
-  const found = everyone.filter((p) => passes[filter](p) && (!department || p.department === department) && (!q || p.search.includes(q))).sort(SORTS[sort].compare);
+  const departments = [...new Set(inTab.map((p) => p.department).filter(Boolean))].sort();
+  const found = inTab.filter((p) => passes[filter](p) && (!department || p.department === department) && (!q || p.search.includes(q))).sort(SORTS[sort].compare);
   const filtered = Boolean(filter !== "all" || department || q);
 
   const downloadable = (p: Person) => Boolean(period && (p.slip || (p.fixed != null && !closed)));
@@ -137,7 +140,7 @@ export default function ManageEmployeeSalaryPage() {
   const loadingMonth = Boolean(period && !month && run.loading);
   const chips: { id: Filter; label: string; icon: ReactNode }[] = [
     { id: "all", label: "All", icon: <FaLayerGroup /> }, { id: "lop", label: "Loss of pay", icon: <FaScissors /> },
-    ...(waiting ? [{ id: "waiting" as const, label: "Not calculated", icon: <FaHourglassHalf /> }] : []), { id: "unset", label: "No salary set", icon: <FaUserXmark /> },
+    ...(count("waiting") && month ? [{ id: "waiting" as const, label: "Not calculated", icon: <FaHourglassHalf /> }] : []), { id: "unset", label: "No salary set", icon: <FaUserXmark /> },
   ];
   const editButton = (p: Person) => (canEdit && known.has(p.id) ? (
     <button type="button" onClick={() => edit(p)} disabled={Boolean(busy)} aria-label={`${p.fixed == null ? "Set" : "Change"} salary of ${p.name}`} title={p.fixed == null ? "Set salary" : "Change salary"}
@@ -151,7 +154,7 @@ export default function ManageEmployeeSalaryPage() {
   return (
     <div className="space-y-4 text-[#0b0b4f] [font-family:var(--font-inter),system-ui,sans-serif]">
       <div className="grid gap-[14px] min-[1400px]:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
-        <HistoryHero art="/portal/employee/art-vault.svg" title="Payroll" subtitle={`${totals.with_structure} of ${totals.employees} people have a salary`}
+        <HistoryHero art="/portal/employee/art-vault.svg" title="Payroll" subtitle={`${totals.with_structure} of ${totals.employees} active people have a salary`}
           actions={(
             <>
               {months.length ? (
@@ -169,7 +172,7 @@ export default function ManageEmployeeSalaryPage() {
               { label: "Deducted", value: sum((s) => s.total_deductions), icon: <FaScissors />, solid: "bg-[#fb7a0a]" },
               { label: "Take-home", value: sum((s) => s.net_pay), icon: <FaWallet />, solid: "bg-[#0b9a55]" },
             ]} />
-            <MoneyGroup title="Salaries now" note="A month, full attendance" items={[
+            <MoneyGroup title="Salaries now" note="Active people, a month" items={[
               { label: "Fixed", value: totals.monthly_gross, icon: <FaIndianRupeeSign />, solid: "bg-[#0b70e0]" },
               { label: "Take-home", value: totals.net_take_home, icon: <FaWallet />, solid: "bg-[#0b9a55]" },
               { label: "CTC", value: totals.monthly_ctc, icon: <FaUserTie />, solid: "bg-[#5a34cb]" },
@@ -199,8 +202,9 @@ export default function ManageEmployeeSalaryPage() {
         </div>
       ) : null}
 
-      <HomeCard icon={<FaUsers />} iconClassName={`${T.purple} ${smallIcon}`} title="Employees" subtitle={`${people(found.length)}${period ? ` · ${period.label}` : ""}`}
+      <HomeCard icon={<FaUsers />} iconClassName={`${T.purple} ${smallIcon}`} title={who === "active" ? "Active employees" : "Inactive employees"} subtitle={`${people(found.length)}${period ? ` · ${period.label}` : ""}`}
         action={filtered ? <button type="button" className={`${BTN.plain} h-9! px-3!`} onClick={() => { setFilter("all"); setDepartment(""); setQuery(""); }}>Clear filters</button> : null}>
+        <div className="mb-2.5"><ActiveTabs value={who} active={activeCount} inactive={everyone.length - activeCount} onChange={(w) => { setWho(w); setFilter("all"); setDepartment(""); setTicked(new Set()); }} /></div>
         <div className="grid gap-2.5 max-lg:grid-cols-2 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)_minmax(0,1fr)]">
           <SearchBox value={query} onChange={setQuery} placeholder="Search by name, code or email" className="max-lg:col-span-2" />
           <select aria-label="Department" className={FIELD} value={department} onChange={(e) => setDepartment(e.target.value)}><option value="">All departments</option>{departments.map((d) => <option key={d}>{d}</option>)}</select>

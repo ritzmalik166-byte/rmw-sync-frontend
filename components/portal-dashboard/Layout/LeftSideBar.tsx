@@ -5,7 +5,7 @@ import { useParams, usePathname } from "next/navigation";
 import {
   FaAddressBook, FaBoxOpen, FaBuilding, FaBusinessTime, FaCalendarCheck, FaCalendarDays, FaChartColumn, FaClipboardList, FaClock, FaClockRotateLeft, FaCoins, FaCommentDots, FaFingerprint, FaGift, FaHouse,
   FaKey, FaLeaf, FaListCheck, FaMoneyBillWave, FaPaperPlane, FaScaleBalanced, FaSitemap, FaTableColumns,
-  FaUmbrellaBeach, FaUser, FaUserCheck, FaUserPlus, FaUserShield, FaUserTie, FaUsers, FaWallet,
+  FaUmbrellaBeach, FaUser, FaUserCheck, FaUserPlus, FaUserShield, FaUserTie, FaUsers, FaWallet, FaVideo,
 } from "react-icons/fa6";
 import PortalSidebar, { readTokenUser, subscribeNoop, type SidebarIcon, type SidebarLink } from "@/components/portal-dashboard/PortalSidebar";
 import { useEmployeeProfile } from "@/components/portal-dashboard/user-layout/EmployeeProfileContext";
@@ -94,6 +94,7 @@ const SETTINGS: NavItem[] = [
 ];
 
 const CHAT: NavItem = { id: "chat", label: "Chat", description: "Messages and groups", icon: FaCommentDots, path: "/sync-connection", features: [] };
+const MEETINGS: NavItem = { id: "meetings", label: "Meetings", description: "Schedule and join video meetings", icon: FaVideo, path: "/meetings", features: [] };
 const ASSETS: NavItem = { id: "assets", label: "Assets", description: "Your items, tickets and handovers", icon: FaBoxOpen, path: "/asset-management", features: [] };
 /** The same page for people who were given Asset Management: the whole company's assets. */
 const ASSET_MANAGEMENT: NavItem = { ...ASSETS, label: "Asset Management", description: "Assign, hand over and look after company assets" };
@@ -179,7 +180,7 @@ export default function LeftSideBar() {
       groups: [
         ...main,
         { title: "My account", items: [MY_PROFILE, MY_SALARY, ...(isAdmin ? [] : [MY_ATTENDANCE, MY_LEAVES])].filter((i) => !off?.includes(OWN_FEATURES[i.id])) },
-        { title: "Workspace", items: isAdmin ? [CHAT, assets] : [assets, CHAT].filter((i) => !off?.includes(OWN_FEATURES[i.id])) },
+        { title: "Workspace", items: isAdmin ? [MEETINGS, CHAT, assets] : [assets, MEETINGS, CHAT].filter((i) => !off?.includes(OWN_FEATURES[i.id])) },
       ].filter((g) => g.items.length > 0),
     };
   }, [isAdmin, loaded, granted, off]);

@@ -34,7 +34,7 @@ export function PeoplePicker({ people, value, onChange, many, disabled = false }
               <li key={p.id} className="min-w-0">
                 <label className={`flex h-full cursor-pointer items-center gap-2.5 rounded-xl border py-2 pl-3 pr-2.5 transition has-focus-visible:ring-2 has-focus-visible:ring-[#6b42e0]/40 ${on ? "border-[#6b42e0] bg-[#f1ecff]" : "border-[#e9e0ee] bg-white/70 hover:border-[#5a34cb]/50"}`}>
                   <input type={many ? "checkbox" : "radio"} disabled={disabled} checked={on} onChange={() => pick(p.id)} className="h-[18px] w-[18px] shrink-0 accent-[#5a34cb] outline-none" />
-                  <UserAvatar name={p.name} image={p.image} className="h-8 w-8 shrink-0 rounded-full text-[13.5px]" />
+                  <UserAvatar view={false} name={p.name} image={p.image} className="h-8 w-8 shrink-0 rounded-full text-[13.5px]" />
                   <span className="min-w-0 flex-1"><span className="block truncate text-[12.5px] font-semibold leading-5">{p.name}</span><span className="block truncate text-[11.5px] leading-4 text-[#4a4d78]">{[p.code, p.held ? `has ${p.held}` : "has none"].filter(Boolean).join(" · ")}</span></span>
                 </label>
               </li>

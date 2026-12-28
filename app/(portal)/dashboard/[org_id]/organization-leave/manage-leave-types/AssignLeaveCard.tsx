@@ -139,7 +139,7 @@ export default function AssignLeaveCard({ orgId, type, typeName, all, ready, pro
                     <li key={p.id} className="min-w-0">
                       <label className={`flex h-full cursor-pointer items-center gap-2.5 rounded-xl border py-2 pl-3 pr-2.5 transition has-focus-visible:ring-2 has-focus-visible:ring-[#6b42e0]/40 ${on ? "border-[#6b42e0] bg-[#f1ecff]" : "border-[#e9e0ee] bg-white/70 hover:border-[#5a34cb]/50"}`}>
                         <input type="checkbox" className="h-[18px] w-[18px] shrink-0 accent-[#5a34cb] outline-none" checked={on} onChange={() => toggle([p.id], !on)} />
-                        <UserAvatar name={nameOf(p)} image={p.image} className="h-8 w-8 shrink-0 rounded-full text-[13.5px]" />
+                        <UserAvatar view={false} name={nameOf(p)} image={p.image} className="h-8 w-8 shrink-0 rounded-full text-[13.5px]" />
                         <span className="min-w-0 flex-1"><span className="block truncate text-[12.5px] font-semibold leading-5">{nameOf(p)}</span>
                           <span className="block truncate text-[11.5px] capitalize leading-4 text-[#4a4d78]">{[p.code, p.role === "hr" ? "HR" : p.role].filter(Boolean).join(" · ") || "No code"}</span></span>
                         <span className={`shrink-0 rounded-lg px-2 py-0.5 text-[11.5px] font-semibold tabular-nums ${p.total === null ? "bg-[#e9e5f1] text-[#4a4d78]" : "bg-[#c9ecd0] text-[#0a7040]"}`}>{p.total === null ? "None" : `${p.remaining} of ${p.total} left`}</span>

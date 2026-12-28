@@ -17,6 +17,7 @@ import {
   FaUser,
   FaUsers,
   FaUsersGear,
+  FaVideo,
   FaWallet,
 } from "react-icons/fa6";
 
@@ -81,6 +82,14 @@ export const USER_DASHBOARD_NAV_ITEMS: UserDashboardNavItem[] = [
     keywords: ["tasks", "projects", "assignments"],
   },
   {
+    id: "meetings",
+    label: "Meetings",
+    icon: FaVideo,
+    href: "/user-dashboard/[org_id]/meetings",
+    description: "Join your video meetings",
+    keywords: ["meetings", "video", "call", "join"],
+  },
+  {
     id: "chat",
     label: "Chat",
     icon: FaCommentDots,
@@ -142,7 +151,7 @@ export const isNavItemOff = (id: string, off?: string[]) => Boolean(NAV_FEATURE[
 export const USER_SIDEBAR_GROUPS: { title: string; ids: string[] }[] = [
   { title: "Overview", ids: ["dashboard"] },
   { title: "Attendance", ids: ["attendance-history", "my-leaves"] },
-  { title: "Work", ids: ["tasks-management", "my-team", "assets", "chat"] },
+  { title: "Work", ids: ["tasks-management", "my-team", "assets", "meetings", "chat"] },
   { title: "Account", ids: ["my-info", "my-salary"] },
   { title: "Shift based (testing)", ids: ["shift-attendance", "shift-salary"] },
 ];
@@ -218,6 +227,12 @@ export const USER_NAV_ICON_THEMES: Record<string, NavIconTheme> = {
     text: "text-purple-600",
     activeBg: "bg-purple-100",
     activeRing: "ring-purple-200/80",
+  },
+  meetings: {
+    bg: "bg-violet-50",
+    text: "text-violet-600",
+    activeBg: "bg-violet-100",
+    activeRing: "ring-violet-200/80",
   },
   chat: {
     bg: "bg-cyan-50",

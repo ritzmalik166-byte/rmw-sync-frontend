@@ -389,7 +389,7 @@ export default function PortalSidebar({ home, groups, tabs, action, account, dim
             aria-label="Account menu"
             className={`relative flex h-full w-full items-center gap-2.5 overflow-hidden whitespace-nowrap text-left ${SLIDE} ${iconOnly ? "pl-[16.5px]" : "pl-[21px] pr-5"}`}
           >
-            <UserAvatar name={account.name ?? account.email} image={account.image} loading={account.loading} className="h-[47px] w-[47px] rounded-full border-2 border-white text-[19.5px]" />
+            <UserAvatar view={false} name={account.name ?? account.email} image={account.image} loading={account.loading} className="h-[47px] w-[47px] rounded-full border-2 border-white text-[19.5px]" />
             <span className={`min-w-0 flex-1 leading-tight text-white ${SLIDE} ${iconOnly ? "opacity-0" : ""}`}>
               <span className="block truncate text-[12px]" title={account.email ?? undefined}>{account.email ?? "Signed in"}</span>
               <span className="mt-1 block truncate text-[11.5px] uppercase tracking-wide text-[#c9c3ea]">{account.role}</span>

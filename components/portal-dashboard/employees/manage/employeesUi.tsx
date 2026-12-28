@@ -8,7 +8,7 @@ import { FIELD } from "@/components/portal-dashboard/employee-portal/assets/asse
 /** One person on the Employees page, ready to show. */
 export type Person = {
   id: string; key: string; name: string; code: string; role: string; email: string; phone: string; joined: string; image: string | null;
-  /** Active: punched in during November 2026. */
+  /** Active: punched in since 1 November 2026. */
   active: boolean; management: boolean; /** Switched off by HR. */ left: boolean; leaving: string | null;
   /** Shown for inactive people, already formatted. */
   lastSeen: string | null;
@@ -62,7 +62,7 @@ export function PickRow({ person, on, onPick, many }: { person: Person; on: bool
     <li>
       <button type="button" role={many ? "checkbox" : "radio"} aria-checked={on} onClick={onPick}
         className={`flex w-full min-w-0 items-center gap-2.5 rounded-xl border p-2 text-left transition ${on ? "border-[#6b42e0] bg-[#f1ecff]" : "border-[#e9e0ee] bg-white/70 hover:border-[#5a34cb]/50"}`}>
-        <UserAvatar name={person.name} image={person.image} className="h-8 w-8 rounded-full text-[13.5px]" />
+        <UserAvatar view={false} name={person.name} image={person.image} className="h-8 w-8 rounded-full text-[13.5px]" />
         <span className="min-w-0 flex-1">
           <span className="block truncate text-[12.5px] font-semibold leading-5">{person.name}</span>
           <span className="block truncate text-[11.5px] leading-4 text-[#4a4d78]">{person.code} · {person.role}</span>

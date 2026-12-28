@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import MeetingCounter from "@/components/meetings/MeetingCounter";
 import { useParams } from "next/navigation";
 import { Bar, BarChart, CartesianGrid, LabelList, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import {
@@ -68,6 +69,7 @@ export default function EmployeeHomeDashboard() {
 
   return (
     <div className="space-y-4 text-[#0b0b4f]">
+      <MeetingCounter orgId={orgId} />
       {notice ? (
         <p role="status" className="flex items-center justify-between gap-3 rounded-xl bg-[#c9ecd0] px-4 py-2.5 text-[12.5px] font-medium text-[#0a7040]">
           {notice}

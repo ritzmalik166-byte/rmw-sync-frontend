@@ -1,21 +1,25 @@
 "use client";
 
+import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useParams, usePathname } from "next/navigation";
-import { type ReactNode, useCallback, useRef, useState } from "react";
+import { type ReactNode, useCallback, useState } from "react";
 import {
   FaAddressCard, FaArrowRotateRight, FaBriefcase, FaBuilding, FaCalendarCheck, FaCalendarDay, FaCamera, FaCheck, FaChevronRight, FaClock,
   FaClockRotateLeft, FaDroplet, FaEnvelope, FaFaceSmile, FaFingerprint, FaHouse, FaIdBadge, FaKey, FaLayerGroup, FaLocationDot,
   FaMobileScreenButton, FaMugHot, FaPen, FaPlane, FaRegClock, FaServer, FaShieldHalved, FaTriangleExclamation, FaUserGroup, FaVenusMars,
 } from "react-icons/fa6";
 import { type ProfileData, fmtDate, fmtShiftTime, fmtTime, useEmployeePortal } from "@/lib/employeePortal";
-import { type EditableField, type MyProfile, addressLine, uploadMyPhoto } from "@/lib/myProfile";
+import { type EditableField, type MyProfile, addressLine } from "@/lib/myProfile";
 import { ErrorBlock } from "@/components/portal-dashboard/employee-portal/ui";
 import { HomeCard, HomeEmpty, HomeSkeleton, ProgressRing } from "@/components/portal-dashboard/employee-portal/homeUi";
 import { HistoryHero, HistoryTiles, HistoryViewSwitch } from "@/components/portal-dashboard/employee-portal/historyUi";
 import EditDetailModal from "@/components/portal-dashboard/my-info/EditDetailModal";
 import UserAvatar from "@/components/portal-dashboard/user-layout/UserAvatar";
 import { useEmployeeProfile } from "@/components/portal-dashboard/user-layout/EmployeeProfileContext";
+
+// the avatar drawings are large, so they load only when somebody changes their picture
+const PhotoStudio = dynamic(() => import("@/components/portal-dashboard/photo/PhotoStudio"), { ssr: false });
 
 const clean = (v: string | null | undefined) => (v && v !== "Default" ? v : null);
 const CHANGE: Record<MyProfile["changes"][number]["field"], { label: string; icon: ReactNode; tone: string }> = {
@@ -55,31 +59,19 @@ export default function MyInfoPage() {
   const { reload: reloadHeader } = useEmployeeProfile();
   const [edit, setEdit] = useState<EditableField | null>(null);
   const [view, setView] = useState<View>("contact");
-  const [photo, setPhoto] = useState<{ busy: boolean; error: string | null; url: string | null; done: boolean }>({ busy: false, error: null, url: null, done: false });
-  const fileRef = useRef<HTMLInputElement>(null);
+  const [photo, setPhoto] = useState<string | null>(null);
+  const [studio, setStudio] = useState(false);
+  const closeStudio = useCallback(() => setStudio(false), []);
   const closeEdit = useCallback(() => setEdit(null), []);
 
   const reload = () => { record.reload(); mine.reload(); };
-
-  async function changePhoto(file: File | undefined) {
-    if (!file) return;
-    setPhoto((p) => ({ ...p, busy: true, error: null, done: false }));
-    try {
-      const { user_image } = await uploadMyPhoto(orgId, file);
-      setPhoto({ busy: false, error: null, url: user_image, done: true });
-      mine.reload();
-      reloadHeader();
-    } catch (err) {
-      setPhoto((p) => ({ ...p, busy: false, error: err instanceof Error ? err.message : "The photo could not be uploaded." }));
-    }
-  }
 
   const { data } = record;
   if (!data) return record.error ? <ErrorBlock message={record.error} onRetry={reload} /> : <HomeSkeleton />;
 
   const { profile: p, organization, teams, shift, weekly_off_days, leaves, biometric, lifetime } = data;
   const me = mine.data;
-  const image = photo.url ?? p.user_image;
+  const image = photo ?? p.user_image;
   const code = p.emp_code ?? p.device_code;
   const shiftName = shift.portal?.shift_name ?? shift.essl?.shift_name;
   const shiftTime = shiftName ? `${fmtShiftTime(shift.portal?.start_time ?? shift.essl?.begin_time)} – ${fmtShiftTime(shift.portal?.end_time ?? shift.essl?.end_time)}` : null;
@@ -120,12 +112,12 @@ export default function MyInfoPage() {
     { id: "permanent_address", value: addressLine(me.permanent_address) },
   ] : [];
   const photoTile = (
-    <button type="button" onClick={() => fileRef.current?.click()} disabled={photo.busy}
-      className="group flex h-full min-h-[76px] w-full sm:min-h-[92px] items-center gap-3 rounded-2xl border border-dashed border-[#cdbff5] bg-[#f6f2ff] p-3.5 text-left transition hover:border-[#5a34cb] active:scale-[0.99] disabled:opacity-70">
+    <button type="button" onClick={() => setStudio(true)} aria-haspopup="dialog"
+      className="group flex h-full min-h-[76px] w-full sm:min-h-[92px] items-center gap-3 rounded-2xl border border-dashed border-[#cdbff5] bg-[#f6f2ff] p-3.5 text-left transition hover:border-[#5a34cb] active:scale-[0.99]">
       <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-[#5a34cb] text-[15px] text-white" aria-hidden><FaCamera /></span>
       <span className="min-w-0 flex-1">
-        <span className="block text-[13px] font-semibold leading-5">{photo.busy ? "Uploading photo…" : image ? "Change profile photo" : "Add a profile photo"}</span>
-        <span className="block text-[11.5px] leading-[18px] text-[#4a4d78]">JPG, PNG or WebP. No password needed</span>
+        <span className="block text-[13px] font-semibold leading-5">{image ? "Change profile picture" : "Add a profile picture"}</span>
+        <span className="block text-[11.5px] leading-[18px] text-[#4a4d78]">A photo or your own avatar. No password needed</span>
       </span>
     </button>
   );
@@ -133,15 +125,17 @@ export default function MyInfoPage() {
 
   return (
     <div className="space-y-4 text-[#0b0b4f] [font-family:var(--font-inter),system-ui,sans-serif]">
-      <input ref={fileRef} type="file" accept="image/png,image/jpeg,image/webp" className="hidden" aria-label="Choose a profile photo"
-        onChange={(e) => { void changePhoto(e.target.files?.[0]); e.target.value = ""; }} />
+      {studio ? (
+        <PhotoStudio orgId={orgId} userId={p.user_id} name={p.user_name} image={image ?? null} onClose={closeStudio}
+          onSaved={(url) => { setPhoto(url); setStudio(false); mine.reload(); reloadHeader(); }} />
+      ) : null}
 
       <div className="grid gap-[14px] xl:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
         <HistoryHero title={p.user_name} subtitle={subtitle}
           art={(
-            <button type="button" onClick={() => fileRef.current?.click()} disabled={photo.busy} aria-label="Change profile photo"
+            <button type="button" onClick={() => setStudio(true)} aria-haspopup="dialog" aria-label="Change profile picture"
               className="relative shrink-0 rounded-full bg-gradient-to-br from-[#fba806] via-[#f3184a] to-[#6b42e0] p-[3px] shadow-[0_6px_14px_rgba(90,52,203,0.28)] transition active:scale-95">
-              <UserAvatar name={p.user_name} image={image} className={`h-[62px] w-[62px] rounded-full border-[3px] border-[#fbf0e6] text-[25px] sm:h-[81px] sm:w-[81px] sm:text-[33.5px] ${photo.busy ? "opacity-50" : ""}`} />
+              <UserAvatar view={false} name={p.user_name} image={image} className="h-[62px] w-[62px] rounded-full border-[3px] border-[#fbf0e6] text-[25px] sm:h-[81px] sm:w-[81px] sm:text-[33.5px]" />
               <span className="absolute -bottom-0.5 -right-0.5 flex h-8 w-8 items-center justify-center rounded-full border-[3px] border-[#fbf0e6] bg-[#5a34cb] text-[11.5px] text-white" aria-hidden><FaCamera /></span>
             </button>
           )}
@@ -153,11 +147,7 @@ export default function MyInfoPage() {
             </>
           )}>
           <div className="relative">
-            {photo.error || photo.done ? (
-              <p role={photo.error ? "alert" : "status"} className={`mb-3 flex items-center gap-2 rounded-xl px-3.5 py-2 text-[12px] ${photo.error ? "bg-[#fdd9de] text-[#a50e30]" : "bg-[#d9f3e0] text-[#0a6b3b]"}`}>
-                {photo.error ? <FaTriangleExclamation className="shrink-0" aria-hidden /> : <FaCheck className="shrink-0" aria-hidden />}{photo.error ?? "Your new photo is saved."}
-              </p>
-            ) : null}
+            {photo ? <p role="status" className="mb-3 flex items-center gap-2 rounded-xl bg-[#d9f3e0] px-3.5 py-2 text-[12px] text-[#0a6b3b]"><FaCheck className="shrink-0" aria-hidden />Your new picture is saved.</p> : null}
             <dl className="grid grid-cols-2 gap-2 sm:gap-2.5 md:grid-cols-4 xl:max-[1399px]:grid-cols-2">
               {facts.map((f) => <Fact key={f.label} {...f} value={f.value ?? <span className="font-medium text-[#5c5f82]">Not added</span>} />)}
             </dl>
