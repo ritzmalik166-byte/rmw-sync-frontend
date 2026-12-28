@@ -3,12 +3,11 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import { createPortal } from "react-dom";
-import { ArrowRight, Command, Search, X } from "lucide-react";
+import { ArrowRight, Search, X } from "lucide-react";
 import {
   buildUserFeatureSearchCatalog,
   filterUserFeatureSearchCatalog,
   highlightUserSearchMatch,
-  userNavIconTheme,
   type UserFeatureSearchEntry,
 } from "@/lib/userDashboardNav";
 
@@ -20,7 +19,7 @@ function HighlightedText({ text, query }: { text: string; query: string }) {
         part.match ? (
           <mark
             key={`${part.text}-${index}`}
-            className="rounded bg-[#ffe3a8] px-0.5 font-semibold text-[#0b0b4f] not-italic"
+            className="rounded bg-[#ffe3a8] px-0.5 font-semibold text-hr-ink not-italic"
           >
             {part.text}
           </mark>
@@ -46,7 +45,6 @@ function ResultRow({
   onHover: () => void;
 }) {
   const Icon = entry.icon;
-  const theme = userNavIconTheme(entry.id);
   return (
     <button
       type="button"
@@ -54,22 +52,22 @@ function ResultRow({
       aria-selected={active}
       onMouseEnter={onHover}
       onClick={onSelect}
-      className={`flex w-full items-center gap-3 rounded-2xl px-3 py-2 text-left transition ${
-        active ? "bg-[#ece5ff] ring-1 ring-[#7145e2]/25" : ""
+      className={`flex w-full items-center gap-3 rounded-lg px-3 py-2 text-left transition ${
+        active ? "bg-hr-half-soft ring-1 ring-hr-primary/25" : ""
       }`}
     >
-      <span className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl ${theme.activeBg} ${theme.text}`}>
+      <span className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-hr-fill text-hr-text`}>
         <Icon className="text-[15px]" aria-hidden />
       </span>
       <span className="min-w-0 flex-1">
-        <span className="text-[13px] font-semibold text-[#0b0b4f]">
+        <span className="text-[13px] font-semibold text-hr-ink">
           <HighlightedText text={entry.title} query={query} />
         </span>
-        <span className="block truncate text-[11.5px] text-[#4a4d78]">
+        <span className="block truncate text-[11.5px] text-hr-muted">
           <HighlightedText text={entry.subtitle} query={query} />
         </span>
       </span>
-      <ArrowRight className={`h-4 w-4 shrink-0 ${active ? "text-[#5a34cb]" : "text-[#b9b3cf]"}`} aria-hidden />
+      <ArrowRight className={`h-4 w-4 shrink-0 ${active ? "text-hr-primary" : "text-hr-muted"}`} aria-hidden />
     </button>
   );
 }
@@ -209,7 +207,7 @@ export default function UserHeaderFeatureSearch({ entries, hint = "Jump to leave
   const mobileOverlay =
     mounted && mobileOpen
       ? createPortal(
-          <div className="fixed inset-0 z-[100000] flex flex-col bg-[#fbf6f8] [font-family:var(--font-inter),system-ui,sans-serif]">
+          <div className="fixed inset-0 z-[100000] flex flex-col bg-hr-page [font-family:var(--font-inter),system-ui,sans-serif]">
             <div className="hrms-popup-header px-3 py-3.5">
               <div className="flex items-center gap-2">
                 <div className="relative min-w-0 flex-1">
@@ -223,7 +221,7 @@ export default function UserHeaderFeatureSearch({ entries, hint = "Jump to leave
                     value={query}
                     onChange={(e) => setQuery(e.target.value)}
                     placeholder="Search your workspace features…"
-                    className="w-full rounded-full bg-white py-2.5 pl-9 pr-3 text-[13.5px] text-[#0b0b4f] outline-none placeholder:text-[#5c5f82] focus:ring-2 focus:ring-[#ffb21a]"
+                    className="w-full rounded-full bg-white py-2.5 pl-9 pr-3 text-[13.5px] text-hr-ink outline-none placeholder:text-hr-muted focus:ring-2 focus:ring-hr-gold"
                     autoComplete="off"
                     aria-label="Search features"
                   />
@@ -237,7 +235,7 @@ export default function UserHeaderFeatureSearch({ entries, hint = "Jump to leave
                   <X className="h-5 w-5" />
                 </button>
               </div>
-              <p className="mt-2 px-1 text-[11.5px] text-[#d9d2fa]">
+              <p className="mt-2 px-1 text-[11.5px] text-hr-nav-text">
                 {hint}
               </p>
             </div>
@@ -258,9 +256,9 @@ export default function UserHeaderFeatureSearch({ entries, hint = "Jump to leave
   return (
     <>
       <div className="hidden min-w-0 flex-1 items-center justify-end md:flex">
-        <div className="relative w-full max-w-[352px]">
+        <div className="relative w-[220px] xl:w-[300px]">
           <Search
-            className="pointer-events-none absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-[#3b3f72]"
+            className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-hr-muted"
             aria-hidden
           />
           <input
@@ -274,15 +272,12 @@ export default function UserHeaderFeatureSearch({ entries, hint = "Jump to leave
             onFocus={() => setOpen(true)}
             onClick={() => setOpen(true)}
             placeholder="Search features…"
-            className="h-[45px] w-full rounded-full border border-[#d8d5e8] bg-[#efebf0]/90 pl-[46px] pr-20 text-[13px] text-[#0b0b4f] outline-none transition placeholder:text-[#5c5f82] focus:border-[#6b42e0] focus:bg-white focus:ring-2 focus:ring-[#6b42e0]/20"
+            className="h-11 w-full rounded-lg border border-hr-field bg-hr-subtle pl-9 pr-16 text-[13px] text-hr-ink outline-none transition-colors placeholder:text-hr-muted focus:border-hr-primary focus:bg-white focus:ring-2 focus:ring-hr-primary/20"
             autoComplete="off"
             aria-label="Search dashboard features"
             aria-expanded={showPanel}
           />
-          <span className="pointer-events-none absolute right-3.5 top-1/2 hidden h-6 -translate-y-1/2 items-center gap-1.5 rounded-md border border-[#e2deec] bg-[#faf8fb] px-2 text-[12px] font-medium text-[#4a4d78] sm:inline-flex">
-            <Command className="h-3.5 w-3.5" aria-hidden />
-            K
-          </span>
+          <kbd className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 font-sans text-[12px] text-hr-muted">Ctrl K</kbd>
           {showPanel ? (
             <div
               ref={panelRef}
@@ -305,10 +300,10 @@ export default function UserHeaderFeatureSearch({ entries, hint = "Jump to leave
       <button
         type="button"
         onClick={() => openSearch(true)}
-        className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-[#e4deea] bg-[#fbf5f5] text-[#171a55] shadow-[0_2px_6px_rgba(60,45,120,0.1)] transition hover:text-[#5a34cb] md:hidden"
+        className="relative flex h-10 w-10 items-center justify-center rounded-lg text-hr-text transition-colors hover:bg-hr-fill lg:h-11 lg:w-11 md:hidden"
         aria-label="Search features"
       >
-        <Search className="h-4 w-4" />
+        <Search size={19} strokeWidth={1.8} />
       </button>
 
       {mobileOverlay}
@@ -332,9 +327,9 @@ function SearchResultsBody({
   if (results.length === 0) {
     return (
       <div className="px-4 py-8 text-center">
-        <span className="mx-auto mb-3 flex h-10 w-10 items-center justify-center rounded-2xl bg-[#ece5ff] text-[#5a34cb]" aria-hidden><Search className="h-5 w-5" /></span>
-        <p className="text-[13px] font-semibold text-[#0b0b4f]">No matching features</p>
-        <p className="mt-1 text-[11.5px] text-[#4a4d78]">
+        <span className="mx-auto mb-3 flex h-10 w-10 items-center justify-center rounded-lg bg-hr-half-soft text-hr-primary" aria-hidden><Search className="h-5 w-5" /></span>
+        <p className="text-[13px] font-semibold text-hr-ink">No matching features</p>
+        <p className="mt-1 text-[11.5px] text-hr-muted">
           Try another keyword such as leave, team, or tasks.
         </p>
       </div>
@@ -343,7 +338,7 @@ function SearchResultsBody({
 
   return (
     <div className="p-2 md:max-h-[min(70vh,440px)] md:overflow-y-auto">
-      <p className="px-3 py-1.5 text-[11.5px] font-semibold text-[#5a34cb]">
+      <p className="px-3 py-1.5 text-[11.5px] font-semibold text-hr-primary">
         {query.trim() ? `${results.length} result${results.length === 1 ? "" : "s"}` : "Quick links"}
       </p>
       <div className="space-y-0.5">

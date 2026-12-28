@@ -23,3 +23,11 @@ export function isOrgAdminRole(roleName: string | null | undefined): boolean {
 export function isCurrentUserOrgAdmin(contextRole?: string | null): boolean {
   return isOrgAdminRole(contextRole ?? readRoleNameFromToken());
 }
+
+/** The role as a word people know. "manger" is an old spelling still in some records. */
+export function roleLabel(role: string | null | undefined) {
+  const r = (role ?? "").trim().toLowerCase();
+  if (r === "hr") return "HR";
+  if (r === "manger") return "Manager";
+  return r ? r[0].toUpperCase() + r.slice(1) : "Member";
+}

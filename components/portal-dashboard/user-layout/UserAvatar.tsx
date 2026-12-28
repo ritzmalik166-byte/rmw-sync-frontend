@@ -3,18 +3,12 @@
 import { useState } from "react";
 import { isPhoto, openPhoto } from "@/components/portal-dashboard/photo/PhotoViewer";
 
-const GRADIENTS = [
-  "from-[#8b5cf6] to-[#5a34cb]",
-  "from-[#ff9a3d] to-[#f3184a]",
-  "from-[#22c98d] to-[#0b8f50]",
-  "from-[#4aa8ff] to-[#0b62c8]",
-  "from-[#f76bb5] to-[#8a2fd0]",
-];
+const TINTS = ["bg-hr-half-soft text-hr-half-ink", "bg-hr-leave-soft text-hr-leave-ink", "bg-hr-late-soft text-hr-late-ink", "bg-hr-success-soft text-hr-success-ink", "bg-hr-absent-soft text-hr-absent-ink"];
 
-/** The employee's uploaded photo, or the first letter of their name on a gradient. Size, shape and text size come from className.
+/** The employee's uploaded photo, or the first letters of their name on a soft tint. Size, shape and text size come from className.
  * A photo opens large when it is clicked, also inside a button or link. `view={false}` leaves the click to what is around it: menus and lists to choose from. */
-export default function UserAvatar({ name, image, loading = false, view = true, className = "" }: {
-  name: string | null | undefined; image: string | null | undefined; loading?: boolean; view?: boolean; className?: string;
+export default function UserAvatar({ name, image, loading = false, view = true, initials = 1, className = "" }: {
+  name: string | null | undefined; image: string | null | undefined; loading?: boolean; view?: boolean; initials?: 1 | 2; className?: string;
 }) {
   const [failedImage, setFailedImage] = useState<string | null>(null);
   const label = name?.trim() ?? "";
@@ -28,14 +22,11 @@ export default function UserAvatar({ name, image, loading = false, view = true, 
   }
 
   const hash = [...label].reduce((sum, ch) => sum + (ch.codePointAt(0) ?? 0), 0);
+  const words = label.split(/\s+/).filter(Boolean);
+  const letters = [words[0], initials === 2 && words.length > 1 ? words.at(-1) : ""].map((w) => ([...(w ?? "")][0] ?? "").toUpperCase()).join("");
   return (
-    <span
-      className={`relative flex shrink-0 select-none items-center justify-center overflow-hidden bg-gradient-to-br font-extrabold leading-none text-white ${GRADIENTS[loading ? 0 : hash % GRADIENTS.length]} ${loading ? "animate-pulse" : ""} ${className}`}
-      aria-hidden
-    >
-      <span className="absolute -left-[15%] -top-[35%] h-[80%] w-[90%] rounded-full bg-white/20" />
-      <span className="absolute -bottom-[30%] -right-[20%] h-[65%] w-[65%] rounded-full bg-black/10" />
-      <span className="relative drop-shadow-[0_2px_3px_rgba(20,10,70,0.35)]">{loading ? "" : ([...label][0]?.toUpperCase() ?? "?")}</span>
+    <span className={`flex shrink-0 select-none items-center justify-center overflow-hidden font-semibold leading-none ${TINTS[loading ? 0 : hash % TINTS.length]} ${loading ? "animate-pulse motion-reduce:animate-none" : ""} ${className}`} aria-hidden>
+      {loading ? "" : letters || "?"}
     </span>
   );
 }

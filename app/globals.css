@@ -338,7 +338,48 @@ body {
   font-family: var(--font-geist-sans), Arial, Helvetica, sans-serif;
 }
 
-/* ---- Employee portal theme: sidebar, header and home dashboard ---- */
+/* ---- Dashboards, version 2: tokens ---- */
+/* Used as bg-hr-…, text-hr-… and border-hr-…. The public website has its own tokens above. */
+@theme {
+  --color-hr-nav: #0b1f36;
+  --color-hr-nav-hover: #16304d;
+  --color-hr-nav-text: #b9c6d8;
+  --color-hr-nav-label: #8598b0;
+  --color-hr-page: #f4f6fa;
+  --color-hr-line: #e6e9ef;
+  --color-hr-hairline: #eef0f3;
+  --color-hr-field: #d9dde3;
+  --color-hr-track: #eef0f4;
+  /* People who are not in, in charts. */
+  --color-hr-idle: #d1d5db;
+  --color-hr-fill: #f1f3f7;
+  --color-hr-subtle: #f9fafb;
+  --color-hr-ink: #111827;
+  --color-hr-text: #4b5563;
+  --color-hr-muted: #5b6472;
+  --color-hr-primary: #1d4ed8;
+  --color-hr-primary-dark: #1e3a8a;
+  --color-hr-gold: #e4ae44;
+  --color-hr-gold-dark: #d89f30;
+  --color-hr-navy: #10194a;
+  /* Status: the colour itself, a soft background, and text for that background. */
+  --color-hr-success: #047857;
+  --color-hr-success-soft: #ecfdf5;
+  --color-hr-success-ink: #046c4e;
+  --color-hr-late: #d97706;
+  --color-hr-late-soft: #fff7e6;
+  --color-hr-late-ink: #92400e;
+  --color-hr-absent: #dc2626;
+  --color-hr-absent-soft: #fef2f2;
+  --color-hr-absent-ink: #b91c1c;
+  --color-hr-half: #2563eb;
+  --color-hr-half-soft: #eff6ff;
+  --color-hr-half-ink: #1d4ed8;
+  --color-hr-leave: #7c3aed;
+  --color-hr-leave-soft: #f4f0ff;
+  --color-hr-leave-ink: #5b21b6;
+}
+
 /* Compact type for both dashboards and their popups; the public website keeps the normal sizes. */
 body:has(.hrms-canvas) {
   --text-xs: 0.6875rem;
@@ -349,48 +390,50 @@ body:has(.hrms-canvas) {
   --text-2xl: 1.25rem;
   --text-3xl: 1.5rem;
   --text-4xl: 1.875rem;
+  font-family: var(--font-inter), system-ui, sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+
+@layer base {
+  body:has(.hrms-canvas) :focus-visible {
+    outline: 2px solid var(--color-hr-primary);
+    outline-offset: 2px;
+  }
+  .hrms-sidebar :focus-visible,
+  .hrms-banner :focus-visible {
+    outline-color: #fff;
+  }
 }
 
 .hrms-canvas {
-  background:
-    radial-gradient(420px 90px at 72% 0, rgba(228, 222, 252, 0.75), transparent 75%),
-    radial-gradient(700px 420px at 100% 45%, rgba(234, 224, 248, 0.8), transparent 70%),
-    linear-gradient(180deg, #fdf3ec 0, #fcf0ea 110px, #ece9f8 340px, #efeaf7 720px, #f7eff0 100%);
+  background: var(--color-hr-page);
 }
 
 .hrms-sidebar {
-  background:
-    radial-gradient(260px 300px at 100% 68%, rgba(74, 32, 112, 0.55), transparent 75%),
-    linear-gradient(180deg, #221a59 0, #1f1857 45%, #251a5e 100%);
+  background: var(--color-hr-nav);
 }
 
-/* Fixed-size artwork: sinks behind the footer on short screens, and is cropped (not shrunk) when the sidebar is collapsed. */
-.hrms-sidebar-scene {
-  height: clamp(0px, calc(100dvh - 673px), 195px);
-  background: url("/portal/employee/sidebar-scene.webp") top right / 238px auto no-repeat;
-  -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 50px);
-  mask-image: linear-gradient(180deg, transparent 0, #000 50px);
+.hrms-banner {
+  background: linear-gradient(105deg, #0b1f36, #1b4470);
 }
 
 .hrms-card {
-  border: 1px solid rgba(226, 217, 232, 0.9);
-  border-radius: 18px;
-  background: linear-gradient(135deg, #fffaf8 0%, #fdf8f7 60%, #fcf6f3 100%);
-  box-shadow: 0 6px 18px rgba(88, 70, 140, 0.09), inset 0 1px 0 #fff;
+  border: 1px solid var(--color-hr-line);
+  border-radius: 12px;
+  background: #fff;
+  box-shadow: 0 1px 2px rgba(16, 24, 40, 0.05);
 }
 
 /* Popups: search, notifications, account menu, day details */
 .hrms-popup {
   overflow: hidden;
-  border: 1px solid #e2d8ee;
-  border-radius: 22px;
-  background: linear-gradient(180deg, #fffbfa 0, #fbf6fb 100%);
-  box-shadow: 0 24px 60px rgba(40, 24, 110, 0.28), 0 4px 14px rgba(40, 24, 110, 0.12);
+  border: 1px solid var(--color-hr-line);
+  border-radius: 12px;
+  background: #fff;
+  box-shadow: 0 16px 40px rgba(16, 24, 40, 0.16), 0 2px 6px rgba(16, 24, 40, 0.06);
 }
 
 .hrms-popup-header {
   color: #fff;
-  background:
-    radial-gradient(160px 90px at 95% 0, rgba(255, 140, 110, 0.35), transparent 75%),
-    linear-gradient(100deg, #2a1f6b 0, #5a34cb 100%);
+  background: var(--color-hr-nav);
 }

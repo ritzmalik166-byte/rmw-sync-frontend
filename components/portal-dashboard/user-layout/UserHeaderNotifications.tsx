@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { Bell } from "lucide-react";
 import { useMemo, useState, useSyncExternalStore } from "react";
 import { FaBell, FaCheck, FaCube, FaSitemap, FaTriangleExclamation, FaUserPen, FaXmark } from "react-icons/fa6";
 import { type LeaveRequest, type PortalNotification, fmtDate, postAttendancePolicy, useEmployeePortal } from "@/lib/employeePortal";
@@ -74,11 +75,11 @@ export default function UserHeaderNotifications({ orgId }: { orgId: string }) {
         onClick={toggle}
         aria-expanded={open}
         aria-label={unread ? `Notifications, ${unread} new` : "Notifications"}
-        className="relative flex h-9 w-9 items-center justify-center rounded-full border border-[#e4deea] bg-[#fbf5f5] text-[16.5px] text-[#171a55] shadow-[0_2px_6px_rgba(60,45,120,0.1)] transition hover:text-[#5a34cb] active:scale-95 lg:h-10 lg:w-10"
+        className="relative flex h-10 w-10 items-center justify-center rounded-lg text-hr-text transition-colors hover:bg-hr-fill lg:h-11 lg:w-11"
       >
-        <FaBell aria-hidden />
+        <Bell size={19} strokeWidth={1.8} aria-hidden />
         {unread ? (
-          <span className="absolute -right-0.5 -top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-[#fb2347] px-1 text-[10.5px] font-semibold leading-none text-white" aria-hidden>{unread}</span>
+          <span className="absolute right-1 top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-hr-absent-ink px-1 text-[10.5px] font-semibold leading-none text-white" aria-hidden>{unread}</span>
         ) : null}
       </button>
       {open ? (
@@ -86,8 +87,8 @@ export default function UserHeaderNotifications({ orgId }: { orgId: string }) {
           <div className="fixed inset-0 z-10" onClick={() => setOpen(false)} aria-hidden />
           <div className="hrms-popup notifications-panel-enter fixed inset-x-3 top-[68px] z-20 sm:absolute sm:inset-x-auto sm:right-0 sm:top-[calc(100%+12px)] sm:w-[360px]">
             <div className="hrms-popup-header flex items-center gap-3 px-4 py-3.5">
-              <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-white/15 text-[14px]" aria-hidden><FaBell /></span>
-              <span className="flex-1 text-[14px] font-bold tracking-[-0.02em]">Notifications</span>
+              <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-white/15 text-[14px]" aria-hidden><FaBell /></span>
+              <span className="flex-1 text-[14px] font-semibold tracking-[-0.02em]">Notifications</span>
               {total ? <span className="rounded-full bg-white/15 px-2.5 py-0.5 text-[11.5px] font-semibold">{total}</span> : null}
             </div>
             {total ? (
@@ -95,13 +96,13 @@ export default function UserHeaderNotifications({ orgId }: { orgId: string }) {
                 {notes.map((n) => (
                   <li key={n.id}>
                     <Link href={noteHref(orgId, n.type)} onClick={() => setOpen(false)}
-                      className={`flex items-start gap-3 rounded-2xl px-3 py-2.5 transition hover:brightness-[0.97] ${n.type === "late_settlement" ? "bg-[#fff1de]" : "bg-[#f1ecff]"}`}>
-                      <span className={`mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-[13.5px] text-white ${n.type === "late_settlement" ? "bg-[#fb8c1a]" : "bg-[#5a34cb]"}`} aria-hidden>
+                      className={`flex items-start gap-3 rounded-lg px-3 py-2.5 transition hover:brightness-[0.97] ${n.type === "late_settlement" ? "bg-[#fff1de]" : "bg-hr-fill"}`}>
+                      <span className={`mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-[13.5px] text-white ${n.type === "late_settlement" ? "bg-[#fb8c1a]" : "bg-hr-primary"}`} aria-hidden>
                         {n.type === "late_settlement" ? <FaTriangleExclamation /> : n.type.startsWith("asset") ? <FaCube /> : n.type.startsWith("profile") ? <FaUserPen /> : n.type === "structure" ? <FaSitemap /> : <FaCheck />}
                       </span>
-                      <span className="min-w-0 text-[12.5px] leading-5 text-[#0b0b4f]">
+                      <span className="min-w-0 text-[12.5px] leading-5 text-hr-ink">
                         <b className="font-semibold">{n.title}</b>
-                        <span className="block text-[11.5px] leading-[18px] text-[#4a4d78]">{n.body}</span>
+                        <span className="block text-[11.5px] leading-[18px] text-hr-muted">{n.body}</span>
                       </span>
                     </Link>
                   </li>
@@ -111,13 +112,13 @@ export default function UserHeaderNotifications({ orgId }: { orgId: string }) {
                   return (
                     <li key={i.key}>
                       <Link href={leavesHref} onClick={() => setOpen(false)}
-                        className={`flex items-center gap-3 rounded-2xl px-3 py-2.5 transition hover:brightness-[0.97] ${approved ? "bg-[#e4f5e6]" : "bg-[#fde6e9]"}`}>
+                        className={`flex items-center gap-3 rounded-lg px-3 py-2.5 transition hover:brightness-[0.97] ${approved ? "bg-[#e4f5e6]" : "bg-[#fde6e9]"}`}>
                         <span className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-[13.5px] text-white ${approved ? "bg-[#0b9a55]" : "bg-[#f3184a]"}`} aria-hidden>
                           {approved ? <FaCheck /> : <FaXmark />}
                         </span>
-                        <span className="min-w-0 text-[12.5px] leading-5 text-[#0b0b4f]">
+                        <span className="min-w-0 text-[12.5px] leading-5 text-hr-ink">
                           <b className="font-semibold">{i.leave_type}</b> {i.status}
-                          <span className="block text-[11.5px] text-[#4a4d78]">
+                          <span className="block text-[11.5px] text-hr-muted">
                             {fmtDate(i.start_date)}{i.end_date !== i.start_date ? ` – ${fmtDate(i.end_date)}` : ""}
                           </span>
                         </span>
@@ -127,13 +128,13 @@ export default function UserHeaderNotifications({ orgId }: { orgId: string }) {
                 })}
               </ul>
             ) : (
-              <div className="px-4 py-9 text-center text-[#4a4d78]">
-                <span className="mx-auto mb-3 flex h-10 w-10 items-center justify-center rounded-2xl bg-[#ece5ff] text-[17px] text-[#5a34cb]" aria-hidden><FaBell /></span>
+              <div className="px-4 py-9 text-center text-hr-muted">
+                <span className="mx-auto mb-3 flex h-10 w-10 items-center justify-center rounded-lg bg-hr-half-soft text-[17px] text-hr-primary" aria-hidden><FaBell /></span>
                 <p className="text-[12.5px]">{error || alerts.error ? "Could not load notifications." : "No notifications yet."}</p>
               </div>
             )}
             <Link href={leavesHref} onClick={() => setOpen(false)}
-              className="block border-t border-[#e9e0ee] py-3 text-center text-[12.5px] font-semibold text-[#5a34cb] transition hover:bg-[#f1ecff]">
+              className="block border-t border-hr-line py-3 text-center text-[12.5px] font-semibold text-hr-primary transition hover:bg-hr-fill">
               View all my leaves →
             </Link>
           </div>

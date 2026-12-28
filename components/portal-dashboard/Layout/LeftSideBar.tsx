@@ -3,10 +3,9 @@
 import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import { useParams, usePathname } from "next/navigation";
 import {
-  FaAddressBook, FaBoxOpen, FaBuilding, FaBusinessTime, FaCalendarCheck, FaCalendarDays, FaChartColumn, FaClipboardList, FaClock, FaClockRotateLeft, FaCoins, FaCommentDots, FaFingerprint, FaGift, FaHouse,
-  FaKey, FaLeaf, FaListCheck, FaMoneyBillWave, FaPaperPlane, FaScaleBalanced, FaSitemap, FaTableColumns,
-  FaUmbrellaBeach, FaUser, FaUserCheck, FaUserPlus, FaUserShield, FaUserTie, FaUsers, FaWallet, FaVideo,
-} from "react-icons/fa6";
+  NavAccess, NavAnalytics, NavApply, NavAssets, NavAssign, NavAttendance, NavChat, NavCheck, NavDashboard, NavDashboards, NavHistory, NavHolidays, NavLeaves, NavLeaveTypes, NavMeetings, NavNewHire, NavOrganization,
+  NavPayroll, NavPeople, NavPerson, NavRequests, NavRoles, NavRules, NavSalary, NavShiftAttendance, NavShifts, NavShiftSalary, NavTaskList, NavTasks, NavTeams,
+} from "@/components/portal-dashboard/kit/navIcons";
 import PortalSidebar, { readTokenUser, subscribeNoop, type SidebarIcon, type SidebarLink } from "@/components/portal-dashboard/PortalSidebar";
 import { useEmployeeProfile } from "@/components/portal-dashboard/user-layout/EmployeeProfileContext";
 import { useManagementDashboardContext } from "@/components/portal-dashboard/Layout/ManagementDashboardContext";
@@ -36,80 +35,82 @@ type NavItem = {
   section?: string;
 };
 
-const HOME: NavItem = { id: "home", label: "Dashboard", description: "Your company at a glance", icon: FaHouse, path: "/home", features: ["get-organization-info"] };
+const HOME: NavItem = { id: "home", label: "Dashboard", description: "Your company at a glance", icon: NavDashboard, path: "/home", features: ["get-organization-info"] };
 
 const GROUPS: { title: string; items: NavItem[] }[] = [
   { title: "People", items: [
-    { id: "employee-management", label: "Employees", description: "Hiring, people, teams and leave requests", icon: FaUsers, path: "/organization-employees/manage-employees", section: "/organization-employees", children: [
-      { id: "manage-employee", label: "All employees", icon: FaAddressBook, path: "/organization-employees/manage-employees" },
-      { id: "employee-onboarding", label: "New hires", icon: FaUserPlus, path: "/organization-employees/employee-onboarding" },
-      { id: "background-verification", label: "Background check", icon: FaUserShield, path: "/organization-employees/background-verification" },
-      { id: "employee-leave-management", label: "Leave requests", icon: FaCalendarCheck, path: "/organization-employees/manage-employee-leaves" },
-      { id: "team-management", label: "Teams & departments", icon: FaSitemap, path: "/organization-employees/manage-teams" },
-      { id: "manage-roles", label: "Roles & designations", icon: FaUserTie, path: "/organization-employees/roles-designations", feature: "employees-roles-management" },
+    { id: "employee-management", label: "Employees", description: "Hiring, people and teams", icon: NavPeople, path: "/organization-employees/manage-employees", section: "/organization-employees", children: [
+      { id: "manage-employee", label: "All employees", icon: NavPeople, path: "/organization-employees/manage-employees" },
+      { id: "employee-onboarding", label: "New hires", icon: NavNewHire, path: "/organization-employees/employee-onboarding" },
+      { id: "background-verification", label: "Background check", icon: NavCheck, path: "/organization-employees/background-verification" },
+      { id: "team-management", label: "Teams & departments", icon: NavTeams, path: "/organization-employees/manage-teams" },
+      { id: "manage-roles", label: "Roles & designations", icon: NavRoles, path: "/organization-employees/roles-designations", feature: "employees-roles-management" },
     ] },
-    { id: "task-management", label: "Tasks", description: "Assign work and follow its progress", icon: FaListCheck, path: "/tasks-management/manage-employees-tasks", children: [
-      { id: "manage-employees-tasks", label: "All tasks", icon: FaClipboardList, path: "/tasks-management/manage-employees-tasks" },
-      { id: "assign-task-to-employees", label: "Assign task", icon: FaUserCheck, path: "/tasks-management/assign-task-to-employees" },
+    { id: "task-management", label: "Tasks", description: "Assign work and follow its progress", icon: NavTasks, path: "/tasks-management/manage-employees-tasks", children: [
+      { id: "manage-employees-tasks", label: "All tasks", icon: NavTaskList, path: "/tasks-management/manage-employees-tasks" },
+      { id: "assign-task-to-employees", label: "Assign task", icon: NavAssign, path: "/tasks-management/assign-task-to-employees" },
     ] },
   ] },
-  { title: "Time & Pay", items: [
-    { id: "company-attendance-management", label: "Attendance", description: "Punches, lates and absences for everyone", icon: FaCalendarDays, path: "/attendance-management/manage-attendance", children: [
-      { id: "manage-attendances", label: "Attendance", icon: FaCalendarDays, path: "/attendance-management/manage-attendance" },
+  { title: "Time and pay", items: [
+    { id: "company-attendance-management", label: "Attendance", description: "Punches, lates and absences for everyone", icon: NavAttendance, path: "/attendance-management/manage-attendance", children: [
+      { id: "manage-attendances", label: "Attendance", icon: NavAttendance, path: "/attendance-management/manage-attendance" },
     ] },
-    { id: "company-leave-management", label: "Leave Types", description: "The kinds of leave people can take", icon: FaUmbrellaBeach, path: "/organization-leave/manage-leave-types", children: [
-      { id: "manage-leave-types", label: "Leave types", icon: FaUmbrellaBeach, path: "/organization-leave/manage-leave-types" },
+    { id: "leave-requests", label: "Leave requests", description: "Leave, attendance queries and corrections to decide", icon: NavRequests, path: "/organization-employees/manage-employee-leaves", features: ["employee-management"], children: [
+      { id: "employee-leave-management", label: "Leave requests", icon: NavRequests, path: "/organization-employees/manage-employee-leaves" },
     ] },
-    { id: "company-shift-management", label: "Shifts", description: "Working days, hours and who works them", icon: FaClock, path: "/organization-settings/manage-company-shifts", children: [
-      { id: "manage-shifts", label: "Shifts", icon: FaClock, path: "/organization-settings/manage-company-shifts" },
+    { id: "company-leave-management", label: "Leave types", description: "The kinds of leave people can take", icon: NavLeaveTypes, path: "/organization-leave/manage-leave-types", children: [
+      { id: "manage-leave-types", label: "Leave types", icon: NavLeaveTypes, path: "/organization-leave/manage-leave-types" },
     ] },
-    { id: "company-holiday-management", label: "Holidays", description: "Company holiday calendar", icon: FaGift, path: "/organization-settings/organization-holidays", children: [
-      { id: "manage-holidays", label: "Holidays", icon: FaGift, path: "/organization-settings/organization-holidays" },
+    { id: "company-shift-management", label: "Shifts", description: "Working days, hours and who works them", icon: NavShifts, path: "/organization-settings/manage-company-shifts", children: [
+      { id: "manage-shifts", label: "Shifts", icon: NavShifts, path: "/organization-settings/manage-company-shifts" },
     ] },
-    { id: "payroll-management", label: "Payroll", description: "Salaries and payslips", icon: FaMoneyBillWave, path: "/organization-payroll-management/manage-employee-salary", children: [
-      { id: "manage-salary", label: "Payroll", icon: FaMoneyBillWave, path: "/organization-payroll-management/manage-employee-salary" },
+    { id: "company-holiday-management", label: "Holidays", description: "Company holiday calendar", icon: NavHolidays, path: "/organization-settings/organization-holidays", children: [
+      { id: "manage-holidays", label: "Holidays", icon: NavHolidays, path: "/organization-settings/organization-holidays" },
+    ] },
+    { id: "payroll-management", label: "Payroll", description: "Salaries and payslips", icon: NavPayroll, path: "/organization-payroll-management/manage-employee-salary", children: [
+      { id: "manage-salary", label: "Payroll", icon: NavPayroll, path: "/organization-payroll-management/manage-employee-salary" },
     ] },
   ] },
   // Same permissions as Attendance and Payroll (see SUB_FEATURE_ALIASES). Remove this group once the shift calculation replaces them.
-  { title: "Shift based (testing)", items: [
-    { id: "shift-attendance", label: "Shift Attendance", description: "Attendance calculated from each person's shift", icon: FaBusinessTime, path: "/attendance-management/shift-attendance", features: ["company-attendance-management"], children: [
-      { id: "shift-attendance", label: "Shift attendance", icon: FaBusinessTime, path: "/attendance-management/shift-attendance" },
+  { title: "Shift based (beta)", items: [
+    { id: "shift-attendance", label: "Shift attendance", description: "Attendance calculated from each person's shift", icon: NavShiftAttendance, path: "/attendance-management/shift-attendance", features: ["company-attendance-management"], children: [
+      { id: "shift-attendance", label: "Shift attendance", icon: NavShiftAttendance, path: "/attendance-management/shift-attendance" },
     ] },
-    { id: "shift-salary", label: "Shift Salary", description: "Salary calculated from each person's shift", icon: FaCoins, path: "/organization-payroll-management/shift-salary", features: ["payroll-management"], children: [
-      { id: "shift-salary", label: "Shift salary", icon: FaCoins, path: "/organization-payroll-management/shift-salary" },
+    { id: "shift-salary", label: "Shift salary", description: "Salary calculated from each person's shift", icon: NavShiftSalary, path: "/organization-payroll-management/shift-salary", features: ["payroll-management"], children: [
+      { id: "shift-salary", label: "Shift salary", icon: NavShiftSalary, path: "/organization-payroll-management/shift-salary" },
     ] },
   ] },
 ];
 
 /** Set up once, opened rarely: these live in the header's Settings popup, not in the sidebar. */
 const SETTINGS: NavItem[] = [
-  { id: "manage-organization-information", label: "Organization", description: "Company profile, addresses and office IPs", icon: FaBuilding, path: "/organization-settings/manage-organization-information", features: ["manage-organization-information", "company-ip-addresses-management"] },
-  { id: "employees-features-management", label: "Feature Access", description: "Who can open which feature", icon: FaKey, path: "/organization-features/manage-organization-features", section: "/organization-features", children: [
-    { id: "manage-organization-features", label: "Feature access", icon: FaKey, path: "/organization-features/manage-organization-features" },
+  { id: "manage-organization-information", label: "Organization", description: "Company profile, addresses and office IPs", icon: NavOrganization, path: "/organization-settings/manage-organization-information", features: ["manage-organization-information", "company-ip-addresses-management"] },
+  { id: "employees-features-management", label: "Feature Access", description: "Who can open which feature", icon: NavAccess, path: "/organization-features/manage-organization-features", section: "/organization-features", children: [
+    { id: "manage-organization-features", label: "Feature access", icon: NavAccess, path: "/organization-features/manage-organization-features" },
   ] },
-  { id: "dashboard-management", label: "Dashboards", description: "Which dashboard each person uses", icon: FaTableColumns, path: "/dashboard-management/manage-assigned-dashboards", section: "/dashboard-management", children: [
-    { id: "manage-assigned-dashboards", label: "Dashboards", icon: FaTableColumns, path: "/dashboard-management/manage-assigned-dashboards" },
+  { id: "dashboard-management", label: "Dashboards", description: "Which dashboard each person uses", icon: NavDashboards, path: "/dashboard-management/manage-assigned-dashboards", section: "/dashboard-management", children: [
+    { id: "manage-assigned-dashboards", label: "Dashboards", icon: NavDashboards, path: "/dashboard-management/manage-assigned-dashboards" },
   ] },
-  { id: "rules", label: "Rules & Policy", description: "Shift, late, half-day and leave rules", icon: FaScaleBalanced, path: "/attendance-management/manage-attendance/rules", features: [] },
+  { id: "rules", label: "Rules & Policy", description: "Shift, late, half-day and leave rules", icon: NavRules, path: "/attendance-management/manage-attendance/rules", features: [] },
 ];
 
-const CHAT: NavItem = { id: "chat", label: "Chat", description: "Messages and groups", icon: FaCommentDots, path: "/sync-connection", features: [] };
-const MEETINGS: NavItem = { id: "meetings", label: "Meetings", description: "Schedule and join video meetings", icon: FaVideo, path: "/meetings", features: [] };
-const ASSETS: NavItem = { id: "assets", label: "Assets", description: "Your items, tickets and handovers", icon: FaBoxOpen, path: "/asset-management", features: [] };
+const CHAT: NavItem = { id: "chat", label: "Chat", description: "Messages and groups", icon: NavChat, path: "/sync-connection", features: [] };
+const MEETINGS: NavItem = { id: "meetings", label: "Meetings", description: "Schedule and join video meetings", icon: NavMeetings, path: "/meetings", features: [] };
+const ASSETS: NavItem = { id: "assets", label: "Assets", description: "Your items, tickets and handovers", icon: NavAssets, path: "/asset-management", features: [] };
 /** The same page for people who were given Asset Management: the whole company's assets. */
 const ASSET_MANAGEMENT: NavItem = { ...ASSETS, label: "Asset Management", description: "Assign, hand over and look after company assets" };
 /** HR and managers also have their own attendance and leave; the admin does not. */
-const MY_ATTENDANCE: NavItem = { id: "my-attendance", label: "My Attendance", description: "Your own punches and working hours", icon: FaClockRotateLeft, path: "/my-attendance-history", features: [], children: [
-  { id: "my-daily-records", label: "Daily records", icon: FaClockRotateLeft, path: "/my-attendance-history" },
-  { id: "my-attendance-analytics", label: "Analytics", icon: FaChartColumn, path: "/my-attendance-history/analytics" },
-  { id: "my-punch-log", label: "Punch log", icon: FaFingerprint, path: "/my-attendance-history/punches" },
-  { id: "my-attendance-rules", label: "Rules & policy", icon: FaScaleBalanced, path: "/my-attendance-history/rules" },
+const MY_ATTENDANCE: NavItem = { id: "my-attendance", label: "My attendance", description: "Your own punches and working hours", icon: NavHistory, path: "/my-attendance-history", features: [], children: [
+  { id: "my-daily-records", label: "Daily records", icon: NavHistory, path: "/my-attendance-history" },
+  { id: "my-attendance-analytics", label: "Analytics", icon: NavAnalytics, path: "/my-attendance-history/analytics" },
+  { id: "my-punch-log", label: "Punch log", icon: NavAttendance, path: "/my-attendance-history/punches" },
+  { id: "my-attendance-rules", label: "Rules & policy", icon: NavRules, path: "/my-attendance-history/rules" },
 ] };
-const MY_LEAVES: NavItem = { id: "my-leaves", label: "My Leaves", description: "Your leave balance and requests", icon: FaLeaf, path: "/my-leaves", features: [] };
+const MY_LEAVES: NavItem = { id: "my-leaves", label: "My leaves", description: "Your leave balance and requests", icon: NavLeaves, path: "/my-leaves", features: [] };
 
 /** Opens only after the login password is entered again (my-salary/SalaryGate). */
-const MY_SALARY: NavItem = { id: "my-salary", label: "My Salary", description: "Your own payslips, PF and salary, behind your password", icon: FaWallet, path: "/my-salary", features: [] };
-const MY_PROFILE: NavItem = { id: "my-info", label: "My Profile", description: "Your details, contact and password", icon: FaUser, path: "/my-info", features: [] };
+const MY_SALARY: NavItem = { id: "my-salary", label: "My salary", description: "Your own payslips, PF and salary, behind your password", icon: NavSalary, path: "/my-salary", features: [] };
+const MY_PROFILE: NavItem = { id: "my-info", label: "My profile", description: "Your details, contact and password", icon: NavPerson, path: "/my-info", features: [] };
 
 /** Their own pages that HR can switch off (lib/featureAccess.ts). */
 const OWN_FEATURES: Record<string, string> = { "my-attendance": "my-attendance", "my-leaves": "my-leaves", "my-salary": "my-salary", assets: "my-assets", chat: "my-chat" };
@@ -179,8 +180,8 @@ export default function LeftSideBar() {
       home: visible([HOME])[0] as NavItem | undefined,
       groups: [
         ...main,
-        { title: "My account", items: [MY_PROFILE, MY_SALARY, ...(isAdmin ? [] : [MY_ATTENDANCE, MY_LEAVES])].filter((i) => !off?.includes(OWN_FEATURES[i.id])) },
         { title: "Workspace", items: isAdmin ? [MEETINGS, CHAT, assets] : [assets, MEETINGS, CHAT].filter((i) => !off?.includes(OWN_FEATURES[i.id])) },
+        { title: "My account", items: [MY_PROFILE, MY_SALARY, ...(isAdmin ? [] : [MY_ATTENDANCE, MY_LEAVES])].filter((i) => !off?.includes(OWN_FEATURES[i.id])) },
       ].filter((g) => g.items.length > 0),
     };
   }, [isAdmin, loaded, granted, off]);
@@ -225,13 +226,8 @@ export default function LeftSideBar() {
       home={toLink(home ?? HOME)}
       groups={links}
       tabs={tabs}
-      action={isAdmin ? { label: "Leave Requests", icon: FaCalendarCheck, href: `${base}/organization-employees/manage-employee-leaves` } : off?.includes("my-leaves") ? undefined : { label: "Apply Leave", icon: FaPaperPlane, href: `${base}/my-leaves?apply=1` }}
-      account={{
-        name: profile.name ?? ctx?.user?.user_name, image: profile.image, loading: profile.loading && Boolean(ctx?.loading),
-        email: ctx?.user?.user_email ?? tokenUser?.user_email, role: role ?? "management",
-        links: [{ label: "View profile", icon: FaUser, href: `${base}/my-info` }, ...(off?.includes("my-salary") ? [] : [{ label: "My Salary", icon: FaWallet, href: `${base}/my-salary` }]), ...(organization ? [{ label: "Organization", icon: FaBuilding, href: base + organization.path }] : [{ label: "My Leaves", icon: FaLeaf, href: `${base}/my-leaves` }])],
-      }}
-      dimScene
+      action={isAdmin ? undefined : off?.includes("my-leaves") ? undefined : { label: "Apply Leave", icon: NavApply, href: `${base}/my-leaves?apply=1` }}
+      orgName={ctx?.organization?.org_name?.trim() || profile.orgName}
     />
   );
 }
