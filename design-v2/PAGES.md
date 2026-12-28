@@ -3,7 +3,8 @@
 The order of the redesign. Paths are inside the client repo.
 
 - **Pending**: not redesigned yet. It already has the new sidebar, header and card style.
-- **Done**: redesigned and approved.
+- **Done**: redesigned, at phone, tablet and desktop sizes.
+- **Review**: redesigned, waiting for approval.
 
 Every page also uses the shared shell: `PortalSidebar`, `AppHeader` and the kit in `components/portal-dashboard/kit`.
 
@@ -11,7 +12,7 @@ Every page also uses the shared shell: `PortalSidebar`, `AppHeader` and the kit 
 
 | # | Route | File | Shared components | Status |
 |---|---|---|---|---|
-| M1 | `/dashboard/:org_id/home` | `app/(portal)/dashboard/[org_id]/home/page.tsx` | ManagementDashboardContext, homeUi, ManagementHome | Done |
+| M1 | `/dashboard/:org_id/home` | `app/(portal)/dashboard/[org_id]/home/page.tsx` | ManagementDashboardContext, homeUi, ManagementHome | Review |
 | M2 | `/dashboard/:org_id/organization-employees/manage-employees` | `app/(portal)/dashboard/[org_id]/organization-employees/manage-employees/page.tsx` | ManagementDashboardContext, ManagementShellContext, assetUi, homeUi, leaveUi, EmployeeForms, employeesUi, PositionDialogs, TicketsForm, UserAvatar | Pending |
 | M3 | `/dashboard/:org_id/organization-employees/manage-employees/get-employee` | `app/(portal)/dashboard/[org_id]/organization-employees/manage-employees/get-employee/page.tsx` | homeUi, GetEmployeeClient | Pending |
 | M4 | `/dashboard/:org_id/organization-employees/employee-onboarding` | `app/(portal)/dashboard/[org_id]/organization-employees/employee-onboarding/page.tsx` | ManagementDashboardContext, ManagementShellContext, homeUi, leaveUi, EmployeeForms, OnboardingScene, OnboardingSteps | Pending |
@@ -57,7 +58,7 @@ Every page also uses the shared shell: `PortalSidebar`, `AppHeader` and the kit 
 
 | # | Route | File | Shared components | Status |
 |---|---|---|---|---|
-| U1 | `/user-dashboard/:org_id/home` | `app/(portal)/user-dashboard/[org_id]/home/page.tsx` | EmployeeHomeDashboard | Pending |
+| U1 | `/user-dashboard/:org_id/home` | `app/(portal)/user-dashboard/[org_id]/home/page.tsx` | EmployeeHomeDashboard | Review |
 | U2 | `/user-dashboard/:org_id/tasks-management` | `app/(portal)/user-dashboard/[org_id]/tasks-management/page.tsx` | ui, homeUi, historyUi, taskUi, ColleagueProfile, UserAvatar | Pending |
 | U3 | `/user-dashboard/:org_id/tasks-management/:task_id` | `app/(portal)/user-dashboard/[org_id]/tasks-management/[task_id]/page.tsx` | homeUi, historyUi, taskUi, ColleagueProfile, PortalPageLoader, PortalResponseModal | Pending |
 | U4 | `/user-dashboard/:org_id/shift-attendance` | `app/(portal)/user-dashboard/[org_id]/shift-attendance/page.tsx` | ShiftAttendanceMonth | Pending |
@@ -117,3 +118,85 @@ Old addresses that forward to another page, chat tabs drawn by the chat page, an
 | X23 | `/user-dashboard/:org_id/sync-connection/status` | `app/(portal)/user-dashboard/[org_id]/sync-connection/status/page.tsx` | none | With chat |
 | X24 | `/user-dashboard/:org_id` | `app/(portal)/user-dashboard/[org_id]/page.tsx` | none | Empty |
 | X25 | `/user-dashboard/:org_id/asset-handover` | `app/(portal)/user-dashboard/[org_id]/asset-handover/page.tsx` | none | Redirect |
+
+## Screens inside the pages
+
+The components that draw the tabs, forms and popups of each page, read from the code. A page is Done only when all of these are done too, together with its loading, empty and error screens.
+
+| # | Tabs and filters | Forms | Popups, sheets and drawers |
+|---|---|---|---|
+| M1 | attendanceToday | – | – |
+| M2 | – | EmployeeForms, PositionDialogs, TicketsForm | PositionDialogs |
+| M3 | – | – | PhotoViewer |
+| M4 | – | EmployeeForms, OnboardingSteps | – |
+| M5 | – | – | – |
+| M6 | – | – | BackgroundVerificationEmployeeClient |
+| M7 | – | – | – |
+| M8 | StructureWorkspace | StructureForms | ColleagueProfile, StructureWorkspace, StructurePopups |
+| M9 | – | – | in the page |
+| M10 | – | – | in the page |
+| M11 | in the page | in the page | in the page |
+| M12 | – | – | in the page |
+| M13 | – | PositionDialogs | PositionsWorkspace, PositionDialogs |
+| M14 | – | in the page | PortalResponseModal |
+| M15 | TaskDesk | TaskPopups | TaskDesk, PerformanceTab, TaskPopups |
+| M16 | EmployeeAttendanceProfile, ManageAttendanceList, ActiveTabs | – | DayDetailsModal |
+| M17 | EmployeeAttendanceProfile | – | DayDetailsModal |
+| M18 | – | – | – |
+| M19 | – | in the page, AssignLeaveCard | – |
+| M20 | – | ShiftForms | ShiftSetup, ShiftForms |
+| M21 | – | in the page | – |
+| M22 | in the page, ActiveTabs | SalaryForm | – |
+| M23 | – | SalaryForm | – |
+| M24 | ShiftAttendanceList, ActiveTabs | – | DayDetailsModal |
+| M25 | ShiftAttendanceList, ActiveTabs | – | – |
+| M26 | PhotoEditor | EditDetailModal | EditDetailModal, PhotoViewer |
+| M27 | – | SalaryGate | – |
+| M28 | RegularizationModal | RegularizationModal | DayDetailsModal, RegularizationModal |
+| M29 | – | – | – |
+| M30 | – | – | – |
+| M31 | – | – | – |
+| M32 | EmployeeLeaves | LeaveForm | – |
+| M33 | – | ManageAssets, requestItems, TicketForm, HandoverForm, EmployeeForms, ItemForm | – |
+| M34 | – | MeetingsPage, MeetingForm | MeetingsPage, MeetingForm |
+| M35 | OfficeIpSection, ActiveTabs | AddressSection, OfficeIpSection | OfficeIpSection |
+| M36 | AccessWorkspace, PersonAccess | – | AccessWorkspace |
+| M37 | AccessWorkspace, PersonAccess | – | AccessWorkspace |
+| M38 | in the page, ActiveTabs | – | PortalResponseModal |
+| M39 | – | – | – |
+| M40 | – | – | – |
+| M41 | – | – | – |
+| U1 | attendanceToday, RegularizationModal | RegularizationModal | DayDetailsModal, RegularizationModal |
+| U2 | – | – | ColleagueProfile |
+| U3 | – | – | ColleagueProfile, PortalResponseModal |
+| U4 | – | – | DayDetailsModal |
+| U5 | – | SalaryGate | – |
+| U6 | RegularizationModal | RegularizationModal | DayDetailsModal, RegularizationModal |
+| U7 | – | – | – |
+| U8 | – | – | – |
+| U9 | – | – | – |
+| U10 | PhotoEditor | EditDetailModal | EditDetailModal, PhotoViewer |
+| U11 | – | SalaryGate | – |
+| U12 | EmployeeLeaves | LeaveForm | – |
+| U13 | – | CorrectionModal | CorrectionModal, ColleagueProfile |
+| U14 | StructureWorkspace | StructureForms | StructureWorkspace, StructurePopups, ColleagueProfile |
+| U15 | – | – | ColleagueProfile |
+| U16 | – | ManageAssets, requestItems, TicketForm | – |
+| U17 | – | MeetingsPage, MeetingForm | MeetingsPage, MeetingForm |
+| U18 | – | in the page | – |
+| U19 | – | – | – |
+| U20 | – | ApplyCompOffForm | – |
+| U21 | – | – | – |
+| U22 | – | ApplyRegularizationForm | – |
+| R1 | – | MeetingEntry, MeetingRoom | MeetingRoom |
+
+## Shared by every page
+
+| Screen | Component | Status |
+|---|---|---|
+| Sidebar, tablet rail, phone tabs, More sheet | `PortalSidebar` | Review |
+| Top bar, page tabs, settings, account menu, sign out | `AppHeader`, `UserHeaderSettings` | Review |
+| Notifications | `HeaderNotificationsPanel`, `UserHeaderNotifications` | Review |
+| Feature search | `HeaderFeatureSearch`, `UserHeaderFeatureSearch` | Review |
+| No access to a page | `FeatureGate`, `OrgFeatureRouteGuard` | Pending |
+| Day details, correction request, month calendar | `DayDetailsModal`, `RegularizationModal`, `AttendanceMonthCalendar` | Review |

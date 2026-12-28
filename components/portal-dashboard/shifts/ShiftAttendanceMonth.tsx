@@ -42,7 +42,7 @@ export default function ShiftAttendanceMonth({ orgId, userId, start, onBack }: {
         ]} />
         <div className="grid items-start gap-[14px] xl:grid-cols-[minmax(0,1.7fr)_minmax(0,1fr)]">
           <HomeCard icon={<FaCalendarDays />} iconClassName="bg-[#ece5ff] text-[#5a34cb]" title={data.period.label} subtitle="Tap a day for its punches and the reason">
-            <AttendanceMonthCalendar appStyle allowFuture year={data.period.year} month={data.period.month} days={data.days} onSelect={(d) => setOpen(d as ShiftDay)} />
+            <AttendanceMonthCalendar allowFuture year={data.period.year} month={data.period.month} days={data.days} onSelect={(d) => setOpen(d as ShiftDay)} />
           </HomeCard>
           <div className="grid items-start gap-[14px] md:max-xl:grid-cols-2">
             <HomeCard icon={<FaClock />} iconClassName="bg-[#ffe6c4] text-[#94480a]" title={data.shifts.length > 1 ? "Shifts this month" : "Shift"} subtitle="What this month is judged by"><UsedShifts shifts={data.shifts} /></HomeCard>

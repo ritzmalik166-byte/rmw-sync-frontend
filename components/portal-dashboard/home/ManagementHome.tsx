@@ -5,13 +5,14 @@ import Link from "next/link";
 import { AlarmClock, Download, Gift, Laptop, ListPlus, MessageSquare, Plane, ReceiptIndianRupee, Send, User, UserCheck, UserPlus, UserX, Video, Wallet, type LucideIcon } from "lucide-react";
 import MeetingCounter from "@/components/meetings/MeetingCounter";
 import ExportAllEmployeesAttendanceModal from "@/components/portal-dashboard/attendance/ExportAllEmployeesAttendanceModal";
-import { IconTile, SectionCard, Skeleton, StatCard, buttonCls, type Tone } from "@/components/portal-dashboard/kit";
+import { FloatingAction, IconTile, Skeleton, StatCard, buttonCls, type Tone } from "@/components/portal-dashboard/kit";
 import { DepartmentsCard, PeopleToday, TrendCard, cameIn, countBuckets, toPeople } from "@/components/portal-dashboard/home/attendanceToday";
 import { ApprovalsCard, HolidaysCard, LeaveBalanceCard, MeetingsCard, OnlineCard, TasksCard, TeamsCard, WorkWeekCard } from "@/components/portal-dashboard/home/homeCards";
+import GreetingBanner from "@/components/portal-dashboard/home/GreetingBanner";
+import QuickActions from "@/components/portal-dashboard/home/QuickActions";
 import { useLoad } from "@/components/portal-dashboard/home/useLoad";
 import type { RightMainSideOrganization, RightMainSideUser } from "@/components/portal-dashboard/Layout/RightMainSide";
 import { useManagementShell } from "@/components/portal-dashboard/Layout/ManagementShellContext";
-import UserAvatar from "@/components/portal-dashboard/user-layout/UserAvatar";
 import { useEmployeeProfile } from "@/components/portal-dashboard/user-layout/EmployeeProfileContext";
 import { useBiometricAttendanceFeed } from "@/hooks/useBiometricAttendanceFeed";
 import { getTodayLocalYmd } from "@/lib/attendanceDates";
@@ -24,11 +25,6 @@ import { fetchLeavesWhereIAmReviewer } from "@/services/employeeLeaveManagement"
 
 const POLL_MS = 60_000;
 const ATTENDANCE = "/attendance-management/manage-attendance";
-
-function greeting() {
-  const h = new Date().getHours();
-  return h < 12 ? "Good morning" : h < 17 ? "Good afternoon" : "Good evening";
-}
 
 /** Home of the admin / HR / manager dashboard. */
 export default function ManagementHome({ organization, user, orgId }: { organization: RightMainSideOrganization; user: RightMainSideUser; orgId: string }) {
@@ -94,25 +90,19 @@ export default function ManagementHome({ organization, user, orgId }: { organiza
     { path: "/asset-management", label: "Assets", icon: Laptop, tone: "gray" },
     { path: "/sync-connection", label: "Chat", icon: MessageSquare, tone: "red" },
   ];
-  const actions = links.filter((a) => can(a.path)).slice(0, 6);
+  const actions = links.filter((a) => can(a.path)).slice(0, 6).map((a) => ({ ...a, href: base + a.path + (a.query ?? "") }));
 
   const trend = <TrendCard orgId={orgId} today={today} people={known ? people : null} />;
   return (
-    <div className="space-y-4 text-hr-ink">
-      <section className="hrms-banner flex flex-wrap items-center gap-4 rounded-xl px-5 py-5 text-white sm:px-6">
-        <UserAvatar initials={2} name={name} image={profile.image} className="h-14 w-14 rounded-full !bg-white text-[18px] !text-hr-nav" />
-        <div className="min-w-0 flex-1 basis-[220px]">
-          <h1 className="text-[20px] font-semibold leading-7 tracking-[-0.01em] sm:text-[22px]">{greeting()}, {name.split(/\s+/)[0]}</h1>
-          <p className="mt-0.5 text-[13px] leading-5 text-hr-nav-text">{fmtDate(today, { weekday: "long", day: "numeric", month: "long" })} · {roleLabel(user.user_role_name)} · {organization.org_name?.trim() || "Your organization"}</p>
-          {fact ? <p className="text-[13px] leading-5 text-hr-nav-text">{fact}</p> : null}
-        </div>
-        <div className="flex flex-wrap gap-2 max-sm:w-full max-sm:[&>*]:flex-1">
-          {attendanceHref ? <button type="button" onClick={() => setExporting(true)} disabled={!known} className={buttonCls("outline")}><Download size={16} aria-hidden /> Export report</button> : null}
-          {isAdmin ? null : <Link href={`${base}/my-info`} className={buttonCls("outline")}><User size={16} aria-hidden /> My profile</Link>}
-          {isAdmin && can("/organization-employees/employee-onboarding") ? <Link href={`${base}/organization-employees/employee-onboarding`} className={buttonCls("gold")}><UserPlus size={16} aria-hidden /> Add employee</Link> : null}
-          {!isAdmin && can("/my-leaves") ? <Link href={`${base}/my-leaves?apply=1`} className={buttonCls("gold")}><Send size={16} aria-hidden /> Apply leave</Link> : null}
-        </div>
-      </section>
+    <div className="space-y-4 text-hr-ink max-md:pb-14">
+      <GreetingBanner name={name} image={profile.image} lines={[
+        `${fmtDate(today, { weekday: "long", day: "numeric", month: "long" })} · ${roleLabel(user.user_role_name)} · ${organization.org_name?.trim() || "Your organization"}`, fact,
+      ]}>
+        {attendanceHref ? <button type="button" onClick={() => setExporting(true)} disabled={!known} className={buttonCls("outline")}><Download size={16} aria-hidden /> Export report</button> : null}
+        {isAdmin ? null : <Link href={`${base}/my-info`} className={buttonCls("outline")}><User size={16} aria-hidden /> My profile</Link>}
+        {isAdmin && can("/organization-employees/employee-onboarding") ? <Link href={`${base}/organization-employees/employee-onboarding`} className={buttonCls("gold", "max-md:hidden")}><UserPlus size={16} aria-hidden /> Add employee</Link> : null}
+        {!isAdmin && can("/my-leaves") ? <Link href={`${base}/my-leaves?apply=1`} className={buttonCls("gold", "max-md:hidden")}><Send size={16} aria-hidden /> Apply leave</Link> : null}
+      </GreetingBanner>
 
       <MeetingCounter orgId={orgId} />
       {handover.data ? (
@@ -147,22 +137,15 @@ export default function ManagementHome({ organization, user, orgId }: { organiza
           </div>
         </div>
         <div className="grid min-w-0 grid-cols-1 items-start gap-4 md:grid-cols-2 xl:grid-cols-1">
-          {actions.length ? (
-            <SectionCard title="Quick actions">
-              <nav className="mt-3.5 grid grid-cols-3 gap-2" aria-label="Quick actions">
-                {actions.map(({ path, query, label, icon, tone }) => (
-                  <Link key={path} href={base + path + (query ?? "")} className="flex min-w-0 flex-col items-center gap-2 rounded-[10px] border border-hr-line px-1 py-3 text-center text-[12px] font-semibold leading-4 transition-colors hover:border-hr-primary hover:bg-hr-half-soft">
-                    <IconTile icon={icon} tone={tone} />{label}
-                  </Link>
-                ))}
-              </nav>
-            </SectionCard>
-          ) : null}
+          <QuickActions actions={actions} />
           <ApprovalsCard orgId={orgId} requests={approvals.data ?? []} loading={approvals.loading} error={approvals.data ? null : approvals.error} canOpen={can("/organization-employees/manage-employee-leaves")} />
           <HolidaysCard orgId={orgId} canManage={can("/organization-settings/organization-holidays")} />
           <OnlineCard orgId={orgId} myId={String(user.user_id)} canChat={can("/sync-connection")} />
         </div>
       </div>
+
+      {isAdmin && can("/organization-employees/employee-onboarding") ? <FloatingAction href={`${base}/organization-employees/employee-onboarding`} icon={UserPlus}>Add employee</FloatingAction> : null}
+      {!isAdmin && can("/my-leaves") ? <FloatingAction href={`${base}/my-leaves?apply=1`} icon={Send}>Apply leave</FloatingAction> : null}
 
       <ExportAllEmployeesAttendanceModal open={exporting} onClose={() => setExporting(false)} orgId={orgId} employees={people.map((p) => p.row)} defaultMonth={period.month} defaultYear={period.year} filterDescription={`Daily view: ${fmtDate(today)} · Active employees`} />
     </div>

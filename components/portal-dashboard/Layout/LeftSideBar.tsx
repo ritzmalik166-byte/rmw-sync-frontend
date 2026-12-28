@@ -6,6 +6,7 @@ import {
   NavAccess, NavAnalytics, NavApply, NavAssets, NavAssign, NavAttendance, NavChat, NavCheck, NavDashboard, NavDashboards, NavHistory, NavHolidays, NavLeaves, NavLeaveTypes, NavMeetings, NavNewHire, NavOrganization,
   NavPayroll, NavPeople, NavPerson, NavRequests, NavRoles, NavRules, NavSalary, NavShiftAttendance, NavShifts, NavShiftSalary, NavTaskList, NavTasks, NavTeams,
 } from "@/components/portal-dashboard/kit/navIcons";
+import { TeamLinks } from "@/components/portal-dashboard/Layout/Header";
 import PortalSidebar, { readTokenUser, subscribeNoop, type SidebarIcon, type SidebarLink } from "@/components/portal-dashboard/PortalSidebar";
 import { useEmployeeProfile } from "@/components/portal-dashboard/user-layout/EmployeeProfileContext";
 import { useManagementDashboardContext } from "@/components/portal-dashboard/Layout/ManagementDashboardContext";
@@ -115,10 +116,9 @@ const MY_PROFILE: NavItem = { id: "my-info", label: "My profile", description: "
 /** Their own pages that HR can switch off (lib/featureAccess.ts). */
 const OWN_FEATURES: Record<string, string> = { "my-attendance": "my-attendance", "my-leaves": "my-leaves", "my-salary": "my-salary", assets: "my-assets", chat: "my-chat" };
 
-/** Phone tabs in order of importance; the first five a person may open are shown. */
-const ADMIN_TABS = ["home", "employee-management", "company-attendance-management", "payroll-management", "chat"];
-const STAFF_TABS = ["home", "employee-management", "my-attendance", "my-leaves", "chat", "company-attendance-management", "assets"];
-const TAB_LABELS: Record<string, string> = { home: "Home", "my-attendance": "Attendance", "my-leaves": "Leaves", assets: "Assets" };
+/** Phone tabs in order of importance; the first four a person may open are shown, the rest is under More. */
+const TABS = ["home", "employee-management", "company-attendance-management", "leave-requests", "my-attendance", "my-leaves", "chat", "assets"];
+const TAB_LABELS: Record<string, string> = { home: "Home", "leave-requests": "Approvals", "my-attendance": "My attendance" };
 
 /** Same rules as before: the parent feature must be granted, and at least one of its pages. */
 function allowed(item: NavItem, granted: OrgFeatureGroup[]): NavItem | null {
@@ -215,10 +215,10 @@ export default function LeftSideBar() {
   };
 
   const links = groups.map((g) => ({ title: g.title, items: g.items.map(toLink) }));
-  const tabs = (isAdmin ? ADMIN_TABS : STAFF_TABS).flatMap((id) => {
+  const tabs = TABS.flatMap((id) => {
     const item = all.find((i) => i.id === id);
     return item ? [{ ...toLink(item), label: TAB_LABELS[id] ?? item.label }] : [];
-  }).slice(0, 5);
+  }).slice(0, 4);
   const organization = all.find((i) => i.id === "manage-organization-information");
 
   return (
@@ -226,6 +226,8 @@ export default function LeftSideBar() {
       home={toLink(home ?? HOME)}
       groups={links}
       tabs={tabs}
+      settings={settings.map(toLink)}
+      moreFooter={(close) => <TeamLinks orgId={orgId} onOpen={close} />}
       action={isAdmin ? undefined : off?.includes("my-leaves") ? undefined : { label: "Apply Leave", icon: NavApply, href: `${base}/my-leaves?apply=1` }}
       orgName={ctx?.organization?.org_name?.trim() || profile.orgName}
     />

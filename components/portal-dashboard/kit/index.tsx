@@ -1,8 +1,9 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useRef, type ButtonHTMLAttributes, type InputHTMLAttributes, type ReactNode } from "react";
-import { X, type LucideIcon } from "lucide-react";
+import { useEffect, useRef, useState, type ButtonHTMLAttributes, type InputHTMLAttributes, type ReactNode } from "react";
+import { ChevronDown, X, type LucideIcon } from "lucide-react";
+import { useBackToClose } from "@/components/portal-dashboard/kit/useBackToClose";
 
 /** The building blocks of both dashboards (version 2). Colours are the `hr-*` tokens in app/globals.css. */
 
@@ -34,8 +35,14 @@ export function Button({ variant, className, type = "button", ...rest }: ButtonH
   return <button type={type} className={buttonCls(variant, className)} {...rest} />;
 }
 
+/** For inputs, selects and text areas. Phones show them at 16px (app/globals.css), so iOS does not zoom in. */
+export const fieldCls = "min-h-11 w-full rounded-lg border border-hr-field bg-white px-3 text-[13px] text-hr-ink outline-none transition-colors placeholder:text-hr-muted focus:border-hr-primary focus:ring-2 focus:ring-hr-primary/20 disabled:bg-hr-fill disabled:text-hr-muted";
 export function Input({ className = "", ...rest }: InputHTMLAttributes<HTMLInputElement>) {
-  return <input className={`h-11 w-full rounded-lg border border-hr-field bg-white px-3 text-[13px] text-hr-ink outline-none transition-colors placeholder:text-hr-muted focus:border-hr-primary focus:ring-2 focus:ring-hr-primary/20 ${className}`} {...rest} />;
+  return <input className={`${fieldCls} ${className}`} {...rest} />;
+}
+
+export function Field({ label, htmlFor, children }: { label: string; htmlFor: string; children: ReactNode }) {
+  return <div className="min-w-0"><label htmlFor={htmlFor} className="mb-1.5 block text-[12px] font-semibold leading-4 text-hr-text">{label}</label>{children}</div>;
 }
 
 export const linkCls = "whitespace-nowrap text-[12px] font-semibold text-hr-primary hover:text-hr-primary-dark hover:underline";
@@ -144,64 +151,125 @@ export function SkeletonRows({ count = 2 }: { count?: number }) {
   );
 }
 
-// ---------------------------------------------------------------- table
+// ---------------------------------------------------------------- list: a table on tablets and desktops, cards on phones
 
-export type Column<T> = { id: string; head: string; cell: (row: T) => ReactNode; /** Extra classes for the heading and the cells, such as `max-sm:hidden`. */ className?: string };
+export type Column<T> = {
+  id: string; head: string; cell: (row: T) => ReactNode; /** Extra classes for the heading and the cells. */ className?: string;
+  /** On phones: `aside` sits at the end of the card, `hide` is left out. Everything else opens with a tap. */
+  phone?: "aside" | "hide";
+};
 
-/** The first column names the row. `hrefOf` makes the whole row open a page. */
-export function DataTable<T>({ label, columns, rows, keyOf, hrefOf }: { label: string; columns: Column<T>[]; rows: T[]; keyOf: (row: T) => string; hrefOf?: (row: T) => string | undefined }) {
+type DataTableProps<T> = {
+  label: string; columns: Column<T>[]; rows: T[]; keyOf: (row: T) => string;
+  /** Makes the row open a page. */
+  hrefOf?: (row: T) => string | undefined; openLabel?: string;
+  /** Buttons for one row: the last column of the table, the bottom of the opened card. */
+  actions?: (row: T) => ReactNode;
+};
+
+/** The first column names the row. */
+export function DataTable<T>({ label, columns, rows, keyOf, hrefOf, openLabel = "Open", actions }: DataTableProps<T>) {
   return (
-    <div className="overflow-x-auto">
-      <table className="w-full border-collapse text-left text-[13px]">
-        <caption className="sr-only">{label}</caption>
-        <thead>
-          <tr className="border-y border-hr-line bg-hr-subtle">
-            {columns.map((c) => <th key={c.id} scope="col" className={`whitespace-nowrap px-4 py-2 text-[12px] font-medium text-hr-muted first:pl-5 last:pr-5 ${c.className ?? ""}`}>{c.head}</th>)}
-          </tr>
-        </thead>
-        <tbody>
-          {rows.map((row) => {
-            const href = hrefOf?.(row);
-            return (
-              <tr key={keyOf(row)} className={`relative border-b border-hr-hairline last:border-b-0 ${href ? "transition-colors hover:bg-hr-subtle" : ""}`}>
-                {columns.map((c, i) => {
-                  const cls = `px-4 py-[9px] first:pl-5 last:pr-5 ${c.className ?? ""}`;
-                  if (i) return <td key={c.id} className={cls}>{c.cell(row)}</td>;
-                  return (
-                    <th key={c.id} scope="row" className={`${cls} max-w-0 font-semibold sm:max-w-none`}>
-                      {href ? <Link href={href} className="after:absolute after:inset-0 focus-visible:outline-none focus-visible:after:outline-2 focus-visible:after:-outline-offset-2 focus-visible:after:outline-hr-primary">{c.cell(row)}</Link> : c.cell(row)}
-                    </th>
-                  );
-                })}
-              </tr>
-            );
-          })}
-        </tbody>
-      </table>
-    </div>
+    <>
+      <ul className="border-t border-hr-line md:hidden" aria-label={label}>
+        {rows.map((row) => <DataCard key={keyOf(row)} row={row} columns={columns} href={hrefOf?.(row)} openLabel={openLabel} actions={actions?.(row)} />)}
+      </ul>
+      <div className="overflow-x-auto max-md:hidden">
+        <table className="w-full border-collapse text-left text-[13px]">
+          <caption className="sr-only">{label}</caption>
+          <thead>
+            <tr className="border-y border-hr-line bg-hr-subtle">
+              {columns.map((c) => <th key={c.id} scope="col" className={`whitespace-nowrap px-4 py-2 text-[12px] font-medium text-hr-muted first:pl-5 last:pr-5 ${c.className ?? ""}`}>{c.head}</th>)}
+              {actions ? <th scope="col" className="px-5 py-2"><span className="sr-only">Actions</span></th> : null}
+            </tr>
+          </thead>
+          <tbody>
+            {rows.map((row) => {
+              const href = hrefOf?.(row);
+              return (
+                <tr key={keyOf(row)} className={`relative border-b border-hr-hairline last:border-b-0 ${href ? "transition-colors hover:bg-hr-subtle" : ""}`}>
+                  {columns.map((c, i) => {
+                    const cls = `px-4 py-[9px] first:pl-5 last:pr-5 ${c.className ?? ""}`;
+                    if (i) return <td key={c.id} className={cls}>{c.cell(row)}</td>;
+                    return (
+                      <th key={c.id} scope="row" className={`${cls} font-semibold`}>
+                        {href ? <Link href={href} className="after:absolute after:inset-0 focus-visible:outline-none focus-visible:after:outline-2 focus-visible:after:-outline-offset-2 focus-visible:after:outline-hr-primary">{c.cell(row)}</Link> : c.cell(row)}
+                      </th>
+                    );
+                  })}
+                  {actions ? <td className="relative z-[1] px-5 py-[9px]"><div className="flex justify-end gap-2">{actions(row)}</div></td> : null}
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      </div>
+    </>
   );
 }
 
-// ---------------------------------------------------------------- modal and drawer
+function DataCard<T>({ row, columns, href, openLabel, actions }: { row: T; columns: Column<T>[]; href?: string; openLabel: string; actions?: ReactNode }) {
+  const [open, setOpen] = useState(false);
+  const [title, ...rest] = columns;
+  const details = rest.filter((c) => !c.phone);
+  return (
+    <li className="border-b border-hr-hairline last:border-b-0">
+      <button type="button" onClick={() => setOpen(!open)} aria-expanded={open} className="flex min-h-14 w-full items-center gap-3 px-4 py-2 text-left text-[13px] active:bg-hr-subtle focus-visible:-outline-offset-2">
+        <span className="min-w-0 flex-1 font-semibold">{title.cell(row)}</span>
+        {rest.filter((c) => c.phone === "aside").map((c) => <span key={c.id} className="shrink-0">{c.cell(row)}</span>)}
+        <ChevronDown size={16} className={`shrink-0 text-hr-muted transition-transform motion-reduce:transition-none ${open ? "rotate-180" : ""}`} aria-hidden />
+      </button>
+      {open ? (
+        <div className="bg-hr-subtle px-4 py-3">
+          <dl className="grid grid-cols-2 gap-x-4 gap-y-3 text-[13px]">
+            {details.map((c) => <div key={c.id} className="min-w-0"><dt className="text-[12px] leading-4 text-hr-muted">{c.head}</dt><dd className="mt-0.5 break-words font-medium leading-5">{c.cell(row)}</dd></div>)}
+          </dl>
+          {href || actions ? <div className="mt-3 flex flex-wrap gap-2 [&>*]:flex-1">{actions}{href ? <Link href={href} className={buttonCls("secondary")}>{openLabel}</Link> : null}</div> : null}
+        </div>
+      ) : null}
+    </li>
+  );
+}
 
-/** A native dialog: the browser keeps the focus inside, and Escape closes it. `side`: a drawer from the right. */
-export function Modal({ open, onClose, title, children, footer, side = false }: { open: boolean; onClose: () => void; title: string; children: ReactNode; footer?: ReactNode; side?: boolean }) {
+/** Phones only: the main thing to do on a page, floating above the tab bar. */
+export function FloatingAction({ href, onClick, icon: Icon, children }: { href?: string; onClick?: () => void; icon: LucideIcon; children: ReactNode }) {
+  const cls = "fixed bottom-[calc(78px+env(safe-area-inset-bottom))] right-4 z-[10030] flex min-h-12 items-center gap-2 rounded-full bg-hr-primary px-5 text-[14px] font-semibold text-white shadow-[0_8px_20px_rgba(29,78,216,.35)] md:hidden";
+  const inner = <><Icon size={18} aria-hidden />{children}</>;
+  return href ? <Link href={href} className={cls}>{inner}</Link> : <button type="button" onClick={onClick} className={cls}>{inner}</button>;
+}
+
+// ---------------------------------------------------------------- modal, drawer and sheet
+
+/**
+ * A dialog in the middle of the screen; on phones a sheet from the bottom. `side`: a drawer from the right, a full page on phones.
+ * It is a native dialog, so the browser keeps the focus inside. Escape, the back button and a tap outside close it.
+ */
+export function Modal({ open, onClose, title, subtitle, children, footer, side = false, wide = false }: {
+  open: boolean; onClose: () => void; title: string; subtitle?: ReactNode; children: ReactNode; footer?: ReactNode; side?: boolean; wide?: boolean;
+}) {
   const ref = useRef<HTMLDialogElement>(null);
+  useBackToClose(open, onClose);
   useEffect(() => {
     const dialog = ref.current;
-    if (open && !dialog?.open) dialog?.showModal();
-    else if (!open && dialog?.open) dialog.close();
+    if (!open || !dialog) return;
+    if (!dialog.open) dialog.showModal();
+    const before = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => { document.body.style.overflow = before; dialog.close(); };
   }, [open]);
   return (
-    <dialog ref={ref} aria-label={title} onClose={onClose} onClick={(e) => e.target === ref.current && onClose()}
-      className={`bg-white p-0 text-hr-ink shadow-[0_24px_60px_rgba(16,24,40,.25)] backdrop:bg-hr-nav/50 [font-family:var(--font-inter),system-ui,sans-serif] ${side ? "ml-auto mr-0 h-dvh max-h-none w-full max-w-[440px]" : "m-auto w-[calc(100%-32px)] max-w-[420px] rounded-xl"}`}>
-      <div className="flex h-full flex-col">
-        <header className="flex items-center justify-between gap-3 px-5 pt-4">
-          <h2 className="text-[16px] font-semibold">{title}</h2>
-          <button type="button" onClick={onClose} aria-label="Close" className="-mr-2 flex h-9 w-9 items-center justify-center rounded-lg text-hr-muted hover:bg-hr-fill"><X size={18} aria-hidden /></button>
+    <dialog ref={ref} aria-label={title} onCancel={(e) => { e.preventDefault(); onClose(); }} onMouseDown={(e) => e.target === ref.current && onClose()}
+      className={`hrms-dialog overflow-hidden bg-white p-0 text-hr-ink shadow-[0_24px_60px_rgba(16,24,40,.25)] backdrop:bg-hr-nav/50 [font-family:var(--font-inter),system-ui,sans-serif] ${side
+        ? "m-0 ml-auto h-dvh max-h-none w-full max-w-none md:max-w-[440px]"
+        : `m-auto w-[calc(100%-32px)] rounded-xl max-md:mb-0 max-md:w-full max-md:max-w-none max-md:rounded-b-none max-md:rounded-t-2xl ${wide ? "md:max-w-[560px]" : "md:max-w-[440px]"}`}`}>
+      <div className={`flex flex-col ${side ? "h-full pt-[env(safe-area-inset-top)]" : "max-h-[90dvh]"}`}>
+        {side ? null : <span className="mx-auto mt-2 h-1 w-10 shrink-0 rounded-full bg-hr-field md:hidden" aria-hidden />}
+        <header className="flex shrink-0 items-center justify-between gap-3 px-5 pb-2 pt-3 md:pt-4">
+          <div className="min-w-0"><h2 className="text-[16px] font-semibold leading-6">{title}</h2>{subtitle ? <p className="text-[12px] leading-4 text-hr-muted">{subtitle}</p> : null}</div>
+          <button type="button" onClick={onClose} aria-label="Close" className="-mr-2.5 flex h-11 w-11 shrink-0 items-center justify-center rounded-lg text-hr-muted hover:bg-hr-fill"><X size={18} aria-hidden /></button>
         </header>
-        <div className="min-h-0 flex-1 overflow-y-auto px-5 pb-5 pt-1.5 text-[13px] leading-5 text-hr-muted">{children}</div>
-        {footer ? <footer className="flex justify-end gap-2 border-t border-hr-line px-5 py-3">{footer}</footer> : null}
+        <div className={`min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 pt-1 text-[13px] leading-5 ${footer ? "pb-5" : "pb-[calc(20px+env(safe-area-inset-bottom))]"}`}>{open ? children : null}</div>
+        {footer ? <footer className="flex shrink-0 justify-end gap-2 border-t border-hr-line px-5 pb-[calc(12px+env(safe-area-inset-bottom))] pt-3 max-md:[&>*]:flex-1">{footer}</footer> : null}
       </div>
     </dialog>
   );

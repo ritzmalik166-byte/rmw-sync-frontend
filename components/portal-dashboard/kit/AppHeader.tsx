@@ -3,9 +3,9 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { LogOut, Menu } from "lucide-react";
+import { ArrowLeft, LogOut } from "lucide-react";
 import { Button, Modal, PageHeader } from "@/components/portal-dashboard/kit";
-import { useManagementShell } from "@/components/portal-dashboard/Layout/ManagementShellContext";
+import { leaveSheet } from "@/components/portal-dashboard/kit/useBackToClose";
 import type { SidebarIcon } from "@/components/portal-dashboard/PortalSidebar";
 import UserAvatar from "@/components/portal-dashboard/user-layout/UserAvatar";
 
@@ -21,7 +21,6 @@ type AppHeaderProps = {
 /** The top bar of both dashboards. Each dashboard passes its own links; the look and the account menu live here. */
 export default function AppHeader({ homeHref, isHome, title, description, tabs, hideTitle = false, search, notifications, settings, account }: AppHeaderProps) {
   const router = useRouter();
-  const { appsPanelOpen, toggleAppsPanel } = useManagementShell();
   const [menuOpen, setMenuOpen] = useState(false);
   const [confirming, setConfirming] = useState(false);
 
@@ -46,6 +45,7 @@ export default function AppHeader({ homeHref, isHome, title, description, tabs, 
     } catch {
       /* ignore */
     }
+    leaveSheet();
     setConfirming(false);
     router.push("/");
   }
@@ -53,22 +53,23 @@ export default function AppHeader({ homeHref, isHome, title, description, tabs, 
   const itemCls = "flex min-h-10 w-full items-center gap-3 rounded-lg px-3 text-left text-[13px] font-medium transition-colors";
   return (
     <>
-      <header className="sticky top-0 z-[10010] w-full border-b border-hr-line bg-white text-hr-ink lg:relative">
-        <div className="flex h-[60px] items-center justify-between gap-2 px-3 sm:px-5 lg:px-6">
+      <header className="sticky top-0 z-[10010] w-full border-b border-hr-line bg-white pt-[env(safe-area-inset-top)] text-hr-ink lg:relative">
+        <div className="flex h-14 items-center md:h-[60px] justify-between gap-2 px-3 sm:px-5 lg:px-6">
           <div className="flex min-w-0 items-center gap-2">
-            <button type="button" onClick={toggleAppsPanel} aria-label={appsPanelOpen ? "Close menu" : "Open menu"} aria-expanded={appsPanelOpen}
-              className="-ml-1 flex h-10 w-10 shrink-0 items-center justify-center rounded-lg text-hr-text transition-colors hover:bg-hr-fill lg:hidden">
-              <Menu size={20} strokeWidth={1.8} aria-hidden />
-            </button>
+            {isHome ? null : (
+              <button type="button" onClick={() => (window.history.length > 1 ? router.back() : router.push(homeHref))} aria-label="Back" className="-ml-2 flex h-11 w-11 shrink-0 items-center justify-center rounded-lg text-hr-text md:hidden">
+                <ArrowLeft size={20} strokeWidth={1.8} aria-hidden />
+              </button>
+            )}
             <nav aria-label="Breadcrumb" className="flex min-w-0 items-center gap-2 whitespace-nowrap text-[13px]">
-              {isHome ? null : <><Link href={homeHref} className="text-hr-muted hover:text-hr-primary max-lg:hidden">Home</Link><span className="text-hr-muted max-lg:hidden" aria-hidden>/</span></>}
-              <span aria-current="page" className="truncate font-semibold max-lg:text-[15px]">{title}</span>
+              {isHome ? null : <><Link href={homeHref} className="text-hr-muted hover:text-hr-primary max-md:hidden">Home</Link><span className="text-hr-muted max-md:hidden" aria-hidden>/</span></>}
+              <span aria-current="page" className="truncate font-semibold max-md:text-[16px]">{title}</span>
             </nav>
           </div>
           <div className="flex shrink-0 items-center gap-0.5 sm:gap-1">
             {search}
             {notifications}
-            {settings}
+            <div className="max-md:hidden">{settings}</div>
             <div className="relative ml-1">
               <button type="button" onClick={() => setMenuOpen(!menuOpen)} aria-expanded={menuOpen} aria-label="Account menu" className="flex items-center gap-2 rounded-lg p-1 text-left transition-colors hover:bg-hr-fill">
                 <UserAvatar view={false} initials={2} name={account.name} image={account.image} loading={account.loading} className="h-[34px] w-[34px] rounded-full !bg-[#1b3a5e] text-[12px] !text-white" />

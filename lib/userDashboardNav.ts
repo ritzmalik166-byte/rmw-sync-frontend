@@ -172,13 +172,14 @@ export const USER_NAV_CHILDREN: Record<string, { label: string; icon: UserDashbo
   ],
 };
 
-/** Phone/tablet bottom bar, in display order. Everything else is in the header menu. */
+/** Phone tabs in order of importance; the first four that are switched on are shown, the rest is under More. */
 export const USER_BOTTOM_TABS = [
   { id: "dashboard", label: "Home" },
   { id: "attendance-history", label: "Attendance" },
   { id: "my-leaves", label: "Leaves" },
-  { id: "my-salary", label: "Salary" },
-  { id: "my-info", label: "My Info" },
+  { id: "tasks-management", label: "Tasks" },
+  { id: "chat", label: "Chat" },
+  { id: "my-info", label: "My info" },
 ].flatMap(({ id, label }) => {
   const item = USER_DASHBOARD_NAV_ITEMS.find((i) => i.id === id);
   return item ? [{ ...item, label }] : [];

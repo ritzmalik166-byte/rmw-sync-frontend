@@ -5,11 +5,12 @@ import Link from "next/link";
 import { CalendarCheck, ChevronRight, Gift, ListChecks, MessageSquare, Plane, Users, Video } from "lucide-react";
 import { EmptyState, SectionCard, SkeletonRows, StatusChip, linkCls, type Tone } from "@/components/portal-dashboard/kit";
 import { Problem } from "@/components/portal-dashboard/home/attendanceToday";
+import { dayLook } from "@/components/portal-dashboard/kit/dayStatus";
 import { useLoad } from "@/components/portal-dashboard/home/useLoad";
 import UserAvatar from "@/components/portal-dashboard/user-layout/UserAvatar";
 import { SocketContext } from "@/components/sockets/Socket.Provider";
 import { getTodayLocalYmd } from "@/lib/attendanceDates";
-import { type AttendanceDay, type DashboardData, type DayStatus, type LeaveBalance, type MonthAttendance, fmtDate, fmtDuration, fmtTime, isLateDay, useEmployeePortal } from "@/lib/employeePortal";
+import { type DashboardData, type LeaveBalance, type MonthAttendance, fmtDate, fmtDuration, fmtTime, useEmployeePortal } from "@/lib/employeePortal";
 import { activeTeamAssignments, displayTeamTitle, fetchEmployeeTeamAssignments, isTeamReportingManager, teamGroupHref } from "@/lib/employeeTeams";
 import { buildManageLeavesHref } from "@/lib/manageEmployeeLeavesDeepLink";
 import { fmtWhen, startOf, useMeetings, useNow } from "@/lib/meetings";
@@ -155,12 +156,12 @@ export function TasksCard({ orgId, href }: { orgId: string; href?: string }) {
   );
 }
 
-export function MeetingsCard({ orgId }: { orgId: string }) {
+export function MeetingsCard({ orgId, base = `/dashboard/${orgId}` }: { orgId: string; base?: string }) {
   const { data, error, drift } = useMeetings(orgId);
   const now = useNow(drift);
   const next = (data?.meetings ?? []).filter((m) => m.status === "live" || (m.status === "scheduled" && startOf(m) + m.duration_min * 60_000 > now)).sort((a, b) => startOf(a) - startOf(b));
   return (
-    <SectionCard title="Meetings" subtitle={next.length ? `${next.length} coming up` : undefined} action={<More href={`/dashboard/${orgId}/meetings`}>{data?.can_create ? "Schedule" : "View all"}</More>}>
+    <SectionCard title="Meetings" subtitle={next.length ? `${next.length} coming up` : undefined} action={<More href={`${base}/meetings`}>{data?.can_create ? "Schedule" : "View all"}</More>}>
       <Body loading={!data && !error} error={data ? null : error} empty={next.length ? null : <EmptyState icon={Video} title="No meetings coming up">Meetings you are invited to will show here.</EmptyState>}>
         <ul>
           {next.slice(0, 4).map((m) => (
@@ -177,19 +178,7 @@ export function MeetingsCard({ orgId }: { orgId: string }) {
 
 // ---------------------------------------------------------------- the person's own week and leave
 
-const DAY_LOOK: Record<DayStatus, { label: string; tone: Tone }> = {
-  present: { label: "Present", tone: "green" }, half_day: { label: "Half day", tone: "blue" }, absent: { label: "Absent", tone: "red" }, leave: { label: "On leave", tone: "violet" },
-  weekly_off: { label: "Weekly off", tone: "gray" }, holiday: { label: "Holiday", tone: "gray" }, other: { label: "Other", tone: "gray" }, pending: { label: "No punch yet", tone: "amber" },
-  no_record: { label: "No record", tone: "gray" }, upcoming: { label: "Upcoming", tone: "gray" },
-};
-
 const WEEK_TEXT: Record<Tone, string> = { green: "text-hr-success-ink", amber: "text-hr-late-ink", red: "text-hr-absent-ink", blue: "text-hr-half-ink", violet: "text-hr-leave-ink", gray: "text-hr-muted" };
-
-function lookOf(d: AttendanceDay | undefined): { label: string; tone: Tone } {
-  if (!d) return { label: "–", tone: "gray" };
-  if (d.status === "pending" && d.check_in) return isLateDay(d) ? { label: "Late", tone: "amber" } : DAY_LOOK.present;
-  return d.status === "present" && isLateDay(d) ? { label: "Late", tone: "amber" } : DAY_LOOK[d.status];
-}
 
 /** Monday to Sunday of the week that holds `today`. */
 function weekOf(today: string) {
@@ -205,7 +194,7 @@ function weekOf(today: string) {
 type Mine = { data: DashboardData | null; error: string | null };
 
 /** The machine records the punches, so there is nothing to press here. */
-export function WorkWeekCard({ orgId, mine, today, historyHref }: { orgId: string; mine: Mine; today: string; historyHref?: string }) {
+export function WorkWeekCard({ orgId, mine, today, historyHref, action }: { orgId: string; mine: Mine; today: string; historyHref?: string; action?: ReactNode }) {
   const week = weekOf(today);
   // a week can reach into another month, which is not in the dashboard answer
   const other = week.find((d) => d.slice(0, 7) !== today.slice(0, 7));
@@ -215,11 +204,11 @@ export function WorkWeekCard({ orgId, mine, today, historyHref }: { orgId: strin
   if (now) days.set(today, now);
   const facts = [["Check-in", fmtTime(now?.check_in)], ["Check-out", fmtTime(now?.check_out)], ["Worked today", fmtDuration(now?.duration_min)], ["Punches", String(now?.punches?.length ?? 0)]];
   return (
-    <SectionCard title="My work week" subtitle={`${shortDate(week[0])} – ${shortDate(week[6])}`} action={historyHref ? <More href={historyHref}>View history</More> : null}>
+    <SectionCard title="My work week" subtitle={`${shortDate(week[0])} – ${shortDate(week[6])}`} action={<span className="flex items-center gap-3">{historyHref ? <More href={historyHref}>View history</More> : null}{action}</span>}>
       <Body loading={!mine.data && !mine.error} error={mine.data ? null : mine.error} empty={null}>
         <ul className="grid auto-cols-[minmax(132px,1fr)] grid-flow-col gap-2 overflow-x-auto pb-1 [scrollbar-width:thin]">
           {week.map((date) => {
-            const d = days.get(date), look = lookOf(d);
+            const d = days.get(date), look = dayLook(d);
             return (
               <li key={date} aria-current={date === today ? "date" : undefined} className={`min-w-0 rounded-[10px] border px-3 py-2.5 ${date === today ? "border-hr-primary bg-hr-half-soft" : "border-hr-line"}`}>
                 <p className="whitespace-nowrap text-[12px] font-semibold leading-4">{fmtDate(date, { weekday: "short" })} {Number(date.slice(8))}</p>
@@ -236,9 +225,9 @@ export function WorkWeekCard({ orgId, mine, today, historyHref }: { orgId: strin
   );
 }
 
-const RING = ["var(--color-hr-primary)", "var(--color-hr-late)", "var(--color-hr-success)"];
+const RING = ["var(--color-hr-primary)", "var(--color-hr-late)", "var(--color-hr-success)", "var(--color-hr-leave)"];
 
-function LeaveRing({ leave, color }: { leave: LeaveBalance; color: string }) {
+function LeaveRing({ leave, color, carry }: { leave: LeaveBalance; color: string; carry: boolean }) {
   const total = Number(leave.total_leaves) || 0, left = Number(leave.remaining_leaves) || 0;
   const share = total > 0 ? Math.min(100, Math.max(0, (left / total) * 100)) : 0;
   return (
@@ -252,16 +241,18 @@ function LeaveRing({ leave, color }: { leave: LeaveBalance; color: string }) {
       </span>
       <p className="mt-2 truncate text-[12px] font-semibold leading-4" title={leave.leave_type_name}>{leave.leave_type_name}</p>
       <p className="text-[12px] leading-4 text-hr-muted">{Number(leave.used_leaves) || 0} of {total} used</p>
+      {carry && Number(leave.carry_forward_limit) ? <p className="text-[11px] leading-4 text-hr-muted">carry over up to {Number(leave.carry_forward_limit)}</p> : null}
     </li>
   );
 }
 
-export function LeaveBalanceCard({ mine, leavesHref }: { mine: Mine; leavesHref?: string }) {
-  const leaves = (mine.data?.leaves ?? []).filter((l) => Number(l.total_leaves) > 0);
+/** `all`: every leave type with its carry-over, instead of the first three that have a quota. */
+export function LeaveBalanceCard({ mine, leavesHref, all = false }: { mine: Mine; leavesHref?: string; all?: boolean }) {
+  const leaves = (mine.data?.leaves ?? []).filter((l) => all || Number(l.total_leaves) > 0);
   return (
-    <SectionCard title="My leave balance" subtitle={leaves.length > 3 ? `3 of ${leaves.length} leave types` : undefined} action={leavesHref ? <More href={leavesHref}>View all</More> : null}>
+    <SectionCard title="My leave balance" subtitle={!all && leaves.length > 3 ? `3 of ${leaves.length} leave types` : undefined} action={leavesHref ? <More href={leavesHref}>View all</More> : null}>
       <Body loading={!mine.data && !mine.error} error={mine.data ? null : mine.error} empty={leaves.length ? null : <EmptyState icon={Plane} title="No leave balance yet">HR has not given you a leave quota.</EmptyState>}>
-        <ul className="grid grid-cols-3 gap-2 pt-2">{leaves.slice(0, 3).map((l, i) => <LeaveRing key={l.leave_type_id} leave={l} color={RING[i]} />)}</ul>
+        <ul className="grid grid-cols-3 gap-x-2 gap-y-4 pt-2">{leaves.slice(0, all ? undefined : 3).map((l, i) => <LeaveRing key={l.leave_type_id} leave={l} color={RING[i % RING.length]} carry={all} />)}</ul>
         {leavesHref ? <p className="mt-4"><More href={`${leavesHref}?apply=1`}>Apply for leave</More></p> : null}
       </Body>
     </SectionCard>

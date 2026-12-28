@@ -1,13 +1,17 @@
 "use client";
 
 import { useCallback, useEffect, useState, useSyncExternalStore, type ComponentType, type ReactNode } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ChevronDown, LogOut, PanelLeftClose, PanelLeftOpen, X } from "lucide-react";
+import { ChevronDown, ChevronRight, LogOut, Menu, PanelLeftClose, PanelLeftOpen } from "lucide-react";
+import { Modal, buttonCls } from "@/components/portal-dashboard/kit";
+import { leaveSheet, useBackToClose } from "@/components/portal-dashboard/kit/useBackToClose";
 import { SignOutDialog } from "@/components/portal-dashboard/kit/AppHeader";
 import { useManagementShellOptional } from "@/components/portal-dashboard/Layout/ManagementShellContext";
+import { useMediaQuery } from "@/lib/useMediaQuery";
 
 /**
- * The portal's navigation: desktop sidebar, phone bottom tabs and phone menu.
+ * The portal's navigation: a sidebar on desktops, a narrow rail of icons on tablets, and on phones tabs at the bottom with a "More" sheet.
  * The employee and the management dashboards only pass their own links, so both always look the same.
  */
 export type SidebarIcon = ComponentType<{ className?: string; "aria-hidden"?: boolean }>;
@@ -16,7 +20,11 @@ export type SidebarGroup = { title: string; items: SidebarLink[]; /** starts fol
 type SidebarAction = { label: string; icon: SidebarIcon; href: string };
 
 export type PortalSidebarProps = {
-  home: SidebarLink; groups: SidebarGroup[]; tabs: SidebarLink[]; action?: SidebarAction;
+  home: SidebarLink; groups: SidebarGroup[]; /** Phones: the first four are shown; every other page is under More. */ tabs: SidebarLink[]; action?: SidebarAction;
+  /** Pages the header keeps under Settings; phones have no room for that button, so they are under More. */
+  settings?: SidebarLink[];
+  /** Phones: more links at the end of the More sheet, mounted while it is open. */
+  moreFooter?: (close: () => void) => ReactNode;
   /** Shown under the product name. */
   orgName?: string | null; note?: string;
 };
@@ -67,7 +75,7 @@ function SmoothCollapse({ open, children }: { open: boolean; children: ReactNode
 
 const labelCls = (iconOnly: boolean) => `min-w-0 flex-1 truncate ${SLIDE} ${iconOnly ? "opacity-0" : ""}`;
 const rowCls = (active: boolean) =>
-  `flex w-full items-center gap-2.5 overflow-hidden whitespace-nowrap rounded-md px-2.5 text-left text-[13px] font-medium transition-colors focus-visible:-outline-offset-2 max-lg:min-h-10 lg:min-h-8 ${active ? "bg-hr-primary text-white" : "text-hr-nav-text hover:bg-hr-nav-hover hover:text-white"}`;
+  `flex w-full items-center gap-2.5 overflow-hidden whitespace-nowrap rounded-md px-2.5 text-left text-[13px] font-medium transition-colors focus-visible:-outline-offset-2 max-lg:min-h-11 lg:min-h-8 ${active ? "bg-hr-primary text-white" : "text-hr-nav-text hover:bg-hr-nav-hover hover:text-white"}`;
 
 function SidebarBrand({ onClick, orgName, iconOnly = false }: { onClick: () => void; orgName?: string | null; iconOnly?: boolean }) {
   return (
@@ -120,7 +128,7 @@ function SidebarNav({ home, groups, note, onNavigate, iconOnly = false }: {
                         <div className="my-1 ml-[18px] flex flex-col border-l border-white/15 pl-2.5">
                           {item.children.map((child) => (
                             <button key={child.id} type="button" onClick={() => onNavigate(child.href)} aria-current={child.active ? "page" : undefined}
-                              className={`flex w-full items-center truncate rounded-md px-2.5 text-left text-[12.5px] transition-colors focus-visible:-outline-offset-2 max-lg:min-h-9 lg:min-h-7 ${child.active ? "font-semibold text-white" : "text-hr-nav-text hover:text-white"}`}>
+                              className={`flex w-full items-center truncate rounded-md px-2.5 text-left text-[12.5px] transition-colors focus-visible:-outline-offset-2 max-lg:min-h-11 lg:min-h-7 ${child.active ? "font-semibold text-white" : "text-hr-nav-text hover:text-white"}`}>
                               <span className="truncate">{child.label}</span>
                             </button>
                           ))}
@@ -149,28 +157,29 @@ function ActionButton({ action, onClick, iconOnly = false }: { action: SidebarAc
   );
 }
 
-export default function PortalSidebar({ home, groups, tabs, action, orgName, note }: PortalSidebarProps) {
+export default function PortalSidebar({ home, groups, tabs, action, settings = [], moreFooter, orgName, note }: PortalSidebarProps) {
   const router = useRouter();
   const shell = useManagementShellOptional();
   const menuOpen = shell?.appsPanelOpen ?? false;
   const closeMenu = shell?.closeAppsPanel;
   const [confirming, setConfirming] = useState(false);
-  const iconOnly = useSyncExternalStore(subscribeCollapsed, () => localStorage.getItem(COLLAPSED_KEY) === "1", () => false);
+  const collapsed = useSyncExternalStore(subscribeCollapsed, () => localStorage.getItem(COLLAPSED_KEY) === "1", () => false);
+  const isTablet = useMediaQuery("(min-width: 768px) and (max-width: 1023px)");
+  const isPhone = useMediaQuery("(max-width: 767px)");
+  // tablets always start with the rail; opened, it lies over the page
+  const over = isTablet && menuOpen;
+  const iconOnly = isTablet ? !menuOpen : collapsed;
 
   useEffect(() => {
+    if (!over) return;
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && closeMenu?.();
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [closeMenu]);
-
-  // the page behind the phone menu stays still
-  useEffect(() => {
-    if (!menuOpen || window.matchMedia("(min-width: 1024px)").matches) return;
-    document.body.style.overflow = "hidden";
-    return () => { document.body.style.overflow = ""; };
-  }, [menuOpen]);
+  }, [over, closeMenu]);
+  useBackToClose(over, () => closeMenu?.());
 
   const go = useCallback((href: string) => {
+    leaveSheet();
     router.push(href);
     closeMenu?.();
   }, [router, closeMenu]);
@@ -181,56 +190,66 @@ export default function PortalSidebar({ home, groups, tabs, action, orgName, not
     } catch {
       /* ignore */
     }
+    leaveSheet();
     setConfirming(false);
     router.push("/");
   }
 
   const CollapseIcon = iconOnly ? PanelLeftOpen : PanelLeftClose;
+  const shown = tabs.slice(0, 4);
+  const rest = [...groups, { title: "Settings", items: settings }].map((g) => ({ ...g, items: g.items.filter((i) => !shown.some((t) => t.id === i.id)) })).filter((g) => g.items.length);
+  const inMore = !shown.some((t) => t.active);
+  const tabCls = (active: boolean) => `flex min-w-0 flex-1 flex-col items-center justify-center gap-1 border-t-2 transition-colors focus-visible:-outline-offset-2 ${active ? "border-hr-primary text-hr-primary" : "border-transparent text-hr-muted"}`;
+  const tabLabel = (active: boolean) => `w-full truncate text-center text-[11px] leading-[14px] ${active ? "font-semibold" : "font-medium"}`;
   return (
     <>
-      <aside className={`hrms-sidebar sticky top-0 z-[10012] hidden h-dvh shrink-0 flex-col lg:flex ${SLIDE} ${iconOnly ? "w-[60px]" : "w-[232px]"}`} aria-label="Main navigation">
+      {over ? <><div className="w-[60px] shrink-0" aria-hidden /><div onClick={closeMenu} className="drawer-backdrop-enter fixed inset-0 z-[10011] bg-hr-nav/50" aria-hidden /></> : null}
+      <aside className={`hrms-sidebar top-0 z-[10012] hidden h-dvh shrink-0 flex-col pt-[env(safe-area-inset-top)] md:flex ${over ? "fixed left-0" : "sticky"} ${SLIDE} ${iconOnly ? "w-[60px]" : "w-[232px]"}`} aria-label="Main navigation">
         <div className={`shrink-0 overflow-hidden pb-3.5 pt-4 ${SLIDE} ${iconOnly ? "pl-[11px]" : "pl-5"}`}><SidebarBrand onClick={() => go(home.href)} orgName={orgName} iconOnly={iconOnly} /></div>
         <nav className="min-h-0 flex-1 overflow-y-auto overflow-x-hidden overscroll-contain pb-3 [scrollbar-color:#2c4a6b_transparent] [scrollbar-width:thin]">
           <SidebarNav home={home} groups={groups} note={note} onNavigate={go} iconOnly={iconOnly} />
         </nav>
         <div className="shrink-0 space-y-1 border-t border-white/10 p-3">
           {action ? <ActionButton action={action} onClick={() => go(action.href)} iconOnly={iconOnly} /> : null}
-          <button type="button" onClick={() => setSidebarCollapsed(!iconOnly)} aria-expanded={!iconOnly} aria-label={iconOnly ? "Expand sidebar" : "Collapse sidebar"} title={iconOnly ? "Expand sidebar" : undefined} className={rowCls(false)}>
+          <button type="button" onClick={() => (isTablet ? shell?.toggleAppsPanel() : setSidebarCollapsed(!iconOnly))} aria-expanded={!iconOnly} aria-label={iconOnly ? "Expand sidebar" : "Collapse sidebar"} title={iconOnly ? "Expand sidebar" : undefined} className={rowCls(false)}>
             <CollapseIcon size={16} strokeWidth={1.8} className="shrink-0" aria-hidden />
             <span className={labelCls(iconOnly)}>Collapse</span>
           </button>
         </div>
       </aside>
 
-      {/* Phone and tablet: tabs at the bottom. The full menu opens from the header. */}
-      <nav className="fixed inset-x-0 bottom-0 z-[10040] border-t border-hr-line bg-white pb-[env(safe-area-inset-bottom)] lg:hidden" aria-label="Primary navigation">
+      <nav className="fixed inset-x-0 bottom-0 z-[10040] border-t border-hr-line bg-white pb-[env(safe-area-inset-bottom)] md:hidden" aria-label="Primary navigation">
         <div className="mx-auto flex h-[62px] max-w-xl items-stretch px-1.5">
-          {tabs.map(({ id, icon: Icon, href, active, label }) => (
-            <button key={id} type="button" onClick={() => go(href)} aria-current={active ? "page" : undefined}
-              className={`flex min-w-0 flex-1 flex-col items-center justify-center gap-1 border-t-2 transition-colors focus-visible:-outline-offset-2 ${active ? "border-hr-primary text-hr-primary" : "border-transparent text-hr-muted"}`}>
-              <Icon className="text-[20px]" aria-hidden />
-              <span className={`w-full truncate text-center text-[11px] leading-[14px] ${active ? "font-semibold" : "font-medium"}`}>{label}</span>
+          {shown.map(({ id, icon: Icon, href, active, label }) => (
+            <button key={id} type="button" onClick={() => go(href)} aria-current={active ? "page" : undefined} className={tabCls(active)}>
+              <Icon className="text-[20px]" aria-hidden /><span className={tabLabel(active)}>{label}</span>
             </button>
           ))}
+          <button type="button" onClick={() => shell?.setAppsPanelOpen(true)} aria-haspopup="dialog" aria-expanded={isPhone && menuOpen} className={tabCls(inMore)}>
+            <Menu size={20} strokeWidth={1.8} aria-hidden /><span className={tabLabel(inMore)}>More</span>
+          </button>
         </div>
       </nav>
 
-      {/* Phone and tablet: every page */}
-      <div className="lg:hidden" inert={!menuOpen}>
-        <div onClick={closeMenu} aria-hidden className={`fixed inset-0 z-[10045] bg-hr-nav/50 transition-opacity duration-300 motion-reduce:transition-none ${menuOpen ? "opacity-100" : "pointer-events-none opacity-0"}`} />
-        <div role="dialog" aria-modal={menuOpen} aria-label="Navigation menu"
-          className={`hrms-sidebar fixed left-0 top-0 z-[10046] flex h-full w-[min(18rem,86vw)] flex-col transition-transform duration-300 ease-out motion-reduce:transition-none ${menuOpen ? "translate-x-0" : "-translate-x-full"}`}>
-          <div className="flex shrink-0 items-center justify-between gap-2 py-4 pl-5 pr-3">
-            <SidebarBrand onClick={() => go(home.href)} orgName={orgName} />
-            <button type="button" onClick={closeMenu} aria-label="Close menu" className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg text-white hover:bg-hr-nav-hover"><X size={20} aria-hidden /></button>
-          </div>
-          <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain pb-4"><SidebarNav home={home} groups={groups} note={note} onNavigate={go} /></div>
-          <div className="shrink-0 space-y-1 border-t border-white/10 px-3 pb-[max(12px,env(safe-area-inset-bottom))] pt-3">
-            {action ? <ActionButton action={action} onClick={() => go(action.href)} /> : null}
-            <button type="button" onClick={() => { closeMenu?.(); setConfirming(true); }} className={rowCls(false)}><LogOut size={16} strokeWidth={1.8} aria-hidden /> Sign out</button>
-          </div>
-        </div>
-      </div>
+      <Modal open={isPhone && menuOpen} onClose={() => closeMenu?.()} title="More" subtitle={orgName}>
+        {action ? <Link href={action.href} onClick={closeMenu} className={buttonCls("primary", "mb-3 w-full")}><action.icon className="text-[16px]" aria-hidden /> {action.label}</Link> : null}
+        {rest.map((g) => (
+          <section key={g.title} className="mb-4">
+            <h3 className="mb-1.5 text-[12px] font-semibold leading-4 text-hr-muted">{g.title}</h3>
+            <ul className="overflow-hidden rounded-xl border border-hr-line">
+              {g.items.map(({ id, icon: Icon, label, href, active }) => (
+                <li key={id} className="border-b border-hr-hairline last:border-b-0">
+                  <Link href={href} onClick={closeMenu} aria-current={active ? "page" : undefined} className={`flex min-h-12 items-center gap-3 px-3.5 text-[14px] font-medium focus-visible:-outline-offset-2 ${active ? "bg-hr-half-soft text-hr-primary" : ""}`}>
+                    <Icon className={`shrink-0 text-[18px] ${active ? "" : "text-hr-muted"}`} aria-hidden /><span className="min-w-0 flex-1 truncate">{label}</span><ChevronRight size={16} className="shrink-0 text-hr-muted" aria-hidden />
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </section>
+        ))}
+        {moreFooter ? <div className="-mx-2.5 mb-4">{moreFooter(() => closeMenu?.())}</div> : null}
+        <button type="button" onClick={() => { closeMenu?.(); setConfirming(true); }} className={buttonCls("secondary", "w-full !text-hr-absent-ink")}><LogOut size={16} strokeWidth={1.8} aria-hidden /> Sign out</button>
+      </Modal>
       <SignOutDialog open={confirming} onClose={() => setConfirming(false)} onConfirm={signOut} />
     </>
   );

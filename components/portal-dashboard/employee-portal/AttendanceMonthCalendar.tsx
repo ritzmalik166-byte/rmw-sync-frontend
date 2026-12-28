@@ -5,30 +5,16 @@ import { type AttendanceDay, type DayStatus, fmtDuration, fmtTime, isLateDay } f
 type Kind = "present" | "late" | "half_day" | "leave" | "absent" | "weekly_off" | "holiday" | "today" | "none" | "upcoming";
 
 const KIND: Record<Kind, { label: string; cell: string; chip: string; swatch: string }> = {
-  present: { label: "Present", cell: "bg-emerald-50 border-emerald-200", chip: "text-emerald-700", swatch: "bg-emerald-500" },
-  late: { label: "Late", cell: "bg-amber-50 border-amber-300", chip: "text-amber-700", swatch: "bg-amber-500" },
-  half_day: { label: "Half day", cell: "bg-orange-50 border-orange-200", chip: "text-orange-700", swatch: "bg-orange-400" },
-  leave: { label: "Leave", cell: "bg-sky-50 border-sky-200", chip: "text-sky-700", swatch: "bg-sky-500" },
-  absent: { label: "Absent", cell: "bg-rose-50 border-rose-200", chip: "text-rose-700", swatch: "bg-rose-500" },
-  weekly_off: { label: "Weekly off", cell: "bg-slate-50 border-slate-200", chip: "text-slate-500", swatch: "bg-slate-300" },
-  holiday: { label: "Holiday", cell: "bg-violet-50 border-violet-200", chip: "text-violet-700", swatch: "bg-violet-500" },
-  today: { label: "Today", cell: "bg-white border-[#008CD3] ring-1 ring-[#008CD3]", chip: "text-[#0077B6]", swatch: "bg-[#008CD3]" },
-  none: { label: "No record", cell: "bg-white border-slate-200", chip: "text-slate-400", swatch: "bg-slate-200" },
-  upcoming: { label: "", cell: "bg-white border-dashed border-slate-200", chip: "text-slate-300", swatch: "bg-white" },
-};
-
-/** Solid cell colours for the phone calendar. */
-const APP_CELL: Record<Kind, string> = {
-  present: "bg-[#c9f0d6] text-[#08693c]",
-  late: "bg-[#ffe1ab] text-[#8a4b00]",
-  half_day: "bg-[#ffd0b0] text-[#94400a]",
-  leave: "bg-[#cde4ff] text-[#0b52a8]",
-  absent: "bg-[#ffcdd5] text-[#b00d35]",
-  weekly_off: "bg-[#ebe8f2] text-[#6a6d8f]",
-  holiday: "bg-[#e3d2fc] text-[#5a26b8]",
-  today: "bg-white text-[#5a34cb]",
-  none: "bg-white text-[#6a6d8f]",
-  upcoming: "text-[#a3a5bd]",
+  present: { label: "Present", cell: "bg-hr-success-soft", chip: "text-hr-success-ink", swatch: "bg-hr-success" },
+  late: { label: "Late", cell: "bg-hr-late-soft", chip: "text-hr-late-ink", swatch: "bg-hr-late" },
+  half_day: { label: "Half day", cell: "bg-hr-half-soft", chip: "text-hr-half-ink", swatch: "bg-hr-half" },
+  leave: { label: "Leave", cell: "bg-hr-leave-soft", chip: "text-hr-leave-ink", swatch: "bg-hr-leave" },
+  absent: { label: "Absent", cell: "bg-hr-absent-soft", chip: "text-hr-absent-ink", swatch: "bg-hr-absent" },
+  weekly_off: { label: "Weekly off", cell: "bg-hr-fill", chip: "text-hr-muted", swatch: "bg-hr-idle" },
+  holiday: { label: "Holiday", cell: "bg-hr-fill", chip: "text-hr-ink", swatch: "bg-hr-navy" },
+  today: { label: "Today", cell: "bg-white", chip: "text-hr-primary", swatch: "bg-hr-primary" },
+  none: { label: "No record", cell: "bg-white", chip: "text-hr-muted", swatch: "bg-hr-idle" },
+  upcoming: { label: "", cell: "bg-white", chip: "text-hr-muted", swatch: "bg-white" },
 };
 
 /** Late is shown as its own kind when the day was otherwise present. */
@@ -44,12 +30,9 @@ export function dayKind(d: AttendanceDay): Kind {
 
 const LEGEND: Kind[] = ["present", "late", "half_day", "leave", "absent", "weekly_off", "holiday"];
 
-export default function AttendanceMonthCalendar({ year, month, days, onSelect, compact = false, allowFuture = false, appStyle = false }: {
+export default function AttendanceMonthCalendar({ year, month, days, onSelect, compact = false, allowFuture = false }: {
   year: number; month: number; days: AttendanceDay[]; onSelect?: (day: AttendanceDay) => void; compact?: boolean; allowFuture?: boolean;
-  /** Rounded touch-friendly calendar on phones and a wrapping legend on smaller screens. */
-  appStyle?: boolean;
 }) {
-  const cellH = compact ? "min-h-[50px]" : "min-h-[74px]";
   const now = new Date();
   const todayStr = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
   const lead = (new Date(year, month - 1, 1).getDay() + 6) % 7; // Monday first
@@ -61,89 +44,30 @@ export default function AttendanceMonthCalendar({ year, month, days, onSelect, c
     return acc;
   }, {});
 
-  const pills = (
-    <ul className="flex flex-wrap gap-1.5">
-      {LEGEND.map((k) => (
-        <li key={k} className="inline-flex h-7 items-center gap-1.5 rounded-full border border-[#e9e0ee] bg-white/80 px-2.5 text-[11.5px] text-[#4a4d78]">
-          <span className={`h-2 w-2 rounded-full ${KIND[k].swatch}`} aria-hidden />
-          {KIND[k].label}
-          <b className="tabular-nums text-[#0b0b4f]">{counts[k] ?? 0}</b>
-        </li>
-      ))}
-    </ul>
-  );
-
   return (
-    <div>
-      {appStyle ? (
-        <div className="sm:hidden">
-          <div className="grid grid-cols-7 gap-1.5 text-center text-[11px] font-semibold text-[#7a7c9c]">
-            {["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"].map((d) => <span key={d} className="pb-0.5">{d}</span>)}
-            {cells.map((d, i) => {
-              if (!d) return <span key={`e${i}`} />;
-              const k = dayKind(d);
-              const clickable = Boolean(onSelect) && (allowFuture || (d.date <= todayStr && k !== "upcoming"));
-              return (
-                <button key={d.date} type="button" disabled={!clickable} onClick={() => onSelect?.(d)}
-                  aria-label={`${Number(d.date.slice(8))}, ${d.holiday_name || KIND[k].label || "Upcoming"}`}
-                  className={`relative flex aspect-square items-center justify-center rounded-[14px] text-[13px] font-semibold tabular-nums transition active:scale-90 ${APP_CELL[k]} ${
-                    d.date === todayStr ? "ring-2 ring-[#5a34cb] ring-offset-2 ring-offset-[#fdf8f7]" : ""
-                  }`}>
-                  {Number(d.date.slice(8))}
-                  {isLateDay(d) ? <span className="absolute bottom-1 h-1 w-1 rounded-full bg-[#e07800]" aria-hidden /> : null}
-                </button>
-              );
-            })}
-          </div>
-          <div className="mt-4">{pills}</div>
-        </div>
-      ) : null}
-
-      <div className={appStyle ? "hidden sm:block" : ""}>
-      {appStyle ? <div className="mb-3.5 2xl:hidden">{pills}</div> : null}
-      <div className={`mb-4 grid-cols-4 ${appStyle ? "hidden 2xl:grid" : "grid"} gap-px border border-slate-200 bg-slate-200 sm:grid-cols-7`}>
-        {LEGEND.map((k) => (
-          <div key={k} className="flex items-center gap-2 bg-white px-3 py-2">
-            <span className={`h-2.5 w-2.5 ${KIND[k].swatch}`} />
-            <span className="text-[11px] text-slate-500">{KIND[k].label}</span>
-            <span className="ml-auto text-[12px] font-semibold tabular-nums text-slate-900">{counts[k] ?? 0}</span>
-          </div>
-        ))}
-      </div>
-
-      <div className="grid grid-cols-7 border-l border-t border-slate-200 text-center text-[10.5px] font-semibold uppercase tracking-[0.08em] text-slate-400">
-        {["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"].map((d) => (
-          <span key={d} className="border-b border-r border-slate-200 bg-slate-50 py-2">{d}</span>
-        ))}
-      </div>
-      <div className="grid grid-cols-7 border-l border-slate-200">
+    <div className="text-hr-ink">
+      <ul className="mb-3 flex flex-wrap gap-x-4 gap-y-1.5 text-[12px] leading-4 text-hr-muted">
+        {LEGEND.map((k) => <li key={k} className="flex items-center gap-1.5"><span className={`h-2 w-2 rounded-[2px] ${KIND[k].swatch}`} aria-hidden />{KIND[k].label}<b className="font-semibold text-hr-ink">{counts[k] ?? 0}</b></li>)}
+      </ul>
+      <div className="grid grid-cols-7 gap-1 text-center text-[12px] font-medium text-hr-muted sm:gap-1.5" aria-hidden>{["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"].map((d) => <span key={d} className="pb-1">{d}</span>)}</div>
+      <div className="grid grid-cols-7 gap-1 sm:gap-1.5">
         {cells.map((d, i) => {
-          if (!d) return <div key={`e${i}`} className={`${cellH} border-b border-r border-slate-200 bg-slate-50/50`} />;
-          const k = dayKind(d);
-          const meta = KIND[k];
-          const future = d.date > todayStr;
-          const clickable = Boolean(onSelect) && (allowFuture || (!future && k !== "upcoming"));
+          if (!d) return <span key={`e${i}`} />;
+          const k = dayKind(d), meta = KIND[k], future = d.date > todayStr, clickable = Boolean(onSelect) && (allowFuture || (!future && k !== "upcoming"));
           return (
-            <button key={d.date} type="button" disabled={!clickable} onClick={() => clickable && onSelect?.(d)}
-              title={clickable ? "Click to see this day's details" : undefined}
-              className={`group relative flex ${cellH} flex-col items-start gap-0.5 border-b border-r border-slate-200 p-1.5 text-left transition sm:p-2 ${clickable ? "cursor-pointer hover:z-10 hover:shadow-[inset_0_0_0_2px_#7145e2]" : "cursor-default"} ${future && k !== "upcoming" ? "opacity-60" : ""}`}>
-              <span className={`absolute inset-[3px] -z-0 border ${meta.cell}`} />
-              <span className="relative flex w-full items-center justify-between">
-                <span className={`text-[11.5px] font-semibold tabular-nums ${k === "upcoming" ? "text-slate-300" : "text-slate-800"}`}>{Number(d.date.slice(8))}</span>
-                {isLateDay(d) ? <span className="bg-amber-500 px-1 text-[9.5px] font-bold uppercase leading-4 text-white">+{d.late_by_min}m</span> : null}
+            <button key={d.date} type="button" disabled={!clickable} onClick={() => onSelect?.(d)} aria-label={`${Number(d.date.slice(8))}, ${d.holiday_name || meta.label || "Upcoming"}`}
+              className={`flex min-h-11 min-w-0 flex-col items-center justify-center gap-0.5 rounded-lg p-1 text-center transition-shadow sm:items-start sm:justify-start sm:px-2 sm:py-1.5 sm:text-left ${compact ? "sm:min-h-[54px]" : "sm:min-h-[78px]"} ${meta.cell} ${clickable ? "hover:shadow-[inset_0_0_0_2px_var(--color-hr-primary)]" : ""} ${d.date === todayStr ? "shadow-[inset_0_0_0_2px_var(--color-hr-primary)]" : ""}`}>
+              <span className="flex w-full items-center justify-center gap-1 sm:justify-between">
+                <span className={`text-[13px] font-semibold leading-4 ${k === "upcoming" ? "font-normal text-hr-muted" : ""}`}>{Number(d.date.slice(8))}</span>
+                {isLateDay(d) && d.late_by_min ? <span className="text-[11px] font-semibold leading-4 text-hr-late-ink max-sm:hidden">+{d.late_by_min}m</span> : null}
               </span>
-              <span className={`relative hidden text-[10.5px] font-semibold sm:block ${meta.chip}`}>{d.holiday_name || meta.label}</span>
-              {d.check_in && !compact ? (
-                <span className="relative hidden text-[10.5px] tabular-nums text-slate-500 md:block">
-                  {fmtTime(d.check_in)}{d.check_out ? ` – ${fmtTime(d.check_out)}` : ""}
-                </span>
-              ) : null}
-              {d.duration_min && !compact ? <span className="relative hidden text-[10px] text-slate-400 lg:block">{fmtDuration(d.duration_min)}</span> : null}
-              <span className={`relative mt-auto h-1 w-full sm:hidden ${meta.swatch}`} />
+              <span className={`w-full truncate text-[11px] font-medium leading-4 max-sm:hidden ${meta.chip}`}>{d.holiday_name || meta.label}</span>
+              <span className={`h-1 w-4 rounded-full sm:hidden ${k === "upcoming" ? "" : meta.swatch}`} aria-hidden />
+              {d.check_in && !compact ? <span className="w-full truncate text-[11px] leading-4 text-hr-text max-md:hidden">{fmtTime(d.check_in)}{d.check_out ? ` – ${fmtTime(d.check_out)}` : ""}</span> : null}
+              {d.duration_min && !compact ? <span className="text-[11px] leading-4 text-hr-muted max-lg:hidden">{fmtDuration(d.duration_min)}</span> : null}
             </button>
           );
         })}
-      </div>
       </div>
     </div>
   );

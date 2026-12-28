@@ -1,7 +1,7 @@
 "use client";
 
 import { useParams, usePathname } from "next/navigation";
-import { NavApply } from "@/components/portal-dashboard/kit/navIcons";
+import { NavApply, NavRules } from "@/components/portal-dashboard/kit/navIcons";
 import PortalSidebar, { type SidebarIcon, type SidebarLink } from "@/components/portal-dashboard/PortalSidebar";
 import { useEmployeeProfile } from "@/components/portal-dashboard/user-layout/EmployeeProfileContext";
 import { useMyAccess } from "@/lib/featureAccess";
@@ -41,11 +41,17 @@ export default function LeftSideBar() {
     items: g.ids.flatMap((id) => { const item = id === "dashboard" ? undefined : byId(id); return item && !isNavItemOff(id, off) ? [toLink(item)] : []; }),
   })).filter((g) => g.items.length > 0);
 
+  const rulesHref = resolveUserDashboardHref("/user-dashboard/[org_id]/attendance-history/rules", orgId);
+
   return (
     <PortalSidebar
       home={toLink(byId("dashboard")!)}
       groups={groups}
       tabs={USER_BOTTOM_TABS.filter((t) => !isNavItemOff(t.id, off)).map(toLink)}
+      settings={[
+        ...(isNavItemOff("attendance-history", off) ? [] : [{ id: "rules", label: "Rules & policy", icon: NavRules, href: rulesHref, active: pathname === rulesHref }]),
+        ...(isNavItemOff("exit-process", off) ? [] : [toLink(byId("exit-process")!)]),
+      ]}
       action={isNavItemOff("my-leaves", off) ? undefined : { label: "Apply Leave", icon: NavApply, href: `${resolveUserDashboardHref("/user-dashboard/[org_id]/my-leaves", orgId)}?apply=1` }}
       orgName={profile.orgName}
     />

@@ -409,6 +409,42 @@ body:has(.hrms-canvas) {
   background: var(--color-hr-page);
 }
 
+/* Phones: like an app */
+@media (max-width: 767px) {
+  /* Under 16px iOS zooms into the field. */
+  body:has(.hrms-canvas) :is(input:not([type="checkbox"], [type="radio"], [type="range"]), select, textarea) {
+    font-size: 16px !important;
+  }
+  body:has(.hrms-canvas) :is(a, button) {
+    -webkit-tap-highlight-color: transparent;
+  }
+  body:has(.hrms-canvas) :is(a, button):active {
+    opacity: 0.75;
+  }
+}
+
+.hrms-dialog[open] {
+  animation: hrms-dialog-enter 0.2s ease-out;
+}
+@keyframes hrms-dialog-enter {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+@media (max-width: 767px) {
+  @keyframes hrms-dialog-enter {
+    from {
+      transform: translateY(100%);
+    }
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hrms-dialog[open] {
+    animation: none;
+  }
+}
+
 .hrms-sidebar {
   background: var(--color-hr-nav);
 }

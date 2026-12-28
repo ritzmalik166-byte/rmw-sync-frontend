@@ -40,8 +40,8 @@ function titleFromPath(pathname: string) {
   return text ? text[0].toUpperCase() + text.slice(1) : "";
 }
 
-/** The person's own teams; loaded when the Settings popup opens. */
-function TeamLinks({ orgId, onOpen }: { orgId: string; onOpen: () => void }) {
+/** The person's own teams; loaded when the Settings popup or the More sheet opens. */
+export function TeamLinks({ orgId, onOpen }: { orgId: string; onOpen: () => void }) {
   const [teams, setTeams] = useState<EmployeeTeamAssignment[]>([]);
   useEffect(() => {
     const token = localStorage.getItem("token");

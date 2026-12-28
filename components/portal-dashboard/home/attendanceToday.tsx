@@ -3,7 +3,8 @@
 import { useCallback, useState } from "react";
 import Link from "next/link";
 import { Building2, CalendarDays, ChartColumn, RotateCw, SearchX, TriangleAlert } from "lucide-react";
-import { Button, DataTable, EmptyState, FilterTabs, Input, SectionCard, Skeleton, SkeletonRows, StatusChip, linkCls, type Tone } from "@/components/portal-dashboard/kit";
+import { Button, DataTable, EmptyState, FilterTabs, Input, SectionCard, SkeletonRows, StatusChip, linkCls, type Tone } from "@/components/portal-dashboard/kit";
+import StackedBars from "@/components/portal-dashboard/kit/StackedBars";
 import { useLoad } from "@/components/portal-dashboard/home/useLoad";
 import UserAvatar from "@/components/portal-dashboard/user-layout/UserAvatar";
 import { ymdToMonthYear } from "@/lib/attendanceKpiFilters";
@@ -74,31 +75,16 @@ export function TrendCard({ orgId, today, people }: { orgId: string; today: stri
     }
     return days;
   }, [orgId, today]));
-  const days = data && people ? [...data, { date: today, counts: countBuckets(people) }].map(({ date, counts }) => ({ date, parts: SERIES.map((x) => ({ ...x, n: x.count(counts) })) })) : null;
-  const max = Math.max(1, ...(days ?? []).map((d) => d.parts.reduce((sum, p) => sum + p.n, 0)));
+  const items = data && people ? [...data, { date: today, counts: countBuckets(people) }].map(({ date, counts }) => ({
+    key: date, label: fmtDate(date, { weekday: "short" }), sub: String(Number(date.slice(8))), title: fmtDate(date, { weekday: "short", day: "numeric", month: "short" }), current: date === today,
+    parts: SERIES.map((x) => ({ ...x, n: x.count(counts) })),
+  })) : null;
 
   return (
     <SectionCard title="Attendance trend" subtitle="Last six working days" className="flex flex-col">
-      {error && !data ? <div className="mt-3.5"><Problem>{error}</Problem></div> : days && !days.some((d) => d.parts.some((p) => p.n)) ? <div className="mt-3.5"><EmptyState icon={ChartColumn} title="No attendance yet">The last working days will show here.</EmptyState></div> : (
-        <>
-          <ul className="mt-3 flex flex-1 items-end justify-around gap-1" aria-busy={!days || undefined}>
-            {days ? days.map(({ date, parts }) => (
-              <li key={date} tabIndex={0} aria-label={`${fmtDate(date, { weekday: "long", day: "numeric", month: "short" })}: ${parts.map((p) => `${p.label} ${p.n}`).join(", ")}`}
-                className="group relative flex min-w-0 flex-1 flex-col items-center rounded-lg pt-1 hover:bg-hr-subtle focus-visible:outline-offset-0">
-                <span className="flex h-[146px] w-[34px] max-w-full flex-col-reverse gap-0.5" aria-hidden>
-                  {parts.filter((p) => p.n).map((p) => <span key={p.id} className={`w-full shrink-0 last:rounded-t-[5px] ${p.bar}`} style={{ height: `calc(${(p.n / max) * 100}% - 2px)` }} />)}
-                </span>
-                <span className={`mt-2 whitespace-nowrap pb-1 text-[12px] leading-4 ${date === today ? "font-semibold" : "text-hr-muted"}`} aria-hidden>{fmtDate(date, { weekday: "short" })} <span className="max-sm:block max-sm:text-center">{Number(date.slice(8))}</span></span>
-                <span className="hrms-popup pointer-events-none absolute bottom-[calc(100%-24px)] left-1/2 z-10 hidden w-36 -translate-x-1/2 px-3 py-2 text-[12px] leading-5 group-hover:block group-focus-visible:block" aria-hidden>
-                  <b className="block font-semibold">{fmtDate(date, { weekday: "short", day: "2-digit", month: "short" })}</b>
-                  {parts.map((p) => <span key={p.id} className="flex items-center gap-1.5 text-hr-muted"><span className={`h-2 w-2 rounded-[2px] ${p.bar}`} />{p.label}<b className="ml-auto font-semibold text-hr-ink">{p.n}</b></span>)}
-                </span>
-              </li>
-            )) : Array.from({ length: DAYS }, (_, i) => <li key={i} className="pb-7 pt-1"><Skeleton className="h-[146px] w-[34px]" /></li>)}
-          </ul>
-          <ul className="mt-2 flex gap-4 text-[12px]" aria-hidden>{SERIES.map((x) => <li key={x.id} className="flex items-center gap-1.5"><span className={`h-2 w-2 rounded-[2px] ${x.bar}`} />{x.label}</li>)}</ul>
-        </>
-      )}
+      {error && !data ? <div className="mt-3.5"><Problem>{error}</Problem></div>
+        : items && !items.some((d) => d.parts.some((p) => p.n)) ? <div className="mt-3.5"><EmptyState icon={ChartColumn} title="No attendance yet">The last working days will show here.</EmptyState></div>
+        : <StackedBars items={items} legend={SERIES} columns={DAYS} />}
     </SectionCard>
   );
 }
@@ -171,22 +157,22 @@ export function PeopleToday({ people, error, loading, refreshing, onRefresh, att
       <div className="px-4 pb-2"><FilterTabs label="Filter people" value={tab} onChange={setTab} options={tabs} /></div>
       {error ? <div className="px-5 pb-4"><Problem>{error}</Problem></div> : null}
       {loading ? <div className="px-5 pb-5"><SkeletonRows count={6} /></div> : list.length ? (
-        <DataTable label="Attendance today" rows={list.slice(0, SHOWN)} keyOf={({ row }) => `${row.employee_id}-${row.employee_name}`}
+        <DataTable label="Attendance today" openLabel="View attendance" rows={list.slice(0, SHOWN)} keyOf={({ row }) => `${row.employee_id}-${row.employee_name}`}
           hrefOf={({ row }) => {
             const id = row.user_id ?? row.employee_id;
             return attendanceHref && Number(id) > 0 ? `${attendanceHref}/0?employee_id=${encodeURIComponent(String(id))}` : undefined;
           }}
           columns={[
-            { id: "name", head: "Employee", className: "w-1/2 sm:w-auto", cell: ({ row }) => (
+            { id: "name", head: "Employee", cell: ({ row }) => (
               <span className="flex min-w-0 items-center gap-2.5">
                 <UserAvatar view={false} initials={2} name={row.employee_name} image={row.employee_profile_img} className="h-7 w-7 rounded-full text-[11px]" />
-                <span className="min-w-0"><span className="block truncate">{row.employee_name}</span>{row.attendance_check_in_time ? <span className="block text-[12px] font-normal text-hr-muted sm:hidden">In {fmtTime(row.attendance_check_in_time)}</span> : null}</span>
+                <span className="min-w-0"><span className="block truncate">{row.employee_name}</span>{row.attendance_check_in_time ? <span className="block text-[12px] font-normal text-hr-muted md:hidden">In {fmtTime(row.attendance_check_in_time)}</span> : null}</span>
               </span>
             ) },
-            { id: "code", head: "Code", className: "max-md:hidden", cell: ({ row }) => <span className="text-hr-muted">{row.emp_code || "–"}</span> },
-            { id: "in", head: "First punch", className: "whitespace-nowrap max-sm:hidden", cell: ({ row }) => time(row.attendance_check_in_time) },
-            { id: "out", head: "Last punch", className: "whitespace-nowrap max-md:hidden", cell: ({ row }) => time(row.attendance_check_out_time) },
-            { id: "status", head: "Status", cell: ({ bucket }) => <StatusChip tone={BUCKETS[bucket].tone}>{BUCKETS[bucket].label}</StatusChip> },
+            { id: "code", head: "Code", cell: ({ row }) => <span className="text-hr-muted">{row.emp_code || "–"}</span> },
+            { id: "in", head: "First punch", className: "whitespace-nowrap", cell: ({ row }) => time(row.attendance_check_in_time) },
+            { id: "out", head: "Last punch", className: "whitespace-nowrap", cell: ({ row }) => time(row.attendance_check_out_time) },
+            { id: "status", head: "Status", phone: "aside", cell: ({ bucket }) => <StatusChip tone={BUCKETS[bucket].tone}>{BUCKETS[bucket].label}</StatusChip> },
           ]} />
       ) : error ? null : (
         <div className="px-5 pb-5 pt-1">{q ? <EmptyState icon={SearchX} title="No one matches your search">Try a different name or code.</EmptyState> : <EmptyState icon={CalendarDays} title="No one in this list">Choose another tab to see more people.</EmptyState>}</div>
