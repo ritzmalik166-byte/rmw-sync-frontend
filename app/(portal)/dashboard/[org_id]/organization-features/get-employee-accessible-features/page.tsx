@@ -34,19 +34,19 @@ type UserRow = {
 };
 
 const AVATAR_COLORS = [
-  "bg-[#E8F4FB] text-[#008CD3]",
-  "bg-[#E6F4EA] text-[#0F9D58]",
-  "bg-[#FEF3E6] text-[#E8710A]",
-  "bg-[#F3E8FD] text-[#7B1FA2]",
-  "bg-[#FCE8E6] text-[#D93025]",
-  "bg-[#E8EAF6] text-[#3F51B5]",
+  "bg-hr-fill text-hr-primary",
+  "bg-hr-success-soft text-hr-success-ink",
+  "bg-hr-late-soft text-hr-late-ink",
+  "bg-hr-leave-soft text-hr-leave-ink",
+  "bg-hr-absent-soft text-hr-absent-ink",
+  "bg-hr-fill text-hr-primary",
 ];
 
 const MODULE_ICON_COLORS = [
-  "bg-[#E8F4FB] text-[#008CD3]",
-  "bg-[#E6F4EA] text-[#0F9D58]",
-  "bg-[#FEF3E6] text-[#E8710A]",
-  "bg-[#F3E8FD] text-[#7B1FA2]",
+  "bg-hr-fill text-hr-primary",
+  "bg-hr-success-soft text-hr-success-ink",
+  "bg-hr-late-soft text-hr-late-ink",
+  "bg-hr-leave-soft text-hr-leave-ink",
 ];
 
 function avatarColorClass(name: string) {
@@ -65,8 +65,8 @@ function moduleColorClass(name: string) {
   return MODULE_ICON_COLORS[Math.abs(hash) % MODULE_ICON_COLORS.length];
 }
 
-const mobileCaptionCls = "text-[11px] leading-snug text-[#6B7280]";
-const mobileValueCls = "text-[12px] font-semibold text-[#1F2937]";
+const mobileCaptionCls = "text-[11px] leading-snug text-hr-muted";
+const mobileValueCls = "text-[12px] font-semibold text-hr-ink";
 
 function userInitials(name: string) {
   const parts = name.trim().split(/\s+/).filter(Boolean);
@@ -82,22 +82,22 @@ function featureInitials(name: string) {
 }
 
 function zohoSearchCls() {
-  return "w-full rounded-md border border-[#E4E7EC] bg-white py-2 pl-9 pr-3 text-[12px] text-[#1F2937] outline-none transition placeholder:text-[#9CA3AF] focus:border-[#008CD3] focus:ring-2 focus:ring-[#008CD3]/15 lg:rounded-lg lg:text-[13px]";
+  return "w-full rounded-md border border-hr-line bg-white py-2 pl-9 pr-3 text-[12px] text-hr-ink outline-none transition placeholder:text-hr-muted focus:border-hr-primary focus:ring-2 focus:ring-hr-primary/15 lg:rounded-lg lg:text-[13px]";
 }
 
 function zohoPrimaryBtnCls(full = false) {
-  return `inline-flex min-h-[40px] items-center justify-center rounded-lg bg-[#008CD3] px-4 py-2 text-[13px] font-medium text-white transition active:scale-[0.98] hover:bg-[#0070AA] disabled:pointer-events-none disabled:opacity-50 ${full ? "w-full" : ""}`;
+  return `inline-flex min-h-[40px] items-center justify-center rounded-lg bg-hr-primary px-4 py-2 text-[13px] font-medium text-white transition active:scale-[0.98] hover:bg-hr-primary-dark disabled:pointer-events-none disabled:opacity-50 ${full ? "w-full" : ""}`;
 }
 
 function zohoSecondaryBtnCls(full = false) {
-  return `inline-flex min-h-[40px] items-center justify-center rounded-lg border border-[#E4E7EC] bg-white px-3 py-2 text-[12px] font-medium text-[#374151] transition hover:bg-[#F9FAFB] disabled:pointer-events-none disabled:opacity-50 ${full ? "w-full" : ""}`;
+  return `inline-flex min-h-[40px] items-center justify-center rounded-lg border border-hr-line bg-white px-3 py-2 text-[12px] font-medium text-hr-text transition hover:bg-hr-subtle disabled:pointer-events-none disabled:opacity-50 ${full ? "w-full" : ""}`;
 }
 
 function zohoDangerBtnCls(compact = false) {
   const size = compact
     ? "min-h-[32px] px-2 py-1 text-[11px]"
     : "min-h-[36px] px-2.5 py-1 text-[11.5px]";
-  return `inline-flex ${size} shrink-0 items-center justify-center rounded-md border border-[#F5C6C2] bg-[#FCE8E6] font-medium text-[#D93025] transition active:scale-[0.98] hover:bg-[#FCE8E6]/80 disabled:pointer-events-none disabled:opacity-50`;
+  return `inline-flex ${size} shrink-0 items-center justify-center rounded-md border border-hr-absent/25 bg-hr-absent-soft font-medium text-hr-absent-ink transition active:scale-[0.98] hover:bg-hr-absent-soft/80 disabled:pointer-events-none disabled:opacity-50`;
 }
 
 function displayUserName(user: UserRow) {
@@ -274,16 +274,16 @@ export default function GetEmployeeAccessibleFeaturesPage() {
   ];
 
   return (
-    <section className="min-h-full bg-[#F5F7FA] pb-3 [font-family:var(--font-inter),system-ui,sans-serif] max-lg:-mx-1 sm:max-lg:-mx-2 lg:space-y-5 lg:p-6 lg:pb-8">
+    <section className="min-h-full bg-hr-subtle pb-3 [font-family:var(--font-inter),system-ui,sans-serif] max-lg:-mx-1 sm:max-lg:-mx-2 lg:space-y-5 lg:p-6 lg:pb-8">
       {/* Mobile & tablet: Zoho-style */}
       <div className="lg:hidden">
-        <div className="sticky top-0 z-20 border-b border-[#E4E7EC] bg-white shadow-sm">
+        <div className="sticky top-0 z-20 border-b border-hr-line bg-white shadow-sm">
           <div className="flex items-center gap-2 px-3 py-2.5">
-            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#E8F4FB] text-[#008CD3]">
+            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-hr-fill text-hr-primary">
               <KeyRound className="h-4 w-4" aria-hidden />
             </div>
             <div className="min-w-0 flex-1">
-              <h1 className="truncate text-[13.5px] font-semibold text-[#1F2937]">
+              <h1 className="truncate text-[13.5px] font-semibold text-hr-ink">
                 Feature access
               </h1>
               <p className={`truncate ${mobileCaptionCls}`}>
@@ -297,14 +297,14 @@ export default function GetEmployeeAccessibleFeaturesPage() {
             <button
               type="button"
               onClick={() => void refreshAll()}
-              className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md border border-[#E4E7EC] text-[#008CD3] active:bg-[#F5F7FA]"
+              className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md border border-hr-line text-hr-primary active:bg-hr-subtle"
               aria-label="Refresh"
             >
               <RefreshCw className={`h-4 w-4 ${loading ? "animate-spin" : ""}`} />
             </button>
           </div>
           <div className="flex gap-0.5 px-3 pb-2.5">
-            <div className="flex w-full rounded-md bg-[#F5F7FA] p-0.5">
+            <div className="flex w-full rounded-md bg-hr-subtle p-0.5">
               {mobileTabs.map((tab) => (
                 <button
                   key={tab.id}
@@ -312,17 +312,17 @@ export default function GetEmployeeAccessibleFeaturesPage() {
                   onClick={() => setMobileMainTab(tab.id)}
                   className={`flex min-w-0 flex-1 items-center justify-center gap-1 rounded-[5px] px-2 py-1.5 text-[11.5px] font-medium transition active:scale-[0.98] ${
                     mobileMainTab === tab.id
-                      ? "bg-white text-[#008CD3] shadow-sm"
-                      : "text-[#6B7280]"
+                      ? "bg-white text-hr-primary shadow-sm"
+                      : "text-hr-muted"
                   }`}
                 >
                   {tab.label}
                   {tab.badge != null && tab.badge > 0 ? (
                     <span
-                      className={`inline-flex h-4 min-w-4 items-center justify-center rounded-full px-0.5 text-[10px] ${
+                      className={`inline-flex h-4 min-w-4 items-center justify-center rounded-full px-0.5 text-[11px] ${
                         mobileMainTab === tab.id
-                          ? "bg-[#E8F4FB] text-[#008CD3]"
-                          : "bg-[#E4E7EC] text-[#6B7280]"
+                          ? "bg-hr-fill text-hr-primary"
+                          : "bg-hr-fill text-hr-muted"
                       }`}
                     >
                       {tab.badge > 9 ? "9+" : tab.badge}
@@ -335,29 +335,29 @@ export default function GetEmployeeAccessibleFeaturesPage() {
         </div>
 
         {error ? (
-          <div className="mx-3 mt-2 rounded-lg border border-[#F5C6C2] bg-[#FCE8E6] px-3 py-2 text-[11.5px] text-[#D93025]">
+          <div className="mx-3 mt-2 rounded-lg border border-hr-absent/25 bg-hr-absent-soft px-3 py-2 text-[11.5px] text-hr-absent-ink">
             {error}
           </div>
         ) : null}
 
         {actionMessage ? (
-          <div className="mx-3 mt-2 rounded-lg border border-[#A8DAB5] bg-[#E6F4EA] px-3 py-2 text-[11.5px] text-[#0F9D58]">
+          <div className="mx-3 mt-2 rounded-lg border border-hr-success/25 bg-hr-success-soft px-3 py-2 text-[11.5px] text-hr-success-ink">
             {actionMessage}
           </div>
         ) : null}
 
         {loading ? (
-          <div className="flex flex-col items-center justify-center gap-2 py-16 text-[#6B7280]">
-            <Loader2 className="h-7 w-7 animate-spin text-[#008CD3]" aria-hidden />
+          <div className="flex flex-col items-center justify-center gap-2 py-16 text-hr-muted">
+            <Loader2 className="h-7 w-7 animate-spin text-hr-primary" aria-hidden />
             <p className="text-[12px]">Loading members…</p>
           </div>
         ) : null}
 
         {!loading && !error && mobileMainTab === "members" ? (
           <div>
-            <div className="border-b border-[#E4E7EC] bg-white px-3 py-2">
+            <div className="border-b border-hr-line bg-white px-3 py-2">
               <div className="relative">
-                <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#9CA3AF]" aria-hidden />
+                <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-hr-muted" aria-hidden />
                 <input
                   type="search"
                   value={searchQuery}
@@ -367,10 +367,10 @@ export default function GetEmployeeAccessibleFeaturesPage() {
                 />
               </div>
             </div>
-            <ul className="divide-y divide-[#E4E7EC] bg-white">
+            <ul className="divide-y divide-hr-line bg-white">
               {filteredUsers.length === 0 ? (
                 <li className="px-3 py-12 text-center">
-                  <Users className="mx-auto h-8 w-8 text-[#9CA3AF]" aria-hidden />
+                  <Users className="mx-auto h-8 w-8 text-hr-muted" aria-hidden />
                   <p className={`mt-3 ${mobileValueCls}`}>No members found</p>
                   <p className={`mt-1 ${mobileCaptionCls}`}>
                     Try another search or refresh the list.
@@ -388,7 +388,7 @@ export default function GetEmployeeAccessibleFeaturesPage() {
                       <button
                         type="button"
                         onClick={() => selectMobileUser(user.user_id)}
-                        className="flex w-full items-center gap-2.5 px-3 py-3 text-left active:bg-[#F5F7FA]"
+                        className="flex w-full items-center gap-2.5 px-3 py-3 text-left active:bg-hr-subtle"
                       >
                         <span
                           className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-[11px] font-semibold ${avatarColorClass(name)}`}
@@ -400,15 +400,15 @@ export default function GetEmployeeAccessibleFeaturesPage() {
                           <p className={`truncate ${mobileCaptionCls}`}>
                             {String(user.user_email || "No email")}
                           </p>
-                          <p className="truncate text-[10px] text-[#9CA3AF]">
+                          <p className="truncate text-[11px] text-hr-muted">
                             {String(user.role_name || "employee")} · {featureCount} module
                             {featureCount === 1 ? "" : "s"}
                           </p>
                         </div>
                         {active ? (
-                          <Check className="h-4 w-4 shrink-0 text-[#008CD3]" aria-hidden />
+                          <Check className="h-4 w-4 shrink-0 text-hr-primary" aria-hidden />
                         ) : (
-                          <ChevronRight className="h-4 w-4 shrink-0 text-[#9CA3AF]" aria-hidden />
+                          <ChevronRight className="h-4 w-4 shrink-0 text-hr-muted" aria-hidden />
                         )}
                       </button>
                     </li>
@@ -422,8 +422,8 @@ export default function GetEmployeeAccessibleFeaturesPage() {
         {!loading && !error && mobileMainTab === "access" ? (
           <div>
             {!mobileSelectedUser ? (
-              <div className="mx-3 mt-3 rounded-lg border border-[#E4E7EC] bg-white px-4 py-12 text-center">
-                <Users className="mx-auto h-8 w-8 text-[#9CA3AF]" aria-hidden />
+              <div className="mx-3 mt-3 rounded-lg border border-hr-line bg-white px-4 py-12 text-center">
+                <Users className="mx-auto h-8 w-8 text-hr-muted" aria-hidden />
                 <p className={`mt-3 ${mobileValueCls}`}>Select a member first</p>
                 <p className={`mt-1 ${mobileCaptionCls}`}>
                   Go to Members and pick someone to view their module access.
@@ -438,8 +438,8 @@ export default function GetEmployeeAccessibleFeaturesPage() {
               </div>
             ) : (
               <>
-                <div className="border-b border-[#E4E7EC] bg-[#E8F4FB]/50 px-3 py-2.5">
-                  <p className="text-[10px] font-semibold uppercase tracking-wide text-[#008CD3]">
+                <div className="border-b border-hr-line bg-hr-fill/50 px-3 py-2.5">
+                  <p className="text-[11px] font-semibold uppercase tracking-wide text-hr-primary">
                     Module access for
                   </p>
                   <p className={mobileValueCls}>{displayUserName(mobileSelectedUser)}</p>
@@ -450,15 +450,15 @@ export default function GetEmployeeAccessibleFeaturesPage() {
                 </div>
 
                 {(mobileSelectedUser.features ?? []).length === 0 ? (
-                  <div className="mx-3 mt-3 rounded-lg border border-dashed border-[#E4E7EC] bg-white px-4 py-12 text-center">
-                    <Puzzle className="mx-auto h-8 w-8 text-[#9CA3AF]" aria-hidden />
+                  <div className="mx-3 mt-3 rounded-lg border border-dashed border-hr-line bg-white px-4 py-12 text-center">
+                    <Puzzle className="mx-auto h-8 w-8 text-hr-muted" aria-hidden />
                     <p className={`mt-3 ${mobileValueCls}`}>No modules assigned</p>
                     <p className={`mt-1 ${mobileCaptionCls}`}>
                       This member has no accessible organization modules yet.
                     </p>
                   </div>
                 ) : (
-                  <ul className="divide-y divide-[#E4E7EC] bg-white">
+                  <ul className="divide-y divide-hr-line bg-white">
                     {(mobileSelectedUser.features ?? []).map((f) => {
                       const key = `${mobileSelectedUser.user_id}:${f.feature_id}`;
                       const removing = removingKey === key;
@@ -473,7 +473,7 @@ export default function GetEmployeeAccessibleFeaturesPage() {
                             </span>
                             <div className="min-w-0 flex-1">
                               <p className={`truncate ${mobileValueCls}`}>{title}</p>
-                              <p className="text-[10px] text-[#9CA3AF]">
+                              <p className="text-[11px] text-hr-muted">
                                 ID {String(f.feature_id)}
                               </p>
                               <button
@@ -506,14 +506,14 @@ export default function GetEmployeeAccessibleFeaturesPage() {
       <div className="mx-auto hidden max-w-6xl space-y-5 lg:block">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div className="flex items-start gap-3">
-            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#E8F4FB] text-[#008CD3]">
+            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-hr-fill text-hr-primary">
               <KeyRound className="h-5 w-5" aria-hidden />
             </span>
             <div>
-              <h1 className="text-[16px] font-semibold text-[#1F2937]">
+              <h1 className="text-[16px] font-semibold text-hr-ink">
                 Employee feature access
               </h1>
-              <p className="text-[12px] text-[#6B7280]">
+              <p className="text-[12px] text-hr-muted">
                 View roles and module access. Expand a member to remove access.
               </p>
             </div>
@@ -531,27 +531,27 @@ export default function GetEmployeeAccessibleFeaturesPage() {
         </div>
 
         <div className="grid gap-3 sm:grid-cols-2">
-          <div className="rounded-lg border border-[#E4E7EC] bg-white px-4 py-3 shadow-sm">
-            <p className="text-[10px] font-semibold uppercase tracking-wide text-[#9CA3AF]">
+          <div className="rounded-lg border border-hr-line bg-white px-4 py-3 shadow-sm">
+            <p className="text-[11px] font-semibold uppercase tracking-wide text-hr-muted">
               Members shown
             </p>
-            <p className="mt-0.5 text-2xl font-semibold text-[#1F2937]">{visibleUsers.length}</p>
-            <p className="text-[11.5px] text-[#6B7280]">Admin users are hidden.</p>
+            <p className="mt-0.5 text-2xl font-semibold text-hr-ink">{visibleUsers.length}</p>
+            <p className="text-[11.5px] text-hr-muted">Admin users are hidden.</p>
           </div>
-          <div className="rounded-lg border border-[#E4E7EC] bg-white px-4 py-3 shadow-sm">
-            <p className="text-[10px] font-semibold uppercase tracking-wide text-[#008CD3]">
+          <div className="rounded-lg border border-hr-line bg-white px-4 py-3 shadow-sm">
+            <p className="text-[11px] font-semibold uppercase tracking-wide text-hr-primary">
               Accessible modules
             </p>
-            <p className="mt-0.5 text-2xl font-semibold text-[#1F2937]">{totalFeatures}</p>
-            <p className="text-[11.5px] text-[#6B7280]">Across all visible members.</p>
+            <p className="mt-0.5 text-2xl font-semibold text-hr-ink">{totalFeatures}</p>
+            <p className="text-[11.5px] text-hr-muted">Across all visible members.</p>
           </div>
         </div>
 
-        <div className="rounded-lg border border-[#E4E7EC] bg-white p-4 shadow-sm">
+        <div className="rounded-lg border border-hr-line bg-white p-4 shadow-sm">
           <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
             <div className="relative flex-1">
               <Search
-                className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#9CA3AF]"
+                className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-hr-muted"
                 aria-hidden
               />
               <input
@@ -562,35 +562,35 @@ export default function GetEmployeeAccessibleFeaturesPage() {
                 className={zohoSearchCls()}
               />
             </div>
-            <span className="inline-flex shrink-0 rounded-md bg-[#E8F4FB] px-2 py-1 text-[11.5px] font-medium text-[#008CD3]">
+            <span className="inline-flex shrink-0 rounded-md bg-hr-fill px-2 py-1 text-[11.5px] font-medium text-hr-primary">
               {filteredUsers.length} result{filteredUsers.length === 1 ? "" : "s"}
             </span>
           </div>
           {actionMessage ? (
-            <p className="mt-2 rounded-lg border border-[#A8DAB5] bg-[#E6F4EA] px-3 py-2 text-[12px] text-[#0F9D58]">
+            <p className="mt-2 rounded-lg border border-hr-success/25 bg-hr-success-soft px-3 py-2 text-[12px] text-hr-success-ink">
               {actionMessage}
             </p>
           ) : null}
         </div>
 
         {loading ? (
-          <div className="flex flex-col items-center justify-center gap-2 rounded-lg border border-[#E4E7EC] bg-white py-16 text-[#6B7280]">
-            <Loader2 className="h-7 w-7 animate-spin text-[#008CD3]" aria-hidden />
+          <div className="flex flex-col items-center justify-center gap-2 rounded-lg border border-hr-line bg-white py-16 text-hr-muted">
+            <Loader2 className="h-7 w-7 animate-spin text-hr-primary" aria-hidden />
             <p className="text-[12px]">Loading members…</p>
           </div>
         ) : null}
 
         {error ? (
-          <div className="rounded-lg border border-[#F5C6C2] bg-[#FCE8E6] px-4 py-3 text-[12px] text-[#D93025]">
+          <div className="rounded-lg border border-hr-absent/25 bg-hr-absent-soft px-4 py-3 text-[12px] text-hr-absent-ink">
             {error}
           </div>
         ) : null}
 
         {!loading && !error && filteredUsers.length === 0 ? (
-          <div className="rounded-lg border border-dashed border-[#E4E7EC] bg-white px-6 py-14 text-center">
-            <Users className="mx-auto h-8 w-8 text-[#9CA3AF]" aria-hidden />
-            <p className="mt-3 text-[13.5px] font-semibold text-[#1F2937]">No members found</p>
-            <p className="mt-1 text-[12px] text-[#6B7280]">Try a different search term.</p>
+          <div className="rounded-lg border border-dashed border-hr-line bg-white px-6 py-14 text-center">
+            <Users className="mx-auto h-8 w-8 text-hr-muted" aria-hidden />
+            <p className="mt-3 text-[13.5px] font-semibold text-hr-ink">No members found</p>
+            <p className="mt-1 text-[12px] text-hr-muted">Try a different search term.</p>
           </div>
         ) : null}
 
@@ -603,7 +603,7 @@ export default function GetEmployeeAccessibleFeaturesPage() {
               return (
                 <article
                   key={String(user.user_id)}
-                  className="rounded-lg border border-[#E4E7EC] bg-white p-3 shadow-sm transition hover:border-[#008CD3]/25"
+                  className="rounded-lg border border-hr-line bg-white p-3 shadow-sm transition hover:border-hr-primary/25"
                 >
                   <div className="flex items-start gap-2.5">
                     <span
@@ -612,21 +612,21 @@ export default function GetEmployeeAccessibleFeaturesPage() {
                       {userInitials(name)}
                     </span>
                     <div className="min-w-0 flex-1">
-                      <p className="truncate text-[13px] font-semibold text-[#1F2937]">{name}</p>
-                      <p className="truncate text-[11.5px] text-[#6B7280]">
+                      <p className="truncate text-[13px] font-semibold text-hr-ink">{name}</p>
+                      <p className="truncate text-[11.5px] text-hr-muted">
                         {String(user.user_email || "No email")}
                       </p>
-                      <p className="truncate text-[11.5px] text-[#9CA3AF]">
+                      <p className="truncate text-[11.5px] text-hr-muted">
                         {String(user.user_phone || "No phone")}
                       </p>
-                      <span className="mt-1 inline-flex rounded-md bg-[#F5F7FA] px-1.5 py-0.5 text-[10px] font-medium uppercase text-[#6B7280]">
+                      <span className="mt-1 inline-flex rounded-md bg-hr-subtle px-1.5 py-0.5 text-[11px] font-medium uppercase text-hr-muted">
                         {String(user.role_name || "employee")}
                       </span>
                     </div>
                   </div>
 
                   <div className="mt-3">
-                    <p className="mb-1.5 text-[10px] font-semibold uppercase tracking-wide text-[#9CA3AF]">
+                    <p className="mb-1.5 text-[11px] font-semibold uppercase tracking-wide text-hr-muted">
                       Module access
                     </p>
                     <button
@@ -648,7 +648,7 @@ export default function GetEmployeeAccessibleFeaturesPage() {
                   </div>
 
                   {isOpen ? (
-                    <div className="mt-2 space-y-1.5 rounded-md border border-[#E4E7EC] bg-[#F9FAFB] p-2.5">
+                    <div className="mt-2 space-y-1.5 rounded-md border border-hr-line bg-hr-subtle p-2.5">
                       {userFeatures.map((f) => {
                         const key = `${user.user_id}:${f.feature_id}`;
                         const removing = removingKey === key;
@@ -656,13 +656,13 @@ export default function GetEmployeeAccessibleFeaturesPage() {
                         return (
                           <div
                             key={String(f.feature_id)}
-                            className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-[#E4E7EC] bg-white px-2 py-1.5"
+                            className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-hr-line bg-white px-2 py-1.5"
                           >
                             <div className="min-w-0 flex-1">
-                              <p className="truncate text-[11.5px] font-medium text-[#1F2937]">
+                              <p className="truncate text-[11.5px] font-medium text-hr-ink">
                                 {title}
                               </p>
-                              <p className="text-[10px] text-[#9CA3AF]">
+                              <p className="text-[11px] text-hr-muted">
                                 ID {String(f.feature_id)}
                               </p>
                             </div>
