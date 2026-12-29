@@ -1,12 +1,13 @@
 import { Check, X } from "lucide-react";
 import Link from "next/link";
 
-import screenLeaves from "./_assets/screen-app-leaves.webp";
+import screenAttendance from "./_assets/screen-app-attendance.webp";
 import AppSection from "./_components/AppSection";
 import Customers from "./_components/Customers";
 import { EnquireButton } from "./_components/Enquiry";
 import Faq from "./_components/Faq";
-import FeatureStack from "./_components/FeatureStack";
+import FeatureHighlights from "./_components/FeatureHighlights";
+import FlowStrip from "./_components/FlowStrip";
 import PlanCards from "./_components/PlanCards";
 import PunchStory from "./_components/PunchStory";
 import { DashboardShot, Phone } from "./_components/Screens";
@@ -37,29 +38,27 @@ const BEFORE_AFTER = [
 export default function HomePage() {
   return (
     <>
-      <section data-hero className="scene relative overflow-hidden">
-        <div className="wrap pb-16 pt-12 sm:pb-24 sm:pt-20">
-          <div className="rise grid items-end gap-7 lg:grid-cols-[1.45fr_1fr] lg:gap-14">
+      <section data-hero className="hero on-dark relative overflow-hidden">
+        <div className="wrap grid items-center gap-12 py-14 sm:py-20 lg:min-h-[min(44rem,calc(100svh-4.5rem))] lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] lg:gap-14 lg:py-16">
+          <div className="rise">
             <h1 className="t-display">Attendance that is ready for payroll every day</h1>
-            <div>
-              <p className="t-lead">RMW-HR connects your biometric machines with leave, employee records and payroll data, on the web and in a mobile app.</p>
-              <div className="mt-6 flex flex-col gap-3 sm:flex-row">
-                <EnquireButton>Book a demo</EnquireButton>
-                <Link href="/register?plan=basic" className="btn btn-outline">Create free account</Link>
-              </div>
+            <p className="t-lead mt-6 max-w-xl">RMW-HR connects your biometric machines with leave, employee records and payroll data, on the web and in a mobile app.</p>
+            <div className="mt-8 flex flex-col gap-3 sm:flex-row">
+              <EnquireButton className="btn btn-sun">Book a demo</EnquireButton>
+              <Link href="/register?plan=basic" className="btn btn-ghost-dark">Create free account</Link>
             </div>
           </div>
-          <div className="relative mt-12 sm:mt-16">
-            <div data-tilt className="overflow-hidden sm:overflow-visible"><DashboardShot priority className="w-[175%] sm:w-full" /></div>
-            <div data-depth="60" className="absolute -bottom-6 right-1 w-[42%] sm:-bottom-10 sm:right-6 sm:w-[21%]"><Phone src={screenLeaves} alt="Leave balance and requests in the mobile app" priority /></div>
+          <div className="relative pb-10 lg:pb-8">
+            <DashboardShot priority small className="lg:w-[60rem] lg:max-w-none" />
+            <div className="absolute -bottom-2 right-2 w-[34%] max-w-[12.5rem] sm:right-8 sm:w-[26%] lg:-left-10 lg:right-auto lg:w-[11rem]"><Phone src={screenAttendance} alt="One person's attendance for the month in the mobile app" priority /></div>
           </div>
         </div>
       </section>
 
-      <section aria-label="At a glance" className="border-b border-[var(--line)]">
-        <dl data-reveal-group className="wrap grid gap-x-8 gap-y-6 py-9 sm:grid-cols-2 lg:grid-cols-4">
+      <section aria-label="At a glance" className="border-b border-[var(--line)] bg-[var(--tint)]">
+        <dl className="wrap grid grid-cols-2 gap-x-6 gap-y-6 py-8 lg:grid-cols-4">
           {FACTS.map((f) => (
-            <div key={f.title} className="border-l-2 border-[var(--accent-2)] pl-4">
+            <div key={f.title} className="border-l-2 border-[var(--gold)] pl-4">
               <dt className="t-h4">{f.title}</dt>
               <dd className="t-sm">{f.text}</dd>
             </div>
@@ -67,15 +66,17 @@ export default function HomePage() {
         </dl>
       </section>
 
-      <Statement>Every punch, shift, leave request and salary detail belongs to one employee record. RMW-HR keeps that record, so nobody has to rebuild it at month end.</Statement>
+      <FlowStrip />
 
-      <section className="pb-[clamp(4rem,3rem+4vw,7rem)]">
+      <section className="band bg-[var(--tint)]">
         <div className="wrap">
           <h2 className="t-h2 max-w-3xl">Six parts of HR that work from the same record</h2>
           <p className="t-lead mt-4 max-w-2xl">Use what you need today and switch on the rest later. Names and numbers in these screens are sample data.</p>
-          <FeatureStack />
+          <FeatureHighlights />
         </div>
       </section>
+
+      <Statement>Every punch, shift, leave request and salary detail belongs to one employee record. RMW-HR keeps that record, so nobody has to rebuild it at month end.</Statement>
 
       <PunchStory />
 
@@ -134,7 +135,6 @@ export default function HomePage() {
 
       <section aria-label="Book a demo" className="wrap pb-16 sm:pb-24">
         <div className="on-dark night relative overflow-hidden rounded-3xl">
-          <span aria-hidden data-depth="50" className="glow -right-24 -top-32 bg-[#ff8c6e]" />
           <div className="relative grid items-center gap-10 md:grid-cols-2">
             <div className="p-7 sm:p-12 lg:p-16">
               <h2 className="t-h2">Bring your own rules to the demo</h2>

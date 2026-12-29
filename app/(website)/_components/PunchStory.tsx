@@ -74,7 +74,7 @@ export default function PunchStory() {
             {STEPS.map((s, i) => (
               <li key={s.title}>
                 <button type="button" onClick={() => choose(i)} aria-current={active === i ? "step" : undefined} className="flex w-full gap-5 py-3 text-left">
-                  <span className={`t-h4 relative flex h-[2.875rem] w-[2.875rem] flex-none items-center justify-center rounded-full border-2 transition-colors duration-300 ${i <= active ? "border-[var(--sun)] bg-[var(--sun)] !text-[var(--ink-deep)]" : "border-[#6a5fb0] night"}`}>{i + 1}</span>
+                  <span className={`t-h4 relative flex h-[2.875rem] w-[2.875rem] flex-none items-center justify-center rounded-full border-2 transition-colors duration-300 ${i <= active ? "border-[var(--sun)] bg-[var(--sun)] !text-[var(--ink-deep)]" : "border-white/30 night"}`}>{i + 1}</span>
                   <span className={`transition-opacity duration-300 ${active === i ? "" : "opacity-60"}`}>
                     <span className="t-h3 block pt-2">{s.title}</span>
                     <span className="t-body mt-1 block">{s.text}</span>

@@ -4,6 +4,7 @@ import type { ReactNode } from "react";
 
 import WebsiteAuthRedirect from "@/components/website/layout/WebsiteAuthRedirect";
 
+import DemoBar from "./_components/DemoBar";
 import { EnquiryProvider } from "./_components/Enquiry";
 import Footer from "./_components/Footer";
 import Header from "./_components/Header";
@@ -15,6 +16,7 @@ const sora = Sora({ variable: "--font-sora", subsets: ["latin"], display: "swap"
 const jakarta = Plus_Jakarta_Sans({ variable: "--font-jakarta", subsets: ["latin"], display: "swap" });
 
 export const metadata: Metadata = {
+  icons: { icon: "/brand/rmw-hr-app-icon.png", apple: "/brand/rmw-hr-app-icon.png" },
   title: { default: "RMW-HR | Attendance, leave and HR software", template: "%s | RMW-HR" },
   description:
     "RMW-HR connects your biometric attendance machines with leave, employee records, tasks and payroll data. Free for up to 10 employees.",
@@ -29,6 +31,7 @@ export default function WebsiteLayout({ children }: { children: ReactNode }) {
         <Header />
         <Main>{children}</Main>
         <Footer />
+        <DemoBar />
       </EnquiryProvider>
     </div>
   );

@@ -24,7 +24,7 @@ export default function FeaturesPage() {
       {FEATURE_GROUPS.map((g, index) => (
         <section key={g.key} id={`group-${g.key}`} aria-labelledby={`${g.key}-title`} className={`band ${index % 2 ? "bg-[var(--tint)]" : ""}`}>
           <div className="wrap">
-            <div className="grid items-center gap-10 lg:grid-cols-2 lg:gap-16">
+            <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-2 lg:gap-16">
               <div className={index % 2 ? "lg:order-2" : ""}>
                 <p className="flex items-center gap-3"><span className="tile"><g.icon className="h-5 w-5" aria-hidden /></span><span className="t-h4">{g.name}</span></p>
                 <h2 id={`${g.key}-title`} className="t-h2 mt-5">{g.title}</h2>

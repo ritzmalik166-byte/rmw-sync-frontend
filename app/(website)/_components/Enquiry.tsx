@@ -13,7 +13,7 @@ export type Topic = (typeof TOPICS)[number];
 
 const TEAM_SIZES = ["1 to 10", "11 to 50", "51 to 200", "More than 200"];
 const PROMPT_KEY = "rmw_enquiry_prompt_seen";
-const MARKETING_PATHS = new Set(["/", "/features", "/pricing", "/about"]);
+export const MARKETING_PATHS = new Set(["/", "/features", "/pricing", "/about"]);
 
 const RESULT_TEXT: Record<EnquiryResult, { title: string; text: string }> = {
   sent: { title: "Enquiry sent", text: "Thank you. Our team will contact you using the details you shared." },
@@ -157,7 +157,7 @@ export function EnquiryProvider({ children }: { children: ReactNode }) {
       {children}
 
       {showPrompt ? (
-        <aside aria-label="Book a demo" className="card rise fixed inset-x-4 bottom-4 z-40 p-5 shadow-2xl sm:left-auto sm:right-6 sm:bottom-6 sm:w-[22rem]">
+        <aside aria-label="Book a demo" className="card rise fixed bottom-6 right-6 z-40 hidden w-[22rem] p-5 shadow-2xl sm:block">
           <button type="button" onClick={dismissPrompt} aria-label="Close" className="absolute right-2 top-2 flex h-11 w-11 items-center justify-center rounded-lg text-[var(--muted)] hover:bg-[var(--tint)]">
             <X className="h-5 w-5" aria-hidden />
           </button>

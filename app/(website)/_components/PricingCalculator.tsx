@@ -69,10 +69,10 @@ export default function PricingCalculator() {
                 <legend className="t-h4 mb-3">Add-on modules</legend>
                 <div className="grid gap-2.5 sm:grid-cols-2">
                   {lines.map((l) => (
-                    <label key={l.key} className={`flex items-start gap-3 rounded-xl border border-[var(--line)] p-3.5 ${l.included ? "bg-[var(--tint)]" : "cursor-pointer hover:border-[#9b8bc4]"}`}>
+                    <label key={l.key} className={`flex items-start gap-3 rounded-xl border border-[var(--line)] p-3.5 ${l.included ? "bg-[var(--tint)]" : "cursor-pointer hover:border-[var(--accent)]"}`}>
                       <input
                         type="checkbox"
-                        className="mt-0.5 h-5 w-5 flex-none accent-[#5a34cb]"
+                        className="mt-0.5 h-5 w-5 flex-none accent-[var(--accent)]"
                         disabled={l.included}
                         checked={l.included || addOns.includes(l.key)}
                         onChange={() => setAddOns((prev) => (prev.includes(l.key) ? prev.filter((k) => k !== l.key) : [...prev, l.key]))}

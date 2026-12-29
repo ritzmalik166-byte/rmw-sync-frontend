@@ -252,4 +252,9 @@ The live website does not mention video meetings, and no plan lists them.
 
 ## 13. Wording changed in v2
 
-None yet. Each change will be listed here with the old and the new text.
+No wording has been removed or changed in meaning. Added or joined:
+
+- **Strip under the hero (new):** four titles, Punch, Attendance, Leave, Payroll sheet. The text is taken from the existing punch story and feature steps. The Leave line joins two existing sentences: "Requests are approved, and the balance and attendance record reflect the decision."
+- **Home, feature cards:** Employee records, Teams and Access no longer repeat their three "how it works" steps on the home page. The steps are still on `/features`.
+- **Logo text:** "RMW, HRMS Portal" is now the RMW HR logo.
+- **Half-page prompt:** on phones it is replaced by a "Book a demo" button that stays at the bottom of the screen.

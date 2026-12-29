@@ -90,7 +90,7 @@ export default function LoginOtpStep({ login, onVerified, onBack }: LoginOtpStep
           {login.channels.map((option) => (
             <label
               key={option.channel}
-              className="t-sm flex cursor-pointer items-center gap-3 rounded-lg border border-[#cdc3e2] px-4 py-3 text-[var(--ink)] has-[:checked]:border-[var(--accent)] has-[:checked]:bg-[var(--tint)]"
+              className="t-sm flex cursor-pointer items-center gap-3 rounded-lg border border-[var(--field)] px-4 py-3 text-[var(--ink)] has-[:checked]:border-[var(--accent)] has-[:checked]:bg-[var(--tint)]"
             >
               <input
                 type="radio"
@@ -98,7 +98,7 @@ export default function LoginOtpStep({ login, onVerified, onBack }: LoginOtpStep
                 value={option.channel}
                 checked={channel === option.channel}
                 onChange={() => setChannel(option.channel)}
-                className="accent-[#5a34cb]"
+                className="accent-[var(--accent)]"
               />
               <span>
                 <span className="block font-medium">{CHANNEL_LABEL[option.channel]}</span>

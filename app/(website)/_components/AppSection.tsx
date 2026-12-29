@@ -22,8 +22,6 @@ export default function AppSection() {
   const stores = [["Google Play", SITE.appLinks.android], ["App Store", SITE.appLinks.ios]].filter(([, url]) => url);
   return (
     <section id="app" className="on-dark night relative overflow-hidden">
-      <span aria-hidden data-depth="90" className="glow -right-32 top-10 bg-[#ff8c6e]" />
-      <span aria-hidden data-depth="-70" className="glow -left-40 bottom-0 bg-[#8b5cf6]" />
       <div className="wrap relative grid items-center gap-14 pt-20 lg:grid-cols-[1fr_1.05fr] lg:gap-12 lg:pt-0">
         <div className="lg:py-28">
           <h2 className="t-h2">The whole portal, on Android and iPhone</h2>

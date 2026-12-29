@@ -245,7 +245,7 @@ export default function WebsiteDashboardPage() {
           </div>
 
           {payload.organizations.length === 0 ? (
-            <div className="rounded-2xl border border-dashed border-[#cdc3e2] bg-white px-4 py-8 text-center t-sm">
+            <div className="rounded-2xl border border-dashed border-[var(--field)] bg-white px-4 py-8 text-center t-sm">
               No organization found for this account.
             </div>
           ) : (
