@@ -50,7 +50,7 @@ Every page also uses the shared shell: `PortalSidebar`, `AppHeader` and the kit 
 | M36 | `/dashboard/:org_id/organization-features/manage-organization-features` | `app/(portal)/dashboard/[org_id]/organization-features/manage-organization-features/page.tsx` | AccessWorkspace | Done |
 | M37 | `/dashboard/:org_id/dashboard-management/manage-assigned-dashboards` | `app/(portal)/dashboard/[org_id]/dashboard-management/manage-assigned-dashboards/page.tsx` | AccessWorkspace | Done |
 | M38 | `/dashboard/:org_id/map-users-with-emp-code` | `app/(portal)/dashboard/[org_id]/map-users-with-emp-code/page.tsx` | UserAvatar, ActiveTabs, PortalPageLoader, PortalResponseModal | Done |
-| M39 | `/dashboard/:org_id/not-authorized` | `app/(portal)/dashboard/[org_id]/not-authorized/page.tsx` | none | Pending |
+| M39 | `/dashboard/:org_id/not-authorized` | `app/(portal)/dashboard/[org_id]/not-authorized/page.tsx` | none | Done |
 | M40 | `/dashboard/:org_id/organization-features/assign-features-role-wise` | `app/(portal)/dashboard/[org_id]/organization-features/assign-features-role-wise/page.tsx` | none | Pending |
 | M41 | `/dashboard/:org_id/organization-features/get-employee-accessible-features` | `app/(portal)/dashboard/[org_id]/organization-features/get-employee-accessible-features/page.tsx` | none | Pending |
 
