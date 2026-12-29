@@ -1,5 +1,7 @@
 "use client";
 
+import { EmptyIcon } from "@/components/portal-dashboard/kit";
+import { ClipboardList } from "lucide-react";
 import { useMemo, useState } from "react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
@@ -34,35 +36,35 @@ const SORTS: Record<string, { label: string; by: (t: MyTask) => number | string 
   status: { label: "Status", by: (t) => STAGE[taskStage(t)].step },
 };
 const NO_FILTERS = { search: "", priority: "", from: "", until: "" };
-const field = "h-9 w-full min-w-0 rounded-xl border border-[#ded8e6] bg-white/80 px-2.5 text-[12.5px] font-medium outline-none transition focus:border-[#5a34cb] focus:ring-2 focus:ring-[#5a34cb]/20";
+const field = "h-9 w-full min-w-0 rounded-xl border border-hr-line bg-white px-2.5 text-[12.5px] font-medium outline-none transition focus:border-hr-primary focus:ring-2 focus:ring-hr-primary/20";
 
 function TaskCard({ task, now, href, onPerson }: { task: MyTask; now: number; href: string; onPerson: () => void }) {
   const stage = taskStage(task);
   const due = dueLabel(task, now);
   const by = task.assigned_by_name ?? "Unknown";
   return (
-    <li className={`relative flex min-w-0 flex-col rounded-2xl border bg-white/65 p-3.5 transition hover:border-[#cdbff5] hover:bg-white hover:shadow-[0_8px_20px_rgba(88,70,140,0.14)] ${due.tone === "late" ? "border-[#f9c0c9]" : "border-[#e9e0e6]"}`}>
+    <li className={`relative flex min-w-0 flex-col rounded-xl border bg-white/65 p-3.5 transition hover:border-hr-line hover:bg-white ${due.tone === "late" ? "border-hr-absent/25" : "border-hr-line"}`}>
       <div className="flex items-center justify-between gap-2">
         <StageChip stage={stage} />
         <PriorityFlag priority={task.task_priority} />
       </div>
-      <h3 className="mt-2.5 text-[14px] font-bold leading-[21px] tracking-[-0.02em]">
+      <h3 className="mt-2.5 text-[14px] font-semibold leading-[21px]">
         {/* the whole card is the link; the person button sits above it */}
-        <Link href={href} className="line-clamp-2 [overflow-wrap:anywhere] after:absolute after:inset-0 after:rounded-2xl focus-visible:outline-none focus-visible:after:outline-2 focus-visible:after:outline-[#5a34cb]">{task.task_title}</Link>
+        <Link href={href} className="line-clamp-2 [overflow-wrap:anywhere] after:absolute after:inset-0 after:rounded-xl focus-visible:outline-none focus-visible:after:outline-2 focus-visible:after:outline-hr-primary">{task.task_title}</Link>
       </h3>
-      <p className="mt-1 line-clamp-2 min-h-[36px] text-[12px] leading-[18px] text-[#4a4d78] [overflow-wrap:anywhere]">{task.task_description?.trim() || "No description added."}</p>
+      <p className="mt-1 line-clamp-2 min-h-[36px] text-[12px] leading-[18px] text-hr-muted [overflow-wrap:anywhere]">{task.task_description?.trim() || "No description added."}</p>
       <div className="mt-auto pt-3">
         <TrackBar stage={stage} />
         <div className="mt-2 flex flex-wrap items-center justify-between gap-x-3 gap-y-0.5 text-[11.5px] leading-[18px]">
-          <span className="flex items-center gap-1.5 text-[#4a4d78]"><FaCalendarDays aria-hidden />{localDate(task.task_start_date)} – {localDate(task.task_deadline)}</span>
+          <span className="flex items-center gap-1.5 text-hr-muted"><FaCalendarDays aria-hidden />{localDate(task.task_start_date)} – {localDate(task.task_deadline)}</span>
           <span className={`flex items-center gap-1.5 font-semibold ${DUE_TONE[due.tone]}`}>{due.tone === "late" ? <FaTriangleExclamation aria-hidden /> : due.tone === "done" ? <FaCircleCheck aria-hidden /> : <FaClock aria-hidden />}{due.text}</span>
         </div>
-        <div className="mt-2.5 flex items-center justify-between gap-2 border-t border-[#efe7ec] pt-2.5">
+        <div className="mt-2.5 flex items-center justify-between gap-2 border-t border-hr-line pt-2.5">
           <button type="button" onClick={onPerson} aria-haspopup="dialog" title={`View ${by}’s profile`} className="group relative z-[1] flex min-w-0 items-center gap-2 rounded-lg text-left">
             <UserAvatar name={by} image={task.assigned_by_profile_image} className="h-8 w-8 rounded-full text-[13px]" />
-            <span className="min-w-0"><span className="block text-[11px] leading-[14px] text-[#4a4d78]">Assigned by</span><span className="block truncate text-[12px] font-semibold leading-[17px] group-hover:text-[#5a34cb] group-hover:underline">{by}</span></span>
+            <span className="min-w-0"><span className="block text-[11px] leading-[14px] text-hr-muted">Assigned by</span><span className="block truncate text-[12px] font-semibold leading-[17px] group-hover:text-hr-primary group-hover:underline">{by}</span></span>
           </button>
-          <span className="flex shrink-0 items-center gap-1.5 text-[11.5px] font-semibold text-[#5a34cb]" aria-hidden>#{task.task_id} <FaArrowRight className="text-[11px]" /></span>
+          <span className="flex shrink-0 items-center gap-1.5 text-[11.5px] font-semibold text-hr-primary" aria-hidden>#{task.task_id} <FaArrowRight className="text-[11px]" /></span>
         </div>
       </div>
     </li>
@@ -137,14 +139,14 @@ export default function MyTasksPage() {
   const searchBox = (
     <label className="relative block">
       <span className="sr-only">Search tasks</span>
-      <FaMagnifyingGlass className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-[12px] text-[#5a34cb]" aria-hidden />
+      <FaMagnifyingGlass className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-[12px] text-hr-primary" aria-hidden />
       <input type="search" value={filters.search} onChange={(e) => setFilters((f) => ({ ...f, search: e.target.value }))} placeholder="Search tasks" className={`${field} pl-9`} />
     </label>
   );
   const refresh = () => { reload(); assigners.reload(); };
 
   return (
-    <div className="space-y-4 text-[#0b0b4f]">
+    <div className="space-y-4 text-hr-ink">
       {/* Row 1: header, split like the home page into a wide card and a side card */}
       <div className="grid gap-x-[14px] gap-y-4 xl:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
         <HistoryHero title="My tasks" subtitle="Work assigned to you" actions={
@@ -167,18 +169,18 @@ export default function MyTasksPage() {
         </HistoryHero>
 
         <HomeCard className="flex h-full min-w-0 flex-col" bodyClassName="flex flex-1 flex-col justify-between gap-3 md:max-xl:flex-row md:max-xl:items-center md:max-xl:gap-6"
-          icon={<FaListCheck />} iconClassName={`${headIcon} bg-[#eee1fd] text-[#6b2fd0]`} title="Your progress" subtitle="Across all your tasks">
+          icon={<FaListCheck />} iconClassName={`${headIcon} bg-hr-leave-soft text-hr-leave-ink`} title="Your progress" subtitle="Across all your tasks">
           {data ? (
             <>
               <HistoryTiles items={[
-                { k: "Overdue", v: overdue.length, icon: <FaTriangleExclamation />, bg: "bg-[#fde2e6]", fg: "text-[#d3123f]" },
-                { k: "Next 7 days", v: dueSoon.length, icon: <FaCalendarWeek />, bg: "bg-[#deecfd]", fg: "text-[#0b70e0]" },
-                { k: "Total", v: tasks.length, icon: <FaLayerGroup />, bg: "bg-[#eee1fd]", fg: "text-[#6b2fd0]" },
+                { k: "Overdue", v: overdue.length, icon: <FaTriangleExclamation />, bg: "bg-hr-absent-soft", fg: "text-hr-absent-ink" },
+                { k: "Next 7 days", v: dueSoon.length, icon: <FaCalendarWeek />, bg: "bg-hr-half-soft", fg: "text-hr-primary" },
+                { k: "Total", v: tasks.length, icon: <FaLayerGroup />, bg: "bg-hr-leave-soft", fg: "text-hr-leave-ink" },
               ]} />
               <div className="flex items-center gap-3 md:max-xl:shrink-0">
                 <span className="shrink-0 [&>svg]:h-9 [&>svg]:w-10"><ProgressRing value={percent} label={`${percent}% of tasks submitted`} /></span>
-                <p className="text-[13px] leading-5"><b className="text-[15px] tracking-[-0.02em] tabular-nums">{percent}%</b> submitted</p>
-                <p className="ml-auto text-right text-[12px] leading-5 text-[#4a4d78]">{finished} of {tasks.length} tasks</p>
+                <p className="text-[13px] leading-5"><b className="text-[15px] tabular-nums">{percent}%</b> submitted</p>
+                <p className="ml-auto text-right text-[12px] leading-5 text-hr-muted">{finished} of {tasks.length} tasks</p>
               </div>
             </>
           ) : <div className="h-[140px]" />}
@@ -188,7 +190,7 @@ export default function MyTasksPage() {
       {error ? <ErrorBlock message={error} onRetry={reload} /> : null}
       {loading && !data ? (
         <div className="grid gap-[14px] sm:grid-cols-2 xl:grid-cols-3" aria-busy="true" aria-label="Loading tasks">
-          {[0, 1, 2, 3, 4, 5].map((i) => <div key={i} className="h-[230px] animate-pulse rounded-[18px] bg-white/70" />)}
+          {[0, 1, 2, 3, 4, 5].map((i) => <div key={i} className="h-[230px] animate-pulse rounded-xl bg-white" />)}
         </div>
       ) : null}
 
@@ -202,19 +204,19 @@ export default function MyTasksPage() {
 
           {/* Row 2: tasks, then people and deadlines (beside the tasks from xl, below them on small laptops) */}
           <div className={`grid grid-cols-1 items-start gap-x-[14px] gap-y-4 transition-opacity xl:grid-cols-[minmax(0,2fr)_minmax(0,1fr)] ${loading ? "opacity-60" : ""}`}>
-            <HomeCard className={`min-w-0 ${show("tasks")}`} icon={<FaClipboardList />} iconClassName={`${headIcon} bg-[#ffc9cd]`} title="All tasks"
+            <HomeCard className={`min-w-0 ${show("tasks")}`} icon={<FaClipboardList />} iconClassName={`${headIcon} bg-hr-absent-soft`} title="All tasks"
               subtitle={`${shown.length} of ${tasks.length} shown`}
               action={
                 <div className="flex items-center gap-3">
-                  {filtered ? <button type="button" onClick={clear} className="whitespace-nowrap text-[12.5px] font-semibold text-[#5a34cb] hover:underline">Clear filters</button> : null}
+                  {filtered ? <button type="button" onClick={clear} className="whitespace-nowrap text-[12.5px] font-semibold text-hr-primary hover:underline">Clear filters</button> : null}
                   <div className="w-[250px] max-lg:hidden">{searchBox}</div>
                 </div>
               }>
               <div className="-mx-4 flex gap-1.5 overflow-x-auto px-4 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:px-0" role="group" aria-label="Filter by status">
                 {chips.map((c) => (
                   <button key={c.id} type="button" onClick={() => setStage(c.id)} aria-pressed={stage === c.id}
-                    className={`inline-flex h-9 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-xl px-2.5 text-[12px] font-semibold transition active:scale-[0.97] lg:h-8 lg:rounded-lg ${stage === c.id ? "bg-gradient-to-r from-[#6b42e0] to-[#5a34cb] text-white shadow-[0_3px_8px_rgba(90,52,203,0.3)]" : "bg-[#efe9f4] text-[#3b3f6b] hover:bg-[#e4daf7]"}`}>
-                    {c.label}<span className={`min-w-5 rounded-md px-1 text-center text-[11px] leading-[18px] tabular-nums ${stage === c.id ? "bg-white/20" : "bg-white/80"}`}>{c.n}</span>
+                    className={`inline-flex h-9 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-xl px-2.5 text-[12px] font-semibold transition active:scale-[0.97] lg:h-8 lg:rounded-lg ${stage === c.id ? "bg-hr-primary text-white" : "bg-hr-fill text-hr-text hover:bg-hr-leave-soft"}`}>
+                    {c.label}<span className={`min-w-5 rounded-md px-1 text-center text-[11px] leading-[18px] tabular-nums ${stage === c.id ? "bg-white/20" : "bg-white"}`}>{c.n}</span>
                   </button>
                 ))}
               </div>
@@ -222,7 +224,7 @@ export default function MyTasksPage() {
               <div className="mt-3 grid grid-cols-[minmax(0,1fr)_auto] gap-2 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)_minmax(0,1.1fr)_minmax(0,1.35fr)]">
                 <div className="lg:hidden">{searchBox}</div>
                 <button type="button" onClick={() => setShowFilters((v) => !v)} aria-expanded={showFilters} className={`${ghostBtn} lg:hidden`}>
-                  <FaSliders aria-hidden /> Filters{extraFilters ? <span className="rounded-md bg-[#5a34cb] px-1.5 text-[11px] leading-[18px] text-white">{extraFilters}</span> : null}
+                  <FaSliders aria-hidden /> Filters{extraFilters ? <span className="rounded-md bg-hr-primary px-1.5 text-[11px] leading-[18px] text-white">{extraFilters}</span> : null}
                 </button>
                 <div className={`col-span-2 grid grid-cols-2 gap-2 sm:max-lg:grid-cols-4 lg:contents ${showFilters ? "" : "max-lg:hidden"}`}>
                   <select aria-label="Priority" value={filters.priority} onChange={(e) => setFilters((f) => ({ ...f, priority: e.target.value }))} className={field}>
@@ -239,7 +241,7 @@ export default function MyTasksPage() {
                       {Object.entries(SORTS).map(([k, s]) => <option key={k} value={k}>{s.label}</option>)}
                     </select>
                     <button type="button" onClick={() => setSort((s) => ({ ...s, ascending: !s.ascending }))} aria-label={sort.ascending ? "Ascending, switch to descending" : "Descending, switch to ascending"}
-                      className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#ece5ff] text-[#5a34cb] transition hover:bg-[#dfd4ff]">
+                      className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-hr-half-soft text-hr-primary transition hover:bg-hr-half-soft">
                       {sort.ascending ? <FaArrowUpWideShort aria-hidden /> : <FaArrowDownWideShort aria-hidden />}
                     </button>
                   </div>
@@ -255,14 +257,14 @@ export default function MyTasksPage() {
                     ))}
                   </ul>
                 ) : tasks.length ? <HomeEmpty>No tasks match these filters.</HomeEmpty> : (
-                  <div className="flex flex-col items-center rounded-xl border border-dashed border-[#ddd3e2] px-4 py-8 text-center">
-                    <img src="/portal/employee/art-clipboard.svg" alt="" className="h-24 w-auto" />
-                    <p className="mt-3 text-[14px] font-bold">No tasks assigned yet</p>
-                    <p className="mt-0.5 text-[12.5px] text-[#4a4d78]">When someone assigns you work, it will appear here.</p>
+                  <div className="flex flex-col items-center rounded-xl border border-dashed border-hr-field px-4 py-8 text-center">
+                    <EmptyIcon icon={ClipboardList} />
+                    <p className="mt-3 text-[14px] font-semibold">No tasks assigned yet</p>
+                    <p className="mt-0.5 text-[12.5px] text-hr-muted">When someone assigns you work, it will appear here.</p>
                   </div>
                 )}
                 {shown.length > FIRST_TASKS ? (
-                  <button type="button" onClick={() => setAllTasks((v) => !v)} className="mt-3 h-10 w-full rounded-xl bg-[#ece5ff] text-[13px] font-semibold text-[#5a34cb] transition hover:bg-[#dfd4ff] active:scale-[0.99]">
+                  <button type="button" onClick={() => setAllTasks((v) => !v)} className="mt-3 h-10 w-full rounded-xl bg-hr-half-soft text-[13px] font-semibold text-hr-primary transition hover:bg-hr-half-soft active:scale-[0.99]">
                     {allTasks ? "Show fewer tasks" : `Show all ${shown.length} tasks`}
                   </button>
                 ) : null}
@@ -270,45 +272,45 @@ export default function MyTasksPage() {
             </HomeCard>
 
             <div className={`grid min-w-0 grid-cols-1 gap-x-[14px] gap-y-4 lg:max-xl:grid-cols-2 ${view === "tasks" ? "max-lg:hidden" : ""}`}>
-              <HomeCard className={`min-w-0 ${show("people")}`} icon={<FaUsers />} iconClassName={`${headIcon} bg-[#eee1fd] text-[#6b2fd0]`} title="People" subtitle="Tap a person to see their profile or chat">
-                <h3 className="flex items-center gap-2 text-[13px] font-bold leading-5"><FaUserCheck className="text-[#0a9f55]" aria-hidden />Gave you tasks</h3>
+              <HomeCard className={`min-w-0 ${show("people")}`} icon={<FaUsers />} iconClassName={`${headIcon} bg-hr-leave-soft text-hr-leave-ink`} title="People" subtitle="Tap a person to see their profile or chat">
+                <h3 className="flex items-center gap-2 text-[13px] font-semibold leading-5"><FaUserCheck className="text-hr-success-ink" aria-hidden />Gave you tasks</h3>
                 {givers.length ? (
                   <ul className="mt-2 grid grid-cols-1 gap-2 sm:max-lg:grid-cols-2">
                     {givers.map((g) => (
                       <li key={g.user_id}><PersonRow name={g.user_name} image={g.user_image} note={`${g.total} task${g.total === 1 ? "" : "s"}, ${g.total - g.open} finished`} onClick={() => showPerson(g)}
-                        badge={g.open ? <span className="shrink-0 rounded-lg bg-[#deecfd] px-2 text-[11.5px] font-semibold leading-6 text-[#0b57b0]">{g.open} open</span> : null} /></li>
+                        badge={g.open ? <span className="shrink-0 rounded-lg bg-hr-half-soft px-2 text-[11.5px] font-semibold leading-6 text-hr-primary">{g.open} open</span> : null} /></li>
                     ))}
                   </ul>
-                ) : <p className="mt-1.5 text-[12px] text-[#4a4d78]">No one has assigned you a task yet.</p>}
+                ) : <p className="mt-1.5 text-[12px] text-hr-muted">No one has assigned you a task yet.</p>}
 
-                <h3 className="mt-4 flex items-center gap-2 border-t border-[#e9e0e6] pt-3.5 text-[13px] font-bold leading-5"><FaClipboardList className="text-[#5a34cb]" aria-hidden />{givers.length ? "Can also assign you tasks" : "Can assign you tasks"}</h3>
+                <h3 className="mt-4 flex items-center gap-2 border-t border-hr-line pt-3.5 text-[13px] font-semibold leading-5"><FaClipboardList className="text-hr-primary" aria-hidden />{givers.length ? "Can also assign you tasks" : "Can assign you tasks"}</h3>
                 {assigners.error ? (
-                  <p className="mt-1.5 text-[12px] text-[#a50e30]">Could not load this list. <button type="button" onClick={assigners.reload} className="font-semibold underline">Try again</button></p>
-                ) : !assigners.data ? <div className="mt-2 h-14 animate-pulse rounded-xl bg-[#ece5f5]" aria-busy="true" /> : others.length ? (
+                  <p className="mt-1.5 text-[12px] text-hr-absent-ink">Could not load this list. <button type="button" onClick={assigners.reload} className="font-semibold underline">Try again</button></p>
+                ) : !assigners.data ? <div className="mt-2 h-14 animate-pulse rounded-xl bg-hr-fill" aria-busy="true" /> : others.length ? (
                   <>
                     <ul className="mt-2 grid grid-cols-1 gap-2 sm:max-lg:grid-cols-2">
                       {(allPeople ? others : others.slice(0, FIRST_PEOPLE)).map((p) => (
                         <li key={p.user_id}><PersonRow name={p.user_name} image={p.user_image} note={[p.designation || p.role_name || (p.is_owner ? "Owner" : ""), p.department_name].filter(Boolean).join(" · ")} onClick={() => showPerson(p)} /></li>
                       ))}
                     </ul>
-                    {others.length > FIRST_PEOPLE ? <button type="button" onClick={() => setAllPeople((v) => !v)} className="mt-2.5 text-[12.5px] font-semibold text-[#5a34cb] hover:underline">{allPeople ? "Show fewer" : `Show all ${others.length}`}</button> : null}
+                    {others.length > FIRST_PEOPLE ? <button type="button" onClick={() => setAllPeople((v) => !v)} className="mt-2.5 text-[12.5px] font-semibold text-hr-primary hover:underline">{allPeople ? "Show fewer" : `Show all ${others.length}`}</button> : null}
                   </>
-                ) : <p className="mt-1.5 text-[12px] text-[#4a4d78]">No one else has this permission.</p>}
+                ) : <p className="mt-1.5 text-[12px] text-hr-muted">No one else has this permission.</p>}
               </HomeCard>
 
-              <HomeCard className={`min-w-0 ${show("deadlines")}`} icon={<FaCalendarWeek />} iconClassName={`${headIcon} bg-[#deecfd] text-[#0b70e0]`} title="Next deadlines" subtitle="Open tasks, earliest first">
+              <HomeCard className={`min-w-0 ${show("deadlines")}`} icon={<FaCalendarWeek />} iconClassName={`${headIcon} bg-hr-half-soft text-hr-primary`} title="Next deadlines" subtitle="Open tasks, earliest first">
                 {upcoming.length ? (
                   <ul className="grid grid-cols-1 gap-2 sm:max-lg:grid-cols-2">
                     {upcoming.map((t) => {
                       const due = dueLabel(t, now);
                       return (
                         <li key={t.task_id}>
-                          <Link href={hrefOf(t)} className="group flex items-center gap-3 rounded-xl border border-[#e9e0e6] bg-white/60 p-2 transition hover:border-[#cdbff5] hover:bg-white">
-                            <span className={`flex h-[46px] w-11 shrink-0 flex-col items-center justify-center rounded-xl border ${due.tone === "late" ? "border-[#f9c0c9] bg-[#ffecee]" : due.tone === "soon" ? "border-[#f8d3ab] bg-[#ffefdd]" : "border-[#b7d5f7] bg-[#e8f2fe]"}`}>
+                          <Link href={hrefOf(t)} className="group flex items-center gap-3 rounded-xl border border-hr-line bg-white p-2 transition hover:border-hr-line hover:bg-white">
+                            <span className={`flex h-[46px] w-11 shrink-0 flex-col items-center justify-center rounded-xl border ${due.tone === "late" ? "border-hr-absent/25 bg-hr-absent-soft" : due.tone === "soon" ? "border-hr-late/25 bg-hr-late-soft" : "border-hr-line bg-hr-half-soft"}`}>
                               <b className="text-[14px] leading-5 tabular-nums">{localDate(t.task_deadline, { day: "2-digit" })}</b>
-                              <span className="text-[10.5px] font-semibold uppercase leading-3 text-[#4a4d78]">{localDate(t.task_deadline, { month: "short" })}</span>
+                              <span className="text-[11px] font-semibold uppercase leading-3 text-hr-muted">{localDate(t.task_deadline, { month: "short" })}</span>
                             </span>
-                            <span className="min-w-0 flex-1"><span className="block truncate text-[13px] font-semibold leading-5 group-hover:text-[#5a34cb]">{t.task_title}</span><span className={`block text-[11.5px] font-semibold leading-[17px] ${DUE_TONE[due.tone]}`}>{due.text}</span></span>
+                            <span className="min-w-0 flex-1"><span className="block truncate text-[13px] font-semibold leading-5 group-hover:text-hr-primary">{t.task_title}</span><span className={`block text-[11.5px] font-semibold leading-[17px] ${DUE_TONE[due.tone]}`}>{due.text}</span></span>
                             <span className="shrink-0 xl:max-[1439px]:hidden"><StageChip stage={taskStage(t)} /></span>
                           </Link>
                         </li>
