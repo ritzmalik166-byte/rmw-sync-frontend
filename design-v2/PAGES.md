@@ -40,7 +40,7 @@ Every page also uses the shared shell: `PortalSidebar`, `AppHeader` and the kit 
 | M26 | `/dashboard/:org_id/my-info` | `app/(portal)/dashboard/[org_id]/my-info/page.tsx` | re-exports the employee page | Done |
 | M27 | `/dashboard/:org_id/my-salary` | `app/(portal)/dashboard/[org_id]/my-salary/page.tsx` | re-exports the employee page | Done |
 | M28 | `/dashboard/:org_id/my-attendance-history` | `app/(portal)/dashboard/[org_id]/my-attendance-history/page.tsx` | AttendanceRecords | Done |
-| M29 | `/dashboard/:org_id/my-attendance-history/analytics` | `app/(portal)/dashboard/[org_id]/my-attendance-history/analytics/page.tsx` | AttendanceAnalytics | Pending |
+| M29 | `/dashboard/:org_id/my-attendance-history/analytics` | `app/(portal)/dashboard/[org_id]/my-attendance-history/analytics/page.tsx` | AttendanceAnalytics | Done |
 | M30 | `/dashboard/:org_id/my-attendance-history/punches` | `app/(portal)/dashboard/[org_id]/my-attendance-history/punches/page.tsx` | PunchLog | Pending |
 | M31 | `/dashboard/:org_id/my-attendance-history/rules` | `app/(portal)/dashboard/[org_id]/my-attendance-history/rules/page.tsx` | RulesPolicy | Pending |
 | M32 | `/dashboard/:org_id/my-leaves` | `app/(portal)/dashboard/[org_id]/my-leaves/page.tsx` | EmployeeLeaves, homeUi | Pending |
