@@ -65,7 +65,7 @@ Every page also uses the shared shell: `PortalSidebar`, `AppHeader` and the kit 
 | U5 | `/user-dashboard/:org_id/shift-salary` | `app/(portal)/user-dashboard/[org_id]/shift-salary/page.tsx` | MyShiftSalary | Done |
 | U6 | `/user-dashboard/:org_id/attendance-history` | `app/(portal)/user-dashboard/[org_id]/attendance-history/page.tsx` | AttendanceRecords | Done |
 | U7 | `/user-dashboard/:org_id/attendance-history/analytics` | `app/(portal)/user-dashboard/[org_id]/attendance-history/analytics/page.tsx` | AttendanceAnalytics | Done |
-| U8 | `/user-dashboard/:org_id/attendance-history/punches` | `app/(portal)/user-dashboard/[org_id]/attendance-history/punches/page.tsx` | PunchLog | Pending |
+| U8 | `/user-dashboard/:org_id/attendance-history/punches` | `app/(portal)/user-dashboard/[org_id]/attendance-history/punches/page.tsx` | PunchLog | Done |
 | U9 | `/user-dashboard/:org_id/attendance-history/rules` | `app/(portal)/user-dashboard/[org_id]/attendance-history/rules/page.tsx` | RulesPolicy | Pending |
 | U10 | `/user-dashboard/:org_id/my-info` | `app/(portal)/user-dashboard/[org_id]/my-info/page.tsx` | ui, homeUi, historyUi, EditDetailModal, UserAvatar, EmployeeProfileContext | Pending |
 | U11 | `/user-dashboard/:org_id/my-salary` | `app/(portal)/user-dashboard/[org_id]/my-salary/page.tsx` | SalaryGuide, SalaryGate, SalaryView, salaryUi | Pending |
