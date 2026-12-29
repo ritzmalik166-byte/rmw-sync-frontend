@@ -1,10 +1,11 @@
 "use client";
 
+import { buttonCls } from "@/components/portal-dashboard/kit";
+import { HeroRefresh, PageHero } from "@/components/portal-dashboard/home/PageHero";
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { FaCalendarDays, FaCheck, FaClipboardList, FaClockRotateLeft, FaDownload, FaRotateRight, FaShareFromSquare, FaXmark } from "react-icons/fa6";
+import { FaCalendarDays, FaCheck, FaClipboardList, FaClockRotateLeft, FaDownload, FaShareFromSquare, FaXmark } from "react-icons/fa6";
 import { FIELD, LABEL } from "@/components/portal-dashboard/employee-portal/assets/assetUi";
 import { ApproverList, dateRange, plural, ROLE_LABEL, StatusPill } from "@/components/portal-dashboard/employee-portal/leaves/leaveUi";
-import { TeamScene } from "@/components/portal-dashboard/employees/manage/employeesUi";
 import UserAvatar from "@/components/portal-dashboard/user-layout/UserAvatar";
 import { fmtDate } from "@/lib/employeePortal";
 import { downloadLeavesToday } from "@/lib/leaveCsv";
@@ -21,9 +22,9 @@ const KINDS: { id: Kind; title: string; short: string; icon: typeof FaCheck }[] 
   { id: "attendance", title: "Attendance queries", short: "Attendance", icon: FaClipboardList },
   { id: "regularization", title: "Regularization", short: "Regularize", icon: FaClockRotateLeft },
 ];
-const APPROVE = { id: "approved", label: "Approve", icon: <FaCheck />, tone: "bg-[#0b9a55]" } as const;
-const REJECT = { id: "rejected", label: "Reject", icon: <FaXmark />, tone: "bg-[#d8123f]" } as const;
-const forward = (to: string) => ({ id: "forwarded", label: `Forward to ${to}`, icon: <FaShareFromSquare />, tone: "bg-[#0b62c8]" }) as const;
+const APPROVE = { id: "approved", label: "Approve", icon: <FaCheck />, tone: "bg-hr-success" } as const;
+const REJECT = { id: "rejected", label: "Reject", icon: <FaXmark />, tone: "bg-hr-absent" } as const;
+const forward = (to: string) => ({ id: "forwarded", label: `Forward to ${to}`, icon: <FaShareFromSquare />, tone: "bg-hr-primary" }) as const;
 
 const signedIn = () => { const t = localStorage.getItem("token"); if (!t) throw new Error("You are not signed in."); return t; };
 const asStatus = (v: unknown): LeaveStatus => { const s = String(v).toLowerCase(); return s === "approved" || s === "rejected" ? s : "pending"; };
@@ -138,37 +139,28 @@ export default function ManageLeaves({ orgId, source, link = null, onLinkDone }:
   const regForward = forward(regular?.row.forward_roles?.includes("hr") === false ? "admin" : "HR");
 
   return (
-    <div className="space-y-[14px] text-[#0b0b4f]">
-      <section className="relative overflow-hidden rounded-[22px] bg-gradient-to-br from-[#2a1f6b] via-[#4a2fae] to-[#7145e2] p-5 text-white shadow-[0_14px_30px_rgba(74,47,174,0.3)] sm:p-6">
-        <span className="pointer-events-none absolute -right-10 -top-20 h-56 w-56 rounded-full bg-[#ff8c6e]/25 blur-2xl" aria-hidden />
-        <TeamScene idPrefix="leave" className="pointer-events-none absolute bottom-0 right-4 hidden h-[150px] md:block xl:right-10" />
-        <div className="relative md:max-w-[56%] xl:max-w-[62%]">
-          <h2 className="text-[19.5px] font-bold leading-8 tracking-[-0.03em] sm:text-[22.5px] sm:leading-9">{first ? "Requests" : total ? `${plural(total, "request")} waiting for you` : "Nothing is waiting for you"}</h2>
-          <div className="mt-2 flex min-h-9 items-center gap-3">
-            {away.length ? <span className="flex -space-x-2.5" aria-hidden>{away.slice(0, 5).map((l) => <UserAvatar key={l.id} name={l.employee_name} image={l.employee_image} className="h-8 w-8 rounded-full border-2 border-[#4a2fae] text-[13px]" />)}</span> : null}
-            <p className="text-[13px] leading-[21px] text-[#e6e0ff]">{first ? "Loading…" : away.length ? `${away.length} on leave today` : "Nobody is on leave today"}</p>
-          </div>
-          <div className="mt-4 flex gap-2.5">
-            <button type="button" disabled={!away.length} onClick={() => downloadLeavesToday(away, today)} className="flex h-10 items-center justify-center gap-2.5 rounded-xl bg-white px-4 text-[13px] font-bold text-[#4a2fae] transition active:scale-[0.98] disabled:opacity-55 max-sm:flex-1"><FaDownload aria-hidden /> Export today&apos;s leave</button>
-            <button type="button" disabled={busy} onClick={refresh} aria-label="Refresh" title="Refresh" className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white/15 ring-1 ring-white/25 transition hover:bg-white/25 disabled:opacity-50"><FaRotateRight className={busy ? "animate-spin" : ""} aria-hidden /></button>
-          </div>
-        </div>
-      </section>
+    <div className="space-y-[14px] text-hr-ink">
+      <PageHero title={first ? "Requests" : total ? `${plural(total, "request")} waiting for you` : "Nothing is waiting for you"}
+        text={<span className="flex min-h-8 items-center gap-3">
+          {away.length ? <span className="flex -space-x-2.5" aria-hidden>{away.slice(0, 5).map((l) => <UserAvatar key={l.id} name={l.employee_name} image={l.employee_image} className="h-7 w-7 rounded-full border-2 border-white text-[12px]" />)}</span> : null}
+          {first ? "Loading…" : away.length ? `${away.length} on leave today` : "Nobody is on leave today"}
+        </span>}
+        actions={<><button type="button" disabled={!away.length} onClick={() => downloadLeavesToday(away, today)} className={buttonCls("secondary", "max-md:flex-1")}><FaDownload aria-hidden /> Export today&apos;s leave</button><HeroRefresh busy={busy} onClick={refresh} /></>} />
 
-      <div role="group" aria-label="Requests" className="sticky top-2 z-10 grid grid-cols-3 gap-1 rounded-2xl bg-[#ece5f5] p-1 shadow-[0_4px_12px_rgba(88,70,140,0.12)] lg:hidden">
+      <div role="group" aria-label="Requests" className="sticky top-2 z-10 grid grid-cols-3 gap-1 rounded-xl bg-hr-fill p-1 lg:hidden">
         {KINDS.map((k) => (
           <button key={k.id} type="button" aria-pressed={shownTab === k.id} onClick={() => setTab(k.id)}
-            className={`flex min-h-[52px] min-w-0 items-center justify-center gap-5 rounded-xl px-1 text-[12.5px] font-semibold leading-4 transition max-sm:flex-col max-sm:gap-1 max-sm:text-[11.5px] ${shownTab === k.id ? "bg-[#5f3ad0] text-white shadow" : "text-[#4a4d78] hover:bg-white/70"}`}>
-            <span className="relative text-[14px]"><k.icon aria-hidden />{waiting(k.id) ? <span className="absolute -right-3.5 -top-2 flex h-4 min-w-4 items-center justify-center rounded-full bg-[#d8123f] px-1 text-[10.5px] font-bold leading-none text-white">{waiting(k.id)}</span> : null}</span>
+            className={`flex min-h-[52px] min-w-0 items-center justify-center gap-5 rounded-xl px-1 text-[12.5px] font-semibold leading-4 transition max-sm:flex-col max-sm:gap-1 max-sm:text-[11.5px] ${shownTab === k.id ? "bg-white text-hr-primary shadow-sm" : "text-hr-muted hover:bg-white"}`}>
+            <span className="relative text-[14px]"><k.icon aria-hidden />{waiting(k.id) ? <span className="absolute -right-3.5 -top-2 flex h-4 min-w-4 items-center justify-center rounded-full bg-hr-absent px-1 text-[11px] font-semibold leading-none text-white">{waiting(k.id)}</span> : null}</span>
             <span className="max-w-full truncate sm:hidden">{k.short}</span><span className="truncate max-sm:hidden">{k.title}</span>
           </button>
         ))}
       </div>
 
       {notice ? (
-        <p role="status" className="success-banner-enter flex items-center gap-3 rounded-2xl border border-[#bfe6cb] bg-[#e2f6e6] px-4 py-3 text-[13px] font-medium text-[#0a5c36]">
+        <p role="status" className="success-banner-enter flex items-center gap-3 rounded-xl border border-hr-success/25 bg-hr-success-soft px-4 py-3 text-[13px] font-medium text-hr-success-ink">
           <FaCheck className="shrink-0" aria-hidden /><span className="min-w-0 flex-1">{notice}</span>
-          <button type="button" onClick={() => setNotice(null)} aria-label="Dismiss" className="flex h-8 w-8 items-center justify-center rounded-full hover:bg-white/70"><FaXmark aria-hidden /></button>
+          <button type="button" onClick={() => setNotice(null)} aria-label="Dismiss" className="flex h-8 w-8 items-center justify-center rounded-full hover:bg-white"><FaXmark aria-hidden /></button>
         </p>
       ) : null}
 
@@ -225,7 +217,7 @@ function LeaveReview({ leave, orgId, onClose, onSaved }: { leave: ManagedLeave; 
   const next = turn?.forward_to ? ROLE_LABEL[turn.forward_to] : "";
   return (
     <RequestSheet<LeaveAction> icon={<FaCalendarDays />} title={leave.employee_name} subtitle={`${leave.leave_type_name} · ${dateRange(leave.start_date, leave.end_date)}`} status={<StatusPill status={leave.leave_status} />} sent={fmtDate(leave.created_at)} onClose={onClose}
-      facts={[["Length", lengthOf(leave)], ["Employee code", leave.emp_code || "—"], ["Team", leave.team_name || "No team"], ["Phone", leave.employee_phone ? <a key="phone" href={`tel:${leave.employee_phone.replace(/[^\d+]/g, "")}`} className="text-[#4a29b0] hover:underline">{leave.employee_phone}</a> : "—"]]}
+      facts={[["Length", lengthOf(leave)], ["Employee code", leave.emp_code || "—"], ["Team", leave.team_name || "No team"], ["Phone", leave.employee_phone ? <a key="phone" href={`tel:${leave.employee_phone.replace(/[^\d+]/g, "")}`} className="text-hr-primary hover:underline">{leave.employee_phone}</a> : "—"]]}
       text={[["Reason", leave.reason]]}
       decide={turn && {
         legend: `Your decision as ${turn.role === "reporting_manager" ? "reporting manager" : ROLE_LABEL[turn.role]}`,
@@ -237,7 +229,7 @@ function LeaveReview({ leave, orgId, onClose, onSaved }: { leave: ManagedLeave; 
           onSaved(`${leave.employee_name}'s leave was ${action}${action === "forwarded" ? ` to ${next}` : ""}.`);
         },
       }}>
-      {leave.reviewers_info.length ? <div><h3 className="mb-2 text-[12px] font-semibold text-[#4a4d78]">Approvers</h3><ApproverList reviewers={leave.reviewers_info} /></div> : null}
+      {leave.reviewers_info.length ? <div><h3 className="mb-2 text-[12px] font-semibold text-hr-muted">Approvers</h3><ApproverList reviewers={leave.reviewers_info} /></div> : null}
     </RequestSheet>
   );
 }
