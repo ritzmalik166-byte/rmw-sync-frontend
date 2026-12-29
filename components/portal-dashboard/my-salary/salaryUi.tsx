@@ -18,7 +18,7 @@ export const smallIcon = "max-sm:h-8 max-sm:w-8 max-sm:text-[13.5px]";
 /** Three amounts under one heading, in the page header. */
 export function MoneyGroup({ title, note, items }: { title: string; note: string; items: { label: string; value: number; icon: ReactNode; solid: string }[] }) {
   return (
-    <section className="@container min-w-0 rounded-xl border border-hr-absent/25 bg-white px-3.5 pb-3 pt-2.5 md:px-4 md:pb-4 md:pt-3.5">
+    <section className="@container min-w-0 rounded-xl border border-hr-line bg-white px-3.5 pb-3 pt-2.5 md:px-4 md:pb-4 md:pt-3.5">
       <header className="flex items-baseline justify-between gap-2">
         <h3 className="whitespace-nowrap text-[13.5px] font-semibold leading-6">{title}</h3>
         <p className="truncate text-[11.5px] leading-5 text-hr-muted">{note}</p>

@@ -40,7 +40,7 @@ const passes: Record<Filter, (p: Person) => boolean> = {
   all: () => true, lop: (p) => Boolean(p.slip?.lop_days), waiting: (p) => p.fixed != null && !p.slip, unset: (p) => p.fixed == null,
 };
 const people = (n: number) => `${n} ${n === 1 ? "person" : "people"}`;
-const box = "h-[18px] w-[18px] shrink-0 cursor-pointer accent-[#5a34cb] disabled:cursor-default disabled:opacity-40";
+const box = "h-[18px] w-[18px] shrink-0 cursor-pointer accent-hr-primary disabled:cursor-default disabled:opacity-40";
 
 export default function ManageEmployeeSalaryPage() {
   const orgId = String(useParams()?.org_id ?? "");
@@ -65,7 +65,7 @@ export default function ManageEmployeeSalaryPage() {
 
   if (!list.data) {
     if (list.loading) return <HomeSkeleton />;
-    return <div className="space-y-3 text-[#0b0b4f]"><ErrorNote>{list.error ?? "Could not load salaries."}</ErrorNote><button type="button" className={BTN.plain} onClick={list.reload}>Try again</button></div>;
+    return <div className="space-y-3 text-hr-ink"><ErrorNote>{list.error ?? "Could not load salaries."}</ErrorNote><button type="button" className={BTN.plain} onClick={list.reload}>Try again</button></div>;
   }
 
   const { employees, totals, can_edit: canEdit, current_month: current } = list.data;
@@ -144,7 +144,7 @@ export default function ManageEmployeeSalaryPage() {
   ];
   const editButton = (p: Person) => (canEdit && known.has(p.id) ? (
     <button type="button" onClick={() => edit(p)} disabled={Boolean(busy)} aria-label={`${p.fixed == null ? "Set" : "Change"} salary of ${p.name}`} title={p.fixed == null ? "Set salary" : "Change salary"}
-      className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#ece5ff] text-[13.5px] text-[#5a34cb] transition hover:bg-[#5a34cb] hover:text-white disabled:opacity-50">{busy === `edit-${p.id}` ? <FaCircleNotch className="animate-spin" aria-hidden /> : <FaArrowTrendUp aria-hidden />}</button>
+      className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-hr-half-soft text-[13.5px] text-hr-primary transition hover:bg-hr-primary hover:text-white disabled:opacity-50">{busy === `edit-${p.id}` ? <FaCircleNotch className="animate-spin" aria-hidden /> : <FaArrowTrendUp aria-hidden />}</button>
   ) : null);
   const tickBox = (p: Person) => <input type="checkbox" className={box} checked={ticked.has(p.id) && downloadable(p)} disabled={!downloadable(p)} onChange={(e) => tick([p.id], e.target.checked)} aria-label={`Select ${p.name}`} />;
   const slipButtons = (p: Person) => (downloadable(p) ? <SlipButtons compact label={`${p.name} ${period?.label ?? ""}`} busy={busyFor(p)} onPick={(k) => one(p, k)} /> : null);
@@ -152,7 +152,7 @@ export default function ManageEmployeeSalaryPage() {
   const downloadLabel = picked.length ? `${picked.length} selected` : `all ${listed.length} listed`;
 
   return (
-    <div className="space-y-4 text-[#0b0b4f] [font-family:var(--font-inter),system-ui,sans-serif]">
+    <div className="space-y-4 text-hr-ink [font-family:var(--font-inter),system-ui,sans-serif]">
       <div className="grid gap-[14px] min-[1400px]:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
         <HistoryHero title="Payroll" subtitle={`${totals.with_structure} of ${totals.employees} active people have a salary`}
           actions={(
@@ -163,40 +163,40 @@ export default function ManageEmployeeSalaryPage() {
                 </select>
               ) : null}
               <button type="button" onClick={() => { list.reload(); run.reload(); }} disabled={list.loading || run.loading} aria-label="Refresh" className={`${quietBtn} w-10 px-0!`}><FaArrowRotateRight className={list.loading || run.loading ? "animate-spin" : ""} aria-hidden /></button>
-              {canEdit && period && month && !closed ? <button type="button" onClick={calculate} disabled={Boolean(busy)} title="Work out every payslip again from the latest attendance" className={quietBtn}>{busy === "run" ? <FaCircleNotch className="animate-spin" aria-hidden /> : <FaCalculator className="text-[#5a34cb]" aria-hidden />} {busy === "run" ? "Calculating…" : "Recalculate"}</button> : null}
+              {canEdit && period && month && !closed ? <button type="button" onClick={calculate} disabled={Boolean(busy)} title="Work out every payslip again from the latest attendance" className={quietBtn}>{busy === "run" ? <FaCircleNotch className="animate-spin" aria-hidden /> : <FaCalculator className="text-hr-primary" aria-hidden />} {busy === "run" ? "Calculating…" : "Recalculate"}</button> : null}
             </>
           )}>
           <div className="relative grid gap-2.5 md:grid-cols-2">
             <MoneyGroup title={period?.label ?? "No month yet"} note={loadingMonth ? "Loading…" : month ? `${paid.length} payslips${closed ? ", final" : ""}` : `First payslips on ${fmtDate(current.payslip_available_from)}`} items={[
-              { label: "Earned", value: sum((s) => s.gross_earned), icon: <FaIndianRupeeSign />, solid: "bg-[#0b70e0]" },
-              { label: "Deducted", value: sum((s) => s.total_deductions), icon: <FaScissors />, solid: "bg-[#fb7a0a]" },
-              { label: "Take-home", value: sum((s) => s.net_pay), icon: <FaWallet />, solid: "bg-[#0b9a55]" },
+              { label: "Earned", value: sum((s) => s.gross_earned), icon: <FaIndianRupeeSign />, solid: "bg-hr-primary" },
+              { label: "Deducted", value: sum((s) => s.total_deductions), icon: <FaScissors />, solid: "bg-hr-late" },
+              { label: "Take-home", value: sum((s) => s.net_pay), icon: <FaWallet />, solid: "bg-hr-success" },
             ]} />
             <MoneyGroup title="Salaries now" note="Active people, a month" items={[
-              { label: "Fixed", value: totals.monthly_gross, icon: <FaIndianRupeeSign />, solid: "bg-[#0b70e0]" },
-              { label: "Take-home", value: totals.net_take_home, icon: <FaWallet />, solid: "bg-[#0b9a55]" },
-              { label: "CTC", value: totals.monthly_ctc, icon: <FaUserTie />, solid: "bg-[#5a34cb]" },
+              { label: "Fixed", value: totals.monthly_gross, icon: <FaIndianRupeeSign />, solid: "bg-hr-primary" },
+              { label: "Take-home", value: totals.net_take_home, icon: <FaWallet />, solid: "bg-hr-success" },
+              { label: "CTC", value: totals.monthly_ctc, icon: <FaUserTie />, solid: "bg-hr-primary" },
             ]} />
           </div>
         </HistoryHero>
 
         <HomeCard icon={<FaPiggyBank />} iconClassName={`${T.orange} ${smallIcon}`} title="Provident fund" subtitle={period?.label ?? "No months yet"} className="flex h-full flex-col" bodyClassName="flex flex-1 flex-col pt-3.5">
           <HistoryTiles light items={[
-            { k: "Employees", v: inr(sum((s) => s.employee_pf)), icon: <FaUser />, bg: "bg-[#fee0c0]", fg: "text-[#c25700]" },
-            { k: "Employer", v: inr(sum((s) => s.employer_epf)), icon: <FaUserTie />, bg: "bg-[#deecfd]", fg: "text-[#0b70e0]" },
-            { k: "Pension", v: inr(sum((s) => s.employer_eps)), icon: <FaShieldHeart />, bg: "bg-[#ece2fd]", fg: "text-[#5a34cb]" },
+            { k: "Employees", v: inr(sum((s) => s.employee_pf)), icon: <FaUser />, bg: "bg-hr-late-soft", fg: "text-hr-late-ink" },
+            { k: "Employer", v: inr(sum((s) => s.employer_epf)), icon: <FaUserTie />, bg: "bg-hr-half-soft", fg: "text-hr-primary" },
+            { k: "Pension", v: inr(sum((s) => s.employer_eps)), icon: <FaShieldHeart />, bg: "bg-hr-leave-soft", fg: "text-hr-primary" },
           ]} />
-          <div className="mt-3 flex items-center justify-between gap-3 rounded-xl border border-[#d3ebdb] bg-[#eef9f0] px-3.5 py-2.5">
-            <p className="text-[12.5px] font-semibold leading-5">To deposit<span className="block text-[11.5px] font-normal leading-[18px] text-[#3b3f6b]">Both shares + pension</span></p>
-            <p className="text-[15px] font-medium tracking-[-0.01em] tabular-nums">{inr(sum((s) => s.employee_pf + s.employer_epf + s.employer_eps))}</p>
+          <div className="mt-3 flex items-center justify-between gap-3 rounded-xl border border-hr-success/25 bg-hr-success-soft px-3.5 py-2.5">
+            <p className="text-[12.5px] font-semibold leading-5">To deposit<span className="block text-[11.5px] font-normal leading-[18px] text-hr-text">Both shares + pension</span></p>
+            <p className="text-[15px] font-medium tabular-nums">{inr(sum((s) => s.employee_pf + s.employer_epf + s.employer_eps))}</p>
           </div>
         </HomeCard>
       </div>
 
-      {notice ? <p role="status" className="success-banner-enter flex items-center gap-2.5 rounded-2xl border border-[#bfe6cb] bg-[#e3f5e7] px-4 py-2.5 text-[13px] font-medium text-[#0a6b3b]"><FaCircleCheck className="shrink-0" aria-hidden /><span className="flex-1">{notice}</span><button type="button" onClick={() => setNotice(null)} className="h-8 rounded-lg px-2 font-semibold hover:bg-white/60">OK</button></p> : null}
+      {notice ? <p role="status" className="success-banner-enter flex items-center gap-2.5 rounded-xl border border-hr-success/25 bg-hr-success-soft px-4 py-2.5 text-[13px] font-medium text-hr-success-ink"><FaCircleCheck className="shrink-0" aria-hidden /><span className="flex-1">{notice}</span><button type="button" onClick={() => setNotice(null)} className="h-8 rounded-lg px-2 font-semibold hover:bg-white">OK</button></p> : null}
       {error ?? run.error ?? list.error ? <ErrorNote>{error ?? run.error ?? list.error}</ErrorNote> : null}
       {waiting && !closed ? (
-        <div className="flex flex-wrap items-center gap-3 rounded-2xl border border-[#f8d3ab] bg-[#ffefdd] px-4 py-2.5 text-[13px] font-medium text-[#94480a]">
+        <div className="flex flex-wrap items-center gap-3 rounded-xl border border-hr-late/25 bg-hr-late-soft px-4 py-2.5 text-[13px] font-medium text-hr-late-ink">
           <span className="min-w-0 flex-1 basis-[240px]">{period?.label}: {waiting === 1 ? "1 payslip is" : `${waiting} payslips are`} not calculated yet, so the totals are not complete.</span>
           {canEdit ? <button type="button" className={BTN.plain} disabled={Boolean(busy)} onClick={calculate}>{busy === "run" ? "Calculating…" : "Calculate now"}</button> : null}
         </div>
@@ -213,43 +213,43 @@ export default function ManageEmployeeSalaryPage() {
         <div className="my-3 flex flex-wrap items-center justify-between gap-2.5">
           <div role="group" aria-label="Filter employees" className="flex flex-wrap gap-1.5">
             {chips.map((c) => (
-              <button key={c.id} type="button" aria-pressed={filter === c.id} onClick={() => setFilter(c.id)} className={`inline-flex h-9 items-center gap-1.5 rounded-xl px-3 text-[12px] font-semibold transition ${filter === c.id ? "bg-[#5a34cb] text-white" : "bg-[#ece5f5] text-[#4a4d78] hover:bg-[#ded2f7] hover:text-[#5a34cb]"}`}>
+              <button key={c.id} type="button" aria-pressed={filter === c.id} onClick={() => setFilter(c.id)} className={`inline-flex h-9 items-center gap-1.5 rounded-xl px-3 text-[12px] font-semibold transition ${filter === c.id ? "bg-hr-primary text-white" : "bg-hr-fill text-hr-muted hover:bg-hr-leave-soft hover:text-hr-primary"}`}>
                 <span className="text-[11px]" aria-hidden>{c.icon}</span>{c.label} <span className="tabular-nums">{count(c.id)}</span>
               </button>
             ))}
           </div>
           {listed.length ? (
             <div className="flex flex-wrap items-center gap-2 max-sm:w-full">
-              <label className="flex cursor-pointer items-center gap-2 text-[12px] font-medium text-[#23265a] max-sm:w-full"><input type="checkbox" className={box} checked={allTicked} onChange={(e) => tick(listed.map((p) => p.id), e.target.checked)} /> Select all</label>
-              <span className="text-[12px] text-[#4a4d78] max-sm:hidden">Download {downloadLabel}:</span>
+              <label className="flex cursor-pointer items-center gap-2 text-[12px] font-medium text-hr-ink max-sm:w-full"><input type="checkbox" className={box} checked={allTicked} onChange={(e) => tick(listed.map((p) => p.id), e.target.checked)} /> Select all</label>
+              <span className="text-[12px] text-hr-muted max-sm:hidden">Download {downloadLabel}:</span>
               <button type="button" disabled={Boolean(busy)} onClick={() => many("pdf")} aria-label={`Download PDF payslips, ${downloadLabel}`} title="One PDF for each person, in a ZIP file" className={`${BTN.primary} max-sm:flex-1`}>{busy === "all-pdf" ? <FaCircleNotch className="animate-spin" aria-hidden /> : <FaFilePdf aria-hidden />} {busy === "all-pdf" ? "Preparing…" : `PDFs (${target.length})`}</button>
-              <button type="button" disabled={Boolean(busy)} onClick={() => many("xlsx")} aria-label={`Download Excel, ${downloadLabel}`} title="A salary register, with every payslip on its own sheet" className={`${BTN.plain} text-[#0a6b3b] max-sm:flex-1`}>{busy === "all-xlsx" ? <FaCircleNotch className="animate-spin" aria-hidden /> : <FaFileExcel aria-hidden />} {busy === "all-xlsx" ? "Preparing…" : `Excel (${target.length})`}</button>
+              <button type="button" disabled={Boolean(busy)} onClick={() => many("xlsx")} aria-label={`Download Excel, ${downloadLabel}`} title="A salary register, with every payslip on its own sheet" className={`${BTN.plain} text-hr-success-ink max-sm:flex-1`}>{busy === "all-xlsx" ? <FaCircleNotch className="animate-spin" aria-hidden /> : <FaFileExcel aria-hidden />} {busy === "all-xlsx" ? "Preparing…" : `Excel (${target.length})`}</button>
             </div>
           ) : null}
         </div>
 
         {found.length ? (
           <>
-            <div className="hidden max-h-[640px] overflow-y-auto rounded-2xl border border-[#e9e0ee] bg-white/60 [scrollbar-color:#cdbff5_transparent] [scrollbar-width:thin] lg:block">
+            <div className="hidden max-h-[640px] overflow-y-auto rounded-xl border border-hr-line bg-white [scrollbar-color:var(--color-hr-field)_transparent] [scrollbar-width:thin] lg:block">
               <table className="w-full table-fixed text-left text-[12.5px]">
                 <colgroup><col className="w-[48px]" /><col /><col className="w-[112px]" /><col className="w-[104px]" /><col className="w-[104px] max-xl:hidden" /><col className="w-[116px]" /><col className="w-[108px] max-[1399px]:hidden" /><col className="w-[164px]" /></colgroup>
-                <thead className="sticky top-0 z-[1] bg-[#f6f0f8] text-[11.5px] text-[#4a4d78]">
-                  <tr className="border-b border-[#e9e0ee] *:px-2.5 *:py-3 *:font-semibold *:first:pl-4 *:last:pr-4">
+                <thead className="sticky top-0 z-[1] bg-hr-fill text-[11.5px] text-hr-muted">
+                  <tr className="border-b border-hr-line *:px-2.5 *:py-3 *:font-semibold *:first:pl-4 *:last:pr-4">
                     <th><span className="sr-only">Select</span></th><th>Employee</th><th className="text-right">Fixed now</th><th className="text-right">Days paid</th><th className="text-right max-xl:hidden">Deducted</th><th className="text-right">Take-home</th><th className="max-[1399px]:hidden">Payslip</th><th><span className="sr-only">Actions</span></th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[#ece4f0]">
+                <tbody className="divide-y divide-hr-line">
                   {found.map((p) => (
-                    <tr key={p.id} className="transition hover:bg-[#f4effc] *:px-2.5 *:py-2.5 *:first:pl-4 *:last:pr-4">
+                    <tr key={p.id} className="transition hover:bg-hr-fill *:px-2.5 *:py-2.5 *:first:pl-4 *:last:pr-4">
                       <td><span className="flex">{tickBox(p)}</span></td>
                       <td>
                         <Link href={href(p)} className="group flex min-w-0 items-center gap-3">
                           <UserAvatar name={p.name} image={p.image} className="h-9 w-9 rounded-xl text-[14px]" />
-                          <span className="min-w-0"><span title={p.name} className="block truncate text-[13px] font-bold leading-5 group-hover:text-[#5a34cb]">{p.name}</span><span className="block truncate text-[11.5px] leading-[18px] text-[#4a4d78]">{[p.code, p.department].filter(Boolean).join(" · ")}</span></span>
+                          <span className="min-w-0"><span title={p.name} className="block truncate text-[13px] font-semibold leading-5 group-hover:text-hr-primary">{p.name}</span><span className="block truncate text-[11.5px] leading-[18px] text-hr-muted">{[p.code, p.department].filter(Boolean).join(" · ")}</span></span>
                         </Link>
                       </td>
-                      <td className="whitespace-nowrap text-right tabular-nums">{p.fixed == null ? <span className="text-[11.5px] font-semibold text-[#94480a]">Not set</span> : inr(p.fixed)}</td>
-                      <td className="whitespace-nowrap text-right tabular-nums">{p.slip ? <>{fmtDays(p.slip.payable_days)} of {p.slip.pay_basis_days}{p.slip.lop_days ? <span className="block text-[11.5px] leading-4 text-[#b80f36]">{fmtDays(p.slip.lop_days)} lost</span> : null}</> : "—"}</td>
+                      <td className="whitespace-nowrap text-right tabular-nums">{p.fixed == null ? <span className="text-[11.5px] font-semibold text-hr-late-ink">Not set</span> : inr(p.fixed)}</td>
+                      <td className="whitespace-nowrap text-right tabular-nums">{p.slip ? <>{fmtDays(p.slip.payable_days)} of {p.slip.pay_basis_days}{p.slip.lop_days ? <span className="block text-[11.5px] leading-4 text-hr-absent-ink">{fmtDays(p.slip.lop_days)} lost</span> : null}</> : "—"}</td>
                       <td className="whitespace-nowrap text-right tabular-nums max-xl:hidden">{p.slip ? inr(p.slip.total_deductions) : "—"}</td>
                       <td className="whitespace-nowrap text-right text-[13px] font-semibold tabular-nums">{pay(p)}</td>
                       <td className="max-[1399px]:hidden">{p.slip ? <StatusTag status={p.slip.status} /> : null}</td>
@@ -261,17 +261,17 @@ export default function ManageEmployeeSalaryPage() {
             </div>
             <ul className="grid gap-2.5 sm:grid-cols-2 lg:hidden">
               {found.map((p) => (
-                <li key={p.id} className="min-w-0 rounded-2xl border border-[#e9e0ee] bg-white/75 p-3">
+                <li key={p.id} className="min-w-0 rounded-xl border border-hr-line bg-white p-3">
                   <div className="flex items-center gap-3">
                     {tickBox(p)}
                     <Link href={href(p)} className="flex min-w-0 flex-1 items-center gap-3">
                       <UserAvatar name={p.name} image={p.image} className="h-[37px] w-[37px] rounded-[14px] text-[15px]" />
-                      <span className="min-w-0 flex-1"><span className="block truncate text-[13.5px] font-bold leading-5">{p.name}</span><span className="block truncate text-[11.5px] leading-[18px] text-[#4a4d78]">{[p.code, p.department].filter(Boolean).join(" · ")}</span></span>
-                      <FaChevronRight className="shrink-0 text-[11px] text-[#8a72d8]" aria-hidden />
+                      <span className="min-w-0 flex-1"><span className="block truncate text-[13.5px] font-semibold leading-5">{p.name}</span><span className="block truncate text-[11.5px] leading-[18px] text-hr-muted">{[p.code, p.department].filter(Boolean).join(" · ")}</span></span>
+                      <FaChevronRight className="shrink-0 text-[11px] text-hr-primary" aria-hidden />
                     </Link>
                   </div>
-                  <div className="mt-2.5 flex items-end justify-between gap-2 border-t border-[#f0e8f0] pt-2.5">
-                    <p className="min-w-0 text-[11.5px] leading-[18px] text-[#4a4d78]"><b className="block text-[14px] font-semibold leading-6 tabular-nums text-[#0b0b4f]">{pay(p)}</b>{p.fixed == null ? "No salary set" : `of ${inr(p.slip?.fixed_gross ?? p.fixed)}`}{p.slip?.lop_days ? <span className="block text-[#b80f36]">{fmtDays(p.slip.lop_days)} days lost</span> : null}</p>
+                  <div className="mt-2.5 flex items-end justify-between gap-2 border-t border-hr-line pt-2.5">
+                    <p className="min-w-0 text-[11.5px] leading-[18px] text-hr-muted"><b className="block text-[14px] font-semibold leading-6 tabular-nums text-hr-ink">{pay(p)}</b>{p.fixed == null ? "No salary set" : `of ${inr(p.slip?.fixed_gross ?? p.fixed)}`}{p.slip?.lop_days ? <span className="block text-hr-absent-ink">{fmtDays(p.slip.lop_days)} days lost</span> : null}</p>
                     <span className="flex shrink-0 gap-1.5">{slipButtons(p)}{editButton(p)}</span>
                   </div>
                 </li>
