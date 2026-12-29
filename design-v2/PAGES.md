@@ -69,7 +69,7 @@ Every page also uses the shared shell: `PortalSidebar`, `AppHeader` and the kit 
 | U9 | `/user-dashboard/:org_id/attendance-history/rules` | `app/(portal)/user-dashboard/[org_id]/attendance-history/rules/page.tsx` | RulesPolicy | Done |
 | U10 | `/user-dashboard/:org_id/my-info` | `app/(portal)/user-dashboard/[org_id]/my-info/page.tsx` | ui, homeUi, historyUi, EditDetailModal, UserAvatar, EmployeeProfileContext | Done |
 | U11 | `/user-dashboard/:org_id/my-salary` | `app/(portal)/user-dashboard/[org_id]/my-salary/page.tsx` | SalaryGuide, SalaryGate, SalaryView, salaryUi | Done |
-| U12 | `/user-dashboard/:org_id/my-leaves` | `app/(portal)/user-dashboard/[org_id]/my-leaves/page.tsx` | LeavesHome, homeUi | Pending |
+| U12 | `/user-dashboard/:org_id/my-leaves` | `app/(portal)/user-dashboard/[org_id]/my-leaves/page.tsx` | LeavesHome, homeUi | Done |
 | U13 | `/user-dashboard/:org_id/my-team` | `app/(portal)/user-dashboard/[org_id]/my-team/page.tsx` | ui, homeUi, historyUi, CorrectionModal, taskUi, ColleagueProfile, UserAvatar | Pending |
 | U14 | `/user-dashboard/:org_id/my-team/manage` | `app/(portal)/user-dashboard/[org_id]/my-team/manage/page.tsx` | StructureWorkspace | Pending |
 | U15 | `/user-dashboard/:org_id/my-team/map` | `app/(portal)/user-dashboard/[org_id]/my-team/map/page.tsx` | ui, taskUi, ColleagueProfile | Pending |
