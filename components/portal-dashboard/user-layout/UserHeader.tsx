@@ -36,7 +36,7 @@ export default function UserHeader() {
   const searchEntries = useMemo(() => buildUserFeatureSearchCatalog(orgId).filter((e) => !isNavItemOff(e.id, access?.off)), [orgId, access]);
 
   return (
-    <AppHeader homeHref={orgId ? `/user-dashboard/${orgId}/home` : "/"} isHome={section?.id === "dashboard"} title={section?.label ?? "Page"} description={section?.description} hideTitle={isChat}
+    <AppHeader homeHref={orgId ? `/user-dashboard/${orgId}/home` : "/"} isHome={section?.id === "dashboard"} title={section?.label ?? (pathname.includes("/comp-off") ? "Comp off" : pathname.includes("/regularization") ? "Regularization" : "Page")} description={section?.description} hideTitle={isChat}
       tabs={subLinks.map((l) => {
         const href = resolveUserDashboardHref(l.href, orgId);
         return { id: l.href, label: l.label, href, active: href === sectionHref ? pathname === href : userDashboardRouteActive(pathname, href) };

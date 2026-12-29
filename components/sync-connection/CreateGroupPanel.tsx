@@ -158,7 +158,7 @@ export default function CreateGroupPanel({
   return (
     <div className="absolute inset-0 z-20">
       <div
-        className="flex h-full w-full flex-col overflow-hidden bg-[#fffbfa]"
+        className="flex h-full w-full flex-col overflow-hidden bg-hr-subtle"
         role="region"
         aria-labelledby="create-group-title"
       >
@@ -192,7 +192,7 @@ export default function CreateGroupPanel({
               type="button"
               disabled={!canProceed}
               onClick={() => setStep("details")}
-              className="flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-full border-0 bg-white text-[#5a34cb] outline-none transition enabled:hover:bg-white/90 disabled:cursor-not-allowed disabled:opacity-40"
+              className="flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-full border-0 bg-white text-hr-primary outline-none transition enabled:hover:bg-white/90 disabled:cursor-not-allowed disabled:opacity-40"
               aria-label="Continue to group details"
             >
               <MdCheck className="text-xl" />
@@ -201,7 +201,7 @@ export default function CreateGroupPanel({
         </header>
 
         {step === "select" && selectedUsers.length > 0 && (
-          <div className="flex shrink-0 gap-2 overflow-x-auto border-b border-[#e9e0ee] bg-[#faf7ff] px-3 py-2.5 [scrollbar-width:thin]">
+          <div className="flex shrink-0 gap-2 overflow-x-auto border-b border-hr-line bg-hr-subtle px-3 py-2.5 [scrollbar-width:thin]">
             {selectedUsers.map((user) => (
               <button
                 key={user.user_id}
@@ -211,7 +211,7 @@ export default function CreateGroupPanel({
                 title={`Remove ${user.user_name}`}
               >
                 <UserAvatar user={user} size="sm" />
-                <span className="max-w-[56px] truncate text-[10px] text-[#23265a]">
+                <span className="max-w-[56px] truncate text-[11px] text-hr-ink">
                   {user.user_name.split(" ")[0]}
                 </span>
               </button>
@@ -221,11 +221,11 @@ export default function CreateGroupPanel({
 
         {step === "select" ? (
           <>
-            <div className="shrink-0 border-b border-[#e9e0ee] px-3 py-2.5">
+            <div className="shrink-0 border-b border-hr-line px-3 py-2.5">
               <label className="relative block">
                 <span className="sr-only">Search members</span>
                 <MdOutlineSearch
-                  className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-lg text-[#5d6086]"
+                  className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-lg text-hr-muted"
                   aria-hidden
                 />
                 <input
@@ -233,18 +233,18 @@ export default function CreateGroupPanel({
                   value={userSearch}
                   onChange={(e) => setUserSearch(e.target.value)}
                   placeholder="Search name or email"
-                  className="w-full rounded-lg border border-[#e9e0ee] bg-[#faf7ff] py-2 pl-9 pr-3 text-sm outline-none focus:border-[#5a34cb] focus:bg-white focus:ring-2 focus:ring-[#5a34cb]/15"
+                  className="w-full rounded-lg border border-hr-line bg-hr-subtle py-2 pl-9 pr-3 text-sm outline-none focus:border-hr-primary focus:bg-white focus:ring-2 focus:ring-hr-primary/15"
                 />
               </label>
             </div>
 
             <div className="min-h-0 flex-1 overflow-y-auto">
               {loadingUsers ? (
-                <p className="px-4 py-8 text-center text-sm text-[#4a4d78]">
+                <p className="px-4 py-8 text-center text-sm text-hr-muted">
                   Loading team members…
                 </p>
               ) : filteredUsers.length === 0 ? (
-                <p className="px-4 py-8 text-center text-sm text-[#4a4d78]">
+                <p className="px-4 py-8 text-center text-sm text-hr-muted">
                   No members match your search
                 </p>
               ) : (
@@ -256,22 +256,22 @@ export default function CreateGroupPanel({
                       key={user.user_id}
                       type="button"
                       onClick={() => toggleUser(id)}
-                      className="flex w-full cursor-pointer items-center gap-3 border-0 border-b border-[#f1ecff] bg-white px-4 py-3 text-left outline-none transition hover:bg-[#faf7ff]"
+                      className="flex w-full cursor-pointer items-center gap-3 border-0 border-b border-hr-line bg-white px-4 py-3 text-left outline-none transition hover:bg-hr-subtle"
                     >
                       <UserAvatar user={user} />
                       <div className="min-w-0 flex-1">
-                        <p className="truncate text-[13.5px] font-medium text-[#0b0b4f]">
+                        <p className="truncate text-[13.5px] font-medium text-hr-ink">
                           {user.user_name}
                         </p>
-                        <p className="truncate text-[12px] text-[#4a4d78]">
+                        <p className="truncate text-[12px] text-hr-muted">
                           {user.user_email}
                         </p>
                       </div>
                       <span
                         className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full border-2 transition ${
                           checked
-                            ? "border-[#5a34cb] bg-[#5a34cb] text-white"
-                            : "border-[#cdbff5] bg-white"
+                            ? "border-hr-primary bg-hr-primary text-white"
+                            : "border-hr-line bg-white"
                         }`}
                         aria-hidden
                       >
@@ -286,17 +286,17 @@ export default function CreateGroupPanel({
         ) : (
           <div className="min-h-0 flex-1 overflow-y-auto px-4 py-5">
             <div className="mb-6 flex flex-col items-center">
-              <span className="flex h-20 w-20 items-center justify-center rounded-3xl bg-gradient-to-br from-[#8b5cf6] to-[#4a2fae] text-white">
+              <span className="flex h-20 w-20 items-center justify-center rounded-xl bg-hr-leave text-white">
                 <MdGroups className="text-4xl" aria-hidden />
               </span>
-              <p className="mt-3 text-center text-sm text-[#4a4d78]">
+              <p className="mt-3 text-center text-sm text-hr-muted">
                 {selectedIds.size + 1} members · You are the group admin
               </p>
             </div>
 
             <label className="mb-4 block">
-              <span className="mb-1.5 block text-sm font-medium text-[#23265a]">
-                Group name <span className="text-red-500">*</span>
+              <span className="mb-1.5 block text-sm font-medium text-hr-ink">
+                Group name <span className="text-hr-absent-ink">*</span>
               </span>
               <input
                 type="text"
@@ -304,13 +304,13 @@ export default function CreateGroupPanel({
                 onChange={(e) => setGroupName(e.target.value)}
                 placeholder="e.g. Engineering Team"
                 maxLength={80}
-                className="w-full rounded-lg border border-[#e9e0ee] bg-white px-3 py-2.5 text-sm outline-none focus:border-[#5a34cb] focus:ring-2 focus:ring-[#5a34cb]/15"
+                className="w-full rounded-lg border border-hr-line bg-white px-3 py-2.5 text-sm outline-none focus:border-hr-primary focus:ring-2 focus:ring-hr-primary/15"
               />
             </label>
 
             <label className="block">
-              <span className="mb-1.5 block text-sm font-medium text-[#23265a]">
-                Description <span className="text-[#5d6086]">(optional)</span>
+              <span className="mb-1.5 block text-sm font-medium text-hr-ink">
+                Description <span className="text-hr-muted">(optional)</span>
               </span>
               <textarea
                 value={groupDescription}
@@ -318,11 +318,11 @@ export default function CreateGroupPanel({
                 placeholder="What is this group about?"
                 rows={3}
                 maxLength={250}
-                className="w-full resize-none rounded-lg border border-[#e9e0ee] bg-white px-3 py-2.5 text-sm outline-none focus:border-[#5a34cb] focus:ring-2 focus:ring-[#5a34cb]/15"
+                className="w-full resize-none rounded-lg border border-hr-line bg-white px-3 py-2.5 text-sm outline-none focus:border-hr-primary focus:ring-2 focus:ring-hr-primary/15"
               />
             </label>
 
-            <div className="mt-5 rounded-lg border border-[#e9e0ee] bg-[#faf7ff] p-3">
+            <div className="mt-5 rounded-lg border border-hr-line bg-hr-subtle p-3">
               <p className="mb-2 text-[12px] font-semibold">
                 Members
               </p>
@@ -330,7 +330,7 @@ export default function CreateGroupPanel({
                 {selectedUsers.map((user) => (
                   <span
                     key={user.user_id}
-                    className="inline-flex items-center gap-1.5 rounded-full bg-white px-2.5 py-1 text-xs text-[#23265a] ring-1 ring-[#e9e0ee]"
+                    className="inline-flex items-center gap-1.5 rounded-full bg-white px-2.5 py-1 text-xs text-hr-ink ring-1 ring-hr-line"
                   >
                     <UserAvatar user={user} size="xs" />
                     {user.user_name}
@@ -342,18 +342,18 @@ export default function CreateGroupPanel({
         )}
 
         {error && (
-          <p className="shrink-0 border-t border-red-100 bg-red-50 px-4 py-2 text-sm text-red-600">
+          <p className="shrink-0 border-t border-hr-absent/25 bg-hr-absent-soft px-4 py-2 text-sm text-hr-absent-ink">
             {error}
           </p>
         )}
 
         {step === "details" && (
-          <footer className="shrink-0 border-t border-[#e9e0ee] bg-white p-4">
+          <footer className="shrink-0 border-t border-hr-line bg-white p-4">
             <button
               type="button"
               disabled={!canCreate}
               onClick={() => void handleCreate()}
-              className="flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl border-0 bg-[#5a34cb] px-4 py-3 text-sm font-semibold text-white outline-none transition hover:bg-[#4a29b0] disabled:cursor-not-allowed disabled:opacity-50"
+              className="flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl border-0 bg-hr-primary px-4 py-3 text-sm font-semibold text-white outline-none transition hover:bg-hr-primary-dark disabled:cursor-not-allowed disabled:opacity-50"
             >
               {submitting ? "Creating group…" : "Create group"}
             </button>

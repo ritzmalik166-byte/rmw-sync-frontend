@@ -27,7 +27,7 @@ export function HomeCard({ icon, iconClassName, title, subtitle, action, childre
 }
 
 const STAT_TONES = {
-  green: "bg-hr-success-soft text-hr-success-ink", orange: "bg-hr-late-soft text-hr-late-ink", blue: "bg-hr-half-soft text-hr-half-ink", purple: "bg-hr-leave-soft text-hr-leave-ink",
+  green: "bg-hr-success-soft text-hr-success-ink", orange: "bg-hr-late-soft text-hr-late-ink", blue: "bg-hr-half-soft text-hr-half-ink", red: "bg-hr-absent-soft text-hr-absent-ink", purple: "bg-hr-leave-soft text-hr-leave-ink",
 } as const;
 
 /** One number with an icon. The kit's StatCard is the same card with a share bar. */
@@ -36,7 +36,7 @@ export function HomeStat({ tone, icon, label, value, hint }: { tone: keyof typeo
     <div className="hrms-card flex min-w-0 items-start justify-between gap-2 px-3.5 py-4 text-hr-ink sm:px-[18px]">
       <div className="min-w-0">
         <p className="text-[13px] leading-4 text-hr-muted">{label}</p>
-        <p className="mt-1 text-[24px] font-bold leading-8">{value}</p>
+        <p className="mt-1 text-[24px] font-semibold leading-8">{value}</p>
         <p className="mt-0.5 text-[12px] leading-4 text-hr-muted">{hint}</p>
       </div>
       <span className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-[10px] text-[16px] sm:h-11 sm:w-11 sm:text-[18px] ${STAT_TONES[tone]}`} aria-hidden>{icon}</span>

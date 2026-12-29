@@ -194,9 +194,9 @@ The components that draw the tabs, forms and popups of each page, read from the 
 
 | Screen | Component | Status |
 |---|---|---|
-| Sidebar, tablet rail, phone tabs, More sheet | `PortalSidebar` | Review |
-| Top bar, page tabs, settings, account menu, sign out | `AppHeader`, `UserHeaderSettings` | Review |
-| Notifications | `HeaderNotificationsPanel`, `UserHeaderNotifications` | Review |
-| Feature search | `HeaderFeatureSearch`, `UserHeaderFeatureSearch` | Review |
-| No access to a page | `FeatureGate`, `OrgFeatureRouteGuard` | Pending |
-| Day details, correction request, month calendar | `DayDetailsModal`, `RegularizationModal`, `AttendanceMonthCalendar` | Review |
+| Sidebar, tablet rail, phone tabs, More sheet | `PortalSidebar` | Done |
+| Top bar, page tabs, settings, account menu, sign out | `AppHeader`, `UserHeaderSettings` | Done |
+| Notifications | `HeaderNotificationsPanel`, `UserHeaderNotifications` | Done |
+| Feature search | `HeaderFeatureSearch`, `UserHeaderFeatureSearch` | Done |
+| No access to a page | `FeatureGate`, `OrgFeatureRouteGuard` | Done |
+| Day details, correction request, month calendar | `DayDetailsModal`, `RegularizationModal`, `AttendanceMonthCalendar` | Done |

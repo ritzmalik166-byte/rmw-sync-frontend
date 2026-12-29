@@ -50,7 +50,7 @@ export const TICKET_PILL: Record<TicketStatus, Pill> = {
   resolved: { label: "Solved", icon: <FaCheck />, cls: GOOD }, rejected: { label: "Declined", icon: <FaXmark />, cls: BAD }, cancelled: { label: "Cancelled", icon: <FaXmark />, cls: GREY },
 };
 export function StatePill({ pill }: { pill: Pill }) {
-  return <span className={`inline-flex h-6 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg px-2 text-[11.5px] font-semibold ${pill.cls}`}><span className="text-[10px]" aria-hidden>{pill.icon}</span>{pill.label}</span>;
+  return <span className={`inline-flex h-6 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg px-2 text-[11.5px] font-semibold ${pill.cls}`}><span className="text-[11px]" aria-hidden>{pill.icon}</span>{pill.label}</span>;
 }
 
 /** Three-step progress line. `done` counts finished steps; `failed` marks the last one as stopped. */
@@ -62,7 +62,7 @@ export function Steps({ labels, done, failed = false }: { labels: string[]; done
         return (
           <li key={l} className="relative flex flex-col items-center gap-1 text-center">
             {i ? <span className={`absolute right-[calc(50%+14px)] top-[9px] h-0.5 w-[calc(100%-28px)] rounded-full ${on ? "bg-hr-primary" : "bg-hr-leave-soft"}`} aria-hidden /> : null}
-            <span className={`relative flex h-5 w-5 items-center justify-center rounded-full text-[9px] ${stop ? "bg-hr-absent text-white" : on ? "bg-hr-primary text-white" : "border-2 border-hr-leave/25 bg-white"}`} aria-hidden>{stop ? <FaXmark /> : on ? <FaCheck /> : null}</span>
+            <span className={`relative flex h-5 w-5 items-center justify-center rounded-full text-[11px] ${stop ? "bg-hr-absent text-white" : on ? "bg-hr-primary text-white" : "border-2 border-hr-leave/25 bg-white"}`} aria-hidden>{stop ? <FaXmark /> : on ? <FaCheck /> : null}</span>
             <span className={`text-[11.5px] leading-4 ${on ? "font-semibold" : "text-hr-muted"}`}>{l}</span>
           </li>
         );
@@ -129,35 +129,5 @@ export function Tabs<T extends string>({ label, value, onChange, options }: { la
         </button>
       ))}
     </div>
-  );
-}
-
-/** Header artwork: a small desk with the usual equipment. */
-export function AssetsScene({ className }: { className: string }) {
-  return (
-    <svg viewBox="0 0 420 220" className={className} aria-hidden>
-      <defs>
-        <linearGradient id="as-screen" x1="0" y1="0" x2="1" y2="1"><stop stopColor="#8f6bff" /><stop offset="1" stopColor="#ff8c6e" /></linearGradient>
-        <linearGradient id="as-monitor" x1="0" y1="0" x2="1" y2="1"><stop stopColor="#37d7c4" /><stop offset="1" stopColor="#2f6df0" /></linearGradient>
-        <linearGradient id="as-metal" x1="0" y1="0" x2="0" y2="1"><stop stopColor="#fff" /><stop offset="1" stopColor="#cfc6ee" /></linearGradient>
-      </defs>
-      <ellipse cx="215" cy="198" rx="195" ry="16" fill="#140d40" opacity=".28" />
-      <rect x="26" y="180" width="372" height="12" rx="6" fill="url(#as-metal)" />
-      {/* monitor */}
-      <path d="M118 150h34l7 30h-48z" fill="#b9aee2" />
-      <rect x="54" y="42" width="164" height="112" rx="12" fill="url(#as-metal)" /><rect x="62" y="50" width="148" height="90" rx="7" fill="url(#as-monitor)" />
-      <path d="M62 122c30-28 48-6 74-26s44-24 74-10v47a7 7 0 0 1-7 7H69a7 7 0 0 1-7-7z" fill="#fff" opacity=".25" />
-      <circle cx="84" cy="70" r="8" fill="#fff" opacity=".85" /><rect x="98" y="64" width="46" height="5" rx="2.5" fill="#fff" opacity=".85" /><rect x="98" y="73" width="30" height="4" rx="2" fill="#fff" opacity=".5" />
-      {/* laptop */}
-      <rect x="190" y="92" width="128" height="80" rx="9" fill="#2a2168" /><rect x="197" y="99" width="114" height="66" rx="5" fill="url(#as-screen)" />
-      <path d="m243 118 26 14-26 14z" fill="#fff" opacity=".9" /><path d="M174 172h160l12 8H162z" fill="url(#as-metal)" />
-      {/* phone, mouse, mug */}
-      <g transform="rotate(8 362 146)"><rect x="344" y="112" width="36" height="68" rx="8" fill="#2a2168" /><rect x="348" y="118" width="28" height="54" rx="4" fill="#ffb14d" /><circle cx="362" cy="138" r="7" fill="#fff" opacity=".9" /><rect x="353" y="152" width="18" height="4" rx="2" fill="#fff" opacity=".8" /></g>
-      <path d="M66 180c0-13 9-20 21-20s21 7 21 20z" fill="url(#as-metal)" /><path d="M87 160v9" stroke="#7145e2" strokeWidth="3" strokeLinecap="round" />
-      {/* headset */}
-      <path d="M262 82a30 30 0 0 1 60 0" fill="none" stroke="#fff" strokeWidth="6" strokeLinecap="round" /><rect x="254" y="72" width="14" height="26" rx="7" fill="#ff8c6e" /><rect x="316" y="72" width="14" height="26" rx="7" fill="#ff8c6e" />
-      <circle cx="352" cy="58" r="17" fill="#2fe39b" /><path d="m344 58 6 6 11-12" fill="none" stroke="#fff" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round" />
-      <circle cx="34" cy="62" r="5" fill="#ffb14d" /><circle cx="236" cy="28" r="6" fill="#ff8c6e" /><circle cx="394" cy="98" r="4" fill="#b9a5ff" />
-    </svg>
   );
 }

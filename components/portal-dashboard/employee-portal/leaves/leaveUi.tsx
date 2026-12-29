@@ -47,7 +47,7 @@ export function StatusPill({ status, plain = false }: { status: LeaveStatus; pla
   const s = STATUS_STYLE[status];
   return (
     <span className={`inline-flex h-6 shrink-0 items-center gap-1.5 rounded-xl px-2.5 text-[12px] font-semibold ${s.pill}`}>
-      {plain ? null : <span className="text-[10px]" aria-hidden>{s.icon}</span>}{s.label}
+      {plain ? null : <span className="text-[11px]" aria-hidden>{s.icon}</span>}{s.label}
     </span>
   );
 }
@@ -56,7 +56,7 @@ export function DateTile({ date, status }: { date: string; status: LeaveStatus }
   return (
     <span className={`flex h-[42px] w-[42px] shrink-0 flex-col items-center justify-center rounded-xl border ${STATUS_STYLE[status].tile}`}>
       <span className="text-[15px] font-semibold leading-5 tabular-nums">{Number(date.slice(8, 10))}</span>
-      <span className="text-[10.5px] font-semibold uppercase leading-3 text-hr-muted">{fmtDate(date, { month: "short" })}</span>
+      <span className="text-[11px] font-semibold uppercase leading-3 text-hr-muted">{fmtDate(date, { month: "short" })}</span>
     </span>
   );
 }
@@ -127,7 +127,7 @@ export function LeaveSheet({ icon, title, subtitle, onClose, children, footer, b
     <div role="dialog" aria-modal="true" aria-label={title}
       className="drawer-backdrop-enter fixed inset-0 z-[100000] flex items-end justify-center bg-hr-nav/50 [font-family:var(--font-inter),system-ui,sans-serif] md:items-center md:p-4"
       onMouseDown={(e) => e.target === e.currentTarget && !busy && onClose()}>
-      <div className={`hrms-sheet flex max-h-[90dvh] w-full ${wide ? "md:max-w-[840px]" : "md:max-w-[540px]"} flex-col overflow-hidden rounded-t-2xl bg-white text-hr-ink shadow-[0_24px_60px_rgba(16,24,40,.25)] md:rounded-xl`}>
+      <div className={`hrms-sheet flex max-h-[90dvh] w-full ${wide ? "md:max-w-[840px]" : "md:max-w-[540px]"} flex-col overflow-hidden rounded-t-2xl bg-white text-hr-ink md:rounded-xl`}>
         <span className="mx-auto mt-2 h-1 w-10 shrink-0 rounded-full bg-hr-field md:hidden" aria-hidden />
         <header className="flex shrink-0 items-center gap-3 px-5 pb-3 pt-3 md:pt-4">
           <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[10px] bg-hr-half-soft text-[15px] text-hr-primary" aria-hidden>{icon}</span>

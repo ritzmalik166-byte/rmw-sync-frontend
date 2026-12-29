@@ -28,17 +28,17 @@ export default function ChatAvatar({ name, imageUrl, size = "md", showOnline = f
   const content = (
     <>
       {isGroup && !imageUrl ? (
-        <span className={`${SIZE_MAP[size]} flex items-center justify-center rounded-2xl bg-gradient-to-br from-[#8b5cf6] to-[#4a2fae] text-white`} aria-hidden><FaUsers /></span>
+        <span className={`${SIZE_MAP[size]} flex items-center justify-center rounded-xl bg-hr-leave text-white`} aria-hidden><FaUsers /></span>
       ) : (
-        <UserAvatar view={!interactive} name={name} image={imageUrl} className={`${SIZE_MAP[size]} ${isGroup ? "rounded-2xl" : "rounded-full"}`} />
+        <UserAvatar view={!interactive} name={name} image={imageUrl} className={`${SIZE_MAP[size]} ${isGroup ? "rounded-xl" : "rounded-full"}`} />
       )}
-      {showOnline ? <span className={`absolute bottom-0 right-0 h-3 w-3 rounded-full border-2 border-white ${isOnline ? "bg-[#10b868]" : "bg-[#b9b3c9]"}`} aria-hidden /> : null}
+      {showOnline ? <span className={`absolute bottom-0 right-0 h-3 w-3 rounded-full border-2 border-white ${isOnline ? "bg-hr-success" : "bg-hr-idle"}`} aria-hidden /> : null}
     </>
   );
   const wrapper = `relative shrink-0 rounded-full ${className}`;
   if (!interactive) return <span className={wrapper}>{content}</span>;
   return (
-    <button type="button" onClick={(e) => { e.stopPropagation(); openAvatarPreview({ name, imageUrl }); }} className={`${wrapper} transition hover:brightness-105`} aria-label={`View ${name}'s photo`}>
+    <button type="button" onClick={(e) => { e.stopPropagation(); openAvatarPreview({ name, imageUrl }); }} className={`${wrapper} transition`} aria-label={`View ${name}'s photo`}>
       {content}
     </button>
   );

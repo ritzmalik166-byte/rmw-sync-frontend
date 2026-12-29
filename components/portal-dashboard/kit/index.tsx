@@ -128,6 +128,9 @@ export function FilterTabs<T extends string>({ label, value, onChange, options }
 }
 
 /** One line with an icon: an empty list, or something that went wrong. */
+/** The icon above a centred empty message. */
+export const EmptyIcon = ({ icon: Icon }: { icon: LucideIcon }) => <span className="flex h-12 w-12 items-center justify-center rounded-xl bg-hr-fill text-hr-text" aria-hidden><Icon size={22} /></span>;
+
 export function EmptyState({ icon, title, children, action, tone = "gray" }: { icon: LucideIcon; title: ReactNode; children?: ReactNode; action?: ReactNode; tone?: Tone }) {
   return (
     <div className="flex items-center gap-3">

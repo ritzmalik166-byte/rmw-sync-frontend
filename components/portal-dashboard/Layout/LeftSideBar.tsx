@@ -219,7 +219,6 @@ export default function LeftSideBar() {
     const item = all.find((i) => i.id === id);
     return item ? [{ ...toLink(item), label: TAB_LABELS[id] ?? item.label }] : [];
   }).slice(0, 4);
-  const organization = all.find((i) => i.id === "manage-organization-information");
 
   return (
     <PortalSidebar

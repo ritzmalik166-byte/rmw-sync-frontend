@@ -475,3 +475,9 @@ body:has(.hrms-canvas) {
   color: #fff;
   background: var(--color-hr-nav);
 }
+
+/* Phones: the close button of every popup is a full touch target. */
+@media (max-width: 767px) {
+  .hrms-canvas [role="dialog"] button[aria-label^="Close"],
+  body:has(.hrms-canvas) [role="dialog"] button[aria-label^="Close"] { min-width: 44px; min-height: 44px; }
+}
