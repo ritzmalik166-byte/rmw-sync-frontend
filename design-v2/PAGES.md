@@ -27,7 +27,7 @@ Every page also uses the shared shell: `PortalSidebar`, `AppHeader` and the kit 
 | M13 | `/dashboard/:org_id/organization-employees/roles-designations` | `app/(portal)/dashboard/[org_id]/organization-employees/roles-designations/page.tsx` | PositionsWorkspace | Done |
 | M14 | `/dashboard/:org_id/tasks-management/assign-task-to-employees` | `app/(portal)/dashboard/[org_id]/tasks-management/assign-task-to-employees/page.tsx` | PortalPageLoader, PortalResponseModal | Done |
 | M15 | `/dashboard/:org_id/tasks-management/manage-employees-tasks` | `app/(portal)/dashboard/[org_id]/tasks-management/manage-employees-tasks/page.tsx` | TaskDesk | Done |
-| M16 | `/dashboard/:org_id/attendance-management/manage-attendance` | `app/(portal)/dashboard/[org_id]/attendance-management/manage-attendance/page.tsx` | EmployeeAttendanceProfile, ManageAttendanceList | Pending |
+| M16 | `/dashboard/:org_id/attendance-management/manage-attendance` | `app/(portal)/dashboard/[org_id]/attendance-management/manage-attendance/page.tsx` | EmployeeAttendanceProfile, ManageAttendanceList | Done |
 | M17 | `/dashboard/:org_id/attendance-management/manage-attendance/:employee_id` | `app/(portal)/dashboard/[org_id]/attendance-management/manage-attendance/[employee_id]/page.tsx` | homeUi, EmployeeAttendanceProfile | Pending |
 | M18 | `/dashboard/:org_id/attendance-management/manage-attendance/rules` | `app/(portal)/dashboard/[org_id]/attendance-management/manage-attendance/rules/page.tsx` | RulesPolicy | Pending |
 | M19 | `/dashboard/:org_id/organization-leave/manage-leave-types` | `app/(portal)/dashboard/[org_id]/organization-leave/manage-leave-types/page.tsx` | assetUi, homeUi, leaveUi, employeesUi, PageHero, ManagementDashboardContext, AssignLeaveCard | Pending |
