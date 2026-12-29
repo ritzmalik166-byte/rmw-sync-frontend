@@ -35,33 +35,33 @@ const QUESTIONS = [
 export default function GuideTab({ data, onStart }: { data: AccessData; onStart: () => void }) {
   return (
     <div className="grid items-start gap-4 xl:grid-cols-2">
-      <HomeCard icon={<FaListOl />} iconClassName="bg-[#deecfd] text-[#0b62c8] text-[14px]!" title="How to give access" subtitle="Four short steps">
+      <HomeCard icon={<FaListOl />} iconClassName="bg-hr-half-soft text-hr-primary text-[14px]!" title="How to give access" subtitle="Four short steps">
         <ol className="space-y-3.5">
           {STEPS.map(([title, text], i) => (
             <li key={title} className="flex gap-3.5">
-              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-[#6b42e0] to-[#5a34cb] text-[13.5px] font-bold text-white">{i + 1}</span>
-              <div className="min-w-0"><p className="text-[13px] font-semibold leading-5">{title}</p><p className="text-[12.5px] leading-[19px] text-[#4a4d78]">{text}</p></div>
+              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-hr-primary text-[13.5px] font-semibold text-white">{i + 1}</span>
+              <div className="min-w-0"><p className="text-[13px] font-semibold leading-5">{title}</p><p className="text-[12.5px] leading-[19px] text-hr-muted">{text}</p></div>
             </li>
           ))}
         </ol>
         <button type="button" onClick={onStart} className={`${primaryBtn} mt-5 max-sm:w-full`}>Choose a person <FaArrowRight aria-hidden /></button>
       </HomeCard>
 
-      <HomeCard icon={<FaSliders />} iconClassName="bg-[#ffe6c4] text-[#c85a00] text-[14px]!" title="View, Edit and Full" subtitle="What somebody can do on a management page">
+      <HomeCard icon={<FaSliders />} iconClassName="bg-hr-late-soft text-hr-late-ink text-[14px]!" title="View, Edit and Full" subtitle="What somebody can do on a management page">
         <dl className="space-y-2.5">
           {(["view", "edit", "full"] as const).map((l) => (
-            <div key={l} className="flex items-center gap-3.5 rounded-xl border border-[#ebe2ee] bg-white/80 p-3">
-              <dt className="w-[58px] shrink-0 rounded-lg bg-[#ece5ff] py-1.5 text-center text-[12px] font-bold text-[#5a34cb]">{LEVEL_TEXT[l].label}</dt>
-              <dd className="text-[12.5px] leading-[19px] text-[#33366b]">{LEVEL_TEXT[l].meaning}.</dd>
+            <div key={l} className="flex items-center gap-3.5 rounded-xl border border-hr-line bg-white p-3">
+              <dt className="w-[58px] shrink-0 rounded-lg bg-hr-half-soft py-1.5 text-center text-[12px] font-semibold text-hr-primary">{LEVEL_TEXT[l].label}</dt>
+              <dd className="text-[12.5px] leading-[19px] text-hr-ink">{LEVEL_TEXT[l].meaning}.</dd>
             </div>
           ))}
         </dl>
-        <p className="mt-3 text-[12px] leading-[18px] text-[#4a4d78]">Some features have only a switch, because there is nothing to choose.</p>
+        <p className="mt-3 text-[12px] leading-[18px] text-hr-muted">Some features have only a switch, because there is nothing to choose.</p>
       </HomeCard>
 
-      <HomeCard icon={<FaScaleBalanced />} iconClassName="bg-[#ece5ff] text-[#5a34cb] text-[14px]!" title="Rules" subtitle="The portal keeps these by itself" className="xl:col-span-2">
+      <HomeCard icon={<FaScaleBalanced />} iconClassName="bg-hr-half-soft text-hr-primary text-[14px]!" title="Rules" subtitle="The portal keeps these by itself" className="xl:col-span-2">
         <ul className="grid gap-x-6 gap-y-3 md:grid-cols-2">
-          {RULES.map((r, i) => <li key={i} className="flex gap-3 text-[12.5px] leading-[20px] text-[#33366b]"><FaCircleCheck className="mt-[3px] shrink-0 text-[#0b9a55]" aria-hidden /><span className="[&>b]:font-semibold [&>b]:text-[#0b0b4f]">{r}</span></li>)}
+          {RULES.map((r, i) => <li key={i} className="flex gap-3 text-[12.5px] leading-[20px] text-hr-ink"><FaCircleCheck className="mt-[3px] shrink-0 text-hr-success-ink" aria-hidden /><span className="[&>b]:font-semibold [&>b]:text-hr-ink">{r}</span></li>)}
         </ul>
       </HomeCard>
 
@@ -70,17 +70,17 @@ export default function GuideTab({ data, onStart }: { data: AccessData; onStart:
           <ul className="grid gap-x-4 gap-y-3 sm:grid-cols-2 xl:grid-cols-3 min-[1500px]:grid-cols-4">
             {data.services.filter((s) => s.category === c).map((s) => (
               <li key={s.id} className="flex items-start gap-3"><span className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-xl text-[13px] ${CATEGORY[c].tile}`} aria-hidden><ServiceIcon id={s.id} /></span>
-                <span className="min-w-0"><span className="block text-[12.5px] font-semibold leading-[18px]">{s.label}</span><span className="block text-[11.5px] leading-[17px] text-[#4a4d78]">{s.description}</span></span></li>
+                <span className="min-w-0"><span className="block text-[12.5px] font-semibold leading-[18px]">{s.label}</span><span className="block text-[11.5px] leading-[17px] text-hr-muted">{s.description}</span></span></li>
             ))}
           </ul>
         </HomeCard>
       ))}
 
-      <HomeCard icon={<FaCircleQuestion />} iconClassName="bg-[#fdd9de] text-[#d3123f] text-[15px]!" title="Questions" className="xl:col-span-2">
+      <HomeCard icon={<FaCircleQuestion />} iconClassName="bg-hr-absent-soft text-hr-absent-ink text-[15px]!" title="Questions" className="xl:col-span-2">
         <dl className="grid gap-x-6 gap-y-4 md:grid-cols-2">
-          {QUESTIONS.map(([q, a]) => <div key={q}><dt className="text-[13px] font-semibold leading-5">{q}</dt><dd className="mt-0.5 text-[12.5px] leading-[19px] text-[#4a4d78]">{a}</dd></div>)}
+          {QUESTIONS.map(([q, a]) => <div key={q}><dt className="text-[13px] font-semibold leading-5">{q}</dt><dd className="mt-0.5 text-[12.5px] leading-[19px] text-hr-muted">{a}</dd></div>)}
         </dl>
-        <p className="mt-4 flex items-center gap-2.5 rounded-xl bg-[#f4effe] px-3.5 py-2.5 text-[12px] text-[#3d2596]"><FaWandMagicSparkles className="shrink-0" aria-hidden />Every change is written down with who made it and when.</p>
+        <p className="mt-4 flex items-center gap-2.5 rounded-xl bg-hr-subtle px-3.5 py-2.5 text-[12px] text-hr-primary"><FaWandMagicSparkles className="shrink-0" aria-hidden />Every change is written down with who made it and when.</p>
       </HomeCard>
     </div>
   );
