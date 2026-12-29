@@ -1,5 +1,7 @@
 "use client";
 
+import { EmptyIcon } from "@/components/portal-dashboard/kit";
+import { CalendarDays } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useParams } from "next/navigation";
 import { FaCalendarCheck, FaCalendarDays, FaCheck, FaChevronLeft, FaChevronRight, FaClockRotateLeft, FaGift, FaHourglassHalf, FaListUl, FaPen, FaPlus, FaTrashCan, FaXmark } from "react-icons/fa6";
@@ -19,13 +21,13 @@ const pad = (n: number) => String(n).padStart(2, "0");
 const daysUntil = (day: string, today: string) => Math.round((Date.parse(day) - Date.parse(today)) / 86_400_000);
 const signedIn = () => { const t = localStorage.getItem("token"); if (!t) throw new Error("You are not signed in."); return t; };
 const inDays = (n: number) => (n === 0 ? "Today" : n === 1 ? "Tomorrow" : `In ${n} days`);
-const stepBtn = "flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-[11.5px] text-[#5a34cb] transition hover:bg-white disabled:opacity-40";
+const stepBtn = "flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-[11.5px] text-hr-primary transition hover:bg-white disabled:opacity-40";
 
 function Stepper({ label, unit, onStep, className = "" }: { label: string; unit: string; onStep: (by: 1 | -1) => void; className?: string }) {
   return (
-    <div role="group" aria-label={`Choose ${unit}`} className={`flex items-center rounded-xl bg-[#ece5f5] p-1 ${className}`}>
+    <div role="group" aria-label={`Choose ${unit}`} className={`flex items-center rounded-xl bg-hr-fill p-1 ${className}`}>
       <button type="button" className={stepBtn} aria-label={`Previous ${unit}`} onClick={() => onStep(-1)}><FaChevronLeft aria-hidden /></button>
-      <span className="min-w-[46px] flex-1 text-center text-[13px] font-bold tabular-nums" aria-live="polite">{label}</span>
+      <span className="min-w-[46px] flex-1 text-center text-[13px] font-semibold tabular-nums" aria-live="polite">{label}</span>
       <button type="button" className={stepBtn} aria-label={`Next ${unit}`} onClick={() => onStep(1)}><FaChevronRight aria-hidden /></button>
     </div>
   );
@@ -38,23 +40,23 @@ function Month({ year, month, today, byDay, onOpen, className = "" }: { year: nu
   const prefix = `${year}-${pad(month + 1)}`;
   const count = [...byDay.keys()].filter((d) => d.startsWith(prefix)).length;
   return (
-    <section aria-label={fmtDate(`${prefix}-01`, { month: "long", year: "numeric" })} className={`rounded-2xl border p-3 ${today.startsWith(prefix) ? "border-[#cdbff5] bg-[#f6f2ff]" : "border-[#ebe2ee] bg-white/70"} ${className}`}>
-      <h3 className="flex h-6 items-center justify-between gap-2 text-[13px] font-bold">
+    <section aria-label={fmtDate(`${prefix}-01`, { month: "long", year: "numeric" })} className={`rounded-xl border p-3 ${today.startsWith(prefix) ? "border-hr-line bg-hr-subtle" : "border-hr-line bg-white"} ${className}`}>
+      <h3 className="flex h-6 items-center justify-between gap-2 text-[13px] font-semibold">
         {fmtDate(`${prefix}-01`, { month: "long" })}
-        {count ? <span className="rounded-md bg-[#fdd9de] px-1.5 text-[11.5px] font-semibold leading-5 text-[#b80f36]">{plural(count, "holiday")}</span> : null}
+        {count ? <span className="rounded-md bg-hr-absent-soft px-1.5 text-[11.5px] font-semibold leading-5 text-hr-absent-ink">{plural(count, "holiday")}</span> : null}
       </h3>
       <div className="mt-2 grid grid-cols-7 gap-0.5 text-center tabular-nums">
-        {["M", "T", "W", "T", "F", "S", "S"].map((d, i) => <span key={i} className={`text-[11px] font-semibold leading-5 ${i === 6 ? "text-[#0b62c8]" : "text-[#5c5f82]"}`} aria-hidden>{d}</span>)}
+        {["M", "T", "W", "T", "F", "S", "S"].map((d, i) => <span key={i} className={`text-[11px] font-semibold leading-5 ${i === 6 ? "text-hr-primary" : "text-hr-muted"}`} aria-hidden>{d}</span>)}
         {Array.from({ length: total }, (_, i) => {
           const day = `${prefix}-${pad(i + 1)}`, holiday = byDay.get(day), isToday = day === today;
           const style = i ? undefined : { gridColumnStart: blanks + 1 };
           const cell = "flex h-9 items-center justify-center rounded-lg text-[13px] sm:h-8 sm:text-[11.5px]";
-          const ring = isToday ? "ring-2 ring-[#0b9a55]" : "";
+          const ring = isToday ? "ring-2 ring-hr-success" : "";
           return holiday ? (
             <button key={day} type="button" style={style} title={holiday.holiday_name} aria-label={`${holiday.holiday_name}, ${fmtDate(day)}`} onClick={() => onOpen(holiday)}
-              className={`${cell} ${ring} bg-gradient-to-br from-[#ff7a90] to-[#d8123f] font-bold text-white transition hover:brightness-110`}>{i + 1}</button>
+              className={`${cell} ${ring} bg-hr-absent-soft font-semibold text-white transition`}>{i + 1}</button>
           ) : (
-            <span key={day} style={style} className={`${cell} ${isToday ? "bg-[#0b9a55] font-bold text-white" : (blanks + i) % 7 === 6 ? "bg-[#e4effd] font-semibold text-[#0b57ad]" : "text-[#23265a]"}`}>{i + 1}</span>
+            <span key={day} style={style} className={`${cell} ${isToday ? "bg-hr-success font-semibold text-white" : (blanks + i) % 7 === 6 ? "bg-hr-half-soft font-semibold text-hr-primary" : "text-hr-ink"}`}>{i + 1}</span>
           );
         })}
       </div>
@@ -66,19 +68,19 @@ function HolidayRow({ holiday, today, withYear, onEdit, onDelete }: { holiday: H
   const away = daysUntil(holiday.day, today), past = away < 0;
   const icon = "flex h-8 w-8 shrink-0 items-center justify-center rounded-xl text-[12px] transition";
   return (
-    <li className={`flex min-w-0 items-center gap-3 rounded-2xl border p-2.5 ${away === 0 ? "border-[#bfe6cb] bg-[#e8f8e8]" : past ? "border-[#ebe2ee] bg-white/40" : "border-[#ebe2ee] bg-white/80"}`}>
-      <span className={`flex h-[46px] w-[46px] shrink-0 flex-col items-center justify-center rounded-[15px] ${away === 0 ? "bg-[#0b9a55] text-white" : past ? "bg-[#e9e5f1] text-[#4a4d78]" : "bg-gradient-to-br from-[#8b5cf6] to-[#5a34cb] text-white"}`}>
+    <li className={`flex min-w-0 items-center gap-3 rounded-xl border p-2.5 ${away === 0 ? "border-hr-success/25 bg-hr-success-soft" : past ? "border-hr-line bg-white/40" : "border-hr-line bg-white"}`}>
+      <span className={`flex h-[46px] w-[46px] shrink-0 flex-col items-center justify-center rounded-[15px] ${away === 0 ? "bg-hr-success text-white" : past ? "bg-hr-fill text-hr-muted" : "bg-hr-leave text-white"}`}>
         <span className="text-[11px] font-semibold uppercase leading-3">{fmtDate(holiday.day, { month: "short" })}</span>
-        <span className="text-[16.5px] font-bold leading-6 tabular-nums">{Number(holiday.day.slice(8))}</span>
+        <span className="text-[16.5px] font-semibold leading-6 tabular-nums">{Number(holiday.day.slice(8))}</span>
       </span>
       <div className="min-w-0 flex-1">
         <p className="line-clamp-2 break-words text-[13px] font-semibold leading-5">{holiday.holiday_name}</p>
-        <p className="text-[11.5px] leading-[18px] text-[#4a4d78]">{fmtDate(holiday.day, withYear ? { weekday: "short", year: "numeric" } : { weekday: "long" })} · <span className={`whitespace-nowrap ${past ? "" : "font-semibold text-[#5a34cb]"}`}>{past ? "Past" : inDays(away)}</span></p>
-        <p className="break-words text-[11.5px] leading-4 text-[#5c5f82]">By {holiday.holiday_created_by_name?.trim() || "System"}{holiday.created_at ? `, ${fmtDate(holiday.created_at)}` : ""}</p>
+        <p className="text-[11.5px] leading-[18px] text-hr-muted">{fmtDate(holiday.day, withYear ? { weekday: "short", year: "numeric" } : { weekday: "long" })} · <span className={`whitespace-nowrap ${past ? "" : "font-semibold text-hr-primary"}`}>{past ? "Past" : inDays(away)}</span></p>
+        <p className="break-words text-[11.5px] leading-4 text-hr-muted">By {holiday.holiday_created_by_name?.trim() || "System"}{holiday.created_at ? `, ${fmtDate(holiday.created_at)}` : ""}</p>
       </div>
       <div className="flex shrink-0 gap-1.5 max-[359px]:flex-col">
-        <button type="button" onClick={onEdit} aria-label={`Edit ${holiday.holiday_name}`} title="Edit" className={`${icon} bg-[#ece5ff] text-[#5a34cb] hover:bg-[#5a34cb] hover:text-white`}><FaPen aria-hidden /></button>
-        <button type="button" onClick={onDelete} aria-label={`Delete ${holiday.holiday_name}`} title="Delete" className={`${icon} bg-[#fdd9de] text-[#b80f36] hover:bg-[#d8123f] hover:text-white`}><FaTrashCan aria-hidden /></button>
+        <button type="button" onClick={onEdit} aria-label={`Edit ${holiday.holiday_name}`} title="Edit" className={`${icon} bg-hr-half-soft text-hr-primary hover:bg-hr-primary hover:text-white`}><FaPen aria-hidden /></button>
+        <button type="button" onClick={onDelete} aria-label={`Delete ${holiday.holiday_name}`} title="Delete" className={`${icon} bg-hr-absent-soft text-hr-absent-ink hover:bg-hr-absent hover:text-white`}><FaTrashCan aria-hidden /></button>
       </div>
     </li>
   );
@@ -136,8 +138,8 @@ export default function OrganizationHolidaysPage() {
   const yearStepper = (className: string) => <Stepper label={String(year)} unit="year" onStep={(by) => setYear((y) => y + by)} className={className} />;
 
   return (
-    <div className="space-y-4 text-[#0b0b4f]">
-      <PageHero eyebrow={<><FaGift className="mr-1.5 inline text-[#ffb14d]" aria-hidden />{next ? "Next holiday" : "Holidays"}</>}
+    <div className="space-y-4 text-hr-ink">
+      <PageHero eyebrow={<><FaGift className="mr-1.5 inline text-hr-late-ink" aria-hidden />{next ? "Next holiday" : "Holidays"}</>}
         title={next ? next.holiday_name : rows ? "No holidays coming up" : "Holidays"}
         text={next ? <><b className="text-white">{inDays(wait!)}</b> · {fmtDate(next.day, { weekday: "long", day: "numeric", month: "long" })}</> : "Add your company holidays so everyone can plan."}
         facts={[{ label: `In ${year}`, value: known(inYear.length), icon: <FaCalendarDays /> }, { label: "Still to come", value: known(ahead), icon: <FaHourglassHalf /> }, { label: "Past", value: known(inYear.length - ahead), icon: <FaClockRotateLeft /> }]}
@@ -151,41 +153,41 @@ export default function OrganizationHolidaysPage() {
       </div>
 
       {notice ? (
-        <p role="status" className="success-banner-enter flex items-center gap-3 rounded-2xl border border-[#bfe6cb] bg-[#e2f6e6] px-4 py-2.5 text-[13px] font-medium text-[#0a5c36]">
+        <p role="status" className="success-banner-enter flex items-center gap-3 rounded-xl border border-hr-success/25 bg-hr-success-soft px-4 py-2.5 text-[13px] font-medium text-hr-success-ink">
           <FaCheck className="shrink-0" aria-hidden /><span className="min-w-0 flex-1 break-words">{notice}</span>
-          <button type="button" onClick={() => setNotice(null)} aria-label="Dismiss" className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full hover:bg-white/70"><FaXmark aria-hidden /></button>
+          <button type="button" onClick={() => setNotice(null)} aria-label="Dismiss" className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full hover:bg-white"><FaXmark aria-hidden /></button>
         </p>
       ) : null}
       {error ? <ErrorNote>{error} <button type="button" onClick={() => void load()} className="ml-1 font-semibold underline">Try again</button></ErrorNote> : null}
 
       {/* up to small laptops these switch; wider screens show both */}
       <div className="flex gap-2 xl:hidden">
-        <div role="group" aria-label="Show" className="grid min-w-0 flex-1 grid-cols-2 gap-1 rounded-xl bg-[#ece5f5] p-1">
+        <div role="group" aria-label="Show" className="grid min-w-0 flex-1 grid-cols-2 gap-1 rounded-xl bg-hr-fill p-1">
           {([["list", "List", <FaListUl key="l" aria-hidden />], ["calendar", "Calendar", <FaCalendarDays key="c" aria-hidden />]] as const).map(([id, label, icon]) => (
             <button key={id} type="button" aria-pressed={tab === id} onClick={() => setTab(id)}
-              className={`flex h-9 items-center justify-center gap-2 rounded-lg text-[12.5px] font-semibold transition ${tab === id ? "bg-[#5f3ad0] text-white shadow" : "text-[#4a4d78] hover:bg-white/70"}`}>{icon}{label}</button>
+              className={`flex h-9 items-center justify-center gap-2 rounded-lg text-[12.5px] font-semibold transition ${tab === id ? "bg-white text-hr-primary shadow-sm" : "text-hr-muted hover:bg-white"}`}>{icon}{label}</button>
           ))}
         </div>
         {yearStepper("")}
       </div>
 
       <div className="grid items-start gap-x-[14px] gap-y-4 xl:grid-cols-[minmax(0,1fr)_minmax(0,1.7fr)]">
-        <HomeCard className={`xl:sticky xl:top-4 xl:flex xl:max-h-[calc(100dvh-2rem)] xl:flex-col ${tab === "list" ? "" : "max-xl:hidden"}`} bodyClassName="xl:flex xl:min-h-0 xl:flex-1 xl:flex-col" icon={<FaGift />} iconClassName="bg-[#ffdcb5] text-[15px]! text-[#c85a00]" title="Company holidays" subtitle={q ? `${list.length} found in all years` : `${plural(list.length, "holiday")} in ${year}`}>
+        <HomeCard className={`xl:sticky xl:top-4 xl:flex xl:max-h-[calc(100dvh-2rem)] xl:flex-col ${tab === "list" ? "" : "max-xl:hidden"}`} bodyClassName="xl:flex xl:min-h-0 xl:flex-1 xl:flex-col" icon={<FaGift />} iconClassName="bg-hr-late-soft text-[15px]! text-hr-late-ink" title="Company holidays" subtitle={q ? `${list.length} found in all years` : `${plural(list.length, "holiday")} in ${year}`}>
           <SearchBox value={search} onChange={setSearch} placeholder="Search holidays" className="mb-3" />
           {list.length ? (
             <ul className="grid gap-2 md:grid-cols-2 xl:min-h-0 xl:grid-cols-1 xl:overflow-y-auto">{list.map((h) => <HolidayRow key={String(h.id)} holiday={h} today={today} withYear={Boolean(q)} onEdit={() => open(h)} onDelete={() => askDelete(h)} />)}</ul>
           ) : (
-            <div className="flex flex-col items-center rounded-2xl border border-dashed border-[#ddd3e2] bg-white/40 px-4 py-8 text-center">
-              <img src="/portal/employee/art-calendar-purple.webp" alt="" className="h-[80px] w-auto" />
+            <div className="flex flex-col items-center rounded-xl border border-dashed border-hr-field bg-white/40 px-4 py-8 text-center">
+              <EmptyIcon icon={CalendarDays} />
               <p className="mt-2 text-[13.5px] font-semibold">{!rows ? "Holidays are not available" : q ? "No holidays match your search" : `No holidays in ${year}`}</p>
               {rows && !q ? <button type="button" onClick={() => open("new")} className={`${BTN.primary} mt-3`}><FaPlus aria-hidden /> Add holiday</button> : null}
             </div>
           )}
         </HomeCard>
 
-        <HomeCard className={tab === "calendar" ? "" : "max-xl:hidden"} icon={<FaCalendarDays />} iconClassName="bg-[#e4d2fb] text-[15px]! text-[#5a34cb]" title="Calendar" subtitle="Tap a holiday to edit" action={yearStepper("max-xl:hidden")}>
-          <div className="mb-3 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-[11.5px] text-[#4a4d78]">
-            {[["bg-[#e93a5c]", "Holiday"], ["bg-[#0b9a55]", "Today"], ["bg-[#bcd8fa]", "Sunday"]].map(([c, l]) => <span key={l} className="inline-flex items-center gap-1.5"><span className={`h-3 w-3 rounded ${c}`} aria-hidden />{l}</span>)}
+        <HomeCard className={tab === "calendar" ? "" : "max-xl:hidden"} icon={<FaCalendarDays />} iconClassName="bg-hr-leave-soft text-[15px]! text-hr-primary" title="Calendar" subtitle="Tap a holiday to edit" action={yearStepper("max-xl:hidden")}>
+          <div className="mb-3 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-[11.5px] text-hr-muted">
+            {[["bg-hr-absent", "Holiday"], ["bg-hr-success", "Today"], ["bg-hr-half-soft", "Sunday"]].map(([c, l]) => <span key={l} className="inline-flex items-center gap-1.5"><span className={`h-3 w-3 rounded ${c}`} aria-hidden />{l}</span>)}
           </div>
           <Stepper label={fmtDate(`${year}-${pad(month + 1)}-01`, { month: "long", year: "numeric" })} unit="month" onStep={stepMonth} className="mb-2.5 sm:hidden" />
           <div className="@container"><div className="grid gap-2.5 @min-[420px]:grid-cols-2 @min-[640px]:grid-cols-3">
@@ -238,11 +240,11 @@ function HolidaySheet({ orgId, holiday, onClose, onSaved }: { orgId: number; hol
           <label className="block min-w-0"><span className={LABEL}>{holiday ? "Date" : "First day"}<Star /></span>
             <input type="date" className={FIELD} value={start} onChange={(e) => setStart(e.target.value)} required disabled={saving} /></label>
           {holiday ? null : (
-            <label className="block min-w-0"><span className={LABEL}>Last day <span className="font-normal text-[#4a4d78]">(optional)</span></span>
+            <label className="block min-w-0"><span className={LABEL}>Last day <span className="font-normal text-hr-muted">(optional)</span></span>
               <input type="date" className={FIELD} value={end} min={start || undefined} onChange={(e) => setEnd(e.target.value)} disabled={saving} /></label>
           )}
         </div>
-        {holiday ? null : <p className="text-[12px] leading-[18px] text-[#4a4d78]">Leave the last day empty for a one-day holiday.</p>}
+        {holiday ? null : <p className="text-[12px] leading-[18px] text-hr-muted">Leave the last day empty for a one-day holiday.</p>}
         {error ? <ErrorNote>{error}</ErrorNote> : null}
       </form>
     </LeaveSheet>
