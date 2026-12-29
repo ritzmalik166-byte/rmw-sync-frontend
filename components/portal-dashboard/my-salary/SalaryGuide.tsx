@@ -18,9 +18,9 @@ const LAW = {
   taxFreeSalary: "₹12.75 lakh",
 };
 
-const cell = "rounded-2xl border border-[#e9e0ee] bg-white/60 p-3";
-const body = "text-[12px] leading-[19px] text-[#3b3f6b]";
-const heading = "text-[13px] font-semibold leading-5 text-[#0b0b4f]";
+const cell = "rounded-xl border border-hr-line bg-white p-3";
+const body = "text-[12px] leading-[19px] text-hr-text";
+const heading = "text-[13px] font-semibold leading-5 text-hr-ink";
 
 function Icon({ tone, children }: { tone: string; children: ReactNode }) {
   return <span className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-xl text-[13.5px] ${tone}`} aria-hidden>{children}</span>;
@@ -52,9 +52,9 @@ export default function SalaryGuide({ slip: s, overview }: { slip: SalaryMonth |
   ];
 
   const parts = [
-    { icon: <FaUser />, tone: "bg-[#fff1e1]", fg: "text-[#a84a00]", from: "From your salary", rate: mine, to: "Your PF account", value: s?.employee_pf },
-    { icon: <FaUserTie />, tone: "bg-[#e9f3fe]", fg: "text-[#0b62c8]", from: "From your employer", rate: toPf, to: "Your PF account", value: s?.employer_epf },
-    { icon: <FaBuilding />, tone: "bg-[#f1ecff]", fg: "text-[#5a34cb]", from: "From your employer", rate: pension, to: "Your pension fund", value: s?.employer_eps },
+    { icon: <FaUser />, tone: "bg-hr-late-soft", fg: "text-hr-late-ink", from: "From your salary", rate: mine, to: "Your PF account", value: s?.employee_pf },
+    { icon: <FaUserTie />, tone: "bg-hr-half-soft", fg: "text-hr-primary", from: "From your employer", rate: toPf, to: "Your PF account", value: s?.employer_epf },
+    { icon: <FaBuilding />, tone: "bg-hr-fill", fg: "text-hr-primary", from: "From your employer", rate: pension, to: "Your pension fund", value: s?.employer_eps },
   ];
 
   const questions: [string, string][] = [
@@ -69,7 +69,7 @@ export default function SalaryGuide({ slip: s, overview }: { slip: SalaryMonth |
   return (
     <div className="grid items-stretch gap-[14px] min-[1400px]:grid-cols-2">
       <HomeCard icon={<FaWallet />} iconClassName={`${T.purple} ${smallIcon}`} title="Why your pay is less than your fixed salary" subtitle={s ? s.period_label : "The cuts a payslip can have"}>
-        <ul className="divide-y divide-[#f0e8f0]">
+        <ul className="divide-y divide-hr-line">
           {cuts.map((c) => (
             <li key={c.name} className="flex items-start gap-3 py-2.5">
               <Icon tone={c.tone}>{c.icon}</Icon>
@@ -82,8 +82,8 @@ export default function SalaryGuide({ slip: s, overview }: { slip: SalaryMonth |
           ))}
         </ul>
         {s ? (
-          <p className="mt-1 flex items-center justify-between gap-3 rounded-xl bg-[#e3f5e7] px-3.5 py-2.5 text-[12.5px] leading-5">
-            <span><span className="font-semibold">Take-home</span><span className="block text-[11.5px] leading-[18px] text-[#3b3f6b]">From a fixed salary of {inr(s.fixed_gross)}</span></span>
+          <p className="mt-1 flex items-center justify-between gap-3 rounded-xl bg-hr-success-soft px-3.5 py-2.5 text-[12.5px] leading-5">
+            <span><span className="font-semibold">Take-home</span><span className="block text-[11.5px] leading-[18px] text-hr-text">From a fixed salary of {inr(s.fixed_gross)}</span></span>
             <span className="text-[14px] font-medium tabular-nums">{inr(s.net_pay)}</span>
           </p>
         ) : null}
@@ -100,7 +100,7 @@ export default function SalaryGuide({ slip: s, overview }: { slip: SalaryMonth |
             <li key={title} className={`flex gap-3 ${cell}`}><Icon tone={tone}>{icon}</Icon><p className={`min-w-0 ${body}`}><b className={`block ${heading}`}>{title}</b>{text}</p></li>
           ))}
         </ul>
-        <p className={`mt-3 rounded-xl bg-[#f1ecff] px-3.5 py-2.5 ${body}`}>Employers covered by the PF law must deduct it before paying salary and deposit it with the EPFO, the government body that runs PF. The law is the Code on Social Security, 2020.</p>
+        <p className={`mt-3 rounded-xl bg-hr-fill px-3.5 py-2.5 ${body}`}>Employers covered by the PF law must deduct it before paying salary and deposit it with the EPFO, the government body that runs PF. The law is the Code on Social Security, 2020.</p>
       </HomeCard>
 
       <HomeCard icon={<FaCalculator />} iconClassName={`${T.blue} ${smallIcon}`} title="How your PF is calculated" subtitle={s?.pf_wages ? `With your ${s.period_label} numbers` : "Percentages of your PF wages"}>
@@ -114,14 +114,14 @@ export default function SalaryGuide({ slip: s, overview }: { slip: SalaryMonth |
         </div>
         <ul className="mt-2.5 grid gap-2.5 sm:grid-cols-3">
           {parts.map((p) => (
-            <li key={p.from + p.to} className={`flex items-center gap-3 rounded-2xl p-3 sm:block ${p.tone}`}>
+            <li key={p.from + p.to} className={`flex items-center gap-3 rounded-xl p-3 sm:block ${p.tone}`}>
               <span className={`text-[15px] ${p.fg}`} aria-hidden>{p.icon}</span>
-              <span className="min-w-0 flex-1 sm:mt-1.5 sm:block"><span className="block text-[12px] leading-5 text-[#23265a]">{p.from}</span><span className="block text-[11.5px] leading-[18px] text-[#4a4d78]">{p.to}</span></span>
-              <span className="text-right sm:mt-1.5 sm:block sm:text-left"><span className="block text-[13px] font-medium leading-5">{p.rate}%</span>{s?.pf_wages && p.value != null ? <span className="block text-[12px] leading-5 tabular-nums text-[#23265a]">{inr(p.value)}</span> : null}</span>
+              <span className="min-w-0 flex-1 sm:mt-1.5 sm:block"><span className="block text-[12px] leading-5 text-hr-ink">{p.from}</span><span className="block text-[11.5px] leading-[18px] text-hr-muted">{p.to}</span></span>
+              <span className="text-right sm:mt-1.5 sm:block sm:text-left"><span className="block text-[13px] font-medium leading-5">{p.rate}%</span>{s?.pf_wages && p.value != null ? <span className="block text-[12px] leading-5 tabular-nums text-hr-ink">{inr(p.value)}</span> : null}</span>
             </li>
           ))}
         </ul>
-        {s?.pf_wages ? <p className={`mt-2.5 ${body}`}>{inr(s.pf_wages)} × {mine}% = <b className="font-semibold text-[#0b0b4f]">{inr(s.employee_pf)}</b> from your salary. Your PF account received <b className="font-semibold text-[#0b0b4f]">{inr(s.employee_pf + s.employer_epf)}</b> in total. Amounts are rounded to the nearest rupee.</p> : null}
+        {s?.pf_wages ? <p className={`mt-2.5 ${body}`}>{inr(s.pf_wages)} × {mine}% = <b className="font-semibold text-hr-ink">{inr(s.employee_pf)}</b> from your salary. Your PF account received <b className="font-semibold text-hr-ink">{inr(s.employee_pf + s.employer_epf)}</b> in total. Amounts are rounded to the nearest rupee.</p> : null}
       </HomeCard>
 
       <HomeCard icon={<FaUserCheck />} iconClassName={`${T.green} ${smallIcon}`} title="Who has to pay, by government rules" subtitle={`Checked ${LAW.checked}`}>
@@ -129,7 +129,7 @@ export default function SalaryGuide({ slip: s, overview }: { slip: SalaryMonth |
           {who.map((w) => (
             <li key={w.name} className={`flex gap-3 ${cell}`}>
               <Icon tone={w.tone}>{w.icon}</Icon>
-              <div className="min-w-0"><p className={heading}>{w.name}</p><p className={body}>{w.rule}</p>{w.you ? <p className="mt-1.5 text-[11.5px] font-medium leading-[18px] text-[#5a34cb]">{w.you}</p> : null}</div>
+              <div className="min-w-0"><p className={heading}>{w.name}</p><p className={body}>{w.rule}</p>{w.you ? <p className="mt-1.5 text-[11.5px] font-medium leading-[18px] text-hr-primary">{w.you}</p> : null}</div>
             </li>
           ))}
         </ul>
@@ -139,14 +139,14 @@ export default function SalaryGuide({ slip: s, overview }: { slip: SalaryMonth |
         <div className="grid items-start gap-2.5 md:grid-cols-2">
           {questions.map(([q, a]) => (
             <details key={q} className={`group ${cell} py-0!`}>
-              <summary className={`flex min-h-12 cursor-pointer list-none items-center justify-between gap-3 rounded-xl focus-visible:outline-2 focus-visible:outline-[#5a34cb] [&::-webkit-details-marker]:hidden ${heading}`}>{q}<FaChevronDown className="shrink-0 text-[11.5px] text-[#5a34cb] transition group-open:rotate-180" aria-hidden /></summary>
+              <summary className={`flex min-h-12 cursor-pointer list-none items-center justify-between gap-3 rounded-xl focus-visible:outline-2 focus-visible:outline-hr-primary [&::-webkit-details-marker]:hidden ${heading}`}>{q}<FaChevronDown className="shrink-0 text-[11.5px] text-hr-primary transition group-open:rotate-180" aria-hidden /></summary>
               <p className={`pb-3 ${body}`}>{a}</p>
             </details>
           ))}
         </div>
-        <p className="mt-3 text-[11.5px] leading-[18px] text-[#4a4d78]">
+        <p className="mt-3 text-[11.5px] leading-[18px] text-hr-muted">
           A simple guide, not legal or tax advice. Rules can change, so check the official sites:{" "}
-          {[["EPFO", "https://www.epfo.gov.in"], ["ESIC", "https://esic.gov.in"], ["Income Tax", "https://www.incometax.gov.in"]].map(([n, u], i) => <span key={n}>{i ? ", " : ""}<a href={u} target="_blank" rel="noreferrer" className="font-medium text-[#5a34cb] underline underline-offset-2">{n}</a></span>)}.
+          {[["EPFO", "https://www.epfo.gov.in"], ["ESIC", "https://esic.gov.in"], ["Income Tax", "https://www.incometax.gov.in"]].map(([n, u], i) => <span key={n}>{i ? ", " : ""}<a href={u} target="_blank" rel="noreferrer" className="font-medium text-hr-primary underline underline-offset-2">{n}</a></span>)}.
         </p>
       </HomeCard>
     </div>

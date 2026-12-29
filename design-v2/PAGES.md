@@ -38,7 +38,7 @@ Every page also uses the shared shell: `PortalSidebar`, `AppHeader` and the kit 
 | M24 | `/dashboard/:org_id/attendance-management/shift-attendance` | `app/(portal)/dashboard/[org_id]/attendance-management/shift-attendance/page.tsx` | ShiftAttendanceList, ShiftAttendanceMonth, shiftUi | Done |
 | M25 | `/dashboard/:org_id/organization-payroll-management/shift-salary` | `app/(portal)/dashboard/[org_id]/organization-payroll-management/shift-salary/page.tsx` | ShiftSalaryManage, shiftUi | Done |
 | M26 | `/dashboard/:org_id/my-info` | `app/(portal)/dashboard/[org_id]/my-info/page.tsx` | re-exports the employee page | Done |
-| M27 | `/dashboard/:org_id/my-salary` | `app/(portal)/dashboard/[org_id]/my-salary/page.tsx` | re-exports the employee page | Pending |
+| M27 | `/dashboard/:org_id/my-salary` | `app/(portal)/dashboard/[org_id]/my-salary/page.tsx` | re-exports the employee page | Done |
 | M28 | `/dashboard/:org_id/my-attendance-history` | `app/(portal)/dashboard/[org_id]/my-attendance-history/page.tsx` | AttendanceRecords | Pending |
 | M29 | `/dashboard/:org_id/my-attendance-history/analytics` | `app/(portal)/dashboard/[org_id]/my-attendance-history/analytics/page.tsx` | AttendanceAnalytics | Pending |
 | M30 | `/dashboard/:org_id/my-attendance-history/punches` | `app/(portal)/dashboard/[org_id]/my-attendance-history/punches/page.tsx` | PunchLog | Pending |
