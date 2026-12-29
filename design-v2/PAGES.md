@@ -85,7 +85,7 @@ Every page also uses the shared shell: `PortalSidebar`, `AppHeader` and the kit 
 
 | # | Route | File | Shared components | Status |
 |---|---|---|---|---|
-| R1 | `/meeting` | `app/(portal)/meeting/page.tsx` | MeetingEntry | Pending |
+| R1 | `/meeting` | `app/(portal)/meeting/page.tsx` | MeetingEntry | Done |
 
 ## Nothing to redesign
 
