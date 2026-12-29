@@ -46,7 +46,7 @@ Every page also uses the shared shell: `PortalSidebar`, `AppHeader` and the kit 
 | M32 | `/dashboard/:org_id/my-leaves` | `app/(portal)/dashboard/[org_id]/my-leaves/page.tsx` | EmployeeLeaves, homeUi | Done |
 | M33 | `/dashboard/:org_id/asset-management` | `app/(portal)/dashboard/[org_id]/asset-management/page.tsx` | AssetManagement, homeUi | Done |
 | M34 | `/dashboard/:org_id/meetings` | `app/(portal)/dashboard/[org_id]/meetings/page.tsx` | MeetingsPage | Done |
-| M35 | `/dashboard/:org_id/organization-settings/manage-organization-information` | `app/(portal)/dashboard/[org_id]/organization-settings/manage-organization-information/page.tsx` | homeUi, OrganizationInfo | Pending |
+| M35 | `/dashboard/:org_id/organization-settings/manage-organization-information` | `app/(portal)/dashboard/[org_id]/organization-settings/manage-organization-information/page.tsx` | homeUi, OrganizationInfo | Done |
 | M36 | `/dashboard/:org_id/organization-features/manage-organization-features` | `app/(portal)/dashboard/[org_id]/organization-features/manage-organization-features/page.tsx` | AccessWorkspace | Pending |
 | M37 | `/dashboard/:org_id/dashboard-management/manage-assigned-dashboards` | `app/(portal)/dashboard/[org_id]/dashboard-management/manage-assigned-dashboards/page.tsx` | AccessWorkspace | Pending |
 | M38 | `/dashboard/:org_id/map-users-with-emp-code` | `app/(portal)/dashboard/[org_id]/map-users-with-emp-code/page.tsx` | UserAvatar, ActiveTabs, PortalPageLoader, PortalResponseModal | Pending |

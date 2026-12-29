@@ -19,19 +19,19 @@ export default function AddressSection({ orgId, list, canEdit, notify }: { orgId
   const add = canEdit ? <button type="button" onClick={() => open("new")} className={BTN.primary}><FaPlus aria-hidden /> <span>Add<span className="max-sm:sr-only"> address</span></span></button> : null;
 
   return (
-    <HomeCard icon={<FaLocationDot />} iconClassName="bg-[#ffdcb5] text-[15px]! text-[#c85a00]" title="Office addresses" subtitle={rows ? plural(rows.length, "location") : "Offices, branches and warehouses"} action={rows?.length ? add : null}>
+    <HomeCard icon={<FaLocationDot />} iconClassName="bg-hr-late-soft text-[15px]! text-hr-late-ink" title="Office addresses" subtitle={rows ? plural(rows.length, "location") : "Offices, branches and warehouses"} action={rows?.length ? add : null}>
       {error ? <div className="mb-3"><ErrorNote>{error} <button type="button" onClick={() => void list.reload()} className="ml-1 font-semibold underline">Try again</button></ErrorNote></div> : null}
       {!rows ? (error ? null : <LoadingRows />) : rows.length ? (
         <ul className={CARD_GRID}>
           {rows.map((a) => (
             <li key={String(a.id)} className={TILE}>
               <div className="flex items-start gap-3">
-                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-[#8b5cf6] to-[#5a34cb] text-[15px] text-white" aria-hidden><FaLocationDot /></span>
+                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-hr-leave text-[15px] text-white" aria-hidden><FaLocationDot /></span>
                 <div className="min-w-0 flex-1">
                   <h3 className="text-[13.5px] font-semibold leading-5 [overflow-wrap:anywhere]">{nameOf(a)}</h3>
-                  {a.address_line?.trim() ? <p className="mt-1 whitespace-pre-line text-[12.5px] leading-5 text-[#23265a] [overflow-wrap:anywhere]">{a.address_line.trim()}</p> : null}
-                  <p className="mt-0.5 text-[12px] leading-[18px] text-[#4a4d78] [overflow-wrap:anywhere]">{[a.district, a.country, a.zip_code].map((v) => v?.trim()).filter(Boolean).join(", ")}</p>
-                  {a.updated_at ? <p className="mt-1.5 text-[11.5px] leading-4 text-[#5c5f82]">Updated {fmtDate(a.updated_at)}</p> : null}
+                  {a.address_line?.trim() ? <p className="mt-1 whitespace-pre-line text-[12.5px] leading-5 text-hr-ink [overflow-wrap:anywhere]">{a.address_line.trim()}</p> : null}
+                  <p className="mt-0.5 text-[12px] leading-[18px] text-hr-muted [overflow-wrap:anywhere]">{[a.district, a.country, a.zip_code].map((v) => v?.trim()).filter(Boolean).join(", ")}</p>
+                  {a.updated_at ? <p className="mt-1.5 text-[11.5px] leading-4 text-hr-muted">Updated {fmtDate(a.updated_at)}</p> : null}
                 </div>
                 {canEdit ? <button type="button" onClick={() => open(a)} aria-label={`Edit ${nameOf(a)}`} title="Edit" className={EDIT_BTN}><FaPen aria-hidden /></button> : null}
               </div>
@@ -39,7 +39,7 @@ export default function AddressSection({ orgId, list, canEdit, notify }: { orgId
           ))}
         </ul>
       ) : <EmptyBox icon={<FaLocationDot />} title="No addresses yet" action={add}>{canEdit ? "Add your first office or branch." : null}</EmptyBox>}
-      {canEdit ? null : <p className="mt-3 text-[12px] text-[#4a4d78]">Only the organization owner can add or change addresses.</p>}
+      {canEdit ? null : <p className="mt-3 text-[12px] text-hr-muted">Only the organization owner can add or change addresses.</p>}
       {form ? <AddressSheet orgId={orgId} address={form === "new" ? null : form} onClose={() => setForm(null)} onSaved={(m) => { setForm(null); notify(m); void list.reload(); }} /> : null}
     </HomeCard>
   );
@@ -79,14 +79,14 @@ function AddressSheet({ orgId, address, onClose, onSaved }: { orgId: number; add
     <LeaveSheet icon={<FaLocationDot />} title={address ? "Edit address" : "Add address"} subtitle={address ? nameOf(address) : "An office, branch or warehouse"} busy={saving} onClose={onClose}
       footer={<><button type="button" className={BTN.plain} disabled={saving} onClick={onClose}>Cancel</button><button type="submit" form="address-form" className={BTN.primary} disabled={saving}>{saving ? <Spinner /> : null}{address ? "Save changes" : "Add address"}</button></>}>
       <form id="address-form" onSubmit={save} className="space-y-4">
-        <label className="block"><span className={LABEL}>Street address <span className="font-normal text-[#4a4d78]">(optional)</span></span>
+        <label className="block"><span className={LABEL}>Street address <span className="font-normal text-hr-muted">(optional)</span></span>
           <textarea className={AREA} rows={3} autoComplete="street-address" value={f.address_line} onChange={set("address_line")} placeholder="Building, street, area" disabled={saving} /></label>
         <div className="grid gap-4 min-[400px]:grid-cols-2 min-[400px]:gap-x-3">
           {FIELDS.map((x) => (
             <label key={x.key} className="block min-w-0"><span className={LABEL}>{x.label}<Star /></span>
               <input className={FIELD} autoComplete={x.auto} value={f[x.key]} onChange={set(x.key)} required disabled={saving} /></label>
           ))}
-          <label className="block min-w-0"><span className={LABEL}>PIN code <span className="font-normal text-[#4a4d78]">(optional)</span></span>
+          <label className="block min-w-0"><span className={LABEL}>PIN code <span className="font-normal text-hr-muted">(optional)</span></span>
             <input className={FIELD} autoComplete="postal-code" value={f.zip_code} onChange={set("zip_code")} disabled={saving} /></label>
         </div>
         {error ? <ErrorNote>{error}</ErrorNote> : null}

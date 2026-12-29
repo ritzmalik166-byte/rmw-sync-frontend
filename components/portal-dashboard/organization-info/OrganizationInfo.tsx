@@ -60,8 +60,8 @@ export default function OrganizationInfo() {
   const since = org?.created_at ? fmtDate(String(org.created_at), { month: "short", year: "numeric" }) : "—";
 
   return (
-    <div className="space-y-4 text-[#0b0b4f]">
-      <PageHero eyebrow={<><FaBuilding className="mr-1.5 inline text-[#ffb14d]" aria-hidden />Organization</>}
+    <div className="space-y-4 text-hr-ink">
+      <PageHero eyebrow={<><FaBuilding className="mr-1.5 inline text-hr-late-ink" aria-hidden />Organization</>}
         title={org?.org_name?.trim() || "Your organization"}
         text="Company profile, office addresses and allowed networks."
         facts={[{ label: "Addresses", value: places, icon: <FaLocationDot /> }, { label: "Office IPs", value: networks, icon: <FaWifi /> }, { label: "IPs assigned", value: people, icon: <FaUsers /> }]}
@@ -78,16 +78,16 @@ export default function OrganizationInfo() {
       </div>
 
       {notice ? (
-        <p role="status" className="success-banner-enter flex items-center gap-3 rounded-2xl border border-[#bfe6cb] bg-[#e2f6e6] px-4 py-2.5 text-[13px] font-medium text-[#0a5c36]">
+        <p role="status" className="success-banner-enter flex items-center gap-3 rounded-xl border border-hr-success/25 bg-hr-success-soft px-4 py-2.5 text-[13px] font-medium text-hr-success-ink">
           <FaCheck className="shrink-0" aria-hidden /><span className="min-w-0 flex-1 break-words">{notice}</span>
-          <button type="button" onClick={() => setNotice(null)} aria-label="Dismiss" className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full hover:bg-white/70"><FaXmark aria-hidden /></button>
+          <button type="button" onClick={() => setNotice(null)} aria-label="Dismiss" className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full hover:bg-white"><FaXmark aria-hidden /></button>
         </p>
       ) : null}
 
       <nav aria-label="On this page" className="flex gap-1.5 overflow-x-auto [scrollbar-width:none]">
         {sections.map((s) => (
-          <button key={s.id} type="button" onClick={() => jump(s.id)} className="inline-flex h-9 shrink-0 items-center gap-2 whitespace-nowrap rounded-xl border border-[#ddd3e8] bg-white/80 px-3.5 text-[12.5px] font-semibold text-[#23265a] transition hover:border-[#5a34cb]/50 hover:text-[#5a34cb]">
-            <span className="text-[#5a34cb]" aria-hidden>{s.icon}</span>{s.label}{s.count != null ? <span className="rounded-md bg-[#ece5ff] px-1.5 text-[#5a34cb] text-[11.5px] tabular-nums">{s.count}</span> : null}
+          <button key={s.id} type="button" onClick={() => jump(s.id)} className="inline-flex h-9 shrink-0 items-center gap-2 whitespace-nowrap rounded-xl border border-hr-field bg-white px-3.5 text-[12.5px] font-semibold text-hr-ink transition hover:border-hr-primary/50 hover:text-hr-primary">
+            <span className="text-hr-primary" aria-hidden>{s.icon}</span>{s.label}{s.count != null ? <span className="rounded-md bg-hr-half-soft px-1.5 text-hr-primary text-[11.5px] tabular-nums">{s.count}</span> : null}
           </button>
         ))}
       </nav>
