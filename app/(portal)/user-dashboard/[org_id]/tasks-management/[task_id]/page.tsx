@@ -251,7 +251,7 @@ function MyTaskDetailContent() {
 
   if (!taskId || taskId === STATIC_EXPORT_PLACEHOLDER_ID) {
     return (
-      <div className="p-6 text-center text-sm text-[#4a4d78]">
+      <div className="p-6 text-center text-sm text-hr-muted">
         Task not specified. Open this task from your task list.
       </div>
     );
@@ -263,7 +263,7 @@ function MyTaskDetailContent() {
 
   if (!task) {
     return (
-      <div className="p-6 text-center text-sm text-[#4a4d78]">
+      <div className="p-6 text-center text-sm text-hr-muted">
         Task not found or you do not have access.
       </div>
     );
@@ -277,39 +277,38 @@ function MyTaskDetailContent() {
   ].filter((p, i, all) => p.id && all.findIndex((x) => x.id === p.id) === i);
 
   return (
-    <div className="space-y-4 text-[#0b0b4f]">
+    <div className="space-y-4 text-hr-ink">
       <button type="button" onClick={() => router.push(`/user-dashboard/${orgId}/tasks-management`)} className={ghostBtn}>
         <FaArrowLeft className="text-[11.5px]" aria-hidden /> All tasks
       </button>
 
       <div className="grid items-start gap-x-[14px] gap-y-4 lg:grid-cols-[minmax(0,1.7fr)_minmax(0,1fr)] xl:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
         <div className="min-w-0 space-y-4">
-          <section className="rounded-[18px] border border-[#eadfd9] bg-[#fbf0e6] p-4 shadow-[0_8px_18px_rgba(88,70,140,0.14),inset_0_1px_0_#fff] sm:p-6">
+          <section className="hrms-card p-4 sm:p-5">
             <div className="flex items-start gap-3.5">
-              <img src="/portal/employee/art-clipboard.svg" alt="" className="h-[50px] w-auto shrink-0 sm:h-[72px]" />
               <div className="min-w-0 flex-1">
-                <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5"><span className="text-[12px] font-semibold text-[#4a4d78]">Task #{task.task_id}</span><StageChip stage={stage} /><PriorityFlag priority={task.task_priority} /></div>
-                <h2 className="mt-1.5 text-[17px] font-bold leading-7 tracking-[-0.03em] [overflow-wrap:anywhere] sm:text-[21px] sm:leading-8">{task.task_title}</h2>
+                <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5"><span className="text-[12px] font-semibold text-hr-muted">Task #{task.task_id}</span><StageChip stage={stage} /><PriorityFlag priority={task.task_priority} /></div>
+                <h2 className="mt-1.5 text-[17px] font-semibold leading-7 [overflow-wrap:anywhere] sm:text-[21px] sm:leading-8">{task.task_title}</h2>
               </div>
             </div>
-            <div className="mt-5 rounded-xl border border-[#e4d8dc] bg-white/55 px-1 py-3.5 sm:px-4"><TrackSteps stage={stage} /></div>
+            <div className="mt-5 rounded-xl border border-hr-line bg-white px-1 py-3.5 sm:px-4"><TrackSteps stage={stage} /></div>
           </section>
 
-          <HomeCard icon={<FaCommentDots />} iconClassName={`${headIcon} bg-[#eee1fd] text-[#6b2fd0]`} title="What to do" subtitle="Task description">
-            <p className="whitespace-pre-wrap text-[13px] leading-6 text-[#23265a] [overflow-wrap:anywhere]">{task.task_description?.trim() || "No description added."}</p>
+          <HomeCard icon={<FaCommentDots />} iconClassName={`${headIcon} bg-hr-leave-soft text-hr-leave-ink`} title="What to do" subtitle="Task description">
+            <p className="whitespace-pre-wrap text-[13px] leading-6 text-hr-ink [overflow-wrap:anywhere]">{task.task_description?.trim() || "No description added."}</p>
           </HomeCard>
 
           {awaitingManagerReview ? (
-            <p className="flex items-start gap-3 rounded-[18px] border border-[#f3dc9c] bg-[#fff8e0] px-4 py-3.5 text-[12.5px] leading-5 text-[#6b4500]">
+            <p className="flex items-start gap-3 rounded-xl border border-hr-late/25 bg-hr-late-soft px-4 py-3.5 text-[12.5px] leading-5 text-hr-late-ink">
               <FaMagnifyingGlass className="mt-0.5 shrink-0" aria-hidden /><span><b className="block text-[13px]">Waiting for review</b>You marked this task complete. Your manager or the person who assigned it will approve it or send it back.</span>
             </p>
           ) : null}
 
           {hasManagerResponse ? (
-            <HomeCard icon={task.complete_status === "rejected" ? <FaRotateLeft /> : <FaCircleCheck />} iconClassName={`${headIcon} ${task.complete_status === "rejected" ? "bg-[#fdd9de] text-[#d3123f]" : "bg-[#dcf1de] text-[#0a9f55]"}`}
+            <HomeCard icon={task.complete_status === "rejected" ? <FaRotateLeft /> : <FaCircleCheck />} iconClassName={`${headIcon} ${task.complete_status === "rejected" ? "bg-hr-absent-soft text-hr-absent-ink" : "bg-hr-success-soft text-hr-success-ink"}`}
               title="Manager response" subtitle={task.complete_status === "rejected" ? "Sent back to you" : task.complete_status === "approved" ? "Approved" : "Remarks"}>
-              <p className="whitespace-pre-wrap text-[13px] leading-6 text-[#23265a] [overflow-wrap:anywhere]">{task.manager_remarks?.trim() || "No remarks were added."}</p>
-              {task.complete_status === "rejected" && canUpdateStatus ? <p className="mt-2 text-[12.5px] font-semibold text-[#b80f36]">Update the work and mark it complete again when ready.</p> : null}
+              <p className="whitespace-pre-wrap text-[13px] leading-6 text-hr-ink [overflow-wrap:anywhere]">{task.manager_remarks?.trim() || "No remarks were added."}</p>
+              {task.complete_status === "rejected" && canUpdateStatus ? <p className="mt-2 text-[12.5px] font-semibold text-hr-absent-ink">Update the work and mark it complete again when ready.</p> : null}
             </HomeCard>
           ) : null}
 
@@ -317,34 +316,34 @@ function MyTaskDetailContent() {
             <section className="hrms-card z-10 p-3 max-lg:sticky max-lg:bottom-[calc(4.5rem+env(safe-area-inset-bottom)+6px)] sm:p-4" aria-label="Update progress">
               <div className="grid grid-cols-2 gap-2.5">
                 <button type="button" disabled={updatingStatus || task.task_status === "in-progress"} onClick={() => handleStatusClick("in-progress")}
-                  className="inline-flex h-11 items-center justify-center gap-2 rounded-xl bg-[#deecfd] px-2 text-[13px] font-semibold text-[#0b57b0] transition hover:bg-[#cfe3fc] active:scale-[0.98] disabled:opacity-60">
+                  className="inline-flex h-11 items-center justify-center gap-2 rounded-xl bg-hr-half-soft px-2 text-[13px] font-semibold text-hr-primary transition hover:bg-hr-half-soft active:scale-[0.98] disabled:opacity-60">
                   <FaPlay className="text-[11.5px]" aria-hidden /> {task.task_status === "in-progress" ? "Working on it" : "Start work"}
                 </button>
                 <button type="button" disabled={updatingStatus} onClick={() => handleStatusClick("completed")}
-                  className="inline-flex h-11 items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#6b42e0] to-[#5a34cb] px-2 text-[13px] font-semibold text-white shadow-[0_4px_12px_rgba(90,52,203,0.35)] transition hover:brightness-110 active:scale-[0.98] disabled:opacity-60">
+                  className="inline-flex h-11 items-center justify-center gap-2 rounded-xl bg-hr-primary px-2 text-[13px] font-semibold text-white transition active:scale-[0.98] disabled:opacity-60">
                   <FaCircleCheck aria-hidden /> Mark complete
                 </button>
               </div>
-              <p className="mt-2.5 text-[11.5px] leading-[18px] text-[#4a4d78] max-lg:hidden">Opening a new task marks it as received. After you mark it complete, it goes to your manager for review.</p>
+              <p className="mt-2.5 text-[11.5px] leading-[18px] text-hr-muted max-lg:hidden">Opening a new task marks it as received. After you mark it complete, it goes to your manager for review.</p>
             </section>
           ) : null}
         </div>
 
         <div className="grid min-w-0 gap-4 md:max-lg:grid-cols-2 md:max-lg:gap-x-[14px]">
-          <HomeCard className="min-w-0 lg:max-[1399px]:px-3.5!" bodyClassName="flex flex-col gap-3" icon={<FaCalendarDays />} iconClassName={`${headIcon} bg-[#ffc9cd]`} title="Timeline" subtitle={due.text}>
+          <HomeCard className="min-w-0 lg:max-[1399px]:px-3.5!" bodyClassName="flex flex-col gap-3" icon={<FaCalendarDays />} iconClassName={`${headIcon} bg-hr-absent-soft`} title="Timeline" subtitle={due.text}>
             <HistoryTiles items={[
-              { k: "Starts", v: localDate(task.task_start_date), icon: <FaPlay />, bg: "bg-[#deecfd]", fg: "text-[#0b70e0]" },
-              { k: "Deadline", v: localDate(task.task_deadline), icon: <FaFlagCheckered />, bg: due.tone === "late" ? "bg-[#fde2e6]" : "bg-[#fee0c0]", fg: due.tone === "late" ? "text-[#d3123f]" : "text-[#c25700]" },
-              { k: "Done", v: localDate(task.employee_completed_at), icon: <FaCircleCheck />, bg: "bg-[#dcf1de]", fg: "text-[#0a9f55]" },
+              { k: "Starts", v: localDate(task.task_start_date), icon: <FaPlay />, bg: "bg-hr-half-soft", fg: "text-hr-primary" },
+              { k: "Deadline", v: localDate(task.task_deadline), icon: <FaFlagCheckered />, bg: due.tone === "late" ? "bg-hr-absent-soft" : "bg-hr-late-soft", fg: due.tone === "late" ? "text-hr-absent-ink" : "text-hr-late-ink" },
+              { k: "Done", v: localDate(task.employee_completed_at), icon: <FaCircleCheck />, bg: "bg-hr-success-soft", fg: "text-hr-success-ink" },
             ]} />
             <dl className="space-y-1.5 text-[12px] leading-5">
               {[["Starts", task.task_start_date], ["Deadline", task.task_deadline], ["Submitted", task.employee_completed_at], ["Created", task.created_at], ["Updated", task.updated_at]].filter(([, v]) => v).map(([k, v]) => (
-                <div key={k} className="flex items-center gap-2.5"><FaClock className="shrink-0 text-[11.5px] text-[#5a34cb]" aria-hidden /><dt className="text-[#4a4d78]">{k}</dt><dd className="ml-auto whitespace-nowrap text-right font-semibold">{localDate(v, DATE_TIME)}</dd></div>
+                <div key={k} className="flex items-center gap-2.5"><FaClock className="shrink-0 text-[11.5px] text-hr-primary" aria-hidden /><dt className="text-hr-muted">{k}</dt><dd className="ml-auto whitespace-nowrap text-right font-semibold">{localDate(v, DATE_TIME)}</dd></div>
               ))}
             </dl>
           </HomeCard>
 
-          <HomeCard className="min-w-0 lg:max-[1399px]:px-3.5!" icon={<FaUsers />} iconClassName={`${headIcon} bg-[#eee1fd] text-[#6b2fd0]`} title="People" subtitle="Tap to see the profile or chat">
+          <HomeCard className="min-w-0 lg:max-[1399px]:px-3.5!" icon={<FaUsers />} iconClassName={`${headIcon} bg-hr-leave-soft text-hr-leave-ink`} title="People" subtitle="Tap to see the profile or chat">
             <ul className="space-y-2">
               {people.map((p) => (
                 <li key={p.id}><PersonRow name={p.name ?? "Unknown"} image={p.image} note={p.note} onClick={() => openProfile({ user_id: p.id, user_name: p.name, user_image: p.image })} /></li>
