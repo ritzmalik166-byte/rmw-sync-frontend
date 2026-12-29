@@ -18,7 +18,7 @@ export function WeekStrip({ days }: { days: Weekday[] }) {
         return (
           <li key={d} title={`${DAY_NAME[d]}: ${on ? "working day" : "weekly off"}`}
             className={`flex h-9 min-w-0 flex-col items-center justify-center rounded-lg text-[11px] font-semibold leading-4 ${on ? "bg-hr-half-soft text-hr-primary" : "border border-dashed border-hr-late/25 bg-hr-late-soft text-hr-late-ink"}`}>
-            {d[0] + d.slice(1).toLowerCase()}{on ? null : <span className="text-[10px] font-medium leading-3">Off</span>}
+            {d[0] + d.slice(1).toLowerCase()}{on ? null : <span className="text-[11px] font-medium leading-3">Off</span>}
           </li>
         );
       })}

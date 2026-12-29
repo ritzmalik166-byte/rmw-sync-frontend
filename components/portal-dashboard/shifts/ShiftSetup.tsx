@@ -49,8 +49,8 @@ export default function ShiftSetup({ orgId }: { orgId: string }) {
   const nameOf = (id: number | null) => data.shifts.find((s) => s.id === id)?.shift_name ?? null;
 
   return (
-    <div className="space-y-4 text-[#0b0b4f]">
-      <PageHero keepFacts eyebrow={<><FaClock className="mr-1.5 inline text-[#ffb14d]" aria-hidden />Time &amp; pay</>} title="Shifts" text="Set the working days and hours, then choose who works them. Every other day is a weekly off."
+    <div className="space-y-4 text-hr-ink">
+      <PageHero keepFacts eyebrow={<><FaClock className="mr-1.5 inline text-hr-late-ink" aria-hidden />Time &amp; pay</>} title="Shifts" text="Set the working days and hours, then choose who works them. Every other day is a weekly off."
         facts={[{ label: "Shifts", value: data.shifts.length, icon: <FaClock /> }, { label: "On a shift", value: data.people.length - without.length, icon: <FaUserClock /> }, { label: "No shift", value: without.length, icon: <FaUserSlash /> }]}
         actions={<><HeroButton icon={<FaPlus />} onClick={() => setPopup({ kind: "shift", shift: null })}>New shift</HeroButton><HeroRefresh busy={busy} onClick={load} /></>} />
 
@@ -73,17 +73,17 @@ export default function ShiftSetup({ orgId }: { orgId: string }) {
               return (
                 <li key={s.id} className="hrms-card flex min-w-0 flex-col gap-3 p-4 sm:p-5">
                   <div className="flex items-start gap-3">
-                    <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#ece5ff] text-[16px] text-[#5a34cb]" aria-hidden><FaClock /></span>
-                    <div className="min-w-0 flex-1"><h2 className="text-[14.5px] font-bold leading-6 tracking-[-0.02em] [overflow-wrap:anywhere]">{s.shift_name}</h2><p className="text-[13px] leading-5 text-[#23265a] tabular-nums">{hours(s)}</p></div>
+                    <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-hr-half-soft text-[16px] text-hr-primary" aria-hidden><FaClock /></span>
+                    <div className="min-w-0 flex-1"><h2 className="text-[14.5px] font-semibold leading-6 [overflow-wrap:anywhere]">{s.shift_name}</h2><p className="text-[13px] leading-5 text-hr-ink tabular-nums">{hours(s)}</p></div>
                     <div className="-mr-2 -mt-1 flex">
                       <button type="button" className={iconBtn} onClick={() => setPopup({ kind: "shift", shift: s })} aria-label={`Edit ${s.shift_name}`} title="Edit"><FaPen aria-hidden /></button>
-                      <button type="button" className={`${iconBtn} hover:bg-[#fdd9de]! hover:text-[#b80f36]!`} onClick={() => setPopup({ kind: "delete", shift: s })} aria-label={`Delete ${s.shift_name}`} title="Delete"><FaTrashCan aria-hidden /></button>
+                      <button type="button" className={`${iconBtn} hover:bg-hr-absent-soft! hover:text-hr-absent-ink!`} onClick={() => setPopup({ kind: "delete", shift: s })} aria-label={`Delete ${s.shift_name}`} title="Delete"><FaTrashCan aria-hidden /></button>
                     </div>
                   </div>
                   <WeekStrip days={s.working_days} />
                   <ShiftLimits shift={s} />
                   <div className="mt-auto flex items-center justify-between gap-3 pt-1">
-                    <p className="min-w-0 text-[12px] leading-[18px]"><b className="font-semibold">{count(s.people, "person", "people")}</b><span className="block truncate text-[#4a4d78]">{units.length ? units.join(", ") : "No department"}</span></p>
+                    <p className="min-w-0 text-[12px] leading-[18px]"><b className="font-semibold">{count(s.people, "person", "people")}</b><span className="block truncate text-hr-muted">{units.length ? units.join(", ") : "No department"}</span></p>
                     <button type="button" className={`${plainBtn} h-9! shrink-0`} onClick={() => setPopup({ kind: "assign", to: { target: "employee", ids: [], shift_id: s.id } })}><FaUserPlus aria-hidden /> Add people</button>
                   </div>
                 </li>
@@ -96,15 +96,15 @@ export default function ShiftSetup({ orgId }: { orgId: string }) {
       <div className="grid items-start gap-[14px] lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] xl:grid-cols-[minmax(0,1.7fr)_minmax(0,1fr)]">
         <div className={show("people")}><People data={data} nameOf={nameOf} onAssign={(ids) => setPopup({ kind: "assign", to: { target: "employee", ids } })} /></div>
         <div className="space-y-[14px] lg:-order-none">
-          <HomeCard className={show("departments")} icon={<FaBuilding />} iconClassName="bg-[#deecfd] text-[#0b62c8]" title="Department shifts" subtitle="Everyone in it follows this, unless they have their own">
+          <HomeCard className={show("departments")} icon={<FaBuilding />} iconClassName="bg-hr-half-soft text-hr-primary" title="Department shifts" subtitle="Everyone in it follows this, unless they have their own">
             {data.departments.length ? (
               <ul className="space-y-2">
                 {data.departments.map((d) => (
-                  <li key={d.id} className="flex items-center gap-3 rounded-2xl border border-[#ebe2ee] bg-white/70 px-3 py-2.5">
+                  <li key={d.id} className="flex items-center gap-3 rounded-xl border border-hr-line bg-white px-3 py-2.5">
                     <div className="min-w-0 flex-1">
-                      <p className="text-[13px] font-semibold leading-5">{d.department_name} <span className="font-normal text-[#4a4d78]">· {count(d.people, "person", "people")}</span></p>
-                      <p className={`text-[12px] leading-[18px] ${d.shift_id ? "text-[#23265a]" : "font-semibold text-[#a84a00]"}`}>{nameOf(d.shift_id) ?? "No shift"}{d.since ? <span className="text-[#4a4d78]"> since {fmtDate(d.since, { day: "numeric", month: "short" })}</span> : null}</p>
-                      {d.next ? <p className="text-[11.5px] leading-[18px] text-[#5a34cb]">{nameOf(d.next.shift_id)} from {fmtDate(d.next.from)}</p> : null}
+                      <p className="text-[13px] font-semibold leading-5">{d.department_name} <span className="font-normal text-hr-muted">· {count(d.people, "person", "people")}</span></p>
+                      <p className={`text-[12px] leading-[18px] ${d.shift_id ? "text-hr-ink" : "font-semibold text-hr-late-ink"}`}>{nameOf(d.shift_id) ?? "No shift"}{d.since ? <span className="text-hr-muted"> since {fmtDate(d.since, { day: "numeric", month: "short" })}</span> : null}</p>
+                      {d.next ? <p className="text-[11.5px] leading-[18px] text-hr-primary">{nameOf(d.next.shift_id)} from {fmtDate(d.next.from)}</p> : null}
                     </div>
                     <button type="button" className={`${plainBtn} h-9! shrink-0`} disabled={!data.shifts.length} aria-label={`${d.shift_id ? "Change" : "Set"} shift of ${d.department_name}`} onClick={() => setPopup({ kind: "assign", to: { target: "department", ids: [d.id], shift_id: d.shift_id ?? undefined } })}>{d.shift_id ? "Change" : "Set"}</button>
                   </li>
@@ -112,12 +112,12 @@ export default function ShiftSetup({ orgId }: { orgId: string }) {
               </ul>
             ) : <HomeEmpty>No departments yet. Create them under Teams &amp; departments.</HomeEmpty>}
           </HomeCard>
-          <HomeCard className={show("changes")} icon={<FaClockRotateLeft />} iconClassName="bg-[#ffe6c4] text-[#94480a]" title="Shift changes" subtitle="Who was put on which shift, and from when">
+          <HomeCard className={show("changes")} icon={<FaClockRotateLeft />} iconClassName="bg-hr-late-soft text-hr-late-ink" title="Shift changes" subtitle="Who was put on which shift, and from when">
             {data.history.length ? (
               <ul className="max-h-[420px] space-y-1 overflow-y-auto [scrollbar-width:thin]">
                 {data.history.map((h) => (
-                  <li key={h.id} className="flex items-center gap-3 border-b border-[#f0e8f0] py-2 last:border-0">
-                    <div className="min-w-0 flex-1 text-[12.5px] leading-5"><b className="font-semibold">{h.target_name}</b> <span aria-hidden>→</span> {h.shift_name ?? "Department shift"}<span className="block text-[11.5px] leading-[18px] text-[#4a4d78]">From {fmtDate(h.effective_from)}{h.assigned_by ? ` · by ${h.assigned_by}` : ""}</span></div>
+                  <li key={h.id} className="flex items-center gap-3 border-b border-hr-line py-2 last:border-0">
+                    <div className="min-w-0 flex-1 text-[12.5px] leading-5"><b className="font-semibold">{h.target_name}</b> <span aria-hidden>→</span> {h.shift_name ?? "Department shift"}<span className="block text-[11.5px] leading-[18px] text-hr-muted">From {fmtDate(h.effective_from)}{h.assigned_by ? ` · by ${h.assigned_by}` : ""}</span></div>
                     <button type="button" className={iconBtn} onClick={() => setPopup({ kind: "undo", change: h })} aria-label={`Undo change for ${h.target_name}`} title="Undo"><FaRotateLeft aria-hidden /></button>
                   </li>
                 ))}
@@ -131,8 +131,8 @@ export default function ShiftSetup({ orgId }: { orgId: string }) {
       {popup?.kind === "assign" ? <AssignForm orgId={orgId} data={data} to={popup.to} save={save} onClose={close} /> : null}
       {popup?.kind === "delete" ? <Confirm title={`Delete “${popup.shift.shift_name}”?`} text="It can only be deleted when nobody works it any more. Past days calculated with it keep their result." action="Delete shift" done="Shift deleted" work={() => shiftApi.remove(orgId, popup.shift.id)} save={save} onClose={close} /> : null}
       {popup?.kind === "undo" ? <Confirm title="Undo this change?" text={`${popup.change.target_name} goes back to the shift that applied before ${fmtDate(popup.change.effective_from)}. Days since then are calculated again.`} action="Undo change" done="Change undone" work={() => shiftApi.undo(orgId, popup.change.id)} save={save} onClose={close} /> : null}
-      <div className="pointer-events-none fixed inset-x-0 bottom-[calc(5.25rem+env(safe-area-inset-bottom))] z-[100001] flex justify-center px-4 lg:bottom-28" role="status" aria-live="polite">
-        {toast ? <div className="success-banner-enter pointer-events-auto flex max-w-md items-center gap-3 rounded-2xl bg-[#221a59] py-2 pl-4 pr-2 text-[13px] font-medium leading-5 text-white shadow-[0_12px_30px_rgba(30,18,90,0.35)]"><FaCircleCheck className="shrink-0 text-[#6fe0a3]" aria-hidden /><span className="min-w-0 [overflow-wrap:anywhere]">{toast}</span><button type="button" onClick={() => setToast(null)} aria-label="Dismiss" className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl hover:bg-white/15"><FaXmark aria-hidden /></button></div> : null}
+      <div className="pointer-events-none fixed inset-x-0 bottom-[calc(5.25rem+env(safe-area-inset-bottom))] z-[100001] flex justify-center px-4 md:bottom-28" role="status" aria-live="polite">
+        {toast ? <div className="success-banner-enter pointer-events-auto flex max-w-md items-center gap-3 rounded-xl bg-hr-primary py-2 pl-4 pr-2 text-[13px] font-medium leading-5 text-white"><FaCircleCheck className="shrink-0 text-hr-success-ink" aria-hidden /><span className="min-w-0 [overflow-wrap:anywhere]">{toast}</span><button type="button" onClick={() => setToast(null)} aria-label="Dismiss" className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl hover:bg-white/15"><FaXmark aria-hidden /></button></div> : null}
       </div>
     </div>
   );
@@ -152,7 +152,7 @@ function People({ data, nameOf, onAssign }: { data: ShiftSetupData; nameOf: (id:
   const allOn = list.length > 0 && list.every((p) => chosen.includes(p.user_id));
   const toggle = (id: number) => setPicked(chosen.includes(id) ? chosen.filter((x) => x !== id) : [...chosen, id]);
   return (
-    <HomeCard icon={<FaUsers />} iconClassName="bg-[#e4d2fb] text-[#5a34cb]" title="Employees" subtitle="Give someone a shift that differs from their department">
+    <HomeCard icon={<FaUsers />} iconClassName="bg-hr-leave-soft text-hr-primary" title="Employees" subtitle="Give someone a shift that differs from their department">
       <div className="grid gap-2 sm:grid-cols-[minmax(0,1fr)_minmax(0,200px)] lg:max-xl:grid-cols-1">
         <SearchBox value={query} onChange={(v) => { setQuery(v); setLimit(STEP); }} label="Name, code or department" />
         <select aria-label="Filter employees" value={filter} onChange={(e) => { setFilter(e.target.value); setLimit(STEP); }} className={SELECT}>
@@ -162,8 +162,8 @@ function People({ data, nameOf, onAssign }: { data: ShiftSetupData; nameOf: (id:
         </select>
       </div>
       <div className="my-2.5 flex min-h-11 flex-wrap items-center gap-x-3 gap-y-2">
-        <button type="button" disabled={!list.length} onClick={() => setPicked(allOn ? chosen.filter((id) => !list.some((p) => p.user_id === id)) : [...new Set([...chosen, ...list.map((p) => p.user_id)])])} className="h-9 text-[12.5px] font-semibold text-[#5a34cb] hover:underline disabled:opacity-50">{allOn ? "Clear these" : `Select all ${list.length}`}</button>
-        {chosen.length ? <><span className="text-[12.5px] text-[#4a4d78]">{chosen.length} selected</span><button type="button" className={`${primaryBtn} ml-auto max-sm:w-full`} disabled={!data.shifts.length} onClick={() => onAssign(chosen)}><FaClock aria-hidden /> Set shift</button></> : null}
+        <button type="button" disabled={!list.length} onClick={() => setPicked(allOn ? chosen.filter((id) => !list.some((p) => p.user_id === id)) : [...new Set([...chosen, ...list.map((p) => p.user_id)])])} className="h-9 text-[12.5px] font-semibold text-hr-primary hover:underline disabled:opacity-50">{allOn ? "Clear these" : `Select all ${list.length}`}</button>
+        {chosen.length ? <><span className="text-[12.5px] text-hr-muted">{chosen.length} selected</span><button type="button" className={`${primaryBtn} ml-auto max-sm:w-full`} disabled={!data.shifts.length} onClick={() => onAssign(chosen)}><FaClock aria-hidden /> Set shift</button></> : null}
       </div>
       {list.length ? (
         <ul className="grid gap-2 xl:grid-cols-2">
@@ -171,15 +171,15 @@ function People({ data, nameOf, onAssign }: { data: ShiftSetupData; nameOf: (id:
             const on = chosen.includes(p.user_id);
             return (
               <li key={p.user_id} className="min-w-0">
-                <button type="button" aria-pressed={on} onClick={() => toggle(p.user_id)} className={`flex h-full w-full items-center gap-3 rounded-2xl border px-3 py-2 text-left transition ${on ? "border-[#5a34cb] bg-[#f1ecff]" : "border-[#ebe2ee] bg-white/70 hover:border-[#5a34cb]/50"}`}>
-                  <span className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-md border-2 text-[10px] ${on ? "border-[#5a34cb] bg-[#5a34cb] text-white" : "border-[#c9c0d8] bg-white text-transparent"}`} aria-hidden><FaCheck /></span>
+                <button type="button" aria-pressed={on} onClick={() => toggle(p.user_id)} className={`flex h-full w-full items-center gap-3 rounded-xl border px-3 py-2 text-left transition ${on ? "border-hr-primary bg-hr-fill" : "border-hr-line bg-white hover:border-hr-primary/50"}`}>
+                  <span className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-md border-2 text-[11px] ${on ? "border-hr-primary bg-hr-primary text-white" : "border-hr-field bg-white text-transparent"}`} aria-hidden><FaCheck /></span>
                   <UserAvatar view={false} name={p.user_name} image={p.user_image} className="h-8 w-8 rounded-full text-[13.5px]" />
                   <span className="min-w-0 flex-1">
-                    <span className="block truncate text-[13px] font-semibold leading-5">{p.user_name}<span className="font-normal text-[#4a4d78]"> · {p.department_name ?? "No department"}</span></span>
-                    <span className="block truncate text-[11.5px] leading-[18px] text-[#4a4d78]">{nameOf(p.shift_id) ?? "Company standard hours"}</span>
-                    {p.next ? <span className="block truncate text-[11.5px] leading-4 text-[#5a34cb]">{nameOf(p.next.shift_id) ?? "Department shift"} from {fmtDate(p.next.from)}</span> : null}
+                    <span className="block truncate text-[13px] font-semibold leading-5">{p.user_name}<span className="font-normal text-hr-muted"> · {p.department_name ?? "No department"}</span></span>
+                    <span className="block truncate text-[11.5px] leading-[18px] text-hr-muted">{nameOf(p.shift_id) ?? "Company standard hours"}</span>
+                    {p.next ? <span className="block truncate text-[11.5px] leading-4 text-hr-primary">{nameOf(p.next.shift_id) ?? "Department shift"} from {fmtDate(p.next.from)}</span> : null}
                   </span>
-                  {p.source === "employee" ? <span className={`${chip} bg-[#d9f3e0] text-[#0a7040]`}>Own</span> : p.source === "default" ? <span className={`${chip} bg-[#ffe6c4] text-[#94480a]`}>None</span> : null}
+                  {p.source === "employee" ? <span className={`${chip} bg-hr-success-soft text-hr-success-ink`}>Own</span> : p.source === "default" ? <span className={`${chip} bg-hr-late-soft text-hr-late-ink`}>None</span> : null}
                 </button>
               </li>
             );
