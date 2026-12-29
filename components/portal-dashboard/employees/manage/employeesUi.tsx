@@ -67,7 +67,7 @@ export function PickRow({ person, on, onPick, many }: { person: Person; on: bool
           <span className="block truncate text-[12.5px] font-semibold leading-5">{person.name}</span>
           <span className="block truncate text-[11.5px] leading-4 text-hr-muted">{person.code} · {person.role}</span>
         </span>
-        <span className={`flex h-5 w-5 shrink-0 items-center justify-center text-[10px] ${many ? "rounded-md" : "rounded-full"} ${on ? "bg-hr-primary text-white" : "border-2 border-hr-leave/25 bg-white"}`} aria-hidden>{on ? <FaCheck /> : null}</span>
+        <span className={`flex h-5 w-5 shrink-0 items-center justify-center text-[11px] ${many ? "rounded-md" : "rounded-full"} ${on ? "bg-hr-primary text-white" : "border-2 border-hr-leave/25 bg-white"}`} aria-hidden>{on ? <FaCheck /> : null}</span>
       </button>
     </li>
   );
@@ -86,33 +86,5 @@ export function Face({ x, y, r, skin, hair, shirt, id }: { x: number; y: number;
         <path d="M-14-3c-2-16 6-20 14-20s17 5 14 20c-3-7-6-9-11-10-6 2-13 2-17 10z" fill={hair} />
       </g>
     </g>
-  );
-}
-
-/** Banner artwork: a small team connected around a profile card. */
-export function TeamScene({ className, idPrefix = "em" }: { className: string; idPrefix?: string }) {
-  return (
-    <svg viewBox="0 0 420 200" className={className} aria-hidden>
-      <defs>
-        <linearGradient id={`${idPrefix}-card`} x1="0" y1="0" x2="1" y2="1"><stop stopColor="#fff" /><stop offset="1" stopColor="#ddd4f7" /></linearGradient>
-        <linearGradient id={`${idPrefix}-bar`} x1="0" y1="0" x2="1" y2="0"><stop stopColor="#8f6bff" /><stop offset="1" stopColor="#ff8c6e" /></linearGradient>
-      </defs>
-      <ellipse cx="212" cy="186" rx="170" ry="11" fill="#140d40" opacity=".28" />
-      <path d="M78 66C120 40 130 78 160 84M342 66c-42-26-52 12-82 18M84 142c36 14 50-8 76-14M336 142c-36 14-50-8-76-14" fill="none" stroke="#fff" strokeOpacity=".5" strokeWidth="3" strokeDasharray="2 8" strokeLinecap="round" />
-      <rect x="146" y="18" width="128" height="164" rx="18" fill={`url(#${idPrefix}-card)`} />
-      <path d="M146 36a18 18 0 0 1 18-18h92a18 18 0 0 1 18 18v28H146z" fill={`url(#${idPrefix}-bar)`} />
-      <rect x="192" y="26" width="36" height="7" rx="3.5" fill="#fff" opacity=".75" />
-      <Face id={`${idPrefix}-f0`} x={210} y={72} r={28} skin="#f3b98d" hair="#3b2430" shirt="#5a34cb" />
-      <rect x="172" y="114" width="76" height="8" rx="4" fill="#2a1f6b" /><rect x="184" y="128" width="52" height="6" rx="3" fill="#a99bd8" />
-      <rect x="164" y="146" width="28" height="22" rx="7" fill="#c9ecd0" /><rect x="196" y="146" width="28" height="22" rx="7" fill="#ffe0bd" /><rect x="228" y="146" width="28" height="22" rx="7" fill="#d3e6fd" />
-      <path d="m172 157 4 4 8-8" fill="none" stroke="#0b8f50" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
-      <circle cx="210" cy="157" r="5.5" fill="none" stroke="#fb7a0a" strokeWidth="3" /><path d="M236 161v-4M242 161v-8M248 161v-6" stroke="#0b62c8" strokeWidth="3" strokeLinecap="round" />
-      <Face id={`${idPrefix}-f1`} x={52} y={62} r={26} skin="#e7a574" hair="#241a3c" shirt="#22c98d" />
-      <Face id={`${idPrefix}-f2`} x={368} y={62} r={26} skin="#f6c9a4" hair="#7a3b20" shirt="#ff8c6e" />
-      <Face id={`${idPrefix}-f3`} x={62} y={142} r={22} skin="#f6c9a4" hair="#1d1838" shirt="#ffb14d" />
-      <Face id={`${idPrefix}-f4`} x={358} y={142} r={22} skin="#c98455" hair="#241a3c" shirt="#4aa8ff" />
-      <circle cx="292" cy="34" r="15" fill="#2fe39b" /><path d="m285 34 5 5 9-10" fill="none" stroke="#fff" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round" />
-      <circle cx="118" cy="26" r="5" fill="#ffb14d" /><circle cx="306" cy="108" r="4" fill="#b9a5ff" /><circle cx="110" cy="108" r="4" fill="#ff8c6e" />
-    </svg>
   );
 }
