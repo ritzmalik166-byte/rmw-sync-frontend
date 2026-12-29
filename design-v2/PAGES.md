@@ -74,7 +74,7 @@ Every page also uses the shared shell: `PortalSidebar`, `AppHeader` and the kit 
 | U14 | `/user-dashboard/:org_id/my-team/manage` | `app/(portal)/user-dashboard/[org_id]/my-team/manage/page.tsx` | StructureWorkspace | Done |
 | U15 | `/user-dashboard/:org_id/my-team/map` | `app/(portal)/user-dashboard/[org_id]/my-team/map/page.tsx` | ui, taskUi, ColleagueProfile | Done |
 | U16 | `/user-dashboard/:org_id/assets` | `app/(portal)/user-dashboard/[org_id]/assets/page.tsx` | AssetsWorkspace, homeUi | Done |
-| U17 | `/user-dashboard/:org_id/meetings` | `app/(portal)/user-dashboard/[org_id]/meetings/page.tsx` | MeetingsPage | Pending |
+| U17 | `/user-dashboard/:org_id/meetings` | `app/(portal)/user-dashboard/[org_id]/meetings/page.tsx` | MeetingsPage | Done |
 | U18 | `/user-dashboard/:org_id/exit-process` | `app/(portal)/user-dashboard/[org_id]/exit-process/page.tsx` | none | Pending |
 | U19 | `/user-dashboard/:org_id/comp-off` | `app/(portal)/user-dashboard/[org_id]/comp-off/page.tsx` | MyCompOffWorkspace | Pending |
 | U20 | `/user-dashboard/:org_id/comp-off/apply` | `app/(portal)/user-dashboard/[org_id]/comp-off/apply/page.tsx` | ApplyCompOffForm | Pending |
