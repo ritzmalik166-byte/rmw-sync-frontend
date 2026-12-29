@@ -1,5 +1,6 @@
 "use client";
 
+import BackCloses from "@/components/portal-dashboard/kit/BackCloses";
 import { useEffect, useMemo, useState } from "react";
 import { createPortal } from "react-dom";
 import { CalendarRange, Download, Loader2, Users, X } from "lucide-react";
@@ -44,7 +45,7 @@ const MONTHS = [
 ];
 
 function zohoInputCls() {
-  return "w-full rounded-lg border border-[#E4E7EC] bg-white px-3 py-2.5 text-[12px] text-[#1F2937] outline-none transition focus:border-[#008CD3] focus:ring-2 focus:ring-[#008CD3]/15";
+  return "w-full rounded-lg border border-hr-line bg-white px-3 py-2.5 text-[12px] text-hr-ink outline-none transition focus:border-hr-primary focus:ring-2 focus:ring-hr-primary/15";
 }
 
 export default function ExportAllEmployeesAttendanceModal({
@@ -175,24 +176,24 @@ export default function ExportAllEmployeesAttendanceModal({
   }
 
   return createPortal(
-    <div className="fixed inset-0 z-[10050] flex items-end justify-center bg-black/40 p-0 sm:items-center sm:p-4">
+    <div className="fixed inset-0 z-[10050] flex items-end justify-center bg-black/40 p-0 sm:items-center sm:p-4"><BackCloses onClose={() => { if (!exporting) onClose(); }} />
       <div
         className="absolute inset-0"
         onClick={exporting ? undefined : onClose}
         aria-hidden
       />
-      <div className="relative z-10 w-full max-w-lg overflow-hidden rounded-t-2xl border border-[#E4E7EC] bg-white shadow-xl sm:rounded-2xl">
-        <div className="border-b border-[#E4E7EC] bg-gradient-to-r from-[#E8F4FB] to-white px-5 py-4">
+      <div className="relative z-10 w-full max-w-lg overflow-hidden rounded-t-2xl border border-hr-line bg-white shadow-xl sm:rounded-xl">
+        <div className="border-b border-hr-line bg-hr-fill px-5 py-4">
           <div className="flex items-start justify-between gap-3">
             <div>
-              <div className="mb-1 inline-flex items-center gap-1.5 rounded-full bg-white/90 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wide text-[#008CD3] ring-1 ring-[#008CD3]/15">
+              <div className="mb-1 inline-flex items-center gap-1.5 rounded-full bg-white/90 px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wide text-hr-primary ring-1 ring-hr-primary/15">
                 <Users className="h-3.5 w-3.5" />
                 Bulk Excel export
               </div>
-              <h2 className="text-lg font-semibold text-[#111827]">
+              <h2 className="text-lg font-semibold text-hr-ink">
                 Export all employees
               </h2>
-              <p className="mt-0.5 text-sm text-[#6B7280]">
+              <p className="mt-0.5 text-sm text-hr-muted">
                 {exportableEmployees.length} employee
                 {exportableEmployees.length === 1 ? "" : "s"} in current filtered list
               </p>
@@ -201,7 +202,7 @@ export default function ExportAllEmployeesAttendanceModal({
               type="button"
               onClick={onClose}
               disabled={exporting}
-              className="rounded-lg p-1.5 text-[#9CA3AF] transition hover:bg-white hover:text-[#374151] disabled:opacity-50"
+              className="rounded-lg p-1.5 text-hr-muted transition hover:bg-white hover:text-hr-text disabled:opacity-50"
               aria-label="Close"
             >
               <X className="h-5 w-5" />
@@ -210,13 +211,13 @@ export default function ExportAllEmployeesAttendanceModal({
         </div>
 
         <div className="space-y-4 px-5 py-4">
-          <div className="rounded-xl border border-[#E4E7EC] bg-[#F9FAFB] px-4 py-3 text-sm text-[#6B7280]">
+          <div className="rounded-xl border border-hr-line bg-hr-subtle px-4 py-3 text-sm text-hr-muted">
             Uses server-side attendance calculation: company punch rules, approved
             regularization, approved leaves, comp off balance, and payable days formula.
           </div>
 
-          <div className="rounded-xl border border-[#E4E7EC] bg-white px-4 py-3 text-sm text-[#4B5563]">
-            <p className="font-medium text-[#1F2937]">Current list filters</p>
+          <div className="rounded-xl border border-hr-line bg-white px-4 py-3 text-sm text-hr-muted">
+            <p className="font-medium text-hr-ink">Current list filters</p>
             <p className="mt-1 leading-relaxed">{filterDescription}</p>
           </div>
 
@@ -228,15 +229,15 @@ export default function ExportAllEmployeesAttendanceModal({
               className={[
                 "rounded-xl border px-4 py-3 text-left transition",
                 mode === "full"
-                  ? "border-[#008CD3] bg-[#E8F4FB] ring-2 ring-[#008CD3]/15"
-                  : "border-[#E4E7EC] bg-white hover:bg-[#F9FAFB]",
+                  ? "border-hr-primary bg-hr-fill ring-2 ring-hr-primary/15"
+                  : "border-hr-line bg-white hover:bg-hr-subtle",
               ].join(" ")}
             >
-              <div className="flex items-center gap-2 text-sm font-semibold text-[#111827]">
-                <CalendarRange className="h-4 w-4 text-[#008CD3]" />
+              <div className="flex items-center gap-2 text-sm font-semibold text-hr-ink">
+                <CalendarRange className="h-4 w-4 text-hr-primary" />
                 Full history
               </div>
-              <p className="mt-1 text-xs text-[#6B7280]">
+              <p className="mt-1 text-xs text-hr-muted">
                 From each employee joining date until today.
               </p>
             </button>
@@ -247,15 +248,15 @@ export default function ExportAllEmployeesAttendanceModal({
               className={[
                 "rounded-xl border px-4 py-3 text-left transition",
                 mode === "monthly"
-                  ? "border-[#008CD3] bg-[#E8F4FB] ring-2 ring-[#008CD3]/15"
-                  : "border-[#E4E7EC] bg-white hover:bg-[#F9FAFB]",
+                  ? "border-hr-primary bg-hr-fill ring-2 ring-hr-primary/15"
+                  : "border-hr-line bg-white hover:bg-hr-subtle",
               ].join(" ")}
             >
-              <div className="flex items-center gap-2 text-sm font-semibold text-[#111827]">
-                <CalendarRange className="h-4 w-4 text-[#008CD3]" />
+              <div className="flex items-center gap-2 text-sm font-semibold text-hr-ink">
+                <CalendarRange className="h-4 w-4 text-hr-primary" />
                 Monthly
               </div>
-              <p className="mt-1 text-xs text-[#6B7280]">
+              <p className="mt-1 text-xs text-hr-muted">
                 Defaults to the month of your selected daily view.
               </p>
             </button>
@@ -264,7 +265,7 @@ export default function ExportAllEmployeesAttendanceModal({
           {mode === "monthly" ? (
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <label className="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-[#6B7280]">
+                <label className="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-hr-muted">
                   Month
                 </label>
                 <select
@@ -281,7 +282,7 @@ export default function ExportAllEmployeesAttendanceModal({
                 </select>
               </div>
               <div>
-                <label className="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-[#6B7280]">
+                <label className="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-hr-muted">
                   Year
                 </label>
                 <select
@@ -299,38 +300,38 @@ export default function ExportAllEmployeesAttendanceModal({
               </div>
             </div>
           ) : (
-            <div className="rounded-xl border border-[#E4E7EC] bg-[#F9FAFB] px-4 py-3 text-sm text-[#6B7280]">
+            <div className="rounded-xl border border-hr-line bg-hr-subtle px-4 py-3 text-sm text-hr-muted">
               The workbook includes a summary sheet for every listed employee plus a
               combined daily log with the same status calculations.
             </div>
           )}
 
           {mode === "monthly" ? (
-            <div className="rounded-xl border border-[#E4E7EC] bg-[#F9FAFB] px-4 py-3 text-sm text-[#6B7280]">
+            <div className="rounded-xl border border-hr-line bg-hr-subtle px-4 py-3 text-sm text-hr-muted">
               Only completed or current months can be exported. Future months are not
               available for download.
             </div>
           ) : null}
 
           {exporting && progress.total > 0 ? (
-            <div className="rounded-lg border border-[#CFE8F7] bg-[#E8F4FB] px-3 py-2 text-sm text-[#0070AA]">
+            <div className="rounded-lg border border-hr-line bg-hr-fill px-3 py-2 text-sm text-hr-primary">
               Preparing export {progress.done} of {progress.total}…
             </div>
           ) : null}
 
           {error ? (
-            <div className="rounded-lg border border-[#F5C2C0] bg-[#FCE8E6] px-3 py-2 text-sm text-[#B71C1C]">
+            <div className="rounded-lg border border-hr-absent/25 bg-hr-absent-soft px-3 py-2 text-sm text-hr-absent-ink">
               {error}
             </div>
           ) : null}
         </div>
 
-        <div className="flex gap-2 border-t border-[#E4E7EC] bg-[#FCFCFD] px-5 py-4">
+        <div className="flex gap-2 border-t border-hr-line bg-hr-subtle px-5 py-4">
           <button
             type="button"
             onClick={onClose}
             disabled={exporting}
-            className="inline-flex flex-1 items-center justify-center rounded-lg border border-[#E4E7EC] bg-white px-4 py-2.5 text-sm font-medium text-[#374151] transition hover:bg-[#F9FAFB] disabled:opacity-50"
+            className="inline-flex flex-1 items-center justify-center rounded-lg border border-hr-line bg-white px-4 py-2.5 text-sm font-medium text-hr-text transition hover:bg-hr-subtle disabled:opacity-50"
           >
             Cancel
           </button>
@@ -338,7 +339,7 @@ export default function ExportAllEmployeesAttendanceModal({
             type="button"
             onClick={() => void handleExport()}
             disabled={exporting || exportableEmployees.length === 0 || isFutureMonthSelected}
-            className="inline-flex flex-1 items-center justify-center gap-2 rounded-lg bg-[#008CD3] px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-[#0070AA] disabled:opacity-50"
+            className="inline-flex flex-1 items-center justify-center gap-2 rounded-lg bg-hr-primary px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-hr-primary-dark disabled:opacity-50"
           >
             {exporting ? (
               <Loader2 className="h-4 w-4 animate-spin" />

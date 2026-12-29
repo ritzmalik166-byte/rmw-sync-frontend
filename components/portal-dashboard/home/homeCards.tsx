@@ -67,7 +67,7 @@ export function HolidaysCard({ orgId, canManage }: { orgId: string; canManage: b
           {upcoming.map((h) => (
             <li key={String(h.id)} className="flex items-center gap-3">
               <span className="flex h-10 w-10 shrink-0 flex-col items-center justify-center rounded-[10px] bg-hr-fill" aria-hidden>
-                <span className="text-[14px] font-bold leading-4">{h.day.slice(8)}</span><span className="text-[10px] font-semibold leading-3 text-hr-muted">{fmtDate(h.day, { month: "short" })}</span>
+                <span className="text-[14px] font-bold leading-4">{h.day.slice(8)}</span><span className="text-[11px] font-semibold leading-3 text-hr-muted">{fmtDate(h.day, { month: "short" })}</span>
               </span>
               <span className="min-w-0"><span className="block truncate text-[13px] font-semibold leading-[18px]">{h.holiday_name}</span><span className="block text-[12px] leading-4 text-hr-muted">{fmtDate(h.day, { weekday: "long", day: "numeric", month: "short" })}</span></span>
             </li>
