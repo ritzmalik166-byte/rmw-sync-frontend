@@ -73,7 +73,7 @@ function Desk({ orgId }: { orgId: string }) {
 
   const people = usePeopleOf(data, department);
   const tasks = useMemo(() => (data?.tasks ?? []).filter((t) => department === null || t.department_id === department), [data, department]);
-  if (!data) return error ? <ErrorBlock message={error} onRetry={reload} /> : <div className="space-y-4" aria-busy="true" aria-label="Loading tasks"><div className="h-[200px] animate-pulse rounded-[26px] bg-white/70" /><div className="h-14 animate-pulse rounded-2xl bg-white/70" /><div className="h-[380px] animate-pulse rounded-[18px] bg-white/70" /></div>;
+  if (!data) return error ? <ErrorBlock message={error} onRetry={reload} /> : <div className="space-y-4" aria-busy="true" aria-label="Loading tasks"><div className="h-[200px] animate-pulse rounded-xl bg-white" /><div className="h-14 animate-pulse rounded-xl bg-white" /><div className="h-[380px] animate-pulse rounded-xl bg-white" /></div>;
 
   const open = tasks.filter(isOpenTask), overdue = open.filter((t) => isOverdue(t, now)).length;
   const review = tasks.filter((t) => taskStage(t) === "review").length, approved = tasks.filter((t) => taskStage(t) === "approved").length;
@@ -83,22 +83,22 @@ function Desk({ orgId }: { orgId: string }) {
   const assign = data.me.can_assign ? (person?: number) => setPopup({ kind: "assign", person }) : undefined;
 
   return (
-    <div className="space-y-4 text-[#0b0b4f]">
+    <div className="space-y-4 text-hr-ink">
       <PageHero eyebrow={scope} title="Team tasks" text={review ? `${review} ${review === 1 ? "task is" : "tasks are"} waiting for your review` : "Assign work and follow it to the end"}
         facts={[{ label: "Open", value: open.length, icon: <FaListCheck /> }, { label: "In review", value: review, icon: <FaMagnifyingGlass /> }, { label: "Overdue", value: overdue, icon: <FaTriangleExclamation /> }]}
         actions={<>{assign ? <HeroButton icon={<FaPlus />} onClick={() => assign()}>Assign task</HeroButton> : null}<HeroRefresh busy={loading} onClick={reload} /></>} />
 
       <div className="hidden grid-cols-4 gap-[14px] lg:grid">
         {([
-          ["purple", <FaListCheck key="i" />, "Open", open.length, "Not handed in yet", "art-calendar-purple.webp", "all"], ["orange", <FaMagnifyingGlass key="i" />, "In review", review, "Ready to check", "art-clock.webp", "review"],
-          ["blue", <FaTriangleExclamation key="i" />, "Overdue", overdue, "Past the deadline", "art-hourglass.webp", "overdue"], ["green", <FaCircleCheck key="i" />, "Approved", approved, `In the last ${data.recent_days} days`, "art-calendar-green.webp", "approved"],
-        ] as const).map(([tone, icon, label, value, hint, art, to]) => (
-          <button key={label} type="button" onClick={() => show(to)} className="grid rounded-[18px] text-left transition hover:-translate-y-0.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#5a34cb]"><HomeStat tone={tone} icon={icon} label={label} value={value} hint={hint} /></button>
+          ["purple", <FaListCheck key="i" />, "Open", open.length, "Not handed in yet", "all"], ["orange", <FaMagnifyingGlass key="i" />, "In review", review, "Ready to check", "review"],
+          ["red", <FaTriangleExclamation key="i" />, "Overdue", overdue, "Past the deadline", "overdue"], ["green", <FaCircleCheck key="i" />, "Approved", approved, `In the last ${data.recent_days} days`, "approved"],
+        ] as const).map(([tone, icon, label, value, hint, to]) => (
+          <button key={label} type="button" onClick={() => show(to)} className="grid rounded-xl text-left transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-hr-primary"><HomeStat tone={tone} icon={icon} label={label} value={value} hint={hint} /></button>
         ))}
       </div>
 
       <div className="flex flex-col gap-2.5 lg:flex-row lg:items-center">
-        <div ref={tabs} role="tablist" aria-label="Team tasks" className="flex flex-1 gap-1 rounded-2xl bg-[#ece5f5] p-1 shadow-[0_4px_12px_rgba(88,70,140,0.12)]"
+        <div ref={tabs} role="tablist" aria-label="Team tasks" className="flex flex-1 gap-1 rounded-xl bg-hr-fill p-1"
           onKeyDown={(e) => {
             const step = { ArrowRight: 1, ArrowLeft: -1 }[e.key];
             if (!step) return;
@@ -108,13 +108,13 @@ function Desk({ orgId }: { orgId: string }) {
           }}>
           {TABS.map((t) => (
             <button key={t.id} id={`task-tab-${t.id}`} type="button" role="tab" aria-selected={tab === t.id} aria-controls="task-panel" tabIndex={tab === t.id ? 0 : -1} onClick={() => go({ tab: t.id })}
-              className={`flex min-h-[50px] min-w-0 flex-auto items-center sm:flex-1 justify-center gap-2.5 rounded-xl px-1 text-[13px] font-semibold transition max-sm:flex-col max-sm:gap-1 max-sm:text-[11.5px] max-sm:leading-[14px] max-[359px]:text-[11px] ${tab === t.id ? "bg-[#5f3ad0] text-white shadow" : "text-[#4a4d78] hover:bg-white/70"}`}>
+              className={`flex min-h-[50px] min-w-0 flex-auto items-center sm:flex-1 justify-center gap-2.5 rounded-xl px-1 text-[13px] font-semibold transition max-sm:flex-col max-sm:gap-1 max-sm:text-[11.5px] max-sm:leading-[14px] max-[359px]:text-[11px] ${tab === t.id ? "bg-white text-hr-primary shadow-sm" : "text-hr-muted hover:bg-white"}`}>
               <t.icon className="shrink-0 text-[13.5px]" aria-hidden />{t.label}
             </button>
           ))}
         </div>
         {data.departments.length > 1 ? (
-          <label className="flex h-[52px] items-center gap-2.5 rounded-2xl border border-[#e0d6ea] bg-white/80 pl-4 pr-2 lg:w-[250px]"><FaBuilding className="shrink-0 text-[#5a34cb]" aria-hidden /><span className="sr-only">Department</span>
+          <label className="flex h-[52px] items-center gap-2.5 rounded-xl border border-hr-line bg-white pl-4 pr-2 lg:w-[250px]"><FaBuilding className="shrink-0 text-hr-primary" aria-hidden /><span className="sr-only">Department</span>
             <select value={department ?? ""} onChange={(e) => setDepartment(Number(e.target.value) || null)} className="h-full min-w-0 flex-1 bg-transparent text-[13px] font-semibold outline-none"><option value="">All departments</option>{data.departments.map((d) => <option key={d.id} value={d.id}>{d.department_name}</option>)}</select></label>
         ) : null}
       </div>
@@ -129,8 +129,8 @@ function Desk({ orgId }: { orgId: string }) {
 
       {taskId && !popup ? <TaskSheet key={taskId} orgId={orgId} id={taskId} version={version} send={send} onClose={closeTask} onEdit={(task) => setPopup({ kind: "edit", task })} /> : null}
       {popup ? <TaskForm desk={data} department={department} task={popup.kind === "edit" ? popup.task : undefined} person={popup.kind === "assign" ? popup.person : undefined} send={send} onClose={close} onDone={() => { close(); closeTask(); }} /> : null}
-      <div className="pointer-events-none fixed inset-x-0 bottom-[calc(5.25rem+env(safe-area-inset-bottom))] z-[100001] flex justify-center px-4 lg:bottom-28" role="status" aria-live="polite">
-        {toast ? <div className="success-banner-enter pointer-events-auto flex max-w-md items-center gap-3 rounded-2xl bg-[#221a59] py-2 pl-4 pr-2 text-[13px] font-medium leading-5 text-white shadow-[0_12px_30px_rgba(30,18,90,0.35)]"><FaCircleCheck className="shrink-0 text-[#6fe0a3]" aria-hidden /><span className="min-w-0 [overflow-wrap:anywhere]">{toast}</span><button type="button" onClick={() => setToast(null)} aria-label="Dismiss" className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl hover:bg-white/15"><FaXmark aria-hidden /></button></div> : null}
+      <div className="pointer-events-none fixed inset-x-0 bottom-[calc(5.25rem+env(safe-area-inset-bottom))] z-[100001] flex justify-center px-4 md:bottom-28" role="status" aria-live="polite">
+        {toast ? <div className="success-banner-enter pointer-events-auto flex max-w-md items-center gap-3 rounded-xl bg-hr-primary py-2 pl-4 pr-2 text-[13px] font-medium leading-5 text-white"><FaCircleCheck className="shrink-0 text-hr-success-ink" aria-hidden /><span className="min-w-0 [overflow-wrap:anywhere]">{toast}</span><button type="button" onClick={() => setToast(null)} aria-label="Dismiss" className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl hover:bg-white/15"><FaXmark aria-hidden /></button></div> : null}
       </div>
     </div>
   );

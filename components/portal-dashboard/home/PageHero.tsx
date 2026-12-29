@@ -7,8 +7,8 @@ import { buttonCls } from "@/components/portal-dashboard/kit";
 export type HeroFact = { label: string; value: ReactNode; icon: ReactNode };
 
 /** The first block of a page: what it is, its main numbers and its main buttons. */
-export function PageHero({ eyebrow, title, text, facts, actions, keepFacts = false }: {
-  eyebrow?: ReactNode; title: ReactNode; text: ReactNode; facts?: HeroFact[]; actions?: ReactNode; /** Desktop too. Without it the facts are for phones and tablets, because the page has stat cards there. */ keepFacts?: boolean;
+export function PageHero({ eyebrow, title, text, facts, actions, children, keepFacts = false }: {
+  eyebrow?: ReactNode; title: ReactNode; text: ReactNode; facts?: HeroFact[]; actions?: ReactNode; /** Under the text, such as a progress bar. */ children?: ReactNode; /** Desktop too. Without it the facts are for phones and tablets, because the page has stat cards there. */ keepFacts?: boolean;
 }) {
   return (
     <section className="hrms-card px-4 py-4 text-hr-ink sm:px-5">
@@ -20,6 +20,7 @@ export function PageHero({ eyebrow, title, text, facts, actions, keepFacts = fal
         </div>
         {actions ? <div className="flex flex-wrap gap-2 max-md:w-full">{actions}</div> : null}
       </div>
+      {children ? <div className="mt-3">{children}</div> : null}
       {facts?.length ? <HeroFacts facts={facts} className={keepFacts ? "" : "lg:hidden"} /> : null}
     </section>
   );

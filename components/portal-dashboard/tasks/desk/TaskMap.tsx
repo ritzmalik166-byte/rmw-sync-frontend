@@ -13,7 +13,7 @@ import { dueLabel, isOpenTask, isOverdue, taskStage } from "@/lib/myTasks";
 import type { DeskData, DeskPerson, DeskTask } from "@/lib/taskDesk";
 import { Blank } from "./deskUi";
 
-const panel = "rounded-2xl border border-[#e0d6ea] bg-white/95 shadow-[0_8px_22px_rgba(60,40,130,0.16)] backdrop-blur";
+const panel = "rounded-xl border border-hr-line bg-white/95";
 const SHOW = [
   { id: "active", label: "Active" }, { id: "review", label: "In review" }, { id: "overdue", label: "Overdue" }, { id: "all", label: "All" },
 ] as const;
@@ -127,9 +127,9 @@ export default function TaskMap({ desk, people, tasks, now, onOpen, onPerson }: 
   };
 
   return (
-    <div className={`isolate overflow-hidden bg-[#f6effb] bg-[radial-gradient(#cdbff0_1.2px,transparent_1.3px)] [background-size:26px_26px] text-[#0b0b4f] [font-family:var(--font-inter),system-ui,sans-serif] ${full ? "fixed inset-0 z-[20000]" : "relative h-[calc(100dvh-230px-env(safe-area-inset-bottom))] min-h-[420px] rounded-[18px] border border-[#e4d8ec] shadow-[0_8px_18px_rgba(88,70,140,0.14)] lg:h-[calc(100dvh-210px)] lg:min-h-[500px]"}`}>
+    <div className={`isolate overflow-hidden bg-hr-fill bg-[radial-gradient(var(--color-hr-field)_1.2px,transparent_1.3px)] [background-size:26px_26px] text-hr-ink [font-family:var(--font-inter),system-ui,sans-serif] ${full ? "fixed inset-0 z-[20000]" : "relative h-[calc(100dvh-230px-env(safe-area-inset-bottom))] min-h-[420px] rounded-xl border border-hr-leave/25 lg:h-[calc(100dvh-210px)] lg:min-h-[500px]"}`}>
       <div ref={stage} tabIndex={0} onKeyDown={arrows} role="group" aria-label="Map of departments, people and their tasks. Arrow keys move it, plus and minus zoom."
-        className="absolute inset-0 cursor-grab touch-none outline-none active:cursor-grabbing focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#5a34cb]">
+        className="absolute inset-0 cursor-grab touch-none outline-none active:cursor-grabbing focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-hr-primary">
         <div ref={world} className="absolute left-0 top-0 origin-top-left" style={{ width: map.width, height: map.height }}>
           <svg className="pointer-events-none absolute inset-0 overflow-visible" width={map.width} height={map.height} fill="none" strokeWidth="2.5" strokeLinecap="round" aria-hidden>
             {map.boxes.map((b) => (b.from ? <path key={b.key} d={wire(b, narrow)} stroke={b.line} /> : null))}
@@ -138,20 +138,20 @@ export default function TaskMap({ desk, people, tasks, now, onOpen, onPerson }: 
         </div>
       </div>
       {!map.boxes.length ? (
-        <div className="pointer-events-none absolute inset-0 flex items-center justify-center px-6 pt-10"><div className="pointer-events-auto w-full max-w-[400px] rounded-2xl bg-white/90">
+        <div className="pointer-events-none absolute inset-0 flex items-center justify-center px-6 pt-10"><div className="pointer-events-auto w-full max-w-[400px] rounded-xl bg-white/90">
           <Blank title="No tasks to show here" action={everyone || query ? undefined : <button type="button" onClick={() => setEveryone(true)} className={primaryBtn}><FaUsers aria-hidden /> Show everyone</button>}>{query ? "Nothing matches your search." : "People appear here with the tasks they are working on."}</Blank></div></div>
       ) : null}
 
       <div className="absolute left-3 right-[68px] top-3 flex gap-2 sm:right-auto">
         <div className="min-w-0 flex-1 sm:w-[240px] sm:flex-none"><SearchBox value={query} onChange={setQuery} label="Find a person or task" /></div>
-        <select aria-label="Which tasks" value={show} onChange={(e) => setShow(e.target.value as Show)} className="h-10 min-w-0 rounded-xl border border-[#ddd3e8] bg-white px-2.5 text-[12.5px] font-semibold outline-none focus:border-[#6b42e0] max-sm:w-[118px]">{SHOW.map((s) => <option key={s.id} value={s.id}>{s.label}</option>)}</select>
+        <select aria-label="Which tasks" value={show} onChange={(e) => setShow(e.target.value as Show)} className="h-10 min-w-0 rounded-xl border border-hr-field bg-white px-2.5 text-[12.5px] font-semibold outline-none focus:border-hr-primary max-sm:w-[118px]">{SHOW.map((s) => <option key={s.id} value={s.id}>{s.label}</option>)}</select>
       </div>
       <div className={`${panel} absolute right-3 top-3 p-0.5`}><Tool label={full ? "Exit full screen" : "Full screen"} onClick={() => setFull((v) => !v)}>{full ? <FaCompress aria-hidden /> : <FaExpand aria-hidden />}</Tool></div>
       <div role="toolbar" aria-label="Map tools" className={`${panel} absolute bottom-3 left-1/2 flex -translate-x-1/2 items-center p-1`}>
         <Tool label="Also show people without tasks" on={everyone} onClick={() => setEveryone((v) => !v)} text="Everyone"><FaUsers aria-hidden /></Tool>
-        <span className="mx-1 h-6 w-px bg-[#e0d6ea]" aria-hidden />
+        <span className="mx-1 h-6 w-px bg-hr-line" aria-hidden />
         <Tool label="Zoom out" onClick={() => zoomBy(1 / 1.35)}><FaMinus aria-hidden /></Tool>
-        <button type="button" onClick={() => fit(false)} title="Show everything" aria-label={`Zoom ${percent}%. Show everything`} className="h-10 w-12 rounded-xl text-[12px] font-semibold tabular-nums hover:bg-[#f1ecff]">{percent}%</button>
+        <button type="button" onClick={() => fit(false)} title="Show everything" aria-label={`Zoom ${percent}%. Show everything`} className="h-10 w-12 rounded-xl text-[12px] font-semibold tabular-nums hover:bg-hr-fill">{percent}%</button>
         <Tool label="Zoom in" onClick={() => zoomBy(1.35)}><FaPlus aria-hidden /></Tool>
       </div>
     </div>
@@ -159,34 +159,34 @@ export default function TaskMap({ desk, people, tasks, now, onOpen, onPerson }: 
 }
 
 function Tool({ label, onClick, on, text, children }: { label: string; onClick: () => void; on?: boolean; text?: string; children: ReactNode }) {
-  return <button type="button" onClick={onClick} aria-label={label} aria-pressed={on} title={label} className={`flex h-10 min-w-11 items-center justify-center gap-2 rounded-xl text-[13px] font-semibold transition active:scale-95 ${text ? "px-3" : ""} ${on ? "bg-[#5f3ad0] text-white" : "text-[#33366b] hover:bg-[#f1ecff] hover:text-[#5a34cb]"}`}>{children}{text}</button>;
+  return <button type="button" onClick={onClick} aria-label={label} aria-pressed={on} title={label} className={`flex h-10 min-w-11 items-center justify-center gap-2 rounded-xl text-[13px] font-semibold transition active:scale-95 ${text ? "px-3" : ""} ${on ? "bg-hr-primary text-white" : "text-hr-ink hover:bg-hr-fill hover:text-hr-primary"}`}>{children}{text}</button>;
 }
 
 function Node({ b, now, onOpen, onPerson }: { b: Box; now: number; onOpen: (id: number) => void; onPerson?: (id: number) => void }) {
   const style = { left: b.x, top: b.y, width: b.w, height: b.h };
   if (b.kind === "department") {
     const tone = toneOf(b.id);
-    return <div style={style} className={`absolute flex flex-col justify-center rounded-2xl border-2 px-4 ${tone.soft} ${tone.line}`}><b className="truncate text-[14px] leading-5">{b.name}</b><span className={`truncate text-[11.5px] font-semibold leading-[18px] ${tone.ink}`}>{b.note}</span></div>;
+    return <div style={style} className={`absolute flex flex-col justify-center rounded-xl border-2 px-4 ${tone.soft} ${tone.line}`}><b className="truncate text-[14px] leading-5">{b.name}</b><span className={`truncate text-[11.5px] font-semibold leading-[18px] ${tone.ink}`}>{b.note}</span></div>;
   }
   if (b.kind === "person") {
     const open = b.tasks.filter(isOpenTask).length, late = b.tasks.filter((t) => isOverdue(t, now)).length;
     const inner = (
       <>
         <UserAvatar name={b.person.user_name} image={b.person.user_image} className="pointer-events-none h-9 w-9 rounded-full text-[15px]" />
-        <span className="min-w-0 flex-1"><span className="block truncate text-[13px] font-semibold leading-[18px]">{b.person.user_name}</span><span className={`block truncate text-[11.5px] leading-4 ${late ? "font-semibold text-[#b80f36]" : "text-[#4a4d78]"}`}>{late ? `${late} overdue, ${open} open` : b.tasks.length ? `${open} open` : "No tasks"}</span></span>
+        <span className="min-w-0 flex-1"><span className="block truncate text-[13px] font-semibold leading-[18px]">{b.person.user_name}</span><span className={`block truncate text-[11.5px] leading-4 ${late ? "font-semibold text-hr-absent-ink" : "text-hr-muted"}`}>{late ? `${late} overdue, ${open} open` : b.tasks.length ? `${open} open` : "No tasks"}</span></span>
       </>
     );
-    const cls = "absolute flex items-center gap-2.5 rounded-2xl border border-[#e4dbf0] bg-white px-2.5 text-left shadow-[0_3px_8px_rgba(88,70,140,0.1)]";
+    const cls = "absolute flex items-center gap-2.5 rounded-xl border border-hr-leave/25 bg-white px-2.5 text-left";
     return onPerson && !b.person.is_owner
-      ? <button type="button" style={style} onClick={() => onPerson(b.person.user_id)} aria-haspopup="dialog" title={`Assign a task to ${b.person.user_name}`} className={`${cls} group transition hover:border-[#a88ff0]`}>{inner}<FaUserPlus className="shrink-0 text-[12px] text-[#8a7bc4] group-hover:text-[#5a34cb]" aria-hidden /></button>
+      ? <button type="button" style={style} onClick={() => onPerson(b.person.user_id)} aria-haspopup="dialog" title={`Assign a task to ${b.person.user_name}`} className={`${cls} group transition hover:border-hr-line`}>{inner}<FaUserPlus className="shrink-0 text-[12px] text-hr-primary group-hover:text-hr-primary" aria-hidden /></button>
       : <div style={style} className={cls}>{inner}</div>;
   }
   const s = STAGE[taskStage(b.task)], due = dueLabel(b.task, now), late = due.tone === "late";
   return (
     <button type="button" style={style} onClick={() => onOpen(b.task.task_id)} aria-haspopup="dialog" title={b.task.task_title}
-      className={`absolute flex items-center gap-2.5 rounded-2xl border bg-white pl-2.5 pr-3 text-left shadow-[0_3px_8px_rgba(88,70,140,0.1)] transition hover:border-[#a88ff0] hover:shadow-[0_6px_16px_rgba(88,70,140,0.2)] ${late ? "border-[#f3a3b2]" : "border-[#e4dbf0]"}`}>
+      className={`absolute flex items-center gap-2.5 rounded-xl border bg-white pl-2.5 pr-3 text-left transition hover:border-hr-line ${late ? "border-hr-absent/25" : "border-hr-leave/25"}`}>
       <span className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-xl text-[13px] ${s.solid}`} aria-hidden>{s.icon}</span>
-      <span className="min-w-0"><span className="block truncate text-[12.5px] font-semibold leading-[18px]">{b.task.task_title}</span><span className="block truncate text-[11.5px] leading-4 text-[#4a4d78]">{s.label} · <span className={late ? "font-semibold text-[#b80f36]" : ""}>{due.text}</span></span></span>
+      <span className="min-w-0"><span className="block truncate text-[12.5px] font-semibold leading-[18px]">{b.task.task_title}</span><span className="block truncate text-[11.5px] leading-4 text-hr-muted">{s.label} · <span className={late ? "font-semibold text-hr-absent-ink" : ""}>{due.text}</span></span></span>
     </button>
   );
 }

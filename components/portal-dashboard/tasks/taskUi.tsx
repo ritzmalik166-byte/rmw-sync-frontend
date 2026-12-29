@@ -61,7 +61,7 @@ export function TrackSteps({ stage }: { stage: TaskStage }) {
         return (
           <li key={name} className="relative flex min-w-0 flex-col items-center text-center" aria-current={i === step ? "step" : undefined}>
             {i ? <span className={`absolute right-1/2 top-[15px] h-[3px] w-full sm:top-[18px] ${i <= step ? "bg-hr-success" : "bg-hr-line"}`} aria-hidden /> : null}
-            <span className={`relative z-[1] flex h-8 w-8 items-center justify-center rounded-full border-[3px] border-hr-late/25 text-[11.5px] sm:h-9 sm:w-9 sm:text-[13px] ${done ? "bg-hr-success text-white" : i === step ? solid : "bg-hr-fill text-hr-muted"}`} aria-hidden>
+            <span className={`relative z-[1] flex h-8 w-8 items-center justify-center rounded-full border-[3px] border-white text-[11.5px] sm:h-9 sm:w-9 sm:text-[13px] ${done ? "bg-hr-success text-white" : i === step ? solid : "bg-hr-fill text-hr-muted"}`} aria-hidden>
               {done ? <FaCheck /> : i === step ? icon : i + 1}
             </span>
             <span className={`mt-1 w-full truncate text-[11px] leading-4 sm:text-[12px] ${i === step ? "font-semibold" : "text-hr-muted"}`}>{name}</span>
