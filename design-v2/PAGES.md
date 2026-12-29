@@ -66,7 +66,7 @@ Every page also uses the shared shell: `PortalSidebar`, `AppHeader` and the kit 
 | U6 | `/user-dashboard/:org_id/attendance-history` | `app/(portal)/user-dashboard/[org_id]/attendance-history/page.tsx` | AttendanceRecords | Done |
 | U7 | `/user-dashboard/:org_id/attendance-history/analytics` | `app/(portal)/user-dashboard/[org_id]/attendance-history/analytics/page.tsx` | AttendanceAnalytics | Done |
 | U8 | `/user-dashboard/:org_id/attendance-history/punches` | `app/(portal)/user-dashboard/[org_id]/attendance-history/punches/page.tsx` | PunchLog | Done |
-| U9 | `/user-dashboard/:org_id/attendance-history/rules` | `app/(portal)/user-dashboard/[org_id]/attendance-history/rules/page.tsx` | RulesPolicy | Pending |
+| U9 | `/user-dashboard/:org_id/attendance-history/rules` | `app/(portal)/user-dashboard/[org_id]/attendance-history/rules/page.tsx` | RulesPolicy | Done |
 | U10 | `/user-dashboard/:org_id/my-info` | `app/(portal)/user-dashboard/[org_id]/my-info/page.tsx` | ui, homeUi, historyUi, EditDetailModal, UserAvatar, EmployeeProfileContext | Pending |
 | U11 | `/user-dashboard/:org_id/my-salary` | `app/(portal)/user-dashboard/[org_id]/my-salary/page.tsx` | SalaryGuide, SalaryGate, SalaryView, salaryUi | Pending |
 | U12 | `/user-dashboard/:org_id/my-leaves` | `app/(portal)/user-dashboard/[org_id]/my-leaves/page.tsx` | LeavesHome, homeUi | Pending |
