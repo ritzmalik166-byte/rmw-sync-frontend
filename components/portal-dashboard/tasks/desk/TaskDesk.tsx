@@ -85,7 +85,6 @@ function Desk({ orgId }: { orgId: string }) {
   return (
     <div className="space-y-4 text-[#0b0b4f]">
       <PageHero eyebrow={scope} title="Team tasks" text={review ? `${review} ${review === 1 ? "task is" : "tasks are"} waiting for your review` : "Assign work and follow it to the end"}
-        art={<img src="/portal/employee/art-tasks.svg" alt="" className="h-auto w-[92px] min-[400px]:w-[108px] sm:w-[170px]" />}
         facts={[{ label: "Open", value: open.length, icon: <FaListCheck /> }, { label: "In review", value: review, icon: <FaMagnifyingGlass /> }, { label: "Overdue", value: overdue, icon: <FaTriangleExclamation /> }]}
         actions={<>{assign ? <HeroButton icon={<FaPlus />} onClick={() => assign()}>Assign task</HeroButton> : null}<HeroRefresh busy={loading} onClick={reload} /></>} />
 
@@ -94,7 +93,7 @@ function Desk({ orgId }: { orgId: string }) {
           ["purple", <FaListCheck key="i" />, "Open", open.length, "Not handed in yet", "art-calendar-purple.webp", "all"], ["orange", <FaMagnifyingGlass key="i" />, "In review", review, "Ready to check", "art-clock.webp", "review"],
           ["blue", <FaTriangleExclamation key="i" />, "Overdue", overdue, "Past the deadline", "art-hourglass.webp", "overdue"], ["green", <FaCircleCheck key="i" />, "Approved", approved, `In the last ${data.recent_days} days`, "art-calendar-green.webp", "approved"],
         ] as const).map(([tone, icon, label, value, hint, art, to]) => (
-          <button key={label} type="button" onClick={() => show(to)} className="grid rounded-[18px] text-left transition hover:-translate-y-0.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#5a34cb]"><HomeStat tone={tone} icon={icon} label={label} value={value} hint={hint} art={`/portal/employee/${art}`} artFloating={tone === "orange"} /></button>
+          <button key={label} type="button" onClick={() => show(to)} className="grid rounded-[18px] text-left transition hover:-translate-y-0.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#5a34cb]"><HomeStat tone={tone} icon={icon} label={label} value={value} hint={hint} /></button>
         ))}
       </div>
 

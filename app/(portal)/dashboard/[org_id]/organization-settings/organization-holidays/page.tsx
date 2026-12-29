@@ -7,7 +7,7 @@ import { ErrorNote, FIELD, LABEL } from "@/components/portal-dashboard/employee-
 import { HomeCard, HomeSkeleton, HomeStat } from "@/components/portal-dashboard/employee-portal/homeUi";
 import { BTN, LeaveSheet, plural } from "@/components/portal-dashboard/employee-portal/leaves/leaveUi";
 import { SearchBox, Spinner, Star } from "@/components/portal-dashboard/employees/manage/employeesUi";
-import { HeroButton, HeroRefresh, HolidayScene, PageHero } from "@/components/portal-dashboard/home/PageHero";
+import { HeroButton, HeroRefresh, PageHero } from "@/components/portal-dashboard/home/PageHero";
 import { useManagementDashboardContext } from "@/components/portal-dashboard/Layout/ManagementDashboardContext";
 import { getTodayLocalYmd } from "@/lib/attendanceDates";
 import { fmtDate } from "@/lib/employeePortal";
@@ -140,15 +140,14 @@ export default function OrganizationHolidaysPage() {
       <PageHero eyebrow={<><FaGift className="mr-1.5 inline text-[#ffb14d]" aria-hidden />{next ? "Next holiday" : "Holidays"}</>}
         title={next ? next.holiday_name : rows ? "No holidays coming up" : "Holidays"}
         text={next ? <><b className="text-white">{inDays(wait!)}</b> · {fmtDate(next.day, { weekday: "long", day: "numeric", month: "long" })}</> : "Add your company holidays so everyone can plan."}
-        art={<HolidayScene />}
         facts={[{ label: `In ${year}`, value: known(inYear.length), icon: <FaCalendarDays /> }, { label: "Still to come", value: known(ahead), icon: <FaHourglassHalf /> }, { label: "Past", value: known(inYear.length - ahead), icon: <FaClockRotateLeft /> }]}
         actions={<><HeroButton icon={<FaPlus />} onClick={() => open("new")} disabled={!orgId}>Add holiday</HeroButton><HeroRefresh busy={busy} onClick={() => void load()} /></>} />
 
       <div className="hidden grid-cols-2 gap-[14px] lg:grid xl:grid-cols-4">
-        <HomeStat tone="purple" icon={<FaCalendarDays />} art="/portal/employee/art-calendar-purple.webp" label={`Holidays in ${year}`} value={known(inYear.length)} hint="Marked on the calendar" />
-        <HomeStat tone="green" icon={<FaCalendarCheck />} art="/portal/employee/art-calendar-green.webp" label="Still to come" value={known(ahead)} hint={thisYear ? "Left this year" : `In ${year}`} />
-        <HomeStat tone="orange" icon={<FaClockRotateLeft />} art="/portal/employee/art-clock.webp" artFloating label="Past" value={known(inYear.length - ahead)} hint={`In ${year}`} />
-        <HomeStat tone="blue" icon={<FaHourglassHalf />} art="/portal/employee/art-hourglass.webp" label="Next holiday" value={wait === null ? "—" : wait === 0 ? "Today" : plural(wait)} hint={next ? fmtDate(next.day) : "None planned"} />
+        <HomeStat tone="purple" icon={<FaCalendarDays />} label={`Holidays in ${year}`} value={known(inYear.length)} hint="Marked on the calendar" />
+        <HomeStat tone="green" icon={<FaCalendarCheck />} label="Still to come" value={known(ahead)} hint={thisYear ? "Left this year" : `In ${year}`} />
+        <HomeStat tone="orange" icon={<FaClockRotateLeft />} label="Past" value={known(inYear.length - ahead)} hint={`In ${year}`} />
+        <HomeStat tone="blue" icon={<FaHourglassHalf />} label="Next holiday" value={wait === null ? "—" : wait === 0 ? "Today" : plural(wait)} hint={next ? fmtDate(next.day) : "None planned"} />
       </div>
 
       {notice ? (

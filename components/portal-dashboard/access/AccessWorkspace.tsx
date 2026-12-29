@@ -10,7 +10,7 @@ import { count, Dialog, SearchBox } from "@/components/portal-dashboard/org-stru
 import UserAvatar from "@/components/portal-dashboard/user-layout/UserAvatar";
 import { changesBetween, fetchAccess, saveAccess, type AccessData, type AccessPerson, type Category, type Services } from "@/lib/featureAccess";
 import { useMediaQuery } from "@/lib/useMediaQuery";
-import { AccessScene, DashboardPill } from "./accessUi";
+import { DashboardPill } from "./accessUi";
 import DashboardsTab, { matchesPerson } from "./DashboardsTab";
 import GuideTab from "./GuideTab";
 import { PersonAccess, placeOf, SaveBar } from "./PersonAccess";
@@ -103,15 +103,14 @@ function Workspace({ start }: { start: Tab }) {
   return (
     <div className="space-y-4 text-[#0b0b4f]">
       <PageHero eyebrow={<><FaKey className="mr-1.5 inline text-[#ffb14d]" aria-hidden />Feature access</>} title="Who can open what" text="Switch a feature on for someone. The right dashboard comes with it."
-        art={<AccessScene />}
         facts={[{ label: "People", value: data.people.length, icon: <FaUsers /> }, { label: "Employee", value: employee, icon: <FaUser /> }, { label: "Management", value: management, icon: <FaTableColumns /> }]}
         actions={<><HeroButton icon={<FaCircleQuestion />} onClick={() => go("guide")}>How it works</HeroButton><HeroRefresh busy={loading} onClick={load} /></>} />
 
       <div className="hidden grid-cols-2 gap-[14px] lg:grid xl:grid-cols-4">
-        <HomeStat tone="blue" icon={<FaUsers />} art="/portal/employee/art-people.svg" label="People" value={data.people.length} hint="In your company" />
-        <HomeStat tone="green" icon={<FaUser />} art="/portal/employee/art-clipboard.svg" label="Employee" value={employee} hint="On this dashboard" />
-        <HomeStat tone="purple" icon={<FaTableColumns />} art="/portal/employee/art-vault.svg" label="Management" value={management} hint="On this dashboard" />
-        <HomeStat tone="orange" icon={<FaPuzzlePiece />} art="/portal/employee/art-calendar-purple.webp" label="Features" value={data.services.length} hint="You can switch" />
+        <HomeStat tone="blue" icon={<FaUsers />} label="People" value={data.people.length} hint="In your company" />
+        <HomeStat tone="green" icon={<FaUser />} label="Employee" value={employee} hint="On this dashboard" />
+        <HomeStat tone="purple" icon={<FaTableColumns />} label="Management" value={management} hint="On this dashboard" />
+        <HomeStat tone="orange" icon={<FaPuzzlePiece />} label="Features" value={data.services.length} hint="You can switch" />
       </div>
 
       <div ref={tabs} role="tablist" aria-label="Feature access" className="grid grid-cols-3 gap-1 rounded-2xl bg-[#ece5f5] p-1 shadow-[0_4px_12px_rgba(88,70,140,0.12)]"

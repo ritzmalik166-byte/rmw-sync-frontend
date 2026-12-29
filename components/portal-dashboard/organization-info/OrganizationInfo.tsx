@@ -64,7 +64,6 @@ export default function OrganizationInfo() {
       <PageHero eyebrow={<><FaBuilding className="mr-1.5 inline text-[#ffb14d]" aria-hidden />Organization</>}
         title={org?.org_name?.trim() || "Your organization"}
         text="Company profile, office addresses and allowed networks."
-        art={<img src="/portal/employee/art-office.webp" alt="" className="h-auto w-[112px] min-[400px]:w-[136px] sm:w-[250px] lg:w-[320px]" />}
         facts={[{ label: "Addresses", value: places, icon: <FaLocationDot /> }, { label: "Office IPs", value: networks, icon: <FaWifi /> }, { label: "IPs assigned", value: people, icon: <FaUsers /> }]}
         actions={<>
           {mayAddIp ? <HeroButton icon={<FaPlus />} disabled={!orgId} onClick={() => { setNotice(null); setAddingIp(true); }}>Add office IP</HeroButton> : null}
@@ -72,10 +71,10 @@ export default function OrganizationInfo() {
         </>} />
 
       <div className="hidden grid-cols-2 gap-[14px] lg:grid xl:grid-cols-4">
-        <HomeStat tone="orange" icon={<FaLocationDot />} art="/portal/employee/art-clipboard.svg" label="Addresses" value={places} hint="Offices and branches" />
-        <HomeStat tone="green" icon={<FaWifi />} art="/portal/employee/art-vault.svg" label="Office IPs" value={networks} hint="Allowed networks" />
-        <HomeStat tone="blue" icon={<FaUsers />} art="/portal/employee/art-people.svg" label="IPs assigned" value={people} hint="To employees" />
-        <HomeStat tone="purple" icon={<FaCalendarDays />} art="/portal/employee/art-calendar-purple.webp" label="Member since" value={since} hint="Joined the portal" />
+        <HomeStat tone="orange" icon={<FaLocationDot />} label="Addresses" value={places} hint="Offices and branches" />
+        <HomeStat tone="green" icon={<FaWifi />} label="Office IPs" value={networks} hint="Allowed networks" />
+        <HomeStat tone="blue" icon={<FaUsers />} label="IPs assigned" value={people} hint="To employees" />
+        <HomeStat tone="purple" icon={<FaCalendarDays />} label="Member since" value={since} hint="Joined the portal" />
       </div>
 
       {notice ? (

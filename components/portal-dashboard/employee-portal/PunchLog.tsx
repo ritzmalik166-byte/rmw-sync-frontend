@@ -130,7 +130,7 @@ export default function PunchLog({ person }: { person?: ViewedPerson }) {
     <div className="space-y-4 text-[#0b0b4f]">
       {/* Row 1: header, split like the home page into a wide card and a side card */}
       <div className="grid gap-x-[14px] gap-y-4 xl:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
-        <HistoryHero art={person?.photo ?? "/portal/employee/art-clock.webp"} title={person?.name ?? "Punch log"} subtitle={person ? person.about : data ? `Code ${data.device_code || "—"}` : "From biometric machine"} actions={
+        <HistoryHero art={person?.photo} title={person?.name ?? "Punch log"} subtitle={person ? person.about : data ? `Code ${data.device_code || "—"}` : "From biometric machine"} actions={
           <>
             <div className="grid grid-cols-3 gap-1 rounded-xl border border-[#ded8e6] bg-[#fbf7f8] p-1 shadow-[0_2px_5px_rgba(88,70,140,0.1)] max-md:w-full" role="group" aria-label="Quick range">
               {PRESETS.map((n) => {

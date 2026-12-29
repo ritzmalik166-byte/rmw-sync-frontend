@@ -106,7 +106,7 @@ export default function SalaryView({ overview, months, person, actions, second, 
   return (
     <div className="space-y-4 text-[#0b0b4f] [font-family:var(--font-inter),system-ui,sans-serif]">
       <div className="grid gap-[14px] min-[1400px]:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
-        <HistoryHero art={person?.photo ?? "/portal/employee/art-vault.svg"} title={person?.name ?? "Salary overview"} subtitle={person?.about ?? (slip ? `Payslips up to ${months[0].period_label}` : "Your payslips will appear here")}
+        <HistoryHero art={person?.photo} title={person?.name ?? "Salary overview"} subtitle={person?.about ?? (slip ? `Payslips up to ${months[0].period_label}` : "Your payslips will appear here")}
           actions={(
             <>
               {months.length ? (

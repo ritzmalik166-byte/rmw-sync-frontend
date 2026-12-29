@@ -10,7 +10,7 @@ import { ErrorBlock } from "@/components/portal-dashboard/employee-portal/ui";
 import { HeroButton, HeroRefresh, PageHero } from "@/components/portal-dashboard/home/PageHero";
 import { fmtDate, fmtDuration, fmtTime, useEmployeePortal } from "@/lib/employeePortal";
 import { type ShiftDay, type ShiftMonth, thisMonth } from "@/lib/shiftAttendance";
-import { HeroArt, Loading, MonthStepper, TestTag, Tiles, UsedShifts } from "./shiftUi";
+import { Loading, MonthStepper, TestTag, Tiles, UsedShifts } from "./shiftUi";
 
 /** The day as the current calculation sees it, for the same coloured labels. */
 const asNow = (d: ShiftDay): ShiftDay => ({ ...d, ...d.current!, late_by_min: d.current!.is_late ? d.late_by_min : 0 });
@@ -30,7 +30,6 @@ export default function ShiftAttendanceMonth({ orgId, userId, start, onBack }: {
     <div className="space-y-4 text-[#0b0b4f]">
       <PageHero keepFacts eyebrow={<TestTag />} title={userId ? data.employee.user_name : "Shift based attendance calculation"}
         text={userId ? [data.employee.emp_code, data.employee.department_name, "shift based attendance"].filter(Boolean).join(" · ") : "Your attendance, worked out from the days and hours of your own shift."}
-        art={<HeroArt src="/portal/employee/art-calendar-purple.webp" />}
         facts={[{ label: "Present", value: s.present, icon: <FaCheck /> }, { label: "Absent", value: s.absent, icon: <FaXmark /> }, { label: "Late", value: s.late, icon: <FaRegClock /> }]}
         actions={<div className="flex w-full flex-wrap gap-2.5">{onBack ? <HeroButton icon={<FaArrowLeft />} onClick={() => onBack(period)}>All</HeroButton> : null}<MonthStepper {...period} onChange={setPeriod} /><HeroRefresh busy={loading} onClick={reload} /></div>} />
       {error ? <ErrorBlock message={error} onRetry={reload} /> : null}

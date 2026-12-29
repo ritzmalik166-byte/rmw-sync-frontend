@@ -167,7 +167,7 @@ function MyTeamContent() {
     <div className="space-y-4 text-[#0b0b4f]">
       {/* Row 1: header, split like the home page into a wide card and a side card */}
       <div className="grid grid-cols-1 gap-x-[14px] gap-y-4 xl:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
-        <HistoryHero art="/portal/employee/art-people.svg" title={team?.team_name ?? "My team"}
+        <HistoryHero title={team?.team_name ?? "My team"}
           subtitle={team ? team.team_info?.trim() || "Your team and your requests" : noTeam ? "You are not in a team yet" : error ? "Could not load your team" : "Loading your team"}
           actions={
             <div className="flex gap-2 max-md:w-full">

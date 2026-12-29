@@ -147,7 +147,7 @@ export default function MyTasksPage() {
     <div className="space-y-4 text-[#0b0b4f]">
       {/* Row 1: header, split like the home page into a wide card and a side card */}
       <div className="grid gap-x-[14px] gap-y-4 xl:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
-        <HistoryHero art="/portal/employee/art-clipboard.svg" title="My tasks" subtitle="Work assigned to you" actions={
+        <HistoryHero title="My tasks" subtitle="Work assigned to you" actions={
           <button type="button" onClick={refresh} className={`${ghostBtn} max-md:w-full`}><FaRotateRight className={loading ? "animate-spin" : ""} aria-hidden /> Refresh</button>
         }>
           {data ? (

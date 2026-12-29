@@ -201,16 +201,16 @@ export function fmtShiftTime(value: string | null | undefined): string {
 }
 
 export const STATUS_META: Record<DayStatus, { label: string; badge: string; dot: string; cell: string }> = {
-  present: { label: "Present", badge: "bg-emerald-50 text-emerald-700 ring-emerald-600/20", dot: "bg-emerald-500", cell: "bg-emerald-500 text-white" },
-  half_day: { label: "Half day", badge: "bg-amber-50 text-amber-700 ring-amber-600/20", dot: "bg-amber-500", cell: "bg-amber-400 text-white" },
-  absent: { label: "Absent", badge: "bg-rose-50 text-rose-700 ring-rose-600/20", dot: "bg-rose-500", cell: "bg-rose-500 text-white" },
-  weekly_off: { label: "Weekly off", badge: "bg-slate-100 text-slate-600 ring-slate-500/20", dot: "bg-slate-400", cell: "bg-slate-200 text-slate-600" },
-  holiday: { label: "Holiday", badge: "bg-violet-50 text-violet-700 ring-violet-600/20", dot: "bg-violet-500", cell: "bg-violet-400 text-white" },
-  leave: { label: "Leave", badge: "bg-sky-50 text-sky-700 ring-sky-600/20", dot: "bg-sky-500", cell: "bg-sky-400 text-white" },
-  other: { label: "Other", badge: "bg-slate-50 text-slate-600 ring-slate-500/20", dot: "bg-slate-400", cell: "bg-slate-300 text-slate-700" },
-  pending: { label: "Today", badge: "bg-blue-50 text-blue-700 ring-blue-600/20", dot: "bg-blue-500", cell: "bg-white text-blue-700 ring-2 ring-blue-500" },
-  no_record: { label: "No record", badge: "bg-slate-50 text-slate-500 ring-slate-400/20", dot: "bg-slate-300", cell: "bg-slate-50 text-slate-400" },
-  upcoming: { label: "Upcoming", badge: "bg-white text-slate-400 ring-slate-300/30", dot: "bg-slate-200", cell: "bg-white text-slate-300 border border-dashed border-slate-200" },
+  present: { label: "Present", badge: "bg-hr-success-soft text-hr-success-ink ring-transparent", dot: "bg-hr-success", cell: "bg-hr-success text-white" },
+  half_day: { label: "Half day", badge: "bg-hr-half-soft text-hr-half-ink ring-transparent", dot: "bg-hr-half", cell: "bg-hr-half text-white" },
+  absent: { label: "Absent", badge: "bg-hr-absent-soft text-hr-absent-ink ring-transparent", dot: "bg-hr-absent", cell: "bg-hr-absent text-white" },
+  weekly_off: { label: "Weekly off", badge: "bg-hr-fill text-hr-text ring-transparent", dot: "bg-hr-idle", cell: "bg-hr-fill text-hr-text" },
+  holiday: { label: "Holiday", badge: "bg-hr-fill text-hr-ink ring-transparent", dot: "bg-hr-navy", cell: "bg-hr-navy text-white" },
+  leave: { label: "Leave", badge: "bg-hr-leave-soft text-hr-leave-ink ring-transparent", dot: "bg-hr-leave", cell: "bg-hr-leave text-white" },
+  other: { label: "Other", badge: "bg-hr-fill text-hr-text ring-transparent", dot: "bg-hr-idle", cell: "bg-hr-fill text-hr-text" },
+  pending: { label: "Today", badge: "bg-hr-half-soft text-hr-half-ink ring-transparent", dot: "bg-hr-primary", cell: "bg-white text-hr-primary ring-2 ring-hr-primary" },
+  no_record: { label: "No record", badge: "bg-hr-fill text-hr-text ring-transparent", dot: "bg-hr-idle", cell: "bg-hr-fill text-hr-text" },
+  upcoming: { label: "Upcoming", badge: "bg-hr-fill text-hr-text ring-transparent", dot: "bg-hr-idle", cell: "bg-hr-fill text-hr-text" },
 };
 
 /** Sub-pages of Attendance history (shown in the header when inside that route). */

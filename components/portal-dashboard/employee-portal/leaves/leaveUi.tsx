@@ -3,6 +3,9 @@
 import { useEffect, useRef, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { FaCheck, FaHourglassHalf, FaMinus, FaShareFromSquare, FaXmark } from "react-icons/fa6";
+import { X } from "lucide-react";
+import { buttonCls } from "@/components/portal-dashboard/kit";
+import { useBackToClose } from "@/components/portal-dashboard/kit/useBackToClose";
 import { fmtDate, type LeaveRequest } from "@/lib/employeePortal";
 import { decidingReview, isSettledFor, leaveDurationLabel, type EmployeeLeaveRow, type LeaveDuration, type LeaveReviewerInfo, type LeaveStatus } from "@/services/employeeLeaveManagement";
 
@@ -35,15 +38,15 @@ export function dateRange(start: string, end: string) {
 }
 
 export const STATUS_STYLE: Record<LeaveStatus, { label: string; icon: ReactNode; pill: string; tile: string; solid: string }> = {
-  pending: { label: "Pending", icon: <FaHourglassHalf />, pill: "bg-[#ffe6c4] text-[#94480a]", tile: "border-[#f8d3ab] bg-gradient-to-br from-[#ffefdd] to-[#fee0c0]", solid: "bg-[#fb7a0a] text-white" },
-  approved: { label: "Approved", icon: <FaCheck />, pill: "bg-[#c9ecd0] text-[#0a7040]", tile: "border-[#bfe6cb] bg-gradient-to-br from-[#e8f8e8] to-[#d9f3e0]", solid: "bg-[#0b9a55] text-white" },
-  rejected: { label: "Rejected", icon: <FaXmark />, pill: "bg-[#fdd9de] text-[#b80f36]", tile: "border-[#f9c0c9] bg-gradient-to-br from-[#ffecee] to-[#fdd9de]", solid: "bg-[#f3184a] text-white" },
+  pending: { label: "Pending", icon: <FaHourglassHalf />, pill: "bg-hr-late-soft text-hr-late-ink", tile: "border-hr-late/25 bg-hr-late-soft", solid: "bg-hr-late text-white" },
+  approved: { label: "Approved", icon: <FaCheck />, pill: "bg-hr-success-soft text-hr-success-ink", tile: "border-hr-success/25 bg-hr-success-soft", solid: "bg-hr-success text-white" },
+  rejected: { label: "Rejected", icon: <FaXmark />, pill: "bg-hr-absent-soft text-hr-absent-ink", tile: "border-hr-absent/25 bg-hr-absent-soft", solid: "bg-hr-absent text-white" },
 };
 
 export function StatusPill({ status, plain = false }: { status: LeaveStatus; plain?: boolean }) {
   const s = STATUS_STYLE[status];
   return (
-    <span className={`inline-flex h-6 shrink-0 items-center gap-1.5 rounded-lg px-2 text-[11.5px] font-semibold ${s.pill}`}>
+    <span className={`inline-flex h-6 shrink-0 items-center gap-1.5 rounded-xl px-2.5 text-[12px] font-semibold ${s.pill}`}>
       {plain ? null : <span className="text-[10px]" aria-hidden>{s.icon}</span>}{s.label}
     </span>
   );
@@ -52,8 +55,8 @@ export function StatusPill({ status, plain = false }: { status: LeaveStatus; pla
 export function DateTile({ date, status }: { date: string; status: LeaveStatus }) {
   return (
     <span className={`flex h-[42px] w-[42px] shrink-0 flex-col items-center justify-center rounded-xl border ${STATUS_STYLE[status].tile}`}>
-      <span className="text-[15px] font-bold leading-5 tabular-nums">{Number(date.slice(8, 10))}</span>
-      <span className="text-[10.5px] font-semibold uppercase leading-3 text-[#4a4d78]">{fmtDate(date, { month: "short" })}</span>
+      <span className="text-[15px] font-semibold leading-5 tabular-nums">{Number(date.slice(8, 10))}</span>
+      <span className="text-[10.5px] font-semibold uppercase leading-3 text-hr-muted">{fmtDate(date, { month: "short" })}</span>
     </span>
   );
 }
@@ -62,11 +65,11 @@ export function LeaveTile({ item, onOpen }: { item: LeaveItem; onOpen: () => voi
   return (
     <li className="flex">
       <button type="button" onClick={onOpen}
-        className="flex w-full min-w-0 flex-col rounded-2xl border border-[#e9e0ee] bg-white/60 p-2.5 text-left transition hover:-translate-y-0.5 hover:border-[#5a34cb]/50 hover:bg-[#f6f2ff] hover:shadow-[0_5px_12px_rgba(88,70,140,0.14)] focus-visible:outline-2 focus-visible:outline-[#5a34cb] sm:p-3">
+        className="flex w-full min-w-0 flex-col rounded-xl border border-hr-line bg-white p-2.5 text-left transition hover:border-hr-primary/50 hover:bg-hr-subtle focus-visible:outline-2 focus-visible:outline-hr-primary sm:p-3">
         <span className="flex w-full items-start justify-between gap-1"><DateTile date={item.start} status={item.status} /><StatusPill status={item.status} plain /></span>
         <span className="mt-2.5 block w-full truncate text-[13px] font-semibold leading-5">{item.type}</span>
-        <span className="mt-0.5 block text-[11.5px] leading-[18px] text-[#4a4d78]">{dateRange(item.start, item.end)}</span>
-        <span className="block text-[11.5px] leading-[18px] text-[#4a4d78]">{item.duration === "Full day" ? plural(item.days) : item.duration}</span>
+        <span className="mt-0.5 block text-[11.5px] leading-[18px] text-hr-muted">{dateRange(item.start, item.end)}</span>
+        <span className="block text-[11.5px] leading-[18px] text-hr-muted">{item.duration === "Full day" ? plural(item.days) : item.duration}</span>
       </button>
     </li>
   );
@@ -81,17 +84,17 @@ export function ApproverList({ reviewers }: { reviewers: Review[] }) {
     <ul className="space-y-2">
       {reviewers.map((r) => {
         const skipped = isSettledFor(r, reviewers);
-        const s = r.query_status === "forwarded" ? { label: "Forwarded", icon: <FaShareFromSquare />, solid: "bg-[#0b62c8] text-white" } : STATUS_STYLE[r.query_status];
+        const s = r.query_status === "forwarded" ? { label: "Forwarded", icon: <FaShareFromSquare />, solid: "bg-hr-primary text-white" } : STATUS_STYLE[r.query_status];
         return (
           <li key={`${r.reviewer_id}-${r.approval_role}`} className="flex items-start gap-2.5">
-            <span className={`mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-[11px] ${skipped ? "bg-[#d6cee3] text-[#4a4d78]" : s.solid}`} aria-hidden>{skipped ? <FaMinus /> : s.icon}</span>
+            <span className={`mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-[11px] ${skipped ? "bg-hr-idle text-hr-muted" : s.solid}`} aria-hidden>{skipped ? <FaMinus /> : s.icon}</span>
             <div className="min-w-0 flex-1">
               <p className="flex flex-wrap items-baseline justify-between gap-x-2 text-[12.5px] leading-5">
                 <span className="font-semibold">{r.reviewer_name}</span>
-                <span className="text-[11.5px] text-[#4a4d78]">{skipped ? "No longer needed" : r.query_status === "pending" ? "Waiting" : s.label}</span>
+                <span className="text-[11.5px] text-hr-muted">{skipped ? "No longer needed" : r.query_status === "pending" ? "Waiting" : s.label}</span>
               </p>
-              <p className="text-[11.5px] leading-[18px] text-[#4a4d78]">{ROLE_LABEL[r.approval_role] ?? r.approval_role}{r === final ? <span className="font-semibold text-[#5a34cb]"> · This decision counts</span> : null}</p>
-              {r.review_comment ? <p className="mt-1 break-words rounded-lg bg-[#f1ecff] px-2.5 py-1.5 text-[11.5px] leading-[18px]">“{r.review_comment}”</p> : null}
+              <p className="text-[11.5px] leading-[18px] text-hr-muted">{ROLE_LABEL[r.approval_role] ?? r.approval_role}{r === final ? <span className="font-semibold text-hr-primary"> · This decision counts</span> : null}</p>
+              {r.review_comment ? <p className="mt-1 break-words rounded-lg bg-hr-fill px-2.5 py-1.5 text-[11.5px] leading-[18px]">“{r.review_comment}”</p> : null}
             </div>
           </li>
         );
@@ -102,15 +105,17 @@ export function ApproverList({ reviewers }: { reviewers: Review[] }) {
 
 export const ROLE_LABEL: Record<string, string> = { reporting_manager: "Reporting manager", hr: "HR", admin: "Admin", asset_manager: "Asset manager" };
 
-/** Themed popup: centred on larger screens, a bottom sheet on phones. */
+/** A popup in the look of the kit's Modal: centred on larger screens, a sheet from the bottom on phones. The back button closes it. */
 export function LeaveSheet({ icon, title, subtitle, onClose, children, footer, busy = false, wide = false }: {
   icon: ReactNode; title: string; subtitle?: ReactNode; onClose: () => void; children: ReactNode; footer?: ReactNode; busy?: boolean; wide?: boolean;
 }) {
   const closeRef = useRef<HTMLButtonElement>(null);
+  useBackToClose(true, () => { if (!busy) onClose(); });
   useEffect(() => {
-    const previous = document.activeElement as HTMLElement | null;
+    const previous = document.activeElement as HTMLElement | null, before = document.body.style.overflow;
     closeRef.current?.focus();
-    return () => previous?.focus?.();
+    document.body.style.overflow = "hidden";
+    return () => { document.body.style.overflow = before; previous?.focus?.(); };
   }, []);
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && !busy && onClose();
@@ -120,27 +125,24 @@ export function LeaveSheet({ icon, title, subtitle, onClose, children, footer, b
 
   return createPortal(
     <div role="dialog" aria-modal="true" aria-label={title}
-      className="drawer-backdrop-enter fixed inset-0 z-[100000] flex items-end justify-center bg-[#140d40]/55 backdrop-blur-[3px] [font-family:var(--font-inter),system-ui,sans-serif] sm:items-center sm:p-4"
+      className="drawer-backdrop-enter fixed inset-0 z-[100000] flex items-end justify-center bg-hr-nav/50 [font-family:var(--font-inter),system-ui,sans-serif] md:items-center md:p-4"
       onMouseDown={(e) => e.target === e.currentTarget && !busy && onClose()}>
-      <div className={`hrms-popup success-banner-enter flex max-h-[calc(100dvh-2rem)] w-full ${wide ? "max-w-[840px]" : "max-w-[540px]"} flex-col text-[#0b0b4f] max-sm:max-w-none max-sm:rounded-b-none!`}>
-        <header className="hrms-popup-header relative flex shrink-0 items-center gap-3 px-5 py-4 max-sm:pt-6 max-sm:before:absolute max-sm:before:left-1/2 max-sm:before:top-2.5 max-sm:before:h-1 max-sm:before:w-10 max-sm:before:-translate-x-1/2 max-sm:before:rounded-full max-sm:before:bg-white/45">
-          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-white/15 text-[16.5px]" aria-hidden>{icon}</span>
+      <div className={`hrms-sheet flex max-h-[90dvh] w-full ${wide ? "md:max-w-[840px]" : "md:max-w-[540px]"} flex-col overflow-hidden rounded-t-2xl bg-white text-hr-ink shadow-[0_24px_60px_rgba(16,24,40,.25)] md:rounded-xl`}>
+        <span className="mx-auto mt-2 h-1 w-10 shrink-0 rounded-full bg-hr-field md:hidden" aria-hidden />
+        <header className="flex shrink-0 items-center gap-3 px-5 pb-3 pt-3 md:pt-4">
+          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[10px] bg-hr-half-soft text-[15px] text-hr-primary" aria-hidden>{icon}</span>
           <div className="min-w-0 flex-1">
-            <h2 className="truncate text-[15px] font-bold leading-6 tracking-[-0.02em]">{title}</h2>
-            {subtitle ? <p className="text-[12px] leading-[18px] text-[#d9d2fa]">{subtitle}</p> : null}
+            <h2 className="text-[16px] font-semibold leading-6 [overflow-wrap:anywhere]">{title}</h2>
+            {subtitle ? <p className="text-[12px] leading-[18px] text-hr-muted">{subtitle}</p> : null}
           </div>
-          <button ref={closeRef} type="button" onClick={onClose} disabled={busy} aria-label="Close" className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-white/15 transition hover:bg-white/25"><FaXmark aria-hidden /></button>
+          <button ref={closeRef} type="button" onClick={onClose} disabled={busy} aria-label="Close" className="-mr-2.5 flex h-11 w-11 shrink-0 items-center justify-center rounded-lg text-hr-muted transition-colors hover:bg-hr-fill"><X size={18} aria-hidden /></button>
         </header>
-        <div className="min-h-0 flex-1 overflow-y-auto p-5">{children}</div>
-        {footer ? <footer className="flex shrink-0 justify-end gap-2 border-t border-[#e9e0ee] px-5 pb-[calc(0.875rem+env(safe-area-inset-bottom))] pt-3.5 max-sm:*:h-10 max-sm:*:flex-1">{footer}</footer> : null}
+        <div className={`min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 pt-2 ${footer ? "pb-5" : "pb-[calc(20px+env(safe-area-inset-bottom))]"}`}>{children}</div>
+        {footer ? <footer className="flex shrink-0 justify-end gap-2 border-t border-hr-line px-5 pb-[calc(12px+env(safe-area-inset-bottom))] pt-3 max-md:*:flex-1">{footer}</footer> : null}
       </div>
     </div>,
     document.body,
   );
 }
 
-export const BTN = {
-  plain: "inline-flex h-9 items-center justify-center gap-2 rounded-xl border border-[#ddd3e8] bg-white px-4 text-[12.5px] font-semibold transition hover:bg-[#f1ecff] disabled:opacity-50",
-  primary: "inline-flex h-9 items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#6b42e0] to-[#5a34cb] px-4 text-[12.5px] font-semibold text-white shadow-[0_3px_8px_rgba(90,52,203,0.3)] transition hover:brightness-110 disabled:opacity-50",
-  danger: "inline-flex h-9 items-center justify-center gap-2 rounded-xl bg-[#d8123f] px-4 text-[12.5px] font-semibold text-white transition hover:brightness-110 disabled:opacity-50",
-};
+export const BTN = { plain: buttonCls("secondary"), primary: buttonCls("primary"), danger: buttonCls("danger") };

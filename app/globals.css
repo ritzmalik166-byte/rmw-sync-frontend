@@ -423,7 +423,8 @@ body:has(.hrms-canvas) {
   }
 }
 
-.hrms-dialog[open] {
+.hrms-dialog[open],
+.hrms-sheet {
   animation: hrms-dialog-enter 0.2s ease-out;
 }
 @keyframes hrms-dialog-enter {
@@ -440,7 +441,8 @@ body:has(.hrms-canvas) {
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .hrms-dialog[open] {
+  .hrms-dialog[open],
+  .hrms-sheet {
     animation: none;
   }
 }

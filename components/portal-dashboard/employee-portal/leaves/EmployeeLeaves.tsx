@@ -10,7 +10,7 @@ import { fmtDate, type LeaveRequest, useEmployeePortal } from "@/lib/employeePor
 import {
   deleteEmployeeLeave, fetchMyEmployeeLeaves, isLeaveEditable, isUnpaidLeaveTypeId, type EmployeeLeaveRow, type LeaveStatus,
 } from "@/services/employeeLeaveManagement";
-import { HeroButton, HeroRefresh, PageHero, TimeOffScene } from "@/components/portal-dashboard/home/PageHero";
+import { HeroButton, HeroRefresh, PageHero } from "@/components/portal-dashboard/home/PageHero";
 import { HomeCard, HomeEmpty, HomeSkeleton, HomeStat } from "../homeUi";
 import { Ring } from "../MobileHome";
 import LeaveForm from "./LeaveForm";
@@ -167,14 +167,6 @@ export default function EmployeeLeaves({ pageHero = false }: { pageHero?: boolea
         <PageHero eyebrow={<><FaLeaf className="mr-1.5 inline text-[11px] text-[#2fe39b]" aria-hidden />My leaves</>}
           title={balance.error ? "Your leave" : left ? `${plural(left)} of leave left` : "No paid leave left"}
           text={upcoming.length ? `Next leave: ${dateRange(upcoming[upcoming.length - 1].start, upcoming[upcoming.length - 1].end)}` : "You have no leave coming up."}
-          art={<>
-            <TimeOffScene className="hidden h-auto w-[180px] sm:block lg:w-[220px]" />
-            <span className="sm:hidden lg:block">
-              <Ring value={total ? (left / total) * 100 : 0} size={104} stroke={10} color="#2fe39b" track="rgba(255,255,255,0.18)">
-                <b className="block text-[21px] leading-7 tracking-[-0.03em] tabular-nums">{na(left)}</b><span className="block text-[11px] leading-3 text-[#d9d2fa]">of {na(total)} left</span>
-              </Ring>
-            </span>
-          </>}
           facts={[{ label: "Assigned", value: na(total), icon: <FaPlane /> }, { label: "Used", value: na(used), icon: <FaRegClock /> }, { label: "Pending", value: pending.length, icon: <FaHourglassHalf /> }]}
           actions={<><HeroButton icon={<FaPaperPlane />} onClick={showForm}>Apply leave</HeroButton><HeroRefresh busy={refreshing} onClick={() => void refresh()} /></>} />
       ) : (
@@ -197,10 +189,10 @@ export default function EmployeeLeaves({ pageHero = false }: { pageHero?: boolea
       </section>
       )}
       <div className={`hidden grid-cols-2 gap-[14px] xl:grid-cols-4 ${pageHero ? "lg:grid" : "sm:grid"}`}>
-        <HomeStat tone="purple" icon={<FaPlane />} art="/portal/employee/art-calendar-purple.webp" label="Total assigned" value={na(total)} hint={`${plural(types.length, "leave type")}`} />
-        <HomeStat tone="green" icon={<FaCheck />} art="/portal/employee/art-calendar-green.webp" label="Balance left" value={na(left)} hint={types.map((t) => `${t.leave_type_name} ${Number(t.remaining_leaves) || 0}`).slice(0, 2).join(" · ") || "No leave types"} />
-        <HomeStat tone="blue" icon={<FaRegClock />} art="/portal/employee/art-hourglass.webp" label="Leaves used" value={na(used)} hint={upcoming.length ? `${plural(upcoming.length, "leave")} coming up` : "None coming up"} />
-        <HomeStat tone="orange" icon={<FaHourglassHalf />} art="/portal/employee/art-clock.webp" artFloating label="Pending requests" value={pending.length} hint={pending.length ? `${plural(pendingDays)} awaiting approval` : "Nothing waiting"} />
+        <HomeStat tone="purple" icon={<FaPlane />} label="Total assigned" value={na(total)} hint={`${plural(types.length, "leave type")}`} />
+        <HomeStat tone="green" icon={<FaCheck />} label="Balance left" value={na(left)} hint={types.map((t) => `${t.leave_type_name} ${Number(t.remaining_leaves) || 0}`).slice(0, 2).join(" · ") || "No leave types"} />
+        <HomeStat tone="blue" icon={<FaRegClock />} label="Leaves used" value={na(used)} hint={upcoming.length ? `${plural(upcoming.length, "leave")} coming up` : "None coming up"} />
+        <HomeStat tone="orange" icon={<FaHourglassHalf />} label="Pending requests" value={pending.length} hint={pending.length ? `${plural(pendingDays)} awaiting approval` : "Nothing waiting"} />
       </div>
 
       <div className="grid gap-x-[14px] gap-y-4 xl:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">

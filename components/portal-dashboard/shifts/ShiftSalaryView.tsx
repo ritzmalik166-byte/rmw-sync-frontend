@@ -8,7 +8,7 @@ import { PayslipBody } from "@/components/portal-dashboard/my-salary/salaryUi";
 import { fmtDate } from "@/lib/employeePortal";
 import type { ShiftSalaryData } from "@/lib/shiftAttendance";
 import { type PayslipDay, fmtDays, inr } from "@/services/payroll";
-import { HeroArt, Notice, TestTag, UsedShifts } from "./shiftUi";
+import { Notice, TestTag, UsedShifts } from "./shiftUi";
 
 const REASON: Record<string, string> = { absent: "Absent", half_day: "Half day", short_leave: "Short leave", unpaid_leave: "Unpaid leave", weekly_off: "Weekly off not paid", holiday: "Holiday not paid", present: "Late", paid_leave: "Leave" };
 
@@ -26,7 +26,7 @@ export default function ShiftSalaryView({ data, hr = false, actions }: { data: S
   ] : [];
   return (
     <div className="space-y-4 text-[#0b0b4f]">
-      <PageHero keepFacts eyebrow={<TestTag />} title={hr ? data.employee.user_name : "Shift based salary calculation"} text={hr ? [data.employee.emp_code, data.employee.department_name, "shift based salary"].filter(Boolean).join(" · ") : "Your salary, worked out from the days and hours of your own shift."} art={<HeroArt src="/portal/employee/art-vault.svg" />}
+      <PageHero keepFacts eyebrow={<TestTag />} title={hr ? data.employee.user_name : "Shift based salary calculation"} text={hr ? [data.employee.emp_code, data.employee.department_name, "shift based salary"].filter(Boolean).join(" · ") : "Your salary, worked out from the days and hours of your own shift."}
         facts={[{ label: "Take-home", value: slip ? inr(slip.net_pay) : "—", icon: <FaWallet /> }, { label: "Days paid", value: slip ? fmtDays(slip.payable_days) : "—", icon: <FaCalendarDays /> }, { label: "Days lost", value: slip ? fmtDays(slip.lop_days) : "—", icon: <FaScissors /> }]} actions={<div className="flex w-full flex-wrap gap-2.5">{actions}</div>} />
       {period.in_progress ? <Notice><b className="font-semibold">Estimate.</b> {period.label} is not over yet, so the days still to come are counted as worked.</Notice> : null}
       {slip ? (

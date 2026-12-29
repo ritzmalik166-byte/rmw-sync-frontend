@@ -5,11 +5,12 @@ import {
   FaBatteryHalf, FaCamera, FaCar, FaChair, FaCheck, FaClockRotateLeft, FaCode, FaComputerMouse, FaCube, FaDesktop, FaDisplay, FaEnvelope, FaHardDrive, FaHeadset,
   FaHourglassHalf, FaIdCard, FaKey, FaKeyboard, FaLaptop, FaMobileScreen, FaPrint, FaScrewdriverWrench, FaSimCard, FaTabletScreenButton, FaTrashCan, FaXmark,
 } from "react-icons/fa6";
+import { fieldCls } from "@/components/portal-dashboard/kit";
 import { fmtDate, fmtTime } from "@/lib/employeePortal";
 import type { HandoverStatus, TicketStatus } from "@/lib/employeeAssets";
 
-const PURPLE = "from-[#efe5ff] to-[#d9c8fb] text-[#5a34cb]", BLUE = "from-[#e4f0fe] to-[#c4defc] text-[#0b62c8]", GREEN = "from-[#e4f8e8] to-[#c3ebd0] text-[#0a8a4a]";
-const ORANGE = "from-[#fff0dd] to-[#fed6ab] text-[#d95f00]", PINK = "from-[#ffe9ee] to-[#fdcad4] text-[#d3123f]";
+const PURPLE = "bg-hr-leave-soft text-hr-primary", BLUE = "bg-hr-half-soft text-hr-primary", GREEN = "bg-hr-success-soft text-hr-success-ink";
+const ORANGE = "bg-hr-late-soft text-hr-late-ink", PINK = "bg-hr-absent-soft text-hr-absent-ink";
 const TYPES: Record<string, { label: string; icon: ReactNode; tone: string }> = {
   laptop: { label: "Laptop", icon: <FaLaptop />, tone: PURPLE }, desktop: { label: "Desktop", icon: <FaDesktop />, tone: BLUE }, monitor: { label: "Monitor", icon: <FaDisplay />, tone: BLUE },
   mouse: { label: "Mouse", icon: <FaComputerMouse />, tone: ORANGE }, keyboard: { label: "Keyboard", icon: <FaKeyboard />, tone: GREEN }, headset: { label: "Headset", icon: <FaHeadset />, tone: PINK },
@@ -29,10 +30,8 @@ export function AssetPicture({ type, url, name, className, iconClassName }: { ty
   const t = assetType(type);
   if (url && !isPdf(url) && url !== failed) return <img src={url} alt={name} loading="lazy" onError={() => setFailed(url)} className={`bg-white object-cover ${className}`} />;
   return (
-    <span className={`relative flex items-center justify-center overflow-hidden bg-gradient-to-br ${t.tone} ${className}`} aria-hidden>
-      <span className="absolute -right-[12%] -top-[40%] aspect-square h-[110%] rounded-full bg-white/35" />
-      <span className="absolute -bottom-[45%] -left-[8%] aspect-square h-[90%] rounded-full bg-white/25" />
-      <span className={`relative drop-shadow-[0_4px_6px_rgba(60,40,140,0.2)] ${iconClassName}`}>{t.icon}</span>
+    <span className={`relative flex items-center justify-center overflow-hidden ${t.tone} ${className}`} aria-hidden>
+      <span className={`relative drop- ${iconClassName}`}>{t.icon}</span>
     </span>
   );
 }
@@ -41,7 +40,7 @@ export const when = (v: string | null) => (v ? `${fmtDate(v, { day: "numeric", m
 export const isLate = (due: string) => new Date(due.replace(" ", "T")) < new Date();
 
 type Pill = { label: string; icon: ReactNode; cls: string };
-const WAIT = "bg-[#ffe6c4] text-[#94480a]", BUSY = "bg-[#ece5ff] text-[#4a29b0]", GOOD = "bg-[#c9ecd0] text-[#0a7040]", BAD = "bg-[#fdd9de] text-[#b80f36]", GREY = "bg-[#e9e5f1] text-[#4a4d78]";
+const WAIT = "bg-hr-late-soft text-hr-late-ink", BUSY = "bg-hr-half-soft text-hr-primary", GOOD = "bg-hr-success-soft text-hr-success-ink", BAD = "bg-hr-absent-soft text-hr-absent-ink", GREY = "bg-hr-fill text-hr-muted";
 export const HANDOVER_PILL: Record<HandoverStatus, Pill> = {
   pending: { label: "To hand over", icon: <FaHourglassHalf />, cls: WAIT }, handed_over: { label: "Handed over", icon: <FaClockRotateLeft />, cls: BUSY },
   completed: { label: "Completed", icon: <FaCheck />, cls: GOOD }, cancelled: { label: "Cancelled", icon: <FaXmark />, cls: GREY },
@@ -62,9 +61,9 @@ export function Steps({ labels, done, failed = false }: { labels: string[]; done
         const on = i < done, stop = failed && i === done - 1;
         return (
           <li key={l} className="relative flex flex-col items-center gap-1 text-center">
-            {i ? <span className={`absolute right-[calc(50%+14px)] top-[9px] h-0.5 w-[calc(100%-28px)] rounded-full ${on ? "bg-[#6b42e0]" : "bg-[#e0d8ec]"}`} aria-hidden /> : null}
-            <span className={`relative flex h-5 w-5 items-center justify-center rounded-full text-[9px] ${stop ? "bg-[#d8123f] text-white" : on ? "bg-[#5a34cb] text-white" : "border-2 border-[#d5cbe6] bg-white"}`} aria-hidden>{stop ? <FaXmark /> : on ? <FaCheck /> : null}</span>
-            <span className={`text-[11.5px] leading-4 ${on ? "font-semibold" : "text-[#4a4d78]"}`}>{l}</span>
+            {i ? <span className={`absolute right-[calc(50%+14px)] top-[9px] h-0.5 w-[calc(100%-28px)] rounded-full ${on ? "bg-hr-primary" : "bg-hr-leave-soft"}`} aria-hidden /> : null}
+            <span className={`relative flex h-5 w-5 items-center justify-center rounded-full text-[9px] ${stop ? "bg-hr-absent text-white" : on ? "bg-hr-primary text-white" : "border-2 border-hr-leave/25 bg-white"}`} aria-hidden>{stop ? <FaXmark /> : on ? <FaCheck /> : null}</span>
+            <span className={`text-[11.5px] leading-4 ${on ? "font-semibold" : "text-hr-muted"}`}>{l}</span>
           </li>
         );
       })}
@@ -72,17 +71,17 @@ export function Steps({ labels, done, failed = false }: { labels: string[]; done
   );
 }
 
-export const FIELD = "h-10 w-full rounded-xl border border-[#ddd3e8] bg-white px-3 text-[13px] outline-none transition focus:border-[#6b42e0] focus:ring-2 focus:ring-[#6b42e0]/20 disabled:bg-[#f3eff5] disabled:text-[#6a6d8f]";
-export const AREA = `${FIELD} h-auto min-h-[72px] resize-none py-2.5`;
-export const LABEL = "mb-1.5 block text-[12px] font-semibold text-[#23265a]";
+export const FIELD = fieldCls;
+export const AREA = `${fieldCls} !min-h-[88px] resize-none py-2.5`;
+export const LABEL = "mb-1.5 block text-[12px] font-semibold text-hr-ink";
 
 /** Two or more large buttons where one is chosen. */
 export function Choice<T extends string>({ label, options, value, onChange, disabled = false }: { label: string; options: { id: T; label: string }[]; value: T; onChange: (v: T) => void; disabled?: boolean }) {
   return (
-    <div role="group" aria-label={label} className="grid auto-cols-fr grid-flow-col gap-1 rounded-xl bg-[#ece5f5] p-1">
+    <div role="group" aria-label={label} className="grid auto-cols-fr grid-flow-col gap-1 rounded-lg bg-hr-fill p-1">
       {options.map((o) => (
         <button key={o.id} type="button" aria-pressed={value === o.id} disabled={disabled} onClick={() => onChange(o.id)}
-          className={`min-h-9 rounded-lg px-1.5 py-1 text-[12px] font-semibold leading-4 transition disabled:opacity-60 ${value === o.id ? "bg-[#5f3ad0] text-white shadow" : "text-[#4a4d78] hover:bg-white/70"}`}>{o.label}</button>
+          className={`min-h-9 rounded-md px-1.5 max-md:min-h-11 py-1 text-[12px] font-semibold leading-4 transition disabled:opacity-60 ${value === o.id ? "bg-white text-hr-primary shadow-sm" : "text-hr-muted hover:bg-white"}`}>{o.label}</button>
       ))}
     </div>
   );
@@ -100,14 +99,14 @@ export function PhotoInput({ photo, onPick, onProblem, label = "Photo" }: { phot
   }
   return (
     <div>
-      <span className={LABEL}>{label} <span className="font-normal text-[#4a4d78]">(optional)</span></span>
+      <span className={LABEL}>{label} <span className="font-normal text-hr-muted">(optional)</span></span>
       {photo && preview ? (
-        <div className="flex items-center gap-3 rounded-xl border border-[#ddd3e8] bg-white p-2">
+        <div className="flex items-center gap-3 rounded-xl border border-hr-field bg-white p-2">
           <img src={preview} alt="Selected photo" className="h-10 w-14 rounded-lg object-cover" /><span className="min-w-0 flex-1 truncate text-[12px]">{photo.name}</span>
-          <button type="button" onClick={() => onPick(null)} aria-label="Remove photo" className="flex h-8 w-8 items-center justify-center rounded-lg text-[#b80f36] transition hover:bg-[#fdd9de]"><FaTrashCan aria-hidden /></button>
+          <button type="button" onClick={() => onPick(null)} aria-label="Remove photo" className="flex h-8 w-8 items-center justify-center rounded-lg text-hr-absent-ink transition hover:bg-hr-absent-soft"><FaTrashCan aria-hidden /></button>
         </div>
       ) : (
-        <label className="flex h-[60px] cursor-pointer items-center justify-center gap-2.5 rounded-xl border border-dashed border-[#bfaee6] bg-[#f8f5ff] text-[12.5px] font-semibold text-[#5a34cb] transition focus-within:ring-2 focus-within:ring-[#6b42e0]/40 hover:bg-[#f1ecff]">
+        <label className="flex h-[60px] cursor-pointer items-center justify-center gap-2.5 rounded-xl border border-dashed border-hr-leave/25 bg-hr-subtle text-[12.5px] font-semibold text-hr-primary transition focus-within:ring-2 focus-within:ring-hr-primary/40 hover:bg-hr-fill">
           <FaCamera aria-hidden /> Add a photo<input type="file" accept="image/png,image/jpeg,image/webp" className="sr-only" onChange={(e) => choose(e.target.files?.[0] ?? null)} />
         </label>
       )}
@@ -116,17 +115,17 @@ export function PhotoInput({ photo, onPick, onProblem, label = "Photo" }: { phot
 }
 
 export function ErrorNote({ children }: { children: ReactNode }) {
-  return <p role="alert" className="rounded-xl bg-[#fdd9de] px-3 py-2.5 text-[12.5px] font-medium text-[#9c0d2e]">{children}</p>;
+  return <p role="alert" className="rounded-xl bg-hr-absent-soft px-3 py-2.5 text-[12.5px] font-medium text-hr-absent-ink">{children}</p>;
 }
 
 export function Tabs<T extends string>({ label, value, onChange, options }: { label: string; value: T; onChange: (v: T) => void; options: { id: T; label: string; count: number; alert?: boolean }[] }) {
   return (
-    <div role="group" aria-label={label} className="grid shrink-0 auto-cols-fr grid-flow-col gap-1 rounded-xl bg-[#ece5f5] p-1">
+    <div role="group" aria-label={label} className="grid shrink-0 auto-cols-fr grid-flow-col gap-1 rounded-xl bg-hr-fill p-1">
       {options.map((o) => (
         <button key={o.id} type="button" aria-pressed={value === o.id} onClick={() => onChange(o.id)}
-          className={`flex min-h-9 min-w-0 items-center justify-center gap-1.5 rounded-lg px-1 py-1 text-[12px] max-[359px]:flex-col max-[359px]:gap-0.5 max-[359px]:py-1.5 sm:px-2 font-semibold leading-4 transition ${value === o.id ? "bg-[#5f3ad0] text-white shadow" : "text-[#4a4d78] hover:bg-white/70"}`}>
+          className={`flex min-h-9 min-w-0 items-center justify-center gap-1.5 rounded-md max-md:min-h-11 px-1 py-1 text-[12px] max-[359px]:flex-col max-[359px]:gap-0.5 max-[359px]:py-1.5 sm:px-2 font-semibold leading-4 transition ${value === o.id ? "bg-white text-hr-primary shadow-sm" : "text-hr-muted hover:bg-white"}`}>
           {o.label}
-          <span className={`flex h-5 min-w-5 items-center justify-center rounded-md px-1 text-[11px] font-bold tabular-nums ${o.alert ? "bg-[#fb7a0a] text-white" : value === o.id ? "bg-white/20" : "bg-white"}`}>{o.count}</span>
+          <span className={`flex h-5 min-w-5 items-center justify-center rounded-md px-1 text-[11px] font-semibold tabular-nums ${o.alert ? "bg-hr-late-ink text-white" : value === o.id ? "bg-hr-half-soft" : "bg-white"}`}>{o.count}</span>
         </button>
       ))}
     </div>

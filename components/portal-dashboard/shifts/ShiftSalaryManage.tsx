@@ -11,7 +11,7 @@ import type { SalaryListData, ShiftSalaryData } from "@/lib/shiftAttendance";
 import { fmtDays, inr } from "@/services/payroll";
 import { CheckNotice, useListFilter } from "./ShiftAttendanceList";
 import ShiftSalaryView, { Difference } from "./ShiftSalaryView";
-import { HeroArt, Loading, MonthStepper, Notice, TestTag, chip } from "./shiftUi";
+import { Loading, MonthStepper, Notice, TestTag, chip } from "./shiftUi";
 
 type Month = { year: number; month: number };
 type Props = { orgId: string; period: Month; onPeriod: (p: Month) => void };
@@ -39,7 +39,7 @@ export default function ShiftSalaryList({ orgId, period, onPeriod, onOpen }: Pro
   const changed = both.filter((e) => e.salary!.net_pay !== e.current!.net_pay).length;
   return (
     <div className="space-y-4 text-[#0b0b4f]">
-      <PageHero keepFacts eyebrow={<TestTag />} title="Shift based salary calculation" text="Everyone's pay, worked out from their own shift. Payslips and payroll are unchanged." art={<HeroArt src="/portal/employee/art-vault.svg" />}
+      <PageHero keepFacts eyebrow={<TestTag />} title="Shift based salary calculation" text="Everyone's pay, worked out from their own shift. Payslips and payroll are unchanged."
         facts={[{ label: "Take-home", value: inr(net), icon: <FaWallet /> }, { label: "Difference", value: `${difference < 0 ? "−" : difference > 0 ? "+" : ""}${inr(Math.abs(difference))}`, icon: <FaCodeCompare /> }, { label: "Pay changes", value: count(changed, "person", "people"), icon: <FaUsers /> }]}
         actions={<><MonthStepper {...period} onChange={onPeriod} /><HeroRefresh busy={loading} onClick={reload} /></>} />
       {error ? <ErrorBlock message={error} onRetry={reload} /> : null}

@@ -374,7 +374,7 @@ export default function ManageAttendanceList() {
     <div className="space-y-4 text-[#0b0b4f]">
       {/* Row 1: the day on the left, its summary on the right, as on the employee's attendance page */}
       <div className={TOP_GRID}>
-        <HistoryHero art="/portal/employee/art-calendar-purple.webp" title="Daily view" subtitle={fmtDate(date, { weekday: "long", day: "numeric", month: "short", year: "numeric" })} actions={
+        <HistoryHero title="Daily view" subtitle={fmtDate(date, { weekday: "long", day: "numeric", month: "short", year: "numeric" })} actions={
           <>
             <div role="group" aria-label="Attendance date" className="flex h-10 items-center justify-between rounded-xl border border-[#ded8e6] bg-[#fbf7f8] px-1 shadow-[0_2px_5px_rgba(88,70,140,0.1)] max-md:w-full md:h-9">
               <button type="button" className={arrow} onClick={() => goTo(shiftDay(date, -1))} aria-label="Previous day"><FaChevronLeft aria-hidden /></button>

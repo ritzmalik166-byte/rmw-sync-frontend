@@ -98,7 +98,7 @@ export default function AttendanceAnalytics({ person }: { person?: ViewedPerson 
     <div className="space-y-4 text-[#0b0b4f]">
       {/* Row 1: header, split like the home page into a wide card and a side card */}
       <div className="grid gap-x-[14px] gap-y-4 xl:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
-        <HistoryHero art={person?.photo ?? "/portal/employee/art-calendar-green.webp"} title={person?.name ?? "Analytics"} subtitle={person?.about ?? "Trends from biometric machine"} actions={
+        <HistoryHero art={person?.photo} title={person?.name ?? "Analytics"} subtitle={person?.about ?? "Trends from biometric machine"} actions={
           <div className="grid flex-1 grid-cols-3 gap-1 rounded-xl border border-[#ded8e6] bg-[#fbf7f8] p-1 shadow-[0_2px_5px_rgba(88,70,140,0.1)] md:flex-none" role="group" aria-label="Period">
             {RANGES.map((m) => (
               <button key={m} type="button" onClick={() => setMonths(m)} aria-pressed={months === m}

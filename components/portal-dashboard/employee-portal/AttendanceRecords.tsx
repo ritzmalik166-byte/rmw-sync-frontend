@@ -134,7 +134,7 @@ export default function AttendanceRecords({ path }: { path: string }) {
       <LateSettlementCard orgId={orgId} />
       {/* Row 1: header, split like the home page into a wide card and a side card */}
       <div className="grid gap-x-[14px] gap-y-4 xl:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
-        <HistoryHero art="/portal/employee/art-calendar-purple.webp" title="Daily records" subtitle="From biometric machine" actions={
+        <HistoryHero title="Daily records" subtitle="From biometric machine" actions={
               <>
                 <div className="flex h-10 flex-1 items-center justify-between rounded-xl border border-[#ded8e6] bg-[#fbf7f8] px-1 shadow-[0_2px_5px_rgba(88,70,140,0.1)] md:h-9 md:flex-none">
                   <button type="button" className={arrowCls} onClick={() => shiftMonth(-1)} disabled={atOldest} aria-label="Previous month"><FaChevronLeft aria-hidden /></button>

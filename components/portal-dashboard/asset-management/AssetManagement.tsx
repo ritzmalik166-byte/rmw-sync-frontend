@@ -9,7 +9,7 @@ import type { ManagementOverview } from "@/lib/assetManagement";
 import { HeroButton, HeroRefresh, PageHero } from "@/components/portal-dashboard/home/PageHero";
 import { HomeCard, HomeSkeleton } from "@/components/portal-dashboard/employee-portal/homeUi";
 import { BTN } from "@/components/portal-dashboard/employee-portal/leaves/leaveUi";
-import { AssetsScene, FIELD, Tabs } from "@/components/portal-dashboard/employee-portal/assets/assetUi";
+import { FIELD, Tabs } from "@/components/portal-dashboard/employee-portal/assets/assetUi";
 import AssetsWorkspace from "@/components/portal-dashboard/employee-portal/assets/AssetsWorkspace";
 import { ExitItem, isPendingExit } from "@/components/portal-dashboard/employee-portal/assets/ManageAssets";
 import { HandoverItem, TicketItem } from "@/components/portal-dashboard/employee-portal/assets/requestItems";
@@ -79,7 +79,6 @@ function Console({ orgId, onMine }: { orgId: string; onMine: () => void }) {
     <div className={`space-y-4 text-[#0b0b4f] transition-opacity ${loading ? "opacity-80" : ""}`}>
       <PageHero keepFacts eyebrow={<><FaBoxOpen className="mr-1.5 inline text-[#ffb14d]" aria-hidden />Asset management</>}
         title={owned.length ? `${owned.length} company asset${owned.length === 1 ? "" : "s"}` : "Company assets"} text="Assign hardware and software, move it between people, and answer their tickets."
-        art={<AssetsScene className="h-auto w-[116px] min-[400px]:w-[138px] sm:w-[240px] lg:w-[320px]" />}
         facts={[{ label: "In use", value: used, icon: <FaUserCheck /> }, { label: "In stock", value: stock.length, icon: <FaBoxesStacked /> }, { label: "Handovers", value: openRequests.length + exits.length, icon: <FaHandHoldingHand /> }, { label: "Tickets", value: openTickets.length, icon: <FaTicket /> }]}
         actions={<>
           <HeroButton icon={<FaPlus />} onClick={() => start("assign")}><span className="whitespace-nowrap">Assign asset</span></HeroButton>

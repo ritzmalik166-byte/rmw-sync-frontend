@@ -7,7 +7,7 @@ import { ErrorNote, FIELD, LABEL } from "@/components/portal-dashboard/employee-
 import { HomeCard, HomeSkeleton, HomeStat } from "@/components/portal-dashboard/employee-portal/homeUi";
 import { BTN, LeaveSheet, plural } from "@/components/portal-dashboard/employee-portal/leaves/leaveUi";
 import { Spinner, Star } from "@/components/portal-dashboard/employees/manage/employeesUi";
-import { HeroButton, HeroRefresh, LeaveTypesScene, PageHero } from "@/components/portal-dashboard/home/PageHero";
+import { HeroButton, HeroRefresh, PageHero } from "@/components/portal-dashboard/home/PageHero";
 import { useManagementDashboardContext } from "@/components/portal-dashboard/Layout/ManagementDashboardContext";
 import { createLeaveType, getLeaveTypes, getPeopleWithBalance, updateLeaveType, type LeavePerson, type LeaveTypeRow } from "@/services/leaveManagement";
 import AssignLeaveCard from "./AssignLeaveCard";
@@ -87,15 +87,15 @@ export default function ManageLeaveTypesPage() {
     <div className="space-y-4 text-[#0b0b4f]">
       <PageHero eyebrow={<><FaUmbrellaBeach className="mr-1.5 inline text-[#ffb14d]" aria-hidden />Leave types</>}
         title={!rows ? "Leave types" : list.length ? `${plural(list.length, "kind")} of leave` : "Add your first leave type"}
-        text={`Choose a leave type, then give it to people at ${orgName}.`} art={<LeaveTypesScene />}
+        text={`Choose a leave type, then give it to people at ${orgName}.`}
         facts={[{ label: "Leave types", value: rows ? list.length : "—", icon: <FaLayerGroup /> }, { label: "Have it", value: known(have), icon: <FaUserCheck /> }, { label: "Unpaid leave", value: "Always on", icon: <FaInfinity /> }]}
         actions={<><HeroButton icon={<FaPlus />} onClick={() => open("new")} disabled={!orgId}>Add leave type</HeroButton><HeroRefresh busy={busy} onClick={() => { void load(); void loadPeople(); }} /></>} />
 
       <div className="hidden grid-cols-2 gap-[14px] lg:grid xl:grid-cols-4">
-        <HomeStat tone="purple" icon={<FaLayerGroup />} art="/portal/employee/art-calendar-purple.webp" label="Leave types" value={rows ? list.length : "—"} hint="Unpaid leave is always on" />
-        <HomeStat tone="blue" icon={<FaUsers />} art="/portal/employee/art-hourglass.webp" label="People" value={known(people.length)} hint="Can be given leave" />
-        <HomeStat tone="green" icon={<FaUserCheck />} art="/portal/employee/art-calendar-green.webp" label="Have it" value={known(have)} hint={<span className="line-clamp-2 break-words">{typeName}</span>} />
-        <HomeStat tone="orange" icon={<FaUserPlus />} art="/portal/employee/art-clock.webp" artFloating label="Do not have it" value={known(people.length - have)} hint={<span className="line-clamp-2 break-words">{typeName}</span>} />
+        <HomeStat tone="purple" icon={<FaLayerGroup />} label="Leave types" value={rows ? list.length : "—"} hint="Unpaid leave is always on" />
+        <HomeStat tone="blue" icon={<FaUsers />} label="People" value={known(people.length)} hint="Can be given leave" />
+        <HomeStat tone="green" icon={<FaUserCheck />} label="Have it" value={known(have)} hint={<span className="line-clamp-2 break-words">{typeName}</span>} />
+        <HomeStat tone="orange" icon={<FaUserPlus />} label="Do not have it" value={known(people.length - have)} hint={<span className="line-clamp-2 break-words">{typeName}</span>} />
       </div>
 
       {notice ? (

@@ -12,7 +12,7 @@ Every page also uses the shared shell: `PortalSidebar`, `AppHeader` and the kit 
 
 | # | Route | File | Shared components | Status |
 |---|---|---|---|---|
-| M1 | `/dashboard/:org_id/home` | `app/(portal)/dashboard/[org_id]/home/page.tsx` | ManagementDashboardContext, homeUi, ManagementHome | Review |
+| M1 | `/dashboard/:org_id/home` | `app/(portal)/dashboard/[org_id]/home/page.tsx` | ManagementDashboardContext, homeUi, ManagementHome | Done |
 | M2 | `/dashboard/:org_id/organization-employees/manage-employees` | `app/(portal)/dashboard/[org_id]/organization-employees/manage-employees/page.tsx` | ManagementDashboardContext, ManagementShellContext, assetUi, homeUi, leaveUi, EmployeeForms, employeesUi, PositionDialogs, TicketsForm, UserAvatar | Pending |
 | M3 | `/dashboard/:org_id/organization-employees/manage-employees/get-employee` | `app/(portal)/dashboard/[org_id]/organization-employees/manage-employees/get-employee/page.tsx` | homeUi, GetEmployeeClient | Pending |
 | M4 | `/dashboard/:org_id/organization-employees/employee-onboarding` | `app/(portal)/dashboard/[org_id]/organization-employees/employee-onboarding/page.tsx` | ManagementDashboardContext, ManagementShellContext, homeUi, leaveUi, EmployeeForms, OnboardingScene, OnboardingSteps | Pending |
@@ -58,7 +58,7 @@ Every page also uses the shared shell: `PortalSidebar`, `AppHeader` and the kit 
 
 | # | Route | File | Shared components | Status |
 |---|---|---|---|---|
-| U1 | `/user-dashboard/:org_id/home` | `app/(portal)/user-dashboard/[org_id]/home/page.tsx` | EmployeeHomeDashboard | Review |
+| U1 | `/user-dashboard/:org_id/home` | `app/(portal)/user-dashboard/[org_id]/home/page.tsx` | EmployeeHomeDashboard | Done |
 | U2 | `/user-dashboard/:org_id/tasks-management` | `app/(portal)/user-dashboard/[org_id]/tasks-management/page.tsx` | ui, homeUi, historyUi, taskUi, ColleagueProfile, UserAvatar | Pending |
 | U3 | `/user-dashboard/:org_id/tasks-management/:task_id` | `app/(portal)/user-dashboard/[org_id]/tasks-management/[task_id]/page.tsx` | homeUi, historyUi, taskUi, ColleagueProfile, PortalPageLoader, PortalResponseModal | Pending |
 | U4 | `/user-dashboard/:org_id/shift-attendance` | `app/(portal)/user-dashboard/[org_id]/shift-attendance/page.tsx` | ShiftAttendanceMonth | Pending |

@@ -184,7 +184,7 @@ export default function RulesPolicy({ management = false }: { management?: boole
     <div className="space-y-4 text-[#0b0b4f]">
       {/* Row 1: header, split like the home page into a wide card and a side card */}
       <div className="grid gap-x-[14px] gap-y-4 xl:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
-        <HistoryHero art="/portal/employee/art-hourglass.webp" title="Rules & policy"
+        <HistoryHero title="Rules & policy"
           subtitle={policy ? `${management ? "For everyone" : "How your day is counted"}, from ${fmtDate(policy.effective_from, { day: "numeric", month: "short", year: "numeric" })}` : management ? "How attendance is counted" : "How your day is counted"} actions={
           <>
             {management ? (

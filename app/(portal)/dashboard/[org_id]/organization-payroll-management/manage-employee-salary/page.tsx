@@ -154,7 +154,7 @@ export default function ManageEmployeeSalaryPage() {
   return (
     <div className="space-y-4 text-[#0b0b4f] [font-family:var(--font-inter),system-ui,sans-serif]">
       <div className="grid gap-[14px] min-[1400px]:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
-        <HistoryHero art="/portal/employee/art-vault.svg" title="Payroll" subtitle={`${totals.with_structure} of ${totals.employees} active people have a salary`}
+        <HistoryHero title="Payroll" subtitle={`${totals.with_structure} of ${totals.employees} active people have a salary`}
           actions={(
             <>
               {months.length ? (

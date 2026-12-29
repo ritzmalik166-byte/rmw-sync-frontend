@@ -26,31 +26,31 @@ export function FormPanel({ icon, title, subtitle, busy, onClose, children }: {
     ref.current?.focus({ preventScroll: true });
   }, []);
   return (
-    <section ref={ref} tabIndex={-1} aria-label={title} className="hrms-card success-banner-enter scroll-mt-[142px] overflow-hidden outline-none lg:scroll-mt-4">
-      <header className="hrms-popup-header flex items-center gap-3 px-4 py-3.5 sm:px-[21px]">
-        <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-white/15 text-[16.5px]" aria-hidden>{icon}</span>
+    <section ref={ref} tabIndex={-1} aria-label={title} className="hrms-card success-banner-enter scroll-mt-[72px] text-hr-ink outline-none lg:scroll-mt-4">
+      <header className="flex items-center gap-3 border-b border-hr-line px-4 py-3 sm:px-5">
+        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[10px] bg-hr-half-soft text-[15px] text-hr-primary" aria-hidden>{icon}</span>
         <div className="min-w-0 flex-1">
-          <h2 className="text-[15px] font-bold leading-6 tracking-[-0.02em]">{title}</h2>
-          <p className="text-[12px] leading-[18px] text-[#d9d2fa]">{subtitle}</p>
+          <h2 className="text-[15px] font-semibold leading-5">{title}</h2>
+          <p className="text-[12px] leading-[18px] text-hr-muted">{subtitle}</p>
         </div>
-        <button type="button" onClick={onClose} disabled={busy} aria-label="Close form" className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-white/15 transition hover:bg-white/25 disabled:opacity-50"><FaXmark aria-hidden /></button>
+        <button type="button" onClick={onClose} disabled={busy} aria-label="Close form" className="-mr-2 flex h-11 w-11 shrink-0 items-center justify-center rounded-lg text-hr-muted transition-colors hover:bg-hr-fill disabled:opacity-50"><FaXmark aria-hidden /></button>
       </header>
-      <div className="space-y-4 p-4 sm:p-[21px]">{children}</div>
+      <div className="space-y-4 p-4 sm:p-5">{children}</div>
     </section>
   );
 }
 
 export const FormFooter = ({ children }: { children: ReactNode }) => (
-  <div className="flex flex-wrap justify-end gap-2 border-t border-[#e9e0e6] pt-4 max-sm:*:h-10 max-sm:*:flex-1">{children}</div>
+  <div className="flex flex-wrap justify-end gap-2 border-t border-hr-line bg-white pt-4 max-md:sticky max-md:bottom-[calc(62px+env(safe-area-inset-bottom))] max-md:z-10 max-md:-mx-4 max-md:-mb-4 max-md:rounded-b-xl max-md:px-4 max-md:py-3 max-md:*:flex-1">{children}</div>
 );
 
 export const Spinner = () => <FaCircleNotch className="animate-spin" aria-hidden />;
-export const Star = () => <span className="text-[#d8123f]" aria-hidden> *</span>;
+export const Star = () => <span className="text-hr-absent-ink" aria-hidden> *</span>;
 
 export function SearchBox({ value, onChange, placeholder, className = "" }: { value: string; onChange: (v: string) => void; placeholder: string; className?: string }) {
   return (
     <div className={`relative ${className}`}>
-      <FaMagnifyingGlass className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-[13px] text-[#4a4d78]" aria-hidden />
+      <FaMagnifyingGlass className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-[13px] text-hr-muted" aria-hidden />
       <input type="search" value={value} onChange={(e) => onChange(e.target.value)} placeholder={placeholder} aria-label={placeholder} className={`${FIELD} pl-10!`} />
     </div>
   );
@@ -61,13 +61,13 @@ export function PickRow({ person, on, onPick, many }: { person: Person; on: bool
   return (
     <li>
       <button type="button" role={many ? "checkbox" : "radio"} aria-checked={on} onClick={onPick}
-        className={`flex w-full min-w-0 items-center gap-2.5 rounded-xl border p-2 text-left transition ${on ? "border-[#6b42e0] bg-[#f1ecff]" : "border-[#e9e0ee] bg-white/70 hover:border-[#5a34cb]/50"}`}>
+        className={`flex w-full min-w-0 items-center gap-2.5 rounded-xl border p-2 text-left transition ${on ? "border-hr-primary bg-hr-fill" : "border-hr-line bg-white hover:border-hr-primary/50"}`}>
         <UserAvatar view={false} name={person.name} image={person.image} className="h-8 w-8 rounded-full text-[13.5px]" />
         <span className="min-w-0 flex-1">
           <span className="block truncate text-[12.5px] font-semibold leading-5">{person.name}</span>
-          <span className="block truncate text-[11.5px] leading-4 text-[#4a4d78]">{person.code} · {person.role}</span>
+          <span className="block truncate text-[11.5px] leading-4 text-hr-muted">{person.code} · {person.role}</span>
         </span>
-        <span className={`flex h-5 w-5 shrink-0 items-center justify-center text-[10px] ${many ? "rounded-md" : "rounded-full"} ${on ? "bg-[#5a34cb] text-white" : "border-2 border-[#d5cbe6] bg-white"}`} aria-hidden>{on ? <FaCheck /> : null}</span>
+        <span className={`flex h-5 w-5 shrink-0 items-center justify-center text-[10px] ${many ? "rounded-md" : "rounded-full"} ${on ? "bg-hr-primary text-white" : "border-2 border-hr-leave/25 bg-white"}`} aria-hidden>{on ? <FaCheck /> : null}</span>
       </button>
     </li>
   );

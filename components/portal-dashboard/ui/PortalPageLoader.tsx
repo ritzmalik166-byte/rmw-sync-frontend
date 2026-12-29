@@ -78,7 +78,7 @@ export default function PortalPageLoader({
     <div className={`flex flex-col items-center gap-4 ${className}`}>
       <FoldingCircleLoader size={size} />
       {message ? (
-        <p className="max-w-[220px] text-center text-[13px] font-medium text-[#374151]">
+        <p className="max-w-[220px] text-center text-[13px] font-medium text-hr-text">
           {message}
         </p>
       ) : null}
@@ -88,12 +88,12 @@ export default function PortalPageLoader({
   if (overlay) {
     return (
       <div
-        className="fixed inset-0 z-[10070] flex items-center justify-center bg-[#1F2937]/45 backdrop-blur-[2px]"
+        className="fixed inset-0 z-[10070] flex items-center justify-center bg-hr-nav/45"
         role="status"
         aria-live="polite"
         aria-busy="true"
       >
-        <div className="rounded-2xl border border-[#E4E7EC] bg-white/95 px-8 py-8 shadow-2xl">
+        <div className="rounded-xl border border-hr-line bg-white/95 px-8 py-8 shadow-2xl">
           {content}
         </div>
       </div>

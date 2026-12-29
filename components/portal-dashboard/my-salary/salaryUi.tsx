@@ -5,30 +5,31 @@ import {
   FaBriefcase, FaCar, FaCheck, FaCircleHalfStroke, FaFileExcel, FaFilePdf, FaHouse, FaKitMedical, FaLandmark, FaMugHot, FaPiggyBank, FaPlane,
   FaReceipt, FaRegClock, FaShieldHeart, FaStar, FaTriangleExclamation, FaXmark,
 } from "react-icons/fa6";
+import { buttonCls } from "@/components/portal-dashboard/kit";
 import { type SalaryMonth, type SalaryOverview, fmtDays, inr, pfLimitText } from "@/services/payroll";
 
 export const T = {
-  green: "bg-[#d9f3e0] text-[#0a7f45]", orange: "bg-[#fee0c0] text-[#a84a00]", blue: "bg-[#deecfd] text-[#0b62c8]",
-  purple: "bg-[#ece5ff] text-[#5a34cb]", red: "bg-[#fdd9de] text-[#c4123b]", yellow: "bg-[#fdedbd] text-[#855400]",
+  green: "bg-hr-success-soft text-hr-success-ink", orange: "bg-hr-late-soft text-hr-late-ink", blue: "bg-hr-half-soft text-hr-primary",
+  purple: "bg-hr-half-soft text-hr-primary", red: "bg-hr-absent-soft text-hr-absent-ink", yellow: "bg-hr-late-soft text-hr-late-ink",
 } as const;
-export const quietBtn = "inline-flex h-9 items-center justify-center gap-2 whitespace-nowrap rounded-xl border border-[#e0d6ea] bg-white/80 px-3.5 text-[13px] font-semibold text-[#23265a] transition hover:bg-white hover:text-[#5a34cb] disabled:opacity-60";
+export const quietBtn = buttonCls("secondary");
 export const smallIcon = "max-sm:h-8 max-sm:w-8 max-sm:text-[13.5px]";
 
 /** Three amounts under one heading, in the page header. */
 export function MoneyGroup({ title, note, items }: { title: string; note: string; items: { label: string; value: number; icon: ReactNode; solid: string }[] }) {
   return (
-    <section className="@container min-w-0 rounded-xl border border-[#e4d8dc] bg-white/55 px-3.5 pb-3 pt-2.5 md:px-4 md:pb-4 md:pt-3.5">
+    <section className="@container min-w-0 rounded-xl border border-hr-absent/25 bg-white px-3.5 pb-3 pt-2.5 md:px-4 md:pb-4 md:pt-3.5">
       <header className="flex items-baseline justify-between gap-2">
-        <h3 className="whitespace-nowrap text-[13.5px] font-semibold leading-6 tracking-[-0.01em]">{title}</h3>
-        <p className="truncate text-[11.5px] leading-5 text-[#4a4d78]">{note}</p>
+        <h3 className="whitespace-nowrap text-[13.5px] font-semibold leading-6">{title}</h3>
+        <p className="truncate text-[11.5px] leading-5 text-hr-muted">{note}</p>
       </header>
       <dl className="mt-2.5 grid grid-cols-3 md:mt-3.5">
         {items.map((x, i) => (
-          <div key={x.label} className={`flex min-w-0 flex-col ${i ? "border-l border-[#d9cfd2] pl-2.5 @min-[340px]:pl-3" : ""}`}>
-            <dt className="flex flex-col gap-1.5 text-[11.5px] leading-5 text-[#23265a] @min-[340px]:text-[12.5px]">
+          <div key={x.label} className={`flex min-w-0 flex-col ${i ? "border-l border-hr-field pl-2.5 @min-[340px]:pl-3" : ""}`}>
+            <dt className="flex flex-col gap-1.5 text-[11.5px] leading-5 text-hr-ink @min-[340px]:text-[12.5px]">
               <span className={`flex h-[23px] w-[23px] items-center justify-center rounded-lg text-[11.5px] text-white sm:h-8 sm:w-8 sm:rounded-xl sm:text-[14px] ${x.solid}`} aria-hidden>{x.icon}</span>{x.label}
             </dt>
-            <dd className={`whitespace-nowrap font-medium leading-6 tracking-[-0.01em] tabular-nums ${x.value >= 1e7 ? "text-[11.5px] @min-[340px]:text-[13px] @min-[400px]:text-[14px]" : "text-[12px] @min-[295px]:text-[13px] @min-[340px]:text-[13.5px] @min-[400px]:text-[15px]"}`}>{inr(x.value)}</dd>
+            <dd className={`whitespace-nowrap font-medium leading-6 tabular-nums ${x.value >= 1e7 ? "text-[11.5px] @min-[340px]:text-[13px] @min-[400px]:text-[14px]" : "text-[12px] @min-[295px]:text-[13px] @min-[340px]:text-[13.5px] @min-[400px]:text-[15px]"}`}>{inr(x.value)}</dd>
           </div>
         ))}
       </dl>
@@ -45,11 +46,11 @@ export function StatusTag({ status }: { status: SalaryMonth["status"] }) {
 export function SlipButtons({ label, busy, onPick, compact = false }: { label: string; busy: "pdf" | "xlsx" | null; onPick: (kind: "pdf" | "xlsx") => void; compact?: boolean }) {
   return (
     <div className={compact ? "flex gap-1.5" : "grid grid-cols-2 gap-2 max-sm:w-full sm:flex"}>
-      {([["pdf", "PDF", <FaFilePdf key="p" aria-hidden />, "text-[#c4123b]"], ["xlsx", "Excel", <FaFileExcel key="x" aria-hidden />, "text-[#0a7f45]"]] as const).map(([kind, name, icon, color]) => (
+      {([["pdf", "PDF", <FaFilePdf key="p" aria-hidden />, "text-hr-absent-ink"], ["xlsx", "Excel", <FaFileExcel key="x" aria-hidden />, "text-hr-success-ink"]] as const).map(([kind, name, icon, color]) => (
         <button key={kind} type="button" onClick={() => onPick(kind)} disabled={Boolean(busy)} aria-label={`Download ${label} payslip as ${name}`} title={`Download ${name}`}
           className={compact
-            ? `flex h-9 w-9 items-center justify-center rounded-xl border border-[#e0d6ea] bg-white text-[15px] transition hover:border-[#5a34cb] active:scale-95 disabled:opacity-50 ${color} ${busy === kind ? "animate-pulse" : ""}`
-            : `inline-flex h-9 items-center justify-center gap-2 whitespace-nowrap rounded-xl px-4 text-[13px] font-semibold transition active:scale-[0.98] disabled:opacity-60 ${kind === "pdf" ? "bg-gradient-to-r from-[#6b42e0] to-[#5a34cb] text-white shadow-[0_4px_10px_rgba(90,52,203,0.3)] hover:brightness-110" : "border border-[#e0d6ea] bg-white text-[#0a6b3b] hover:border-[#0b9a55]"}`}>
+            ? `flex h-9 w-9 items-center justify-center rounded-xl border border-hr-line bg-white text-[15px] transition hover:border-hr-primary active:scale-95 disabled:opacity-50 ${color} ${busy === kind ? "animate-pulse" : ""}`
+            : `inline-flex h-9 items-center justify-center gap-2 whitespace-nowrap rounded-xl px-4 text-[13px] font-semibold transition active:scale-[0.98] disabled:opacity-60 ${kind === "pdf" ? "bg-hr-primary text-white" : "border border-hr-line bg-white text-hr-success-ink hover:border-hr-success"}`}>
           {icon}{compact ? null : busy === kind ? "Preparing…" : name}
         </button>
       ))}
@@ -63,18 +64,18 @@ function Line({ icon, tone, label, note, value, extra, minus }: { icon: ReactNod
       <span className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-[12px] ${tone}`} aria-hidden>{icon}</span>
       <span className="min-w-0 flex-1">
         <span className="block text-[12.5px] font-medium leading-5">{label}</span>
-        {note ? <span className="block text-[11.5px] leading-4 text-[#4a4d78]">{note}</span> : null}
+        {note ? <span className="block text-[11.5px] leading-4 text-hr-muted">{note}</span> : null}
       </span>
       <span className="shrink-0 text-right tabular-nums">
         <span className="block text-[12.5px] font-medium leading-5">{minus && value ? "− " : ""}{inr(value)}</span>
-        {extra != null && extra !== value ? <span className="block text-[11.5px] leading-4 text-[#4a4d78]">of {inr(extra)}</span> : null}
+        {extra != null && extra !== value ? <span className="block text-[11.5px] leading-4 text-hr-muted">of {inr(extra)}</span> : null}
       </span>
     </li>
   );
 }
 
-const box = "min-w-0 rounded-2xl border border-[#e9e0ee] bg-white/60 px-3.5 pb-1 pt-3 sm:px-4";
-const total = "flex items-center justify-between gap-3 border-t border-[#e9e0e6] py-2.5 text-[13px] font-semibold tabular-nums";
+const box = "min-w-0 rounded-xl border border-hr-line bg-white px-3.5 pb-1 pt-3 sm:px-4";
+const total = "flex items-center justify-between gap-3 border-t border-hr-line py-2.5 text-[13px] font-semibold tabular-nums";
 
 /** The parts below speak to the employee; `mine` is false when HR is reading somebody else's salary. */
 
@@ -83,10 +84,10 @@ export function PayslipBody({ slip: s, mine = true }: { slip: SalaryMonth; mine?
   const fixed = s.calc?.structure;
   const r = s.calc?.rates ?? {};
   const sums = [
-    { label: "Fixed salary", value: s.fixed_gross, sign: "", tone: "bg-[#deecfd]" },
-    { label: "Loss of pay", value: s.lop_amount, sign: "−", tone: "bg-[#fdd9de]" },
-    { label: "Deductions", value: s.total_deductions, sign: "−", tone: "bg-[#fee0c0]" },
-    { label: "Take-home", value: s.net_pay, sign: "=", tone: "bg-[#c9ecd0]" },
+    { label: "Fixed salary", value: s.fixed_gross, sign: "", tone: "bg-hr-half-soft" },
+    { label: "Loss of pay", value: s.lop_amount, sign: "−", tone: "bg-hr-absent-soft" },
+    { label: "Deductions", value: s.total_deductions, sign: "−", tone: "bg-hr-late-soft" },
+    { label: "Take-home", value: s.net_pay, sign: "=", tone: "bg-hr-success-soft" },
   ];
   const days = [
     { k: "Present", v: s.present_days, icon: <FaCheck />, tone: T.green }, { k: "Half days", v: s.half_days, icon: <FaCircleHalfStroke />, tone: T.yellow },
@@ -105,9 +106,9 @@ export function PayslipBody({ slip: s, mine = true }: { slip: SalaryMonth; mine?
     <div className="@container space-y-3">
       <dl className="grid grid-cols-2 gap-2 @min-[600px]:grid-cols-4 @min-[600px]:gap-2.5">
         {sums.map((x) => (
-          <div key={x.label} className={`rounded-2xl px-3.5 py-2.5 ${x.tone}`}>
-            <dt className="text-[11.5px] leading-5 text-[#23265a]">{x.label}</dt>
-            <dd className="whitespace-nowrap text-[14px] font-medium leading-6 tracking-[-0.01em] tabular-nums @min-[700px]:text-[16px]">{x.sign ? <span className="mr-1 font-normal text-[#4a4d78]">{x.sign}</span> : null}{inr(x.value)}</dd>
+          <div key={x.label} className={`rounded-xl px-3.5 py-2.5 ${x.tone}`}>
+            <dt className="text-[11.5px] leading-5 text-hr-ink">{x.label}</dt>
+            <dd className="whitespace-nowrap text-[14px] font-medium leading-6 tabular-nums @min-[700px]:text-[16px]">{x.sign ? <span className="mr-1 font-normal text-hr-muted">{x.sign}</span> : null}{inr(x.value)}</dd>
           </div>
         ))}
       </dl>
@@ -115,7 +116,7 @@ export function PayslipBody({ slip: s, mine = true }: { slip: SalaryMonth; mine?
       <div className="grid gap-3 @min-[600px]:grid-cols-2">
         <section className={`flex flex-col ${box}`}>
           <h3 className="text-[13px] font-semibold leading-5">{mine ? "What you earned" : "Earnings"}</h3>
-          <ul className="flex-1 divide-y divide-[#f0e8f0]">
+          <ul className="flex-1 divide-y divide-hr-line">
             <Line icon={<FaBriefcase />} tone={T.blue} label="Basic" value={s.earned_basic} extra={fixed?.basic} />
             <Line icon={<FaHouse />} tone={T.purple} label="House rent allowance" value={s.earned_hra} extra={fixed?.hra} />
             {s.earned_conveyance ? <Line icon={<FaCar />} tone={T.green} label="Conveyance" value={s.earned_conveyance} extra={fixed?.conveyance} /> : null}
@@ -126,7 +127,7 @@ export function PayslipBody({ slip: s, mine = true }: { slip: SalaryMonth; mine?
         </section>
         <section className={`flex flex-col ${box}`}>
           <h3 className="text-[13px] font-semibold leading-5">{mine ? "What was deducted" : "Deductions"}</h3>
-          <ul className="flex-1 divide-y divide-[#f0e8f0]">
+          <ul className="flex-1 divide-y divide-hr-line">
             <Line minus icon={<FaPiggyBank />} tone={T.orange} label="Provident fund" note={s.pf_wages ? `${r.pf_employee_rate ?? 12}% of ${inr(s.pf_wages)}` : "Not applicable"} value={s.employee_pf} />
             <Line minus icon={<FaShieldHeart />} tone={T.red} label="ESI" note={s.calc?.esi_applicable ? `${r.esi_employee_rate ?? 0.75}% of ${s.calc.esi_wages ? inr(s.calc.esi_wages) : "earned wages"}` : "Not applicable"} value={s.esi_employee} />
             {s.professional_tax ? <Line minus icon={<FaLandmark />} tone={T.blue} label="Professional tax" note={String(r.pt_state ?? "")} value={s.professional_tax} /> : null}
@@ -139,20 +140,20 @@ export function PayslipBody({ slip: s, mine = true }: { slip: SalaryMonth; mine?
       <section className={`${box} pb-3!`}>
         <div className="flex flex-wrap items-baseline justify-between gap-x-3">
           <h3 className="text-[13px] font-semibold leading-5">Days paid</h3>
-          <p className="text-[12px] leading-5 text-[#4a4d78]"><b className="font-semibold text-[#0b0b4f]">{fmtDays(s.payable_days)}</b> of {s.pay_basis_days} days{s.lop_days ? `, ${fmtDays(s.lop_days)} lost` : ""}</p>
+          <p className="text-[12px] leading-5 text-hr-muted"><b className="font-semibold text-hr-ink">{fmtDays(s.payable_days)}</b> of {s.pay_basis_days} days{s.lop_days ? `, ${fmtDays(s.lop_days)} lost` : ""}</p>
         </div>
-        <div className="mt-2 h-2 overflow-hidden rounded-full bg-[#fdd9de]" aria-hidden><div className="h-full rounded-full bg-[#0b9a55]" style={{ width: `${Math.min(100, (s.payable_days / (s.pay_basis_days || 1)) * 100)}%` }} /></div>
+        <div className="mt-2 h-2 overflow-hidden rounded-full bg-hr-absent-soft" aria-hidden><div className="h-full rounded-full bg-hr-success" style={{ width: `${Math.min(100, (s.payable_days / (s.pay_basis_days || 1)) * 100)}%` }} /></div>
         <dl className="mt-3 grid grid-cols-3 gap-2 @min-[600px]:grid-cols-6">
           {days.map((d) => (
             <div key={d.k} className={`rounded-xl px-2 py-2 text-center ${d.tone}`}>
               <dd className="flex items-center justify-center gap-1.5 text-[13.5px] font-medium leading-6 tabular-nums"><span className="text-[11.5px]" aria-hidden>{d.icon}</span>{fmtDays(d.v)}</dd>
-              <dt className="text-[11.5px] leading-4 text-[#23265a]">{d.k}</dt>
+              <dt className="text-[11.5px] leading-4 text-hr-ink">{d.k}</dt>
             </div>
           ))}
         </dl>
       </section>
       {notes.length ? (
-        <ul className="space-y-1.5 rounded-xl bg-[#fff3e2] px-3.5 py-2.5 text-[12px] leading-5 text-[#7a3a00]">
+        <ul className="space-y-1.5 rounded-xl bg-hr-late-soft px-3.5 py-2.5 text-[12px] leading-5 text-hr-late-ink">
           {notes.map((n) => <li key={n} className="flex gap-2"><FaTriangleExclamation className="mt-[3px] shrink-0" aria-hidden />{n}</li>)}
         </ul>
       ) : null}
@@ -164,7 +165,7 @@ export function PayslipBody({ slip: s, mine = true }: { slip: SalaryMonth; mine?
 export function PfSteps({ slip: s, mine = true }: { slip: SalaryMonth; mine?: boolean }) {
   const r = s.calc?.rates ?? {};
   const paid = s.earned_basic + s.earned_medical + s.earned_special, base = s.calc?.pf_base ?? paid;
-  if (!s.pf_wages) return <p className="rounded-xl border border-dashed border-[#ddd3e2] px-4 py-8 text-center text-[12.5px] text-[#4a4d78]">No PF for {s.period_label}. It is worked out on the basic pay and special allowance earned.</p>;
+  if (!s.pf_wages) return <p className="rounded-xl border border-dashed border-hr-field px-4 py-8 text-center text-[12.5px] text-hr-muted">No PF for {s.period_label}. It is worked out on the basic pay and special allowance earned.</p>;
   const steps = [
     { label: "Basic + special allowance", how: `Earned for ${fmtDays(s.payable_days)} payable days, without HRA`, value: paid },
     { label: "PF wages", how: s.calc?.structure.pf_wage_mode === "actual" ? "No limit" : `Counted ${pfLimitText(s)}${base > paid + 1 ? ". At least half of the total pay counts" : ""}`, value: s.pf_wages },
@@ -176,15 +177,15 @@ export function PfSteps({ slip: s, mine = true }: { slip: SalaryMonth; mine?: bo
     <>
       <ol className="space-y-2">
         {steps.map((x, i) => (
-          <li key={x.label} className="flex items-center gap-3 rounded-xl border border-[#e9e0ee] bg-white/60 px-3 py-2">
-            <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#ece5ff] text-[12px] font-medium text-[#5a34cb]" aria-hidden>{i + 1}</span>
-            <span className="min-w-0 flex-1"><span className="block text-[12.5px] font-semibold leading-5">{x.label}</span><span className="block text-[11.5px] leading-4 text-[#4a4d78]">{x.how}</span></span>
+          <li key={x.label} className="flex items-center gap-3 rounded-xl border border-hr-line bg-white px-3 py-2">
+            <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-hr-half-soft text-[12px] font-medium text-hr-primary" aria-hidden>{i + 1}</span>
+            <span className="min-w-0 flex-1"><span className="block text-[12.5px] font-semibold leading-5">{x.label}</span><span className="block text-[11.5px] leading-4 text-hr-muted">{x.how}</span></span>
             <span className="shrink-0 text-[12.5px] font-medium tabular-nums">{inr(x.value)}</span>
           </li>
         ))}
       </ol>
-      <p className="mt-2.5 flex items-center justify-between gap-3 rounded-xl bg-[#c9ecd0] px-3.5 py-2.5 text-[13px] font-semibold">
-        <span>Added to {mine ? "your" : "the"} PF account<span className="block text-[11.5px] font-normal leading-4 text-[#23265a]">{inr(s.employee_pf)} + {inr(s.employer_epf)}</span></span>
+      <p className="mt-2.5 flex items-center justify-between gap-3 rounded-xl bg-hr-success-soft px-3.5 py-2.5 text-[13px] font-semibold">
+        <span>Added to {mine ? "your" : "the"} PF account<span className="block text-[11.5px] font-normal leading-4 text-hr-ink">{inr(s.employee_pf)} + {inr(s.employer_epf)}</span></span>
         <span className="text-[14px] font-medium tabular-nums">{inr(s.employee_pf + s.employer_epf)}</span>
       </p>
     </>
@@ -202,16 +203,16 @@ export function FixedSalary({ data, mine = true }: { data: Pick<SalaryOverview, 
   ];
   return (
     <>
-      <dl className="divide-y divide-[#f0e8f0] tabular-nums">
+      <dl className="divide-y divide-hr-line tabular-nums">
         {rows.map(([k, v, sign]) => (
           <div key={k} className={`flex items-center justify-between gap-3 py-[7px] text-[12.5px] leading-5 ${sign === "=" ? "font-semibold" : ""}`}>
-            <dt>{k}</dt><dd className="whitespace-nowrap font-medium">{sign === "+" || sign === "−" ? <span className="mr-1 font-normal text-[#4a4d78]">{sign}</span> : null}{inr(v)}</dd>
+            <dt>{k}</dt><dd className="whitespace-nowrap font-medium">{sign === "+" || sign === "−" ? <span className="mr-1 font-normal text-hr-muted">{sign}</span> : null}{inr(v)}</dd>
           </div>
         ))}
       </dl>
-      <div className="mt-2.5 rounded-xl bg-[#ece5ff] px-3.5 py-2.5">
+      <div className="mt-2.5 rounded-xl bg-hr-half-soft px-3.5 py-2.5">
         <p className="flex items-baseline justify-between gap-3 text-[12.5px] font-semibold"><span>Cost to company, a year</span><span className="text-[14px] font-medium tabular-nums">{inr(b.annual_ctc)}</span></p>
-        <p className="text-[11.5px] leading-[18px] text-[#3b2f86]">{inr(b.monthly_ctc)} a month: fixed salary plus {inr(b.employer.total)} {mine ? "your" : "the"} employer adds for PF, pension{b.employer.esi ? ", ESI" : ""} and gratuity.</p>
+        <p className="text-[11.5px] leading-[18px] text-hr-primary">{inr(b.monthly_ctc)} a month: fixed salary plus {inr(b.employer.total)} {mine ? "your" : "the"} employer adds for PF, pension{b.employer.esi ? ", ESI" : ""} and gratuity.</p>
       </div>
     </>
   );

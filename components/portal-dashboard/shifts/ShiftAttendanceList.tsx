@@ -11,7 +11,7 @@ import { SearchBox, count, plainBtn } from "@/components/portal-dashboard/org-st
 import UserAvatar from "@/components/portal-dashboard/user-layout/UserAvatar";
 import { useEmployeePortal } from "@/lib/employeePortal";
 import { type AttendanceListData, type AttendanceRow, type Person } from "@/lib/shiftAttendance";
-import { HeroArt, Loading, MonthStepper, Notice, SELECT, TestTag, chip } from "./shiftUi";
+import { Loading, MonthStepper, Notice, SELECT, TestTag, chip } from "./shiftUi";
 
 type Month = { year: number; month: number };
 
@@ -66,7 +66,7 @@ export default function ShiftAttendanceList({ orgId, period, onPeriod, onOpen }:
   const grid = "xl:grid xl:grid-cols-[minmax(170px,1.1fr)_minmax(150px,0.9fr)_minmax(200px,1.5fr)_250px_16px] xl:items-center xl:gap-4";
   return (
     <div className="space-y-4 text-[#0b0b4f]">
-      <PageHero keepFacts eyebrow={<TestTag />} title="Shift based attendance calculation" text="Everyone's month, worked out from their own shift. The current attendance pages are unchanged." art={<HeroArt src="/portal/employee/art-calendar-purple.webp" />}
+      <PageHero keepFacts eyebrow={<TestTag />} title="Shift based attendance calculation" text="Everyone's month, worked out from their own shift. The current attendance pages are unchanged."
         facts={[{ label: "Days present", value: sum("present"), icon: <FaCheck /> }, { label: "Days absent", value: sum("absent"), icon: <FaXmark /> }, { label: "Late marks", value: sum("late"), icon: <FaRegClock /> }]}
         actions={<><MonthStepper {...period} onChange={onPeriod} /><HeroRefresh busy={loading} onClick={reload} /></>} />
       {error ? <ErrorBlock message={error} onRetry={reload} /> : null}

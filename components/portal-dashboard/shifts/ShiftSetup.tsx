@@ -12,7 +12,7 @@ import UserAvatar from "@/components/portal-dashboard/user-layout/UserAvatar";
 import { fmtDate } from "@/lib/employeePortal";
 import { type Shift, type ShiftChange, type ShiftSetupData, hours, offLabel, shiftApi } from "@/lib/shiftAttendance";
 import { AssignForm, type AssignTo, Confirm, type Save, ShiftForm } from "./ShiftForms";
-import { HeroArt, Loading, Notice, SELECT, ShiftLimits, WeekStrip, chip } from "./shiftUi";
+import { Loading, Notice, SELECT, ShiftLimits, WeekStrip, chip } from "./shiftUi";
 
 type View = "shifts" | "departments" | "people" | "changes";
 type Popup = { kind: "shift"; shift: Shift | null } | { kind: "assign"; to: AssignTo } | { kind: "delete"; shift: Shift } | { kind: "undo"; change: ShiftChange };
@@ -51,7 +51,6 @@ export default function ShiftSetup({ orgId }: { orgId: string }) {
   return (
     <div className="space-y-4 text-[#0b0b4f]">
       <PageHero keepFacts eyebrow={<><FaClock className="mr-1.5 inline text-[#ffb14d]" aria-hidden />Time &amp; pay</>} title="Shifts" text="Set the working days and hours, then choose who works them. Every other day is a weekly off."
-        art={<HeroArt src="/portal/employee/art-calendar-purple.webp" />}
         facts={[{ label: "Shifts", value: data.shifts.length, icon: <FaClock /> }, { label: "On a shift", value: data.people.length - without.length, icon: <FaUserClock /> }, { label: "No shift", value: without.length, icon: <FaUserSlash /> }]}
         actions={<><HeroButton icon={<FaPlus />} onClick={() => setPopup({ kind: "shift", shift: null })}>New shift</HeroButton><HeroRefresh busy={busy} onClick={load} /></>} />
 
