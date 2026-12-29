@@ -32,15 +32,17 @@ export type RoomState = { meeting: RoomInfo; me: number; members: Member[]; mess
 export type JoinAnswer = RoomState & { url: string; token: string };
 export type OwnerAction = "mute" | "cam_off" | "mic_lock" | "mic_unlock" | "cam_lock" | "cam_unlock" | "screen_allow" | "screen_stop" | "files_allow" | "files_stop" | "lower_hand" | "remove" | "block" | "unblock";
 
+/** `status`: the answer of the server; undefined when it could not be reached. */
+export class MeetingError extends Error { constructor(message: string, readonly status?: number) { super(message); } }
 /** One request to the meetings API; rejects with a message that can be shown. */
 export async function meetingRequest<T>(orgId: string, path = "", { method, body }: { method?: "GET" | "POST" | "PATCH"; body?: object | FormData } = {}): Promise<T> {
   const form = body instanceof FormData;
   const res = await fetch(`${API}/api/meetings${path}?org_id=${encodeURIComponent(orgId)}`, {
     method: method ?? (body ? "POST" : "GET"), body: form ? body : body ? JSON.stringify(body) : undefined,
     headers: { Authorization: `Bearer ${localStorage.getItem("token") ?? ""}`, ...(form ? {} : { "Content-Type": "application/json" }) },
-  }).catch(() => { throw new Error("Could not reach the server. Check your connection and try again."); });
+  }).catch(() => { throw new MeetingError("Could not reach the server. Check your connection and try again."); });
   const json = await res.json().catch(() => ({}));
-  if (!res.ok) throw new Error(json?.message || `Request failed (${res.status})`);
+  if (!res.ok) throw new MeetingError(json?.message || `Request failed (${res.status})`, res.status);
   return json.data as T;
 }
 
