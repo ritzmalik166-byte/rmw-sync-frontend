@@ -1,5 +1,6 @@
 "use client";
 
+import BackCloses from "@/components/portal-dashboard/kit/BackCloses";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
@@ -44,10 +45,10 @@ function requestTypeLabel(type: string): string {
 
 function statusBadgeClass(status: string): string {
   const s = status.toLowerCase();
-  if (s === "approved") return "bg-emerald-50 text-emerald-700 ring-emerald-200";
-  if (s === "rejected") return "bg-rose-50 text-rose-700 ring-rose-200";
-  if (s === "hr_pending") return "bg-violet-50 text-violet-700 ring-violet-200";
-  return "bg-amber-50 text-amber-700 ring-amber-200";
+  if (s === "approved") return "bg-hr-success-soft text-hr-success-ink ring-hr-success/25";
+  if (s === "rejected") return "bg-hr-absent-soft text-hr-absent-ink ring-hr-absent/25";
+  if (s === "hr_pending") return "bg-hr-leave-soft text-hr-leave-ink ring-hr-leave/25";
+  return "bg-hr-late-soft text-hr-late-ink ring-hr-late/25";
 }
 
 function statusLabel(status: string): string {
@@ -176,27 +177,27 @@ export default function MyRegularizationWorkspace() {
   }
 
   return (
-    <div className="min-h-full bg-slate-50/80">
-      <div className="sticky top-0 z-20 border-b border-slate-200 bg-white shadow-sm">
-        <div className="mx-auto flex max-w-5xl items-center gap-3 px-4 py-3">
+    <div className="pb-2">
+      <div className="hrms-card">
+        <div className="flex  items-center gap-3 px-4 py-3">
           <Link
             href={homeHref}
-            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-slate-200 text-slate-500 hover:bg-slate-50"
+            className="flex max-md:hidden h-11 w-11 shrink-0 items-center justify-center rounded-lg border border-hr-field text-hr-muted hover:bg-hr-subtle"
           >
             <ChevronLeft className="h-5 w-5" />
           </Link>
           <div className="min-w-0 flex-1">
-            <h1 className="truncate text-lg font-semibold text-slate-900">
+            <h1 className="truncate text-lg font-semibold text-hr-ink">
               Regularization
             </h1>
-            <p className="text-xs text-slate-500">
+            <p className="text-xs text-hr-muted">
               Track and manage attendance regularization requests
             </p>
           </div>
           <button
             type="button"
             onClick={() => void refreshAll()}
-            className="flex h-8 w-8 items-center justify-center rounded-lg border border-slate-200 text-slate-500 hover:bg-slate-50"
+            className="flex h-11 w-11 items-center justify-center rounded-lg border border-hr-field text-hr-muted hover:bg-hr-subtle"
             aria-label="Refresh"
           >
             <RefreshCw
@@ -205,41 +206,41 @@ export default function MyRegularizationWorkspace() {
           </button>
         </div>
 
-        <div className="mx-auto max-w-5xl border-t border-slate-100 px-4 py-3">
+        <div className=" border-t border-hr-line px-4 py-3">
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <div className="rounded-xl border border-indigo-100 bg-indigo-50/70 px-4 py-3">
-              <p className="text-[11px] font-semibold uppercase tracking-wide text-indigo-700/80">
+            <div className="rounded-xl border border-hr-line bg-hr-half-soft/70 px-4 py-3">
+              <p className="text-[11px] font-semibold uppercase tracking-wide text-hr-primary/80">
                 This month&apos;s balance
               </p>
               {balanceLoading ? (
-                <div className="mt-1 flex items-center gap-2 text-sm text-indigo-800">
+                <div className="mt-1 flex items-center gap-2 text-sm text-hr-primary">
                   <Loader2 className="h-4 w-4 animate-spin" aria-hidden />
                   Loading…
                 </div>
               ) : balance ? (
                 <div className="mt-1">
-                  <p className="text-xl font-bold tabular-nums text-indigo-900">
+                  <p className="text-xl font-semibold tabular-nums text-hr-primary">
                     {balance.remaining}
-                    <span className="ml-1 text-sm font-medium text-indigo-700">
+                    <span className="ml-1 text-sm font-medium text-hr-primary">
                       of {balance.balance} left
                     </span>
                   </p>
                   {balance.valid_from && balance.valid_to ? (
-                    <p className="text-[11px] text-indigo-700/80">
+                    <p className="text-[11px] text-hr-primary/80">
                       Valid {balance.valid_from} – {balance.valid_to}
                     </p>
                   ) : null}
                 </div>
               ) : (
-                <p className="mt-1 text-sm text-slate-500">No balance data</p>
+                <p className="mt-1 text-sm text-hr-muted">No balance data</p>
               )}
             </div>
             <Link
               href={applyHref}
               className={`inline-flex items-center gap-1.5 rounded-lg px-4 py-2 text-sm font-semibold text-white transition ${
                 balance?.is_available
-                  ? "bg-indigo-600 hover:bg-indigo-700"
-                  : "bg-slate-400 pointer-events-none cursor-not-allowed"
+                  ? "bg-hr-primary hover:bg-hr-primary-dark"
+                  : "bg-hr-muted pointer-events-none cursor-not-allowed"
               }`}
               aria-disabled={!balance?.is_available}
               onClick={(e) => {
@@ -253,27 +254,27 @@ export default function MyRegularizationWorkspace() {
         </div>
       </div>
 
-      <div className="mx-auto max-w-5xl space-y-4 px-4 py-4 pb-24 lg:pb-6">
+      <div className=" space-y-4 px-4 py-4 pb-24 lg:pb-6">
         {error ? (
-          <div className="flex items-start gap-2 rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-sm text-rose-700">
+          <div className="flex items-start gap-2 rounded-lg border border-hr-absent/25 bg-hr-absent-soft px-3 py-2 text-sm text-hr-absent-ink">
             <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
             {error}
           </div>
         ) : null}
 
-        <div className="flex gap-1 rounded-xl border border-slate-200 bg-slate-100/80 p-1">
+        <div className="flex gap-1 rounded-xl border border-hr-field bg-hr-fill/80 p-1">
           <button
             type="button"
             onClick={() => setActiveTab("requests")}
             className={`flex flex-1 items-center justify-center gap-1.5 rounded-lg px-3 py-2 text-xs font-semibold transition ${
               activeTab === "requests"
-                ? "bg-white text-indigo-700 shadow-sm"
-                : "text-slate-600 hover:text-slate-800"
+                ? "bg-white text-hr-primary shadow-sm"
+                : "text-hr-muted hover:text-hr-text"
             }`}
           >
             My requests
             {pendingCount > 0 ? (
-              <span className="rounded-full bg-amber-100 px-1.5 py-0.5 text-[10px] font-bold text-amber-700">
+              <span className="rounded-full bg-hr-late-soft px-1.5 py-0.5 text-[11px] font-semibold text-hr-late-ink">
                 {pendingCount}
               </span>
             ) : null}
@@ -283,13 +284,13 @@ export default function MyRegularizationWorkspace() {
             onClick={() => setActiveTab("hr_verification")}
             className={`flex flex-1 items-center justify-center gap-1.5 rounded-lg px-3 py-2 text-xs font-semibold transition ${
               activeTab === "hr_verification"
-                ? "bg-white text-violet-700 shadow-sm"
-                : "text-slate-600 hover:text-slate-800"
+                ? "bg-white text-hr-leave-ink shadow-sm"
+                : "text-hr-muted hover:text-hr-text"
             }`}
           >
             HR verification
             {hrPendingCount > 0 ? (
-              <span className="rounded-full bg-violet-100 px-1.5 py-0.5 text-[10px] font-bold text-violet-700">
+              <span className="rounded-full bg-hr-leave-soft px-1.5 py-0.5 text-[11px] font-semibold text-hr-leave-ink">
                 {hrPendingCount}
               </span>
             ) : null}
@@ -305,13 +306,13 @@ export default function MyRegularizationWorkspace() {
                 onClick={() => setStatusFilter(status)}
                 className={`rounded-full px-3 py-1 text-xs font-medium capitalize ring-1 ring-inset transition ${
                   statusFilter === status
-                    ? "bg-indigo-600 text-white ring-indigo-600"
-                    : "bg-white text-slate-500 ring-slate-200 hover:bg-slate-50"
+                    ? "bg-hr-primary text-white ring-hr-primary"
+                    : "bg-white text-hr-muted ring-hr-field hover:bg-hr-subtle"
                 }`}
               >
                 {status}
                 {status === "pending" && pendingCount > 0 ? (
-                  <span className="ml-1 rounded-full bg-white/20 px-1.5 py-0.5 text-[10px]">
+                  <span className="ml-1 rounded-full bg-white/20 px-1.5 py-0.5 text-[11px]">
                     {pendingCount}
                   </span>
                 ) : null}
@@ -319,24 +320,24 @@ export default function MyRegularizationWorkspace() {
             ))}
           </div>
         ) : (
-          <p className="text-xs text-slate-500">
+          <p className="text-xs text-hr-muted">
             Requests forwarded by your reporting manager and awaiting HR approval.
           </p>
         )}
 
         {loading ? (
           <div className="flex justify-center py-16">
-            <Loader2 className="h-8 w-8 animate-spin text-indigo-600" />
+            <Loader2 className="h-8 w-8 animate-spin text-hr-primary" />
           </div>
         ) : filteredRequests.length === 0 ? (
-          <div className="rounded-xl border border-slate-200 bg-white px-6 py-12 text-center">
-            <RotateCcw className="mx-auto h-9 w-9 text-slate-300" />
-            <p className="mt-3 text-sm font-medium text-slate-800">
+          <div className="rounded-xl border border-hr-field bg-white px-6 py-12 text-center">
+            <RotateCcw className="mx-auto h-9 w-9 text-hr-idle" />
+            <p className="mt-3 text-sm font-medium text-hr-text">
               {activeTab === "hr_verification"
                 ? "No HR verification requests"
                 : "No regularization requests"}
             </p>
-            <p className="mt-1 text-xs text-slate-500">
+            <p className="mt-1 text-xs text-hr-muted">
               {activeTab === "hr_verification"
                 ? "When your manager forwards a request to HR, it will appear here."
                 : statusFilter === "all"
@@ -346,7 +347,7 @@ export default function MyRegularizationWorkspace() {
             {activeTab === "requests" && statusFilter === "all" && balance?.is_available ? (
               <Link
                 href={applyHref}
-                className="mt-4 inline-flex rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-700"
+                className="mt-4 inline-flex rounded-lg bg-hr-primary px-4 py-2 text-sm font-semibold text-white hover:bg-hr-primary-dark"
               >
                 Apply regularization
               </Link>
@@ -360,14 +361,14 @@ export default function MyRegularizationWorkspace() {
               return (
                 <article
                   key={row.id}
-                  className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm"
+                  className="rounded-xl border border-hr-field bg-white p-4 shadow-sm"
                 >
                   <div className="flex flex-wrap items-start justify-between gap-2">
                     <div>
-                      <p className="text-sm font-semibold text-slate-900">
+                      <p className="text-sm font-semibold text-hr-ink">
                         {requestTypeLabel(row.request_type)}
                       </p>
-                      <p className="text-xs text-slate-500">
+                      <p className="text-xs text-hr-muted">
                         {formatDate(row.action_date)}
                       </p>
                     </div>
@@ -378,12 +379,12 @@ export default function MyRegularizationWorkspace() {
                     </span>
                   </div>
 
-                  <div className="mt-3 flex flex-wrap gap-3 text-sm text-slate-700">
+                  <div className="mt-3 flex flex-wrap gap-3 text-sm text-hr-muted">
                     {(row.request_type === "check_in" ||
                       row.request_type === "both") &&
                     row.check_in_time ? (
                       <span className="inline-flex items-center gap-1">
-                        <Clock className="h-3.5 w-3.5 text-emerald-600" />
+                        <Clock className="h-3.5 w-3.5 text-hr-success-ink" />
                         In {formatTimeValue(row.check_in_time)}
                       </span>
                     ) : null}
@@ -391,35 +392,35 @@ export default function MyRegularizationWorkspace() {
                       row.request_type === "both") &&
                     row.check_out_time ? (
                       <span className="inline-flex items-center gap-1">
-                        <Clock className="h-3.5 w-3.5 text-rose-600" />
+                        <Clock className="h-3.5 w-3.5 text-hr-absent-ink" />
                         Out {formatTimeValue(row.check_out_time)}
                       </span>
                     ) : null}
                   </div>
 
-                  <p className="mt-2 line-clamp-3 text-xs text-slate-500">
+                  <p className="mt-2 line-clamp-3 text-xs text-hr-muted">
                     {row.reason}
                   </p>
 
                   {row.reporting_manager_name ? (
-                    <p className="mt-2 text-[11px] text-slate-400">
+                    <p className="mt-2 text-[11px] text-hr-muted">
                       Manager: {row.reporting_manager_name}
                     </p>
                   ) : null}
 
                   {row.review_comment ? (
-                    <p className="mt-2 rounded-lg bg-slate-50 px-3 py-2 text-xs text-slate-600">
+                    <p className="mt-2 rounded-lg bg-hr-subtle px-3 py-2 text-xs text-hr-muted">
                       <span className="font-medium">Review: </span>
                       {row.review_comment}
                     </p>
                   ) : null}
 
                   {canDelete ? (
-                    <div className="mt-3 flex gap-2 border-t border-slate-100 pt-3">
+                    <div className="mt-3 flex gap-2 border-t border-hr-line pt-3">
                       <button
                         type="button"
                         onClick={() => setDeleteTarget(row)}
-                        className="inline-flex items-center gap-1 rounded-lg border border-rose-200 px-3 py-1.5 text-xs font-medium text-rose-600 hover:bg-rose-50"
+                        className="inline-flex items-center gap-1 rounded-lg border border-hr-absent/25 px-3 py-1.5 text-xs font-medium text-hr-absent-ink hover:bg-hr-absent-soft"
                       >
                         <Trash2 className="h-3.5 w-3.5" />
                         Delete
@@ -434,12 +435,12 @@ export default function MyRegularizationWorkspace() {
       </div>
 
       {deleteTarget ? (
-        <div className="fixed inset-0 z-50 flex items-end justify-center bg-slate-900/40 p-4 sm:items-center">
-          <div className="w-full max-w-sm rounded-2xl bg-white p-5 shadow-xl">
-            <h3 className="text-base font-semibold text-slate-900">
+        <div className="fixed inset-0 z-50 flex items-end justify-center bg-hr-nav/50 md:items-center md:p-4"><BackCloses onClose={() => setDeleteTarget(null)} />
+          <div className="w-full max-w-sm rounded-xl bg-white p-5 shadow-xl">
+            <h3 className="text-base font-semibold text-hr-ink">
               Delete request?
             </h3>
-            <p className="mt-2 text-sm text-slate-600">
+            <p className="mt-2 text-sm text-hr-muted">
               This will remove your {requestTypeLabel(deleteTarget.request_type).toLowerCase()}{" "}
               request for {formatDate(deleteTarget.action_date)}. Your balance
               will be restored if applicable.
@@ -449,7 +450,7 @@ export default function MyRegularizationWorkspace() {
                 type="button"
                 onClick={() => setDeleteTarget(null)}
                 disabled={deleting}
-                className="flex-1 rounded-lg border border-slate-200 px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50"
+                className="flex-1 rounded-lg border border-hr-field px-4 py-2 text-sm font-medium text-hr-muted hover:bg-hr-subtle"
               >
                 Cancel
               </button>
@@ -457,7 +458,7 @@ export default function MyRegularizationWorkspace() {
                 type="button"
                 onClick={() => void confirmDelete()}
                 disabled={deleting}
-                className="flex-1 rounded-lg bg-rose-600 px-4 py-2 text-sm font-semibold text-white hover:bg-rose-700 disabled:opacity-50"
+                className="flex-1 rounded-lg bg-hr-absent px-4 py-2 text-sm font-semibold text-white hover:bg-hr-absent disabled:opacity-50"
               >
                 {deleting ? "Deleting…" : "Delete"}
               </button>
