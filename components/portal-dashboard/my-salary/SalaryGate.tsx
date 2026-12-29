@@ -52,10 +52,10 @@ export default function SalaryGate({ orgId, note, onUnlock }: {
             <div className="relative flex-1">
               <input id="salary-password" type={show ? "text" : "password"} value={password} onChange={(e) => setPassword(e.target.value)} placeholder="Login password" aria-label="Login password" autoComplete="off" autoFocus disabled={busy}
                 aria-invalid={Boolean(error)} aria-describedby={message ? "salary-password-note" : undefined}
-                className={`h-10 w-full rounded-xl border bg-white px-3.5 pr-11 text-[16px] outline-none transition placeholder:text-hr-muted focus:border-hr-primary focus:ring-2 focus:ring-hr-primary/20 disabled:opacity-70 sm:text-[13px] ${error ? "border-hr-absent" : "border-hr-field"}`} />
+                className={`h-10 w-full rounded-xl border bg-white max-md:h-11 px-3.5 pr-11 text-[16px] outline-none transition placeholder:text-hr-muted focus:border-hr-primary focus:ring-2 focus:ring-hr-primary/20 disabled:opacity-70 sm:text-[13px] ${error ? "border-hr-absent" : "border-hr-field"}`} />
               <button type="button" onClick={() => setShow(!show)} aria-label={show ? "Hide password" : "Show password"} className="absolute inset-y-0 right-0 flex w-11 items-center justify-center text-hr-primary">{show ? <FaEyeSlash aria-hidden /> : <FaEye aria-hidden />}</button>
             </div>
-            <button type="submit" disabled={busy} className="h-10 whitespace-nowrap rounded-xl bg-hr-primary px-5 text-[13px] font-semibold text-white transition active:scale-[0.99] disabled:opacity-70 sm:min-w-[128px]">{busy ? "Checking…" : "View salary"}</button>
+            <button type="submit" disabled={busy} className="h-10 whitespace-nowrap max-md:h-11 rounded-xl bg-hr-primary px-5 text-[13px] font-semibold text-white transition active:scale-[0.99] disabled:opacity-70 sm:min-w-[128px]">{busy ? "Checking…" : "View salary"}</button>
           </div>
           <div className="mt-2 flex flex-wrap items-start justify-between gap-x-4 gap-y-1 text-[12px] leading-5">
             {message ? <p id="salary-password-note" role={error ? "alert" : "status"} className={error ? "font-medium text-hr-absent-ink" : "text-hr-muted"}>{message}</p> : null}

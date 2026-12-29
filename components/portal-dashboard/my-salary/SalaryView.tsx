@@ -24,7 +24,7 @@ const idOf = (m: { period_year: number; period_month: number }) => `${m.period_y
 /** Indian financial year (April to March) a month falls in, named by its first year. */
 const yearOf = (m: SalaryMonth) => (m.period_month >= 4 ? m.period_year : m.period_year - 1);
 const short = (m: SalaryMonth) => `${m.period_label.slice(0, 3)} ${m.period_year}`;
-const smallBtn = "inline-flex h-9 items-center gap-2 rounded-xl border border-hr-line bg-white px-3 text-[12.5px] font-semibold transition disabled:opacity-60";
+const smallBtn = "inline-flex h-9 items-center gap-2 max-md:h-11 rounded-xl border border-hr-line bg-white px-3 text-[12.5px] font-semibold transition disabled:opacity-60";
 
 /**
  * One person's salary: payslips, history, provident fund and the rules behind them. Employees see their own on
@@ -96,6 +96,20 @@ export default function SalaryView({ overview, months, person, actions, second, 
     ...(rates.pt_enabled || rates.tds_enabled ? [{ icon: <FaLandmark />, tone: T.yellow, title: "Taxes", text: `Professional tax: ${rates.pt_enabled ? `${inr(rates.pt_monthly_amount)} a month` : "none"}. Income tax: ${rates.tds_enabled ? "a monthly estimate under the new regime" : "not deducted"}.` }] : []),
   ];
 
+  const pfCard = (className: string) => (
+    <HomeCard icon={<FaPiggyBank />} iconClassName={`${T.orange} ${smallIcon}`} title="Provident fund" subtitle={span || "No months yet"} className={`flex h-full flex-col ${className}`} bodyClassName="flex flex-1 flex-col pt-3.5">
+      <HistoryTiles light items={[
+        { k: mine ? "You" : "Employee", v: inr(t.mine), icon: <FaUser />, bg: "bg-hr-late-soft", fg: "text-hr-late-ink" },
+        { k: "Employer", v: inr(t.employer), icon: <FaUserTie />, bg: "bg-hr-half-soft", fg: "text-hr-primary" },
+        { k: "Pension", v: inr(t.pension), icon: <FaShieldHeart />, bg: "bg-hr-leave-soft", fg: "text-hr-leave-ink" },
+      ]} />
+      <div className="mt-3 flex items-center justify-between gap-3 rounded-xl border border-hr-success/25 bg-hr-success-soft px-3.5 py-2.5">
+        <p className="text-[12.5px] font-semibold leading-5">In {mine ? "your" : "the"} PF account<span className="block text-[11.5px] font-normal leading-[18px] text-hr-text">{mine ? "Your" : "Employee"} share + employer</span></p>
+        <p className="text-[15px] font-medium tabular-nums">{inr(t.mine + t.employer)}</p>
+      </div>
+    </HomeCard>
+  );
+
   const lockedMonth = (
     <div className="flex items-center gap-3 rounded-xl border border-dashed border-hr-line bg-hr-subtle px-3 py-2.5">
       <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-hr-half-soft text-[13.5px] text-hr-primary" aria-hidden><FaRegHourglassHalf /></span>
@@ -117,7 +131,7 @@ export default function SalaryView({ overview, months, person, actions, second, 
                   {years.map((y) => <option key={y} value={`fy${y}`}>FY {y}–{String(y + 1).slice(2)}</option>)}
                 </select>
               ) : null}
-              <button type="button" onClick={reload} disabled={loading} aria-label="Refresh" className={`${quietBtn} w-10 px-0!`}><FaArrowRotateRight className={loading ? "animate-spin" : ""} aria-hidden /></button>
+              <button type="button" onClick={reload} disabled={loading} aria-label="Refresh" className={`${quietBtn} w-10 px-0! max-md:w-11`}><FaArrowRotateRight className={loading ? "animate-spin" : ""} aria-hidden /></button>
               {actions}
             </>
           )}>
@@ -139,17 +153,7 @@ export default function SalaryView({ overview, months, person, actions, second, 
           </div>
         </HistoryHero>
 
-        <HomeCard icon={<FaPiggyBank />} iconClassName={`${T.orange} ${smallIcon}`} title="Provident fund" subtitle={span || "No months yet"} className={`flex h-full flex-col ${view === "second" ? "max-lg:hidden" : ""}`} bodyClassName="flex flex-1 flex-col pt-3.5">
-          <HistoryTiles light items={[
-            { k: mine ? "You" : "Employee", v: inr(t.mine), icon: <FaUser />, bg: "bg-hr-late-soft", fg: "text-hr-late-ink" },
-            { k: "Employer", v: inr(t.employer), icon: <FaUserTie />, bg: "bg-hr-half-soft", fg: "text-hr-primary" },
-            { k: "Pension", v: inr(t.pension), icon: <FaShieldHeart />, bg: "bg-hr-leave-soft", fg: "text-hr-primary" },
-          ]} />
-          <div className="mt-3 flex items-center justify-between gap-3 rounded-xl border border-hr-success/25 bg-hr-success-soft px-3.5 py-2.5">
-            <p className="text-[12.5px] font-semibold leading-5">In {mine ? "your" : "the"} PF account<span className="block text-[11.5px] font-normal leading-[18px] text-hr-text">{mine ? "Your" : "Employee"} share + employer</span></p>
-            <p className="text-[15px] font-medium tabular-nums">{inr(t.mine + t.employer)}</p>
-          </div>
-        </HomeCard>
+        {pfCard(slip ? "max-lg:hidden" : "")}
       </div>
 
       {error ? <p role="alert" className="flex items-start gap-2 rounded-xl bg-hr-absent-soft px-4 py-3 text-[12.5px] leading-5 text-hr-absent-ink"><FaTriangleExclamation className="mt-[3px] shrink-0" aria-hidden />{error}</p> : null}
@@ -173,7 +177,8 @@ export default function SalaryView({ overview, months, person, actions, second, 
 
       {view === "second" ? second.content(slip) : slip ? (
         <>
-
+          {/* phones and tablets: under the tabs, so the tabs stay where they are */}
+          {view === "pf" ? pfCard("lg:hidden") : null}
           <div className={`grid items-start gap-[14px] min-[1400px]:grid-cols-[minmax(0,2fr)_minmax(0,1fr)] ${show("slip", "history")}`}>
             <HomeCard className={show("slip")} icon={<FaFileInvoice />} iconClassName={`${T.purple} ${smallIcon}`} title={`${slip.period_label} payslip`} subtitle={<span className="flex flex-wrap items-center gap-x-2 gap-y-1">{slip.payslip_no} <StatusTag status={slip.status} /></span>}
               action={<div className="max-sm:hidden"><SlipButtons label={slip.period_label} busy={busyFor(slip)} onPick={(k) => download(slip, k)} /></div>}>

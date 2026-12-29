@@ -49,8 +49,8 @@ export function SlipButtons({ label, busy, onPick, compact = false }: { label: s
       {([["pdf", "PDF", <FaFilePdf key="p" aria-hidden />, "text-hr-absent-ink"], ["xlsx", "Excel", <FaFileExcel key="x" aria-hidden />, "text-hr-success-ink"]] as const).map(([kind, name, icon, color]) => (
         <button key={kind} type="button" onClick={() => onPick(kind)} disabled={Boolean(busy)} aria-label={`Download ${label} payslip as ${name}`} title={`Download ${name}`}
           className={compact
-            ? `flex h-9 w-9 items-center justify-center rounded-xl border border-hr-line bg-white text-[15px] transition hover:border-hr-primary active:scale-95 disabled:opacity-50 ${color} ${busy === kind ? "animate-pulse" : ""}`
-            : `inline-flex h-9 items-center justify-center gap-2 whitespace-nowrap rounded-xl px-4 text-[13px] font-semibold transition active:scale-[0.98] disabled:opacity-60 ${kind === "pdf" ? "bg-hr-primary text-white" : "border border-hr-line bg-white text-hr-success-ink hover:border-hr-success"}`}>
+            ? `flex h-9 w-9 items-center justify-center rounded-xl border border-hr-line bg-white text-[15px] max-md:h-11 max-md:w-11 transition hover:border-hr-primary active:scale-95 disabled:opacity-50 ${color} ${busy === kind ? "animate-pulse" : ""}`
+            : `inline-flex h-9 items-center justify-center gap-2 max-md:h-11 whitespace-nowrap rounded-xl px-4 text-[13px] font-semibold transition active:scale-[0.98] disabled:opacity-60 ${kind === "pdf" ? "bg-hr-primary text-white" : "border border-hr-line bg-white text-hr-success-ink hover:border-hr-success"}`}>
           {icon}{compact ? null : busy === kind ? "Preparing…" : name}
         </button>
       ))}
@@ -84,10 +84,10 @@ export function PayslipBody({ slip: s, mine = true }: { slip: SalaryMonth; mine?
   const fixed = s.calc?.structure;
   const r = s.calc?.rates ?? {};
   const sums = [
-    { label: "Fixed salary", value: s.fixed_gross, sign: "", tone: "bg-hr-half-soft" },
-    { label: "Loss of pay", value: s.lop_amount, sign: "−", tone: "bg-hr-absent-soft" },
-    { label: "Deductions", value: s.total_deductions, sign: "−", tone: "bg-hr-late-soft" },
-    { label: "Take-home", value: s.net_pay, sign: "=", tone: "bg-hr-success-soft" },
+    { label: "Fixed salary", value: s.fixed_gross, sign: "", strong: false },
+    { label: "Loss of pay", value: s.lop_amount, sign: "−", strong: false },
+    { label: "Deductions", value: s.total_deductions, sign: "−", strong: false },
+    { label: "Take-home", value: s.net_pay, sign: "=", strong: true },
   ];
   const days = [
     { k: "Present", v: s.present_days, icon: <FaCheck />, tone: T.green }, { k: "Half days", v: s.half_days, icon: <FaCircleHalfStroke />, tone: T.yellow },
@@ -106,9 +106,9 @@ export function PayslipBody({ slip: s, mine = true }: { slip: SalaryMonth; mine?
     <div className="@container space-y-3">
       <dl className="grid grid-cols-2 gap-2 @min-[600px]:grid-cols-4 @min-[600px]:gap-2.5">
         {sums.map((x) => (
-          <div key={x.label} className={`rounded-xl px-3.5 py-2.5 ${x.tone}`}>
-            <dt className="text-[11.5px] leading-5 text-hr-ink">{x.label}</dt>
-            <dd className="whitespace-nowrap text-[14px] font-medium leading-6 tabular-nums @min-[700px]:text-[16px]">{x.sign ? <span className="mr-1 font-normal text-hr-muted">{x.sign}</span> : null}{inr(x.value)}</dd>
+          <div key={x.label} className={`rounded-xl border px-3.5 py-2.5 ${x.strong ? "border-hr-nav bg-hr-nav text-white" : "border-hr-line bg-hr-subtle"}`}>
+            <dt className={`text-[11.5px] leading-5 ${x.strong ? "text-hr-nav-text" : "text-hr-muted"}`}>{x.label}</dt>
+            <dd className="whitespace-nowrap text-[14px] font-medium leading-6 tabular-nums @min-[700px]:text-[16px]">{x.sign ? <span className={`mr-1 font-normal ${x.strong ? "text-hr-nav-text" : "text-hr-muted"}`}>{x.sign}</span> : null}{inr(x.value)}</dd>
           </div>
         ))}
       </dl>
@@ -145,8 +145,8 @@ export function PayslipBody({ slip: s, mine = true }: { slip: SalaryMonth; mine?
         <div className="mt-2 h-2 overflow-hidden rounded-full bg-hr-absent-soft" aria-hidden><div className="h-full rounded-full bg-hr-success" style={{ width: `${Math.min(100, (s.payable_days / (s.pay_basis_days || 1)) * 100)}%` }} /></div>
         <dl className="mt-3 grid grid-cols-3 gap-2 @min-[600px]:grid-cols-6">
           {days.map((d) => (
-            <div key={d.k} className={`rounded-xl px-2 py-2 text-center ${d.tone}`}>
-              <dd className="flex items-center justify-center gap-1.5 text-[13.5px] font-medium leading-6 tabular-nums"><span className="text-[11.5px]" aria-hidden>{d.icon}</span>{fmtDays(d.v)}</dd>
+            <div key={d.k} className="rounded-xl border border-hr-line bg-hr-subtle px-2 py-2 text-center">
+              <dd className="flex items-center justify-center gap-1.5 text-[13.5px] font-medium leading-6 tabular-nums"><span className={`flex h-5 w-5 items-center justify-center rounded-md text-[10.5px] ${d.tone}`} aria-hidden>{d.icon}</span>{fmtDays(d.v)}</dd>
               <dt className="text-[11.5px] leading-4 text-hr-ink">{d.k}</dt>
             </div>
           ))}
