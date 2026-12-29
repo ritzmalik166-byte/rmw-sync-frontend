@@ -77,7 +77,7 @@ Every page also uses the shared shell: `PortalSidebar`, `AppHeader` and the kit 
 | U17 | `/user-dashboard/:org_id/meetings` | `app/(portal)/user-dashboard/[org_id]/meetings/page.tsx` | MeetingsPage | Done |
 | U18 | `/user-dashboard/:org_id/exit-process` | `app/(portal)/user-dashboard/[org_id]/exit-process/page.tsx` | none | Done |
 | U19 | `/user-dashboard/:org_id/comp-off` | `app/(portal)/user-dashboard/[org_id]/comp-off/page.tsx` | MyCompOffWorkspace | Done |
-| U20 | `/user-dashboard/:org_id/comp-off/apply` | `app/(portal)/user-dashboard/[org_id]/comp-off/apply/page.tsx` | ApplyCompOffForm | Pending |
+| U20 | `/user-dashboard/:org_id/comp-off/apply` | `app/(portal)/user-dashboard/[org_id]/comp-off/apply/page.tsx` | ApplyCompOffForm | Done |
 | U21 | `/user-dashboard/:org_id/regularization` | `app/(portal)/user-dashboard/[org_id]/regularization/page.tsx` | MyRegularizationWorkspace | Pending |
 | U22 | `/user-dashboard/:org_id/regularization/apply` | `app/(portal)/user-dashboard/[org_id]/regularization/apply/page.tsx` | ApplyRegularizationForm | Pending |
 

@@ -26,7 +26,7 @@ import {
 } from "@/services/regularization";
 
 function inputCls() {
-  return "mt-1 w-full rounded-lg border border-slate-200 bg-white px-3 py-2.5 text-sm text-slate-800 outline-none transition focus:border-teal-400 focus:ring-2 focus:ring-teal-100";
+  return "mt-1 w-full rounded-lg border border-hr-field bg-white px-3 py-2.5 text-sm text-hr-text outline-none transition focus:border-hr-primary focus:ring-2 focus:ring-hr-line";
 }
 
 function roleLabel(role: RegularizationReportingManager["role"]): string {
@@ -247,59 +247,59 @@ export default function ApplyCompOffForm() {
   });
 
   return (
-    <div className="min-h-full bg-slate-50/80">
-      <div className="sticky top-0 z-20 border-b border-slate-200 bg-white shadow-sm">
-        <div className="mx-auto flex max-w-5xl items-center gap-3 px-4 py-3">
+    <div className="pb-2">
+      <div className="hrms-card">
+        <div className="flex  items-center gap-3 px-4 py-3">
           <Link
             href={listHref}
-            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-slate-200 text-slate-500 hover:bg-slate-50"
+            className="flex max-md:hidden h-11 w-11 shrink-0 items-center justify-center rounded-lg border border-hr-field text-hr-muted hover:bg-hr-subtle"
           >
             <ChevronLeft className="h-5 w-5" />
           </Link>
           <div className="min-w-0 flex-1">
-            <h1 className="truncate text-lg font-semibold text-slate-900">
+            <h1 className="truncate text-lg font-semibold text-hr-ink">
               Apply comp off
             </h1>
-            <p className="text-xs text-slate-500">
+            <p className="text-xs text-hr-muted">
               Select a worked date — check-in and check-out come from attendance
             </p>
           </div>
         </div>
       </div>
 
-      <div className="mx-auto max-w-5xl px-4 py-4 pb-24 lg:pb-6">
+      <div className=" px-4 py-4 pb-24 lg:pb-6">
         <form
           onSubmit={onSubmit}
-          className="space-y-4 rounded-xl border border-slate-200 bg-white p-4 shadow-sm lg:p-6"
+          className="space-y-4 rounded-xl border border-hr-field bg-white p-4 shadow-sm lg:p-6"
         >
           {formError ? (
-            <div className="flex items-start gap-2 rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-sm text-rose-700">
+            <div className="flex items-start gap-2 rounded-lg border border-hr-absent/25 bg-hr-absent-soft px-3 py-2 text-sm text-hr-absent-ink">
               <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
               {formError}
             </div>
           ) : null}
           {formSuccess ? (
-            <p className="rounded-lg bg-emerald-50 px-3 py-2 text-sm text-emerald-800">
+            <p className="rounded-lg bg-hr-success-soft px-3 py-2 text-sm text-hr-success-ink">
               {formSuccess}
             </p>
           ) : null}
 
           <div>
-            <div className="flex items-center justify-between gap-2">
-              <p className="flex items-center gap-2 text-sm font-semibold text-slate-800">
-                <CalendarDays className="h-4 w-4 text-teal-600" />
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <p className="flex items-center gap-2 whitespace-nowrap text-sm font-semibold text-hr-text">
+                <CalendarDays className="h-4 w-4 text-hr-primary" />
                 Select comp off date
               </p>
               <div className="flex items-center gap-1">
                 <button
                   type="button"
                   onClick={() => shiftMonth(-1)}
-                  className="flex h-8 w-8 items-center justify-center rounded-lg border border-slate-200 text-slate-500 hover:bg-slate-50"
+                  className="flex h-11 w-11 items-center justify-center rounded-lg border border-hr-field text-hr-muted hover:bg-hr-subtle"
                   aria-label="Previous month"
                 >
                   <ChevronLeft className="h-4 w-4" />
                 </button>
-                <span className="min-w-[9rem] text-center text-sm font-medium text-slate-700">
+                <span className="min-w-[9rem] text-center text-sm font-medium text-hr-muted">
                   {monthLabel}
                 </span>
                 <button
@@ -310,7 +310,7 @@ export default function ApplyCompOffForm() {
                     (viewYear === new Date().getFullYear() &&
                       viewMonth >= new Date().getMonth())
                   }
-                  className="flex h-8 w-8 items-center justify-center rounded-lg border border-slate-200 text-slate-500 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40"
+                  className="flex h-11 w-11 items-center justify-center rounded-lg border border-hr-field text-hr-muted hover:bg-hr-subtle disabled:cursor-not-allowed disabled:opacity-40"
                   aria-label="Next month"
                 >
                   <ChevronRight className="h-4 w-4" />
@@ -318,7 +318,7 @@ export default function ApplyCompOffForm() {
               </div>
             </div>
 
-            <div className="mt-3 grid grid-cols-7 gap-1 text-center text-[10px] font-semibold uppercase text-slate-400">
+            <div className="mt-3 grid grid-cols-7 gap-1 text-center text-[11px] font-semibold uppercase text-hr-muted">
               {["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"].map((d) => (
                 <div key={d}>{d}</div>
               ))}
@@ -339,12 +339,12 @@ export default function ApplyCompOffForm() {
                     onClick={() => void loadAttendanceForDate(cell.ymd!)}
                     className={`flex h-9 items-center justify-center rounded-lg text-sm font-medium transition ${
                       isFuture
-                        ? "cursor-not-allowed text-slate-300"
+                        ? "cursor-not-allowed text-hr-idle"
                         : isSelected
-                          ? "bg-teal-600 text-white shadow-sm"
+                          ? "bg-hr-primary text-white shadow-sm"
                           : isToday
-                            ? "bg-teal-50 text-teal-800 ring-1 ring-teal-200 hover:bg-teal-100"
-                            : "text-slate-700 hover:bg-slate-100"
+                            ? "bg-hr-half-soft text-hr-primary ring-1 ring-hr-line hover:bg-hr-half-soft"
+                            : "text-hr-muted hover:bg-hr-fill"
                     }`}
                   >
                     {cell.day}
@@ -352,60 +352,60 @@ export default function ApplyCompOffForm() {
                 );
               })}
             </div>
-            <p className="mt-2 text-[11px] text-slate-500">
+            <p className="mt-2 text-[11px] text-hr-muted">
               Future dates are disabled. Only dates with valid attendance can be
               submitted.
             </p>
           </div>
 
           {selectedDate ? (
-            <div className="rounded-xl border border-slate-200 bg-slate-50/80 p-4">
-              <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">
+            <div className="rounded-xl border border-hr-field bg-hr-subtle/80 p-4">
+              <p className="text-xs font-semibold uppercase tracking-wide text-hr-muted">
                 Attendance for {selectedDate}
               </p>
               {attendanceLoading ? (
-                <div className="mt-3 flex items-center gap-2 text-sm text-slate-600">
+                <div className="mt-3 flex items-center gap-2 text-sm text-hr-muted">
                   <Loader2 className="h-4 w-4 animate-spin" />
                   Loading attendance…
                 </div>
               ) : attendanceError && !attendanceRecord?.eligible ? (
-                <p className="mt-3 text-sm text-amber-800">{attendanceError}</p>
+                <p className="mt-3 text-sm text-hr-late-ink">{attendanceError}</p>
               ) : attendanceRecord?.eligible ? (
                 <div className="mt-3 space-y-3">
                   <div className="grid gap-3 sm:grid-cols-2">
-                    <div className="rounded-lg bg-white px-3 py-2 ring-1 ring-slate-200">
-                      <p className="text-[10px] font-semibold uppercase text-emerald-700/80">
+                    <div className="rounded-lg bg-white px-3 py-2 ring-1 ring-hr-field">
+                      <p className="text-[11px] font-semibold uppercase text-hr-success-ink/80">
                         Check in
                       </p>
-                      <p className="mt-1 flex items-center gap-1 text-lg font-bold tabular-nums text-slate-900">
-                        <Clock className="h-4 w-4 text-emerald-600" />
+                      <p className="mt-1 flex items-center gap-1 text-lg font-semibold tabular-nums text-hr-ink">
+                        <Clock className="h-4 w-4 text-hr-success-ink" />
                         {formatTimeDisplay(attendanceRecord.check_in)}
                       </p>
-                      <p className="text-[10px] text-slate-400">From attendance</p>
+                      <p className="text-[11px] text-hr-muted">From attendance</p>
                     </div>
-                    <div className="rounded-lg bg-white px-3 py-2 ring-1 ring-slate-200">
-                      <p className="text-[10px] font-semibold uppercase text-rose-700/80">
+                    <div className="rounded-lg bg-white px-3 py-2 ring-1 ring-hr-field">
+                      <p className="text-[11px] font-semibold uppercase text-hr-absent-ink/80">
                         Check out
                       </p>
-                      <p className="mt-1 flex items-center gap-1 text-lg font-bold tabular-nums text-slate-900">
-                        <Clock className="h-4 w-4 text-rose-600" />
+                      <p className="mt-1 flex items-center gap-1 text-lg font-semibold tabular-nums text-hr-ink">
+                        <Clock className="h-4 w-4 text-hr-absent-ink" />
                         {formatTimeDisplay(attendanceRecord.check_out)}
                       </p>
-                      <p className="text-[10px] text-slate-400">From attendance</p>
+                      <p className="text-[11px] text-hr-muted">From attendance</p>
                     </div>
                   </div>
                   <div className="flex flex-wrap gap-2">
-                    <span className="rounded-full bg-teal-50 px-2.5 py-0.5 text-xs font-semibold text-teal-800 ring-1 ring-teal-200">
+                    <span className="rounded-full bg-hr-half-soft px-2.5 py-0.5 text-xs font-semibold text-hr-primary ring-1 ring-hr-line">
                       {workStatusLabel(attendanceRecord.work_status)}
                     </span>
                     {attendanceRecord.attendance_status ? (
-                      <span className="rounded-full bg-slate-100 px-2.5 py-0.5 text-xs font-medium text-slate-600">
+                      <span className="rounded-full bg-hr-fill px-2.5 py-0.5 text-xs font-medium text-hr-muted">
                         Status: {attendanceRecord.attendance_status.replace(/_/g, " ")}
                       </span>
                     ) : null}
                   </div>
                   {attendanceRecord.existing_request?.query_status === "rejected" ? (
-                    <p className="text-xs text-amber-700">
+                    <p className="text-xs text-hr-late-ink">
                       Previous request for this date was rejected — you can
                       re-apply.
                     </p>
@@ -414,13 +414,13 @@ export default function ApplyCompOffForm() {
               ) : null}
             </div>
           ) : (
-            <p className="text-sm text-slate-500">
+            <p className="text-sm text-hr-muted">
               Pick a date on the calendar to load your attendance punches.
             </p>
           )}
 
           <label className="block">
-            <span className="text-xs font-semibold text-slate-600">Reason</span>
+            <span className="text-xs font-semibold text-hr-muted">Reason</span>
             <textarea
               required
               rows={3}
@@ -433,18 +433,18 @@ export default function ApplyCompOffForm() {
           </label>
 
           <label className="block">
-            <span className="text-xs font-semibold text-slate-600">
+            <span className="text-xs font-semibold text-hr-muted">
               Reporting manager
             </span>
             {managersLoading ? (
-              <div className="mt-2 flex items-center gap-2 text-sm text-slate-500">
+              <div className="mt-2 flex items-center gap-2 text-sm text-hr-muted">
                 <Loader2 className="h-4 w-4 animate-spin" aria-hidden />
                 Loading managers…
               </div>
             ) : managersError ? (
-              <p className="mt-2 text-sm text-rose-700">{managersError}</p>
+              <p className="mt-2 text-sm text-hr-absent-ink">{managersError}</p>
             ) : managers.length === 0 ? (
-              <p className="mt-2 text-sm text-amber-800">
+              <p className="mt-2 text-sm text-hr-late-ink">
                 No reporting managers available. Contact HR if you are not
                 assigned to a team.
               </p>
@@ -464,7 +464,7 @@ export default function ApplyCompOffForm() {
                     </option>
                   ))}
                 </select>
-                <p className="mt-1.5 text-[11px] text-slate-500">
+                <p className="mt-1.5 text-[11px] text-hr-muted">
                   {managerSource === "team_leaders"
                     ? "Showing team leaders from your assigned teams."
                     : "You are not in a team — select HR or organization admin."}
@@ -476,21 +476,21 @@ export default function ApplyCompOffForm() {
           <div className="flex gap-2 pt-2">
             <Link
               href={listHref}
-              className="flex-1 rounded-xl border border-slate-200 px-4 py-2.5 text-center text-sm font-semibold text-slate-700 hover:bg-slate-50"
+              className="flex-1 rounded-xl border border-hr-field px-4 py-2.5 text-center text-sm font-semibold text-hr-muted hover:bg-hr-subtle"
             >
               Cancel
             </Link>
             <button
               type="submit"
               disabled={!canSubmit || submitting || managersLoading}
-              className="flex-1 rounded-xl bg-teal-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-teal-700 disabled:cursor-not-allowed disabled:opacity-50"
+              className="flex-1 rounded-xl bg-hr-primary px-4 py-2.5 text-sm font-semibold text-white hover:bg-hr-primary-dark disabled:cursor-not-allowed disabled:opacity-50"
             >
               {submitting ? "Submitting…" : "Submit comp off"}
             </button>
           </div>
 
           <p className="text-center">
-            <Link href={homeHref} className="text-xs text-slate-400 hover:text-slate-600">
+            <Link href={homeHref} className="text-xs text-hr-muted hover:text-hr-muted">
               Back to dashboard
             </Link>
           </p>
