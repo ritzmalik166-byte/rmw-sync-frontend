@@ -61,7 +61,7 @@ Every page also uses the shared shell: `PortalSidebar`, `AppHeader` and the kit 
 | U1 | `/user-dashboard/:org_id/home` | `app/(portal)/user-dashboard/[org_id]/home/page.tsx` | EmployeeHomeDashboard | Done |
 | U2 | `/user-dashboard/:org_id/tasks-management` | `app/(portal)/user-dashboard/[org_id]/tasks-management/page.tsx` | ui, homeUi, historyUi, taskUi, ColleagueProfile, UserAvatar | Done |
 | U3 | `/user-dashboard/:org_id/tasks-management/:task_id` | `app/(portal)/user-dashboard/[org_id]/tasks-management/[task_id]/page.tsx` | homeUi, historyUi, taskUi, ColleagueProfile, PortalPageLoader, PortalResponseModal | Done |
-| U4 | `/user-dashboard/:org_id/shift-attendance` | `app/(portal)/user-dashboard/[org_id]/shift-attendance/page.tsx` | ShiftAttendanceMonth | Pending |
+| U4 | `/user-dashboard/:org_id/shift-attendance` | `app/(portal)/user-dashboard/[org_id]/shift-attendance/page.tsx` | ShiftAttendanceMonth | Done |
 | U5 | `/user-dashboard/:org_id/shift-salary` | `app/(portal)/user-dashboard/[org_id]/shift-salary/page.tsx` | MyShiftSalary | Pending |
 | U6 | `/user-dashboard/:org_id/attendance-history` | `app/(portal)/user-dashboard/[org_id]/attendance-history/page.tsx` | AttendanceRecords | Pending |
 | U7 | `/user-dashboard/:org_id/attendance-history/analytics` | `app/(portal)/user-dashboard/[org_id]/attendance-history/analytics/page.tsx` | AttendanceAnalytics | Pending |
