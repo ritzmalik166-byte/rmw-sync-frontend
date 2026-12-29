@@ -1,5 +1,6 @@
 "use client";
 
+import BackCloses from "@/components/portal-dashboard/kit/BackCloses";
 import { AlertCircle, CheckCircle2, Info, X } from "lucide-react";
 
 export type PortalResponseVariant = "success" | "error" | "info";
@@ -74,7 +75,7 @@ export default function PortalResponseModal({
       role="dialog"
       aria-modal="true"
       aria-labelledby="portal-response-title"
-    >
+    ><BackCloses onClose={onClose} />
       <button
         type="button"
         aria-label="Close dialog"
@@ -93,7 +94,7 @@ export default function PortalResponseModal({
               <Icon className={`h-6 w-6 ${styles.iconColor}`} strokeWidth={2.2} />
             </div>
             <div className="min-w-0 flex-1 pt-0.5">
-              <p className="text-[10px] font-semibold uppercase tracking-wider text-hr-muted">
+              <p className="text-[11px] font-semibold uppercase tracking-wider text-hr-muted">
                 {variant === "success"
                   ? "Success"
                   : variant === "error"
