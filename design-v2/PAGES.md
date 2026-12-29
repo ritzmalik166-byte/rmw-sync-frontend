@@ -43,7 +43,7 @@ Every page also uses the shared shell: `PortalSidebar`, `AppHeader` and the kit 
 | M29 | `/dashboard/:org_id/my-attendance-history/analytics` | `app/(portal)/dashboard/[org_id]/my-attendance-history/analytics/page.tsx` | AttendanceAnalytics | Done |
 | M30 | `/dashboard/:org_id/my-attendance-history/punches` | `app/(portal)/dashboard/[org_id]/my-attendance-history/punches/page.tsx` | PunchLog | Done |
 | M31 | `/dashboard/:org_id/my-attendance-history/rules` | `app/(portal)/dashboard/[org_id]/my-attendance-history/rules/page.tsx` | RulesPolicy | Done |
-| M32 | `/dashboard/:org_id/my-leaves` | `app/(portal)/dashboard/[org_id]/my-leaves/page.tsx` | EmployeeLeaves, homeUi | Pending |
+| M32 | `/dashboard/:org_id/my-leaves` | `app/(portal)/dashboard/[org_id]/my-leaves/page.tsx` | EmployeeLeaves, homeUi | Done |
 | M33 | `/dashboard/:org_id/asset-management` | `app/(portal)/dashboard/[org_id]/asset-management/page.tsx` | AssetManagement, homeUi | Pending |
 | M34 | `/dashboard/:org_id/meetings` | `app/(portal)/dashboard/[org_id]/meetings/page.tsx` | MeetingsPage | Pending |
 | M35 | `/dashboard/:org_id/organization-settings/manage-organization-information` | `app/(portal)/dashboard/[org_id]/organization-settings/manage-organization-information/page.tsx` | homeUi, OrganizationInfo | Pending |
