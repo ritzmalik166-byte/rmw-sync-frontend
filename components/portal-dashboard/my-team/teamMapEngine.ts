@@ -3,41 +3,30 @@ import "d3-transition";
 import { zoom, zoomIdentity, type D3ZoomEvent } from "d3-zoom";
 import type { MapNode, TeamTree } from "@/lib/teamMap";
 
-/** Draws the team tree: a WebGL paper backdrop, the tree on an HTML5 canvas above it, and d3-zoom for pan, wheel and pinch. */
+/** Draws the team tree: a WebGL dot grid, the tree on an HTML5 canvas above it, and d3-zoom for pan, wheel and pinch. */
 
 const TONES = [
-  { line: "#b9a3f1", soft: "#ece5ff", ink: "#5a34cb" },
-  { line: "#92c1f6", soft: "#deecfd", ink: "#0b57b0" },
-  { line: "#90d3a6", soft: "#dcf1de", ink: "#0a7f45" },
-  { line: "#f8bd84", soft: "#fee0c0", ink: "#a84a00" },
-  { line: "#f1a5bd", soft: "#fde2e6", ink: "#b80f36" },
-  { line: "#cfc7de", soft: "#eae6f2", ink: "#4a4d78" },
+  { line: "#93b4f5", soft: "#eff4ff", ink: "#1d4ed8" },
+  { line: "#8fb3cf", soft: "#eaf1f7", ink: "#1b4470" },
+  { line: "#86c7ae", soft: "#e9f7f1", ink: "#047857" },
+  { line: "#e2b878", soft: "#fdf5e6", ink: "#92400e" },
+  { line: "#e3a3a3", soft: "#fdf0f0", ink: "#b91c1c" },
+  { line: "#c5cbd6", soft: "#f1f3f7", ink: "#374151" },
 ];
-const AVATARS = [["#8b5cf6", "#5a34cb"], ["#ff9a3d", "#f3184a"], ["#22c98d", "#0b8f50"], ["#4aa8ff", "#0b62c8"], ["#f76bb5", "#8a2fd0"]];
+const AVATARS = [["#1d4ed8", "#1d4ed8"], ["#92400e", "#92400e"], ["#047857", "#047857"], ["#1b4470", "#1b4470"], ["#6d28d9", "#6d28d9"]];
 const PLACEHOLDER_IMAGE = /dicebear\.com|pravatar\.cc|ui-avatars\.com/i;
-const INK = "#0b0b4f", MUTED = "#4a4d78";
+const INK = "#111827", MUTED = "#5b6472";
 
 const VERTEX = "attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}";
 const FRAGMENT = `precision highp float;
 uniform vec2 size;uniform vec3 view;uniform float dpr;
-float hash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
-float noise(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hash(i),hash(i+vec2(1,0)),f.x),mix(hash(i+vec2(0,1)),hash(i+vec2(1,1)),f.x),f.y);}
 float dots(vec2 w,float step,float r){vec2 g=abs(fract(w/step+.5)-.5)*step*view.z;return 1.-smoothstep(r-.6,r+.6,length(g));}
 void main(){
-  vec2 px=vec2(gl_FragCoord.x,size.y-gl_FragCoord.y)/dpr;vec2 uv=px/(size/dpr);
-  vec3 c=mix(vec3(.996,.957,.925),vec3(.929,.902,.992),clamp(uv.x*.45+uv.y*.7,0.,1.));
-  // sheets of paper that move slower than the tree, for depth
-  for(int i=0;i<3;i++){
-    float k=float(i),d=.12+.1*k;vec2 q=(px-view.xy*d)/520.;
-    float h=noise(vec2(q.x*1.3+k*7.,k*3.))*.55+.34+k*.2;float y=(px.y-view.y*d*.35)/(size.y/dpr);
-    float e=y-h;vec3 sheet=mix(vec3(.957,.918,.988),vec3(.988,.925,.898),k*.5);
-    c=mix(c,c*.965,(1.-smoothstep(0.,.05,-e))*step(e,0.)*.6);
-    c=mix(c,sheet,smoothstep(-.001,.002,e)*.55);
-  }
+  vec2 px=vec2(gl_FragCoord.x,size.y-gl_FragCoord.y)/dpr;
+  vec3 c=vec3(.957,.965,.98);
   vec2 w=(px-view.xy)/view.z;float l=log2(1./view.z);float f=fract(l),s=28.*exp2(floor(l));
   float a=max(dots(w,s*2.,1.25),dots(w,s,1.25)*(1.-f));
-  c=mix(c,vec3(.62,.54,.86),a*.5);
-  c+=(hash(gl_FragCoord.xy)-.5)*.018;
+  c=mix(c,vec3(.67,.72,.79),a*.6);
   gl_FragColor=vec4(c,1.);
 }`;
 
@@ -177,16 +166,16 @@ export function createTeamMap({ box, backdrop, canvas, pulse, minimap, tree, meI
 
   function drawNode(n: MapNode, detail: boolean) {
     const { x, y, w, h } = n, tone = TONES[n.tone], isMe = n === me, r = n.kind === "group" ? h / 2 : 18;
-    ctx.fillStyle = "rgba(70,50,140,.13)";
+    ctx.fillStyle = "rgba(16,24,40,.06)";
     rounded(x + 1, y + 5, w, h, r); ctx.fill();
     if (isMe || n.kind === "root") {
       const fill = ctx.createLinearGradient(x, y, x + w, y + h);
-      fill.addColorStop(0, isMe ? "#7a50ee" : "#2a1f6b"); fill.addColorStop(1, isMe ? "#5a34cb" : "#4a35a8");
+      fill.addColorStop(0, isMe ? "#1d4ed8" : "#0b1f36"); fill.addColorStop(1, isMe ? "#1d4ed8" : "#0b1f36");
       ctx.fillStyle = fill;
-    } else ctx.fillStyle = n.kind === "group" ? tone.soft : "#fffdfc";
+    } else ctx.fillStyle = n.kind === "group" ? tone.soft : "#ffffff";
     rounded(x, y, w, h, r); ctx.fill();
     ctx.lineWidth = n === hover || n === marked ? 3 : 1.5;
-    ctx.strokeStyle = n === marked ? "#fb7a0a" : n === hover ? "#5a34cb" : isMe ? "#fff" : n.kind === "root" ? "#5a48b8" : tone.line;
+    ctx.strokeStyle = n === marked ? "#d97706" : n === hover ? "#1d4ed8" : isMe ? "#fff" : n.kind === "root" ? "#0b1f36" : tone.line;
     ctx.stroke();
 
     const dark = isMe || n.kind === "root";
@@ -209,16 +198,16 @@ export function createTeamMap({ box, backdrop, canvas, pulse, minimap, tree, meI
     const tag = isMe ? "You" : n.kind === "root" ? "Owner" : n.kind === "lead" ? "Team lead" : "";
     if (n.kind === "root" || !tag) {
       text(n.label, tx, y + h / 2 - 3, room, n.kind === "root" ? "700 16px" : "600 14px", dark ? "#fff" : INK);
-      text(isMe && n.kind === "root" ? "You · Owner" : n.note, tx, y + h / 2 + 15, room, "500 12px", dark ? "#ddd5ff" : MUTED);
+      text(isMe && n.kind === "root" ? "You · Owner" : n.note, tx, y + h / 2 + 15, room, "500 12px", dark ? "#b9c6d8" : MUTED);
       return;
     }
     text(n.label, tx, y + h / 2 - 5, room, "700 14px", dark ? "#fff" : INK);
     ctx.font = `700 11px ${font}`;
     const tw = ctx.measureText(tag).width + 14;
-    ctx.fillStyle = isMe ? "#fba806" : "#fdedbd";
+    ctx.fillStyle = isMe ? "#e4ae44" : "#fdf5e6";
     rounded(tx, y + h / 2 + 3, tw, 18, 6); ctx.fill();
-    ctx.fillStyle = isMe ? "#2a1f6b" : "#855400"; ctx.fillText(tag, tx + 7, y + h / 2 + 16);
-    text(n.note, tx + tw + 7, y + h / 2 + 16, room - tw - 7, "500 12px", dark ? "#ddd5ff" : MUTED);
+    ctx.fillStyle = isMe ? "#0b1f36" : "#92400e"; ctx.fillText(tag, tx + 7, y + h / 2 + 16);
+    text(n.note, tx + tw + 7, y + h / 2 + 16, room - tw - 7, "500 12px", dark ? "#b9c6d8" : MUTED);
   }
 
   function drawMinimap() {
@@ -228,14 +217,14 @@ export function createTeamMap({ box, backdrop, canvas, pulse, minimap, tree, meI
     mini.setTransform(dpr, 0, 0, dpr, 0, 0);
     mini.clearRect(0, 0, mw, mh);
     for (const n of tree.nodes) {
-      mini.fillStyle = n === me ? "#5a34cb" : n === marked ? "#fb7a0a" : n.kind === "root" ? "#2a1f6b" : TONES[n.tone].line;
+      mini.fillStyle = n === me ? "#1d4ed8" : n === marked ? "#d97706" : n.kind === "root" ? "#0b1f36" : TONES[n.tone].line;
       const grow = n === me || n === marked ? 1.5 : 0;
       mini.fillRect(ox + n.x * s - grow, oy + n.y * s - grow, Math.max(2, n.w * s) + grow * 2, Math.max(1.5, n.h * s) + grow * 2);
     }
     const x = Math.max(1, ox + view.invertX(0) * s), y = Math.max(1, oy + view.invertY(0) * s);
     const x2 = Math.min(mw - 1, ox + view.invertX(W) * s), y2 = Math.min(mh - 1, oy + view.invertY(H) * s);
     if (x2 > x && y2 > y) {
-      mini.fillStyle = "rgba(90,52,203,.1)"; mini.strokeStyle = "#5a34cb"; mini.lineWidth = 1.5;
+      mini.fillStyle = "rgba(29,78,216,.1)"; mini.strokeStyle = "#1d4ed8"; mini.lineWidth = 1.5;
       mini.fillRect(x, y, x2 - x, y2 - y); mini.strokeRect(x, y, x2 - x, y2 - y);
     }
   }
@@ -251,7 +240,7 @@ export function createTeamMap({ box, backdrop, canvas, pulse, minimap, tree, meI
     ctx.scale(view.k, view.k);
     ctx.lineCap = "round"; ctx.lineJoin = "round";
     for (const r of roots) { ctx.strokeStyle = TONES[r.tone].line; ctx.lineWidth = r.width; ctx.stroke(r.path); }
-    ctx.strokeStyle = "#5a34cb"; ctx.lineWidth = 5;
+    ctx.strokeStyle = "#1d4ed8"; ctx.lineWidth = 5;
     for (const p of myRoute) ctx.stroke(p);
     const left = view.invertX(0), right = view.invertX(W), top = view.invertY(0), bottom = view.invertY(H);
     for (const n of tree.nodes) if (n.x < right && n.x + n.w > left && n.y < bottom && n.y + n.h > top) drawNode(n, view.k >= 0.55);

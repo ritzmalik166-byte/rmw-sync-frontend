@@ -10,7 +10,7 @@ import { count, Dialog, SearchBox } from "@/components/portal-dashboard/org-stru
 import UserAvatar from "@/components/portal-dashboard/user-layout/UserAvatar";
 import { changesBetween, fetchAccess, saveAccess, type AccessData, type AccessPerson, type Category, type Services } from "@/lib/featureAccess";
 import { useMediaQuery } from "@/lib/useMediaQuery";
-import { AccessScene, DashboardPill } from "./accessUi";
+import { DashboardPill } from "./accessUi";
 import DashboardsTab, { matchesPerson } from "./DashboardsTab";
 import GuideTab from "./GuideTab";
 import { PersonAccess, placeOf, SaveBar } from "./PersonAccess";
@@ -101,20 +101,19 @@ function Workspace({ start }: { start: Tab }) {
   const bar = person && draft ? <SaveBar data={data} person={person} draft={draft} busy={saving} onUndo={() => setDraft(person, null)} onSave={save} /> : null;
 
   return (
-    <div className="space-y-4 text-[#0b0b4f]">
-      <PageHero eyebrow={<><FaKey className="mr-1.5 inline text-[#ffb14d]" aria-hidden />Feature access</>} title="Who can open what" text="Switch a feature on for someone. The right dashboard comes with it."
-        art={<AccessScene />}
+    <div className="space-y-4 text-hr-ink">
+      <PageHero eyebrow={<><FaKey className="mr-1.5 inline text-hr-late-ink" aria-hidden />Feature access</>} title="Who can open what" text="Switch a feature on for someone. The right dashboard comes with it."
         facts={[{ label: "People", value: data.people.length, icon: <FaUsers /> }, { label: "Employee", value: employee, icon: <FaUser /> }, { label: "Management", value: management, icon: <FaTableColumns /> }]}
         actions={<><HeroButton icon={<FaCircleQuestion />} onClick={() => go("guide")}>How it works</HeroButton><HeroRefresh busy={loading} onClick={load} /></>} />
 
       <div className="hidden grid-cols-2 gap-[14px] lg:grid xl:grid-cols-4">
-        <HomeStat tone="blue" icon={<FaUsers />} art="/portal/employee/art-people.svg" label="People" value={data.people.length} hint="In your company" />
-        <HomeStat tone="green" icon={<FaUser />} art="/portal/employee/art-clipboard.svg" label="Employee" value={employee} hint="On this dashboard" />
-        <HomeStat tone="purple" icon={<FaTableColumns />} art="/portal/employee/art-vault.svg" label="Management" value={management} hint="On this dashboard" />
-        <HomeStat tone="orange" icon={<FaPuzzlePiece />} art="/portal/employee/art-calendar-purple.webp" label="Features" value={data.services.length} hint="You can switch" />
+        <HomeStat tone="blue" icon={<FaUsers />} label="People" value={data.people.length} hint="In your company" />
+        <HomeStat tone="green" icon={<FaUser />} label="Employee" value={employee} hint="On this dashboard" />
+        <HomeStat tone="purple" icon={<FaTableColumns />} label="Management" value={management} hint="On this dashboard" />
+        <HomeStat tone="orange" icon={<FaPuzzlePiece />} label="Features" value={data.services.length} hint="You can switch" />
       </div>
 
-      <div ref={tabs} role="tablist" aria-label="Feature access" className="grid grid-cols-3 gap-1 rounded-2xl bg-[#ece5f5] p-1 shadow-[0_4px_12px_rgba(88,70,140,0.12)]"
+      <div ref={tabs} role="tablist" aria-label="Feature access" className="grid grid-cols-3 gap-1 rounded-xl bg-hr-fill p-1"
         onKeyDown={(e) => {
           const step = { ArrowRight: 1, ArrowLeft: -1 }[e.key];
           if (!step) return;
@@ -124,7 +123,7 @@ function Workspace({ start }: { start: Tab }) {
         }}>
         {TABS.map((t) => (
           <button key={t.id} id={`access-tab-${t.id}`} type="button" role="tab" aria-selected={tab === t.id} aria-controls="access-panel" tabIndex={tab === t.id ? 0 : -1} onClick={() => go(t.id)}
-            className={`flex min-h-[50px] min-w-0 items-center justify-center gap-2.5 rounded-xl px-1 text-[13px] font-semibold transition max-sm:flex-col max-sm:gap-1 max-sm:text-[11.5px] max-sm:leading-[14px] ${tab === t.id ? "bg-[#5f3ad0] text-white shadow" : "text-[#4a4d78] hover:bg-white/70"}`}>
+            className={`flex min-h-[50px] min-w-0 items-center justify-center gap-2.5 rounded-xl px-1 text-[13px] font-semibold transition max-sm:flex-col max-sm:gap-1 max-sm:text-[11.5px] max-sm:leading-[14px] ${tab === t.id ? "bg-white text-hr-primary shadow-sm" : "text-hr-muted hover:bg-white"}`}>
             <t.icon className="shrink-0 text-[13.5px]" aria-hidden /><span className="truncate max-sm:hidden">{t.label}</span><span className="max-w-full truncate sm:hidden">{t.short}</span>
           </button>
         ))}
@@ -139,7 +138,7 @@ function Workspace({ start }: { start: Tab }) {
             {wide && person ? (
               <section className="hrms-card min-w-0" aria-label={`Access of ${person.user_name}`}>
                 <div className="p-4 sm:p-5"><PersonAccess key={person.user_id} data={data} person={person} draft={draft ?? person.services} onDraft={(n) => setDraft(person, n)} /></div>
-                {bar ? <div className="success-banner-enter sticky bottom-0 z-10 rounded-b-[18px] border-t border-[#e2d8ee] bg-[#fdf8f7] px-5 py-3.5 shadow-[0_-8px_20px_rgba(88,70,140,0.1)]">{bar}</div> : null}
+                {bar ? <div className="success-banner-enter sticky bottom-0 z-10 rounded-b-[18px] border-t border-hr-leave/25 bg-hr-subtle px-5 py-3.5">{bar}</div> : null}
               </section>
             ) : null}
           </div>
@@ -154,10 +153,10 @@ function Workspace({ start }: { start: Tab }) {
         </Dialog>
       ) : null}
 
-      <div className={`pointer-events-none fixed inset-x-0 z-[100001] flex justify-center px-4 ${!wide && sheet ? "top-4" : "bottom-[calc(5.25rem+env(safe-area-inset-bottom))] lg:bottom-28"}`} role="status" aria-live="polite">
+      <div className={`pointer-events-none fixed inset-x-0 z-[100001] flex justify-center px-4 ${!wide && sheet ? "top-4" : "bottom-[calc(5.25rem+env(safe-area-inset-bottom))] md:bottom-28"}`} role="status" aria-live="polite">
         {toast ? (
-          <div className={`success-banner-enter pointer-events-auto flex max-w-md items-center gap-3 rounded-2xl py-2 pl-4 pr-2 text-[13px] font-medium leading-5 text-white shadow-[0_12px_30px_rgba(30,18,90,0.35)] ${toast.ok ? "bg-[#221a59]" : "bg-[#b80f36]"}`}>
-            {toast.ok ? <FaCircleCheck className="shrink-0 text-[#6fe0a3]" aria-hidden /> : <FaCircleExclamation className="shrink-0" aria-hidden />}
+          <div className={`success-banner-enter pointer-events-auto flex max-w-md items-center gap-3 rounded-xl py-2 pl-4 pr-2 text-[13px] font-medium leading-5 text-white ${toast.ok ? "bg-hr-primary" : "bg-hr-absent"}`}>
+            {toast.ok ? <FaCircleCheck className="shrink-0 text-hr-success-ink" aria-hidden /> : <FaCircleExclamation className="shrink-0" aria-hidden />}
             <span className="min-w-0 [overflow-wrap:anywhere]">{toast.text}</span>
             <button type="button" onClick={() => setToast(null)} aria-label="Dismiss" className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl hover:bg-white/15"><FaXmark aria-hidden /></button>
           </div>
@@ -174,22 +173,22 @@ function PeopleColumn({ data, drafts, selected, onSelect }: { data: AccessData; 
   return (
     <section className="hrms-card min-w-0 p-3 lg:sticky lg:top-4 lg:flex lg:max-h-[calc(100dvh-2rem)] lg:flex-col" aria-label="People">
       <div className="shrink-0"><SearchBox value={query} onChange={setQuery} label="Search people" /></div>
-      <div role="group" aria-label="Show" className="mt-2.5 grid shrink-0 grid-cols-3 gap-1 rounded-xl bg-[#ece5f5] p-1">
+      <div role="group" aria-label="Show" className="mt-2.5 grid shrink-0 grid-cols-3 gap-1 rounded-xl bg-hr-fill p-1">
         {(["all", "employee", "management"] as const).map((k) => (
-          <button key={k} type="button" aria-pressed={only === k} onClick={() => setOnly(k)} className={`h-9 min-w-0 rounded-lg px-1 text-[11.5px] font-semibold capitalize tracking-[-0.01em] transition ${only === k ? "bg-white text-[#5a34cb] shadow-sm" : "text-[#4a4d78] hover:bg-white/60"}`}>{k === "management" ? "Manage" : k}</button>
+          <button key={k} type="button" aria-pressed={only === k} onClick={() => setOnly(k)} className={`h-9 min-w-0 rounded-lg px-1 text-[11.5px] font-semibold capitalize transition ${only === k ? "bg-white text-hr-primary shadow-sm" : "text-hr-muted hover:bg-white"}`}>{k === "management" ? "Manage" : k}</button>
         ))}
       </div>
-      <p className="px-1 pb-1.5 pt-2.5 text-[11.5px] text-[#4a4d78]">{count(shown.length, "person", "people")}</p>
+      <p className="px-1 pb-1.5 pt-2.5 text-[11.5px] text-hr-muted">{count(shown.length, "person", "people")}</p>
       <ul className="min-h-0 space-y-1 lg:-mr-1.5 lg:overflow-y-auto lg:overscroll-contain lg:pr-1.5">
         {shown.map((p) => {
           const on = selected === p.user_id;
           return (
             <li key={p.user_id}>
               <button type="button" onClick={() => onSelect(p.user_id)} aria-current={on || undefined}
-                className={`flex min-h-[56px] w-full items-center gap-3 rounded-xl px-2 py-1.5 text-left transition ${on ? "bg-[#ece5ff] ring-1 ring-inset ring-[#5a34cb]/35" : "hover:bg-[#f6f2ff]"}`}>
+                className={`flex min-h-[56px] w-full items-center gap-3 rounded-xl px-2 py-1.5 text-left transition ${on ? "bg-hr-half-soft ring-1 ring-inset ring-hr-primary/35" : "hover:bg-hr-subtle"}`}>
                 <UserAvatar name={p.user_name} image={p.user_image} className="h-9 w-9 rounded-xl text-[13.5px]" />
-                <span className="min-w-0 flex-1"><span className="block truncate text-[13px] font-semibold leading-[19px]">{p.user_name}</span><span className="block truncate text-[11.5px] leading-[17px] text-[#4a4d78]">{placeOf(p)}</span></span>
-                {drafts[p.user_id] ? <span className="shrink-0 rounded-md bg-[#ffe6c4] px-1.5 text-[11px] font-semibold leading-5 text-[#9a4a00]">Not saved</span> : p.dashboard === "management" ? <DashboardPill type="management" small /> : null}
+                <span className="min-w-0 flex-1"><span className="block truncate text-[13px] font-semibold leading-[19px]">{p.user_name}</span><span className="block truncate text-[11.5px] leading-[17px] text-hr-muted">{placeOf(p)}</span></span>
+                {drafts[p.user_id] ? <span className="shrink-0 rounded-md bg-hr-late-soft px-1.5 text-[11px] font-semibold leading-5 text-hr-late-ink">Not saved</span> : p.dashboard === "management" ? <DashboardPill type="management" small /> : null}
               </button>
             </li>
           );

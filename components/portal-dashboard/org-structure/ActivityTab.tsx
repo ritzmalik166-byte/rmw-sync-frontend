@@ -11,10 +11,10 @@ import { Empty } from "./StructureLists";
 import { plainBtn } from "./structureUi";
 
 const LOOK: Record<string, [ReactNode, string]> = {
-  CREATE_DEPARTMENT: [<FaBuilding key="i" />, "bg-[#6b42e0]"], UPDATE_DEPARTMENT: [<FaPen key="i" />, "bg-[#0b70e0]"], DELETE_DEPARTMENT: [<FaTrash key="i" />, "bg-[#d8123f]"],
-  SET_DEPARTMENT_MANAGER: [<FaCrown key="i" />, "bg-[#c27c00]"], ADD_TO_DEPARTMENT: [<FaUserPlus key="i" />, "bg-[#0b9a55]"], REMOVE_FROM_DEPARTMENT: [<FaUserMinus key="i" />, "bg-[#c25700]"],
-  CREATE_ORG_TEAM: [<FaPlus key="i" />, "bg-[#6b42e0]"], UPDATE_ORG_TEAM: [<FaPen key="i" />, "bg-[#0b70e0]"], DELETE_ORG_TEAM: [<FaTrash key="i" />, "bg-[#d8123f]"], MOVE_ORG_TEAM: [<FaArrowsLeftRight key="i" />, "bg-[#0b70e0]"],
-  SET_TEAM_LEAD: [<FaStar key="i" />, "bg-[#c27c00]"], ADD_MEMBER_TO_TEAM: [<FaUserPlus key="i" />, "bg-[#0b9a55]"], REMOVE_MEMBER_FROM_TEAM: [<FaUserMinus key="i" />, "bg-[#c25700]"],
+  CREATE_DEPARTMENT: [<FaBuilding key="i" />, "bg-hr-primary"], UPDATE_DEPARTMENT: [<FaPen key="i" />, "bg-hr-primary"], DELETE_DEPARTMENT: [<FaTrash key="i" />, "bg-hr-absent"],
+  SET_DEPARTMENT_MANAGER: [<FaCrown key="i" />, "bg-hr-late"], ADD_TO_DEPARTMENT: [<FaUserPlus key="i" />, "bg-hr-success"], REMOVE_FROM_DEPARTMENT: [<FaUserMinus key="i" />, "bg-hr-late"],
+  CREATE_ORG_TEAM: [<FaPlus key="i" />, "bg-hr-primary"], UPDATE_ORG_TEAM: [<FaPen key="i" />, "bg-hr-primary"], DELETE_ORG_TEAM: [<FaTrash key="i" />, "bg-hr-absent"], MOVE_ORG_TEAM: [<FaArrowsLeftRight key="i" />, "bg-hr-primary"],
+  SET_TEAM_LEAD: [<FaStar key="i" />, "bg-hr-late"], ADD_MEMBER_TO_TEAM: [<FaUserPlus key="i" />, "bg-hr-success"], REMOVE_MEMBER_FROM_TEAM: [<FaUserMinus key="i" />, "bg-hr-late"],
 };
 const timeOf = (at: string) => new Date(at.replace(" ", "T")).toLocaleTimeString("en-IN", { hour: "numeric", minute: "2-digit" });
 
@@ -36,7 +36,7 @@ export default function ActivityTab({ orgId }: { orgId: string }) {
   }, [before, by, next.loading, next.data]);
 
   if (first.error && !first.data) return <ErrorBlock message={first.error} onRetry={first.reload} />;
-  if (!first.data) return <div className="space-y-2.5" aria-busy="true" aria-label="Loading the activity">{[0, 1, 2, 3].map((i) => <div key={i} className="h-[68px] animate-pulse rounded-2xl bg-white/70" />)}</div>;
+  if (!first.data) return <div className="space-y-2.5" aria-busy="true" aria-label="Loading the activity">{[0, 1, 2, 3].map((i) => <div key={i} className="h-[68px] animate-pulse rounded-xl bg-white" />)}</div>;
   const seen = new Set<number>();
   const items = [...first.data.items, ...(older?.items ?? [])].filter((i) => !seen.has(i.id) && seen.add(i.id));
   const more = older ? older.more : first.data.more;
@@ -46,7 +46,7 @@ export default function ActivityTab({ orgId }: { orgId: string }) {
   return (
     <section className="hrms-card p-4 sm:p-6">
       <header className="flex flex-col gap-3 sm:flex-row sm:items-center">
-        <h3 className="flex-1 text-[16px] font-bold tracking-[-0.02em]">Who changed what</h3>
+        <h3 className="flex-1 text-[16px] font-semibold">Who changed what</h3>
         <select value={by} onChange={(e) => choose(e.target.value)} aria-label="Changed by" className={`${FIELD} sm:w-64!`}>
           <option value="">Everyone</option>
           {first.data.people.map((p) => <option key={p.user_id} value={p.user_id}>{p.user_name} ({p.changes})</option>)}
@@ -55,15 +55,15 @@ export default function ActivityTab({ orgId }: { orgId: string }) {
       <div className={first.loading ? "opacity-60" : ""}>
         {days.map((day) => (
           <div key={day} className="mt-5">
-            <h4 className="text-[12px] font-semibold text-[#4a4d78]">{day === today ? "Today" : fmtDate(day)}</h4>
-            <ul className="mt-2 divide-y divide-[#ebe2e8]">
+            <h4 className="text-[12px] font-semibold text-hr-muted">{day === today ? "Today" : fmtDate(day)}</h4>
+            <ul className="mt-2 divide-y divide-hr-line">
               {items.filter((i) => i.created_at.startsWith(day)).map((i) => {
-                const [icon, solid] = LOOK[i.action_type] ?? [<FaPen key="i" />, "bg-[#5c5f82]"];
+                const [icon, solid] = LOOK[i.action_type] ?? [<FaPen key="i" />, "bg-hr-muted"];
                 return (
                   <li key={i.id} className="flex items-start gap-3 py-3 sm:items-center">
-                    <span className="relative shrink-0"><UserAvatar name={i.user_name} image={i.user_image} className="h-10 w-10 rounded-full text-[16px]" /><span className={`absolute -bottom-1 -right-1 flex h-6 w-6 items-center justify-center rounded-full border-2 border-white text-[10px] text-white ${solid}`} aria-hidden>{icon}</span></span>
-                    <p className="min-w-0 flex-1 text-[13px] leading-5 [overflow-wrap:anywhere]"><b className="font-semibold">{i.user_name ?? "Someone who left"}</b><span className="block text-[#33366b]">{i.text}</span></p>
-                    <time className="shrink-0 text-[11.5px] leading-5 tabular-nums text-[#4a4d78]">{timeOf(i.created_at)}</time>
+                    <span className="relative shrink-0"><UserAvatar name={i.user_name} image={i.user_image} className="h-10 w-10 rounded-full text-[16px]" /><span className={`absolute -bottom-1 -right-1 flex h-6 w-6 items-center justify-center rounded-full border-2 border-white text-[11px] text-white ${solid}`} aria-hidden>{icon}</span></span>
+                    <p className="min-w-0 flex-1 text-[13px] leading-5 [overflow-wrap:anywhere]"><b className="font-semibold">{i.user_name ?? "Someone who left"}</b><span className="block text-hr-ink">{i.text}</span></p>
+                    <time className="shrink-0 text-[11.5px] leading-5 tabular-nums text-hr-muted">{timeOf(i.created_at)}</time>
                   </li>
                 );
               })}

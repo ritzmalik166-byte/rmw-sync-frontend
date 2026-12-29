@@ -18,7 +18,7 @@ export default function HistoryTab({ orgId, department, people, version, onOpen 
   const chosen = people.some((p) => String(p.user_id) === person) ? person : ""; // the department filter may have removed them
   const query = { from: range.from, to: range.to, ...(chosen ? { employee_id: chosen } : {}), ...(event ? { event } : {}), ...(department ? { department_id: department } : {}) };
   return (
-    <HomeCard icon={<FaClockRotateLeft />} iconClassName="bg-[#deecfd] text-[#0b70e0]" title="History" subtitle={rangeText(range)}>
+    <HomeCard icon={<FaClockRotateLeft />} iconClassName="bg-hr-half-soft text-hr-primary" title="History" subtitle={rangeText(range)}>
       <RangePicker value={range} onChange={setRange} />
       <div className="mt-2.5 grid max-w-[640px] grid-cols-2 gap-2.5">
         <select aria-label="Employee" value={chosen} onChange={(e) => setPerson(e.target.value)} className={field}><option value="">Everyone</option>{people.map((p) => <option key={p.user_id} value={p.user_id}>{p.user_name}</option>)}</select>
@@ -60,29 +60,29 @@ function Days({ orgId, query, version, onOpen }: { orgId: string; query: Record<
       {error ? <Problem onRetry={() => setRetry((n) => n + 1)}>{error}</Problem> : null}
       {!page ? error ? null : <Bars /> : page.items.length ? [...days].map(([d, items]) => (
         <section key={d} aria-label={localDate(items[0].created_at, { dateStyle: "full" })}>
-          <h3 className="mb-2 flex items-center gap-3 text-[13px] font-bold">{d === ymd(new Date()) ? "Today" : localDate(items[0].created_at, { weekday: "long", day: "numeric", month: "long" })}<span className="h-px flex-1 bg-[#e9e0e6]" aria-hidden /></h3>
+          <h3 className="mb-2 flex items-center gap-3 text-[13px] font-semibold">{d === ymd(new Date()) ? "Today" : localDate(items[0].created_at, { weekday: "long", day: "numeric", month: "long" })}<span className="h-px flex-1 bg-hr-line" aria-hidden /></h3>
           <ul className="grid gap-2 lg:grid-cols-2">
             {items.map((e) => {
               const inner = (
                 <>
                   <span className="relative shrink-0">
                     <UserAvatar name={e.employee_name} image={e.employee_image} className="h-10 w-10 rounded-full text-[16px]" />
-                    <span className={`absolute -bottom-1 -right-1 flex h-[22px] w-[22px] items-center justify-center rounded-full border-2 border-white text-[9px] ${EVENT[e.event].cls}`} aria-hidden>{EVENT[e.event].icon}</span>
+                    <span className={`absolute -bottom-1 -right-1 flex h-[22px] w-[22px] items-center justify-center rounded-full border-2 border-white text-[11px] ${EVENT[e.event].cls}`} aria-hidden>{EVENT[e.event].icon}</span>
                   </span>
                   <span className="min-w-0 flex-1">
                     <span className="block truncate text-[13px] font-semibold leading-5">{e.task_title}</span>
-                    <span className="line-clamp-2 text-[11.5px] leading-[17px] text-[#4a4d78]"><b className="font-semibold text-[#23265a]">{EVENT[e.event].label}</b>{e.actor_id === e.employee_id ? ` by ${e.employee_name}` : ` · ${e.employee_name}, by ${e.actor_name ?? "someone"}`}{e.note ? ` · ${e.note}` : ""}</span>
+                    <span className="line-clamp-2 text-[11.5px] leading-[17px] text-hr-muted"><b className="font-semibold text-hr-ink">{EVENT[e.event].label}</b>{e.actor_id === e.employee_id ? ` by ${e.employee_name}` : ` · ${e.employee_name}, by ${e.actor_name ?? "someone"}`}{e.note ? ` · ${e.note}` : ""}</span>
                   </span>
-                  <span className="shrink-0 self-start text-[11.5px] leading-5 tabular-nums text-[#5c5f82]">{localDate(e.created_at, { hour: "numeric", minute: "2-digit" })}</span>
+                  <span className="shrink-0 self-start text-[11.5px] leading-5 tabular-nums text-hr-muted">{localDate(e.created_at, { hour: "numeric", minute: "2-digit" })}</span>
                 </>
               );
-              const cls = "flex h-full w-full items-center gap-3 rounded-2xl border border-[#ebe2ee] bg-white/70 px-3 py-2.5 text-left";
-              return <li key={e.id} className="min-w-0">{e.task_exists ? <button type="button" onClick={() => onOpen(e.task_id)} aria-haspopup="dialog" className={`${cls} transition hover:border-[#5a34cb]/50 hover:bg-[#f8f5ff] active:scale-[0.99]`}>{inner}</button> : <div className={cls}>{inner}</div>}</li>;
+              const cls = "flex h-full w-full items-center gap-3 rounded-xl border border-hr-line bg-white px-3 py-2.5 text-left";
+              return <li key={e.id} className="min-w-0">{e.task_exists ? <button type="button" onClick={() => onOpen(e.task_id)} aria-haspopup="dialog" className={`${cls} transition hover:border-hr-primary/50 hover:bg-hr-subtle active:scale-[0.99]`}>{inner}</button> : <div className={cls}>{inner}</div>}</li>;
             })}
           </ul>
         </section>
       )) : <Blank title="Nothing happened in this period">Choose other dates to see earlier work.</Blank>}
-      {page?.more ? <button type="button" disabled={busy} onClick={more} className="h-10 w-full rounded-xl bg-[#ece5ff] text-[13px] font-semibold text-[#5a34cb] transition hover:bg-[#dfd4ff] disabled:opacity-60">{busy ? "Loading…" : "Show earlier activity"}</button> : null}
+      {page?.more ? <button type="button" disabled={busy} onClick={more} className="h-10 w-full rounded-xl bg-hr-half-soft text-[13px] font-semibold text-hr-primary transition hover:bg-hr-half-soft disabled:opacity-60">{busy ? "Loading…" : "Show earlier activity"}</button> : null}
     </div>
   );
 }

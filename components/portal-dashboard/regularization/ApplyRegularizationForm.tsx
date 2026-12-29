@@ -15,7 +15,7 @@ import {
 } from "@/services/regularization";
 
 function inputCls() {
-  return "mt-1 w-full rounded-lg border border-slate-200 bg-white px-3 py-2.5 text-sm text-slate-800 outline-none transition focus:border-indigo-400 focus:ring-2 focus:ring-indigo-100";
+  return "mt-1 w-full rounded-lg border border-hr-field bg-white px-3 py-2.5 text-sm text-hr-text outline-none transition focus:border-hr-primary focus:ring-2 focus:ring-hr-line";
 }
 
 function roleLabel(role: RegularizationReportingManager["role"]): string {
@@ -219,57 +219,57 @@ export default function ApplyRegularizationForm() {
   }
 
   return (
-    <div className="min-h-full bg-slate-50/80">
-      <div className="sticky top-0 z-20 border-b border-slate-200 bg-white shadow-sm">
-        <div className="mx-auto flex max-w-5xl items-center gap-3 px-4 py-3">
+    <div className="pb-2">
+      <div className="hrms-card">
+        <div className="flex  items-center gap-3 px-4 py-3">
           <Link
             href={listHref}
-            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-slate-200 text-slate-500 hover:bg-slate-50"
+            className="flex max-md:hidden h-11 w-11 shrink-0 items-center justify-center rounded-lg border border-hr-field text-hr-muted hover:bg-hr-subtle"
           >
             <ChevronLeft className="h-5 w-5" />
           </Link>
           <div className="min-w-0 flex-1">
-            <h1 className="truncate text-lg font-semibold text-slate-900">
+            <h1 className="truncate text-lg font-semibold text-hr-ink">
               Apply regularization
             </h1>
-            <p className="text-xs text-slate-500">
+            <p className="text-xs text-hr-muted">
               Correct missed or incorrect attendance for a past date
             </p>
           </div>
         </div>
       </div>
 
-      <div className="mx-auto max-w-5xl px-4 py-4 pb-24 lg:pb-6">
+      <div className=" px-4 py-4 pb-24 lg:pb-6">
         <form
           onSubmit={onSubmit}
-          className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm lg:p-6"
+          className="rounded-xl border border-hr-field bg-white p-4 shadow-sm lg:p-6"
         >
-          <div className="rounded-xl border border-indigo-100 bg-indigo-50/60 p-4">
-            <p className="text-xs font-semibold uppercase tracking-wide text-indigo-700/80">
+          <div className="rounded-xl border border-hr-line bg-hr-half-soft/60 p-4">
+            <p className="text-xs font-semibold uppercase tracking-wide text-hr-primary/80">
               This month&apos;s balance
             </p>
             {balanceLoading ? (
-              <div className="mt-2 flex items-center gap-2 text-sm text-indigo-800">
+              <div className="mt-2 flex items-center gap-2 text-sm text-hr-primary">
                 <Loader2 className="h-4 w-4 animate-spin" aria-hidden />
                 Loading balance…
               </div>
             ) : balanceError ? (
-              <p className="mt-2 text-sm text-rose-700">{balanceError}</p>
+              <p className="mt-2 text-sm text-hr-absent-ink">{balanceError}</p>
             ) : balance ? (
               <div className="mt-2 flex flex-wrap items-baseline gap-x-4 gap-y-1">
-                <p className="text-2xl font-bold tabular-nums text-indigo-900">
+                <p className="text-2xl font-semibold tabular-nums text-hr-primary">
                   {balance.remaining}
-                  <span className="ml-1 text-sm font-medium text-indigo-700">
+                  <span className="ml-1 text-sm font-medium text-hr-primary">
                     of {balance.balance} left
                   </span>
                 </p>
                 {balance.valid_from && balance.valid_to ? (
-                  <p className="text-xs text-indigo-700/80">
+                  <p className="text-xs text-hr-primary/80">
                     Valid {balance.valid_from} – {balance.valid_to}
                   </p>
                 ) : null}
                 {!balance.is_available ? (
-                  <p className="w-full text-sm text-amber-800">
+                  <p className="w-full text-sm text-hr-late-ink">
                     No regularization balance available for this month.
                   </p>
                 ) : null}
@@ -278,31 +278,31 @@ export default function ApplyRegularizationForm() {
           </div>
 
           {formError ? (
-            <div className="mt-4 flex items-start gap-2 rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-sm text-rose-700">
+            <div className="mt-4 flex items-start gap-2 rounded-lg border border-hr-absent/25 bg-hr-absent-soft px-3 py-2 text-sm text-hr-absent-ink">
               <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
               {formError}
             </div>
           ) : null}
           {formSuccess ? (
-            <p className="mt-4 rounded-lg bg-emerald-50 px-3 py-2 text-sm text-emerald-800">
+            <p className="mt-4 rounded-lg bg-hr-success-soft px-3 py-2 text-sm text-hr-success-ink">
               {formSuccess}
             </p>
           ) : null}
 
           <div className="mt-5 space-y-4">
             <label className="block">
-              <span className="text-xs font-semibold text-slate-600">
+              <span className="text-xs font-semibold text-hr-muted">
                 Reporting manager
               </span>
               {managersLoading ? (
-                <div className="mt-2 flex items-center gap-2 text-sm text-slate-500">
+                <div className="mt-2 flex items-center gap-2 text-sm text-hr-muted">
                   <Loader2 className="h-4 w-4 animate-spin" aria-hidden />
                   Loading managers…
                 </div>
               ) : managersError ? (
-                <p className="mt-2 text-sm text-rose-700">{managersError}</p>
+                <p className="mt-2 text-sm text-hr-absent-ink">{managersError}</p>
               ) : managers.length === 0 ? (
-                <p className="mt-2 text-sm text-amber-800">
+                <p className="mt-2 text-sm text-hr-late-ink">
                   No reporting managers available. Contact HR if you are not
                   assigned to a team.
                 </p>
@@ -322,13 +322,13 @@ export default function ApplyRegularizationForm() {
                       </option>
                     ))}
                   </select>
-                  <p className="mt-1.5 text-[11px] text-slate-500">
+                  <p className="mt-1.5 text-[11px] text-hr-muted">
                     {managerSource === "team_leaders"
                       ? "Showing team leaders from your assigned teams. You can select one manager only."
                       : "You are not in a team — select HR or organization admin as your reporting manager."}
                   </p>
                   {selectedManager?.user_email ? (
-                    <p className="mt-1 text-[11px] text-slate-400">
+                    <p className="mt-1 text-[11px] text-hr-muted">
                       {selectedManager.user_email}
                     </p>
                   ) : null}
@@ -337,7 +337,7 @@ export default function ApplyRegularizationForm() {
             </label>
 
             <label className="block">
-              <span className="text-xs font-semibold text-slate-600">Request type</span>
+              <span className="text-xs font-semibold text-hr-muted">Request type</span>
               <select
                 value={requestType}
                 onChange={(e) =>
@@ -353,7 +353,7 @@ export default function ApplyRegularizationForm() {
             </label>
 
             <label className="block">
-              <span className="text-xs font-semibold text-slate-600">Action date</span>
+              <span className="text-xs font-semibold text-hr-muted">Action date</span>
               <input
                 type="date"
                 required
@@ -367,7 +367,7 @@ export default function ApplyRegularizationForm() {
 
             {requestType === "check_in" || requestType === "both" ? (
               <label className="block">
-                <span className="text-xs font-semibold text-slate-600">Check-in time</span>
+                <span className="text-xs font-semibold text-hr-muted">Check-in time</span>
                 <input
                   type="time"
                   required
@@ -381,7 +381,7 @@ export default function ApplyRegularizationForm() {
 
             {requestType === "check_out" || requestType === "both" ? (
               <label className="block">
-                <span className="text-xs font-semibold text-slate-600">Check-out time</span>
+                <span className="text-xs font-semibold text-hr-muted">Check-out time</span>
                 <input
                   type="time"
                   required
@@ -394,7 +394,7 @@ export default function ApplyRegularizationForm() {
             ) : null}
 
             <label className="block">
-              <span className="text-xs font-semibold text-slate-600">Reason</span>
+              <span className="text-xs font-semibold text-hr-muted">Reason</span>
               <textarea
                 required
                 rows={3}
@@ -410,21 +410,21 @@ export default function ApplyRegularizationForm() {
           <div className="mt-6 flex gap-2">
             <Link
               href={listHref}
-              className="flex-1 rounded-xl border border-slate-200 px-4 py-2.5 text-center text-sm font-semibold text-slate-700 hover:bg-slate-50"
+              className="flex-1 rounded-xl border border-hr-field px-4 py-2.5 text-center text-sm font-semibold text-hr-muted hover:bg-hr-subtle"
             >
               Cancel
             </Link>
             <button
               type="submit"
               disabled={!canSubmit || submitting || balanceLoading || managersLoading}
-              className="flex-1 rounded-xl bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-50"
+              className="flex-1 rounded-xl bg-hr-primary px-4 py-2.5 text-sm font-semibold text-white hover:bg-hr-primary-dark disabled:cursor-not-allowed disabled:opacity-50"
             >
               {submitting ? "Submitting…" : "Submit request"}
             </button>
           </div>
 
           <p className="mt-4 text-center">
-            <Link href={homeHref} className="text-xs text-slate-400 hover:text-slate-600">
+            <Link href={homeHref} className="text-xs text-hr-muted hover:text-hr-muted">
               Back to dashboard
             </Link>
           </p>

@@ -1,25 +1,25 @@
 import type { ComponentType } from "react";
 import {
-  FaBusinessTime,
-  FaCalendarDays,
-  FaChartColumn,
-  FaClipboardCheck,
-  FaClipboardList,
-  FaCoins,
-  FaCommentDots,
-  FaCube,
-  FaFingerprint,
-  FaHouse,
-  FaLeaf,
-  FaRightFromBracket,
-  FaScaleBalanced,
-  FaSitemap,
-  FaUser,
-  FaUsers,
-  FaUsersGear,
-  FaVideo,
-  FaWallet,
-} from "react-icons/fa6";
+  NavShiftAttendance,
+  NavCalendar,
+  NavAnalytics,
+  NavTasks,
+  NavTaskList,
+  NavShiftSalary,
+  NavChat,
+  NavAssets,
+  NavAttendance,
+  NavDashboard,
+  NavLeaves,
+  NavExit,
+  NavRules,
+  NavTeams,
+  NavPerson,
+  NavPeople,
+  NavTeamSettings,
+  NavMeetings,
+  NavSalary,
+} from "@/components/portal-dashboard/kit/navIcons";
 
 export type UserDashboardNavIcon = ComponentType<{ className?: string }>;
 
@@ -36,7 +36,7 @@ export const USER_DASHBOARD_NAV_ITEMS: UserDashboardNavItem[] = [
   {
     id: "dashboard",
     label: "Dashboard",
-    icon: FaHouse,
+    icon: NavDashboard,
     href: "/user-dashboard/[org_id]/home",
     description: "Home overview & quick actions",
     keywords: ["home", "overview", "workspace"],
@@ -44,7 +44,7 @@ export const USER_DASHBOARD_NAV_ITEMS: UserDashboardNavItem[] = [
   {
     id: "my-team",
     label: "My Team",
-    icon: FaUsers,
+    icon: NavPeople,
     href: "/user-dashboard/[org_id]/my-team",
     description: "Your team, requests & team map",
     keywords: ["team", "members", "manager", "hierarchy", "map", "org chart"],
@@ -52,7 +52,7 @@ export const USER_DASHBOARD_NAV_ITEMS: UserDashboardNavItem[] = [
   {
     id: "assets",
     label: "Assets",
-    icon: FaCube,
+    icon: NavAssets,
     href: "/user-dashboard/[org_id]/assets",
     description: "Your equipment, handovers & repair requests",
     keywords: ["assets", "asset handover", "inventory", "equipment", "laptop", "mouse", "repair", "replacement"],
@@ -60,7 +60,7 @@ export const USER_DASHBOARD_NAV_ITEMS: UserDashboardNavItem[] = [
   {
     id: "my-leaves",
     label: "My Leaves",
-    icon: FaLeaf,
+    icon: NavLeaves,
     href: "/user-dashboard/[org_id]/my-leaves",
     description: "Apply & track leave requests",
     keywords: ["leave", "vacation", "pto", "apply leave"],
@@ -68,7 +68,7 @@ export const USER_DASHBOARD_NAV_ITEMS: UserDashboardNavItem[] = [
   {
     id: "attendance-history",
     label: "Attendance History",
-    icon: FaCalendarDays,
+    icon: NavCalendar,
     href: "/user-dashboard/[org_id]/attendance-history",
     description: "Punch log & hours summary",
     keywords: ["attendance", "punch", "hours", "history"],
@@ -76,7 +76,7 @@ export const USER_DASHBOARD_NAV_ITEMS: UserDashboardNavItem[] = [
   {
     id: "tasks-management",
     label: "Tasks",
-    icon: FaClipboardCheck,
+    icon: NavTasks,
     href: "/user-dashboard/[org_id]/tasks-management",
     description: "Your task assignments",
     keywords: ["tasks", "projects", "assignments"],
@@ -84,7 +84,7 @@ export const USER_DASHBOARD_NAV_ITEMS: UserDashboardNavItem[] = [
   {
     id: "meetings",
     label: "Meetings",
-    icon: FaVideo,
+    icon: NavMeetings,
     href: "/user-dashboard/[org_id]/meetings",
     description: "Join your video meetings",
     keywords: ["meetings", "video", "call", "join"],
@@ -92,7 +92,7 @@ export const USER_DASHBOARD_NAV_ITEMS: UserDashboardNavItem[] = [
   {
     id: "chat",
     label: "Chat",
-    icon: FaCommentDots,
+    icon: NavChat,
     href: "/user-dashboard/[org_id]/sync-connection",
     description: "Messages with your team",
     keywords: ["chat", "messages", "sync"],
@@ -100,7 +100,7 @@ export const USER_DASHBOARD_NAV_ITEMS: UserDashboardNavItem[] = [
   {
     id: "my-info",
     label: "My Info",
-    icon: FaUser,
+    icon: NavPerson,
     href: "/user-dashboard/[org_id]/my-info",
     description: "Your profile, contact & security",
     keywords: ["profile", "me", "account", "details", "employee code", "photo", "email", "phone", "password", "address"],
@@ -108,7 +108,7 @@ export const USER_DASHBOARD_NAV_ITEMS: UserDashboardNavItem[] = [
   {
     id: "my-salary",
     label: "My Salary",
-    icon: FaWallet,
+    icon: NavSalary,
     href: "/user-dashboard/[org_id]/my-salary",
     description: "Salary structure, PF & payslips",
     keywords: ["salary", "payslip", "pf", "provident fund", "pay", "ctc"],
@@ -116,7 +116,7 @@ export const USER_DASHBOARD_NAV_ITEMS: UserDashboardNavItem[] = [
   {
     id: "shift-attendance",
     label: "Shift Attendance",
-    icon: FaBusinessTime,
+    icon: NavShiftAttendance,
     href: "/user-dashboard/[org_id]/shift-attendance",
     description: "Your attendance calculated from your shift",
     keywords: ["shift based attendance calculation", "weekly off", "roster", "timing"],
@@ -124,7 +124,7 @@ export const USER_DASHBOARD_NAV_ITEMS: UserDashboardNavItem[] = [
   {
     id: "shift-salary",
     label: "Shift Salary",
-    icon: FaCoins,
+    icon: NavShiftSalary,
     href: "/user-dashboard/[org_id]/shift-salary",
     description: "Your salary calculated from your shift",
     keywords: ["shift based salary calculation", "pay", "payslip"],
@@ -132,7 +132,7 @@ export const USER_DASHBOARD_NAV_ITEMS: UserDashboardNavItem[] = [
   {
     id: "exit-process",
     label: "Exit Process",
-    icon: FaRightFromBracket,
+    icon: NavExit,
     href: "/user-dashboard/[org_id]/exit-process",
     description: "Offboarding & exit requests",
     keywords: ["exit", "resign", "offboarding"],
@@ -153,32 +153,33 @@ export const USER_SIDEBAR_GROUPS: { title: string; ids: string[] }[] = [
   { title: "Attendance", ids: ["attendance-history", "my-leaves"] },
   { title: "Work", ids: ["tasks-management", "my-team", "assets", "meetings", "chat"] },
   { title: "Account", ids: ["my-info", "my-salary"] },
-  { title: "Shift based (testing)", ids: ["shift-attendance", "shift-salary"] },
+  { title: "Shift based (beta)", ids: ["shift-attendance", "shift-salary"] },
 ];
 
 /** Child links shown under a sidebar item and in the header while inside its route. */
 /** `managers`: only shown to people who may change departments or teams. */
 export const USER_NAV_CHILDREN: Record<string, { label: string; icon: UserDashboardNavIcon; href: string; managers?: boolean }[]> = {
   "attendance-history": [
-    { label: "Daily records", icon: FaClipboardList, href: "/user-dashboard/[org_id]/attendance-history" },
-    { label: "Analytics", icon: FaChartColumn, href: "/user-dashboard/[org_id]/attendance-history/analytics" },
-    { label: "Punch log", icon: FaFingerprint, href: "/user-dashboard/[org_id]/attendance-history/punches" },
-    { label: "Rules & policy", icon: FaScaleBalanced, href: "/user-dashboard/[org_id]/attendance-history/rules" },
+    { label: "Daily records", icon: NavTaskList, href: "/user-dashboard/[org_id]/attendance-history" },
+    { label: "Analytics", icon: NavAnalytics, href: "/user-dashboard/[org_id]/attendance-history/analytics" },
+    { label: "Punch log", icon: NavAttendance, href: "/user-dashboard/[org_id]/attendance-history/punches" },
+    { label: "Rules & policy", icon: NavRules, href: "/user-dashboard/[org_id]/attendance-history/rules" },
   ],
   "my-team": [
-    { label: "Members", icon: FaUsers, href: "/user-dashboard/[org_id]/my-team" },
-    { label: "Team map", icon: FaSitemap, href: "/user-dashboard/[org_id]/my-team/map" },
-    { label: "Manage teams", icon: FaUsersGear, href: "/user-dashboard/[org_id]/my-team/manage", managers: true },
+    { label: "Members", icon: NavPeople, href: "/user-dashboard/[org_id]/my-team" },
+    { label: "Team map", icon: NavTeams, href: "/user-dashboard/[org_id]/my-team/map" },
+    { label: "Manage teams", icon: NavTeamSettings, href: "/user-dashboard/[org_id]/my-team/manage", managers: true },
   ],
 };
 
-/** Phone/tablet bottom bar, in display order. Everything else is in the header menu. */
+/** Phone tabs in order of importance; the first four that are switched on are shown, the rest is under More. */
 export const USER_BOTTOM_TABS = [
   { id: "dashboard", label: "Home" },
   { id: "attendance-history", label: "Attendance" },
   { id: "my-leaves", label: "Leaves" },
-  { id: "my-salary", label: "Salary" },
-  { id: "my-info", label: "My Info" },
+  { id: "tasks-management", label: "Tasks" },
+  { id: "chat", label: "Chat" },
+  { id: "my-info", label: "My info" },
 ].flatMap(({ id, label }) => {
   const item = USER_DASHBOARD_NAV_ITEMS.find((i) => i.id === id);
   return item ? [{ ...item, label }] : [];

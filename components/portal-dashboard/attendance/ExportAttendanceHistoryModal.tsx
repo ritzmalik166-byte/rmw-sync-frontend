@@ -113,9 +113,9 @@ export default function ExportAttendanceHistoryModal({
         <div role="radiogroup" aria-label="What to export" className="grid grid-cols-2 gap-2.5">
           {modes.map((m) => (
             <button key={m.id} type="button" role="radio" aria-checked={mode === m.id} onClick={() => setMode(m.id)}
-              className={`rounded-xl border px-3.5 py-2.5 text-left transition ${mode === m.id ? "border-[#5a34cb] bg-[#f1ecff]" : "border-[#e9e0ee] bg-white hover:border-[#5a34cb]/50"}`}>
+              className={`rounded-xl border px-3.5 py-2.5 text-left transition ${mode === m.id ? "border-hr-primary bg-hr-fill" : "border-hr-line bg-white hover:border-hr-primary/50"}`}>
               <span className="block text-[13px] font-semibold leading-5">{m.label}</span>
-              <span className="block text-[11.5px] leading-[18px] text-[#4a4d78]">{m.text}</span>
+              <span className="block text-[11.5px] leading-[18px] text-hr-muted">{m.text}</span>
             </button>
           ))}
         </div>
@@ -129,7 +129,7 @@ export default function ExportAttendanceHistoryModal({
             </label>
           </div>
         ) : null}
-        <p className="rounded-xl bg-[#f6f2ff] px-3.5 py-2.5 text-[12px] leading-5 text-[#3b3f6b]">The file has a summary, a calendar and a daily log, counted with your company rules.</p>
+        <p className="rounded-xl bg-hr-subtle px-3.5 py-2.5 text-[12px] leading-5 text-hr-text">The file has a summary, a calendar and a daily log, counted with your company rules.</p>
       </div>
     </LeaveSheet>
   );

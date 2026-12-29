@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   AlertCircle,
   ArrowLeft,
@@ -84,12 +84,12 @@ function normalizeStatus(
 
 function statusBadgeClass(status: string | undefined): string {
   const bucket = normalizeStatus(status);
-  if (bucket === "present") return "bg-[#E6F4EA] text-[#0F9D58]";
-  if (bucket === "late") return "bg-[#FEF3E6] text-[#E8710A]";
-  if (bucket === "leave") return "bg-[#FCE8E6] text-[#D93025]";
-  if (bucket === "half_day") return "bg-[#E8F4FB] text-[#008CD3]";
-  if (bucket === "short_leave") return "bg-[#FFF8E1] text-[#F9A825]";
-  return "bg-[#F5F7FA] text-[#6B7280]";
+  if (bucket === "present") return "bg-hr-success-soft text-hr-success-ink";
+  if (bucket === "late") return "bg-hr-late-soft text-hr-late-ink";
+  if (bucket === "leave") return "bg-hr-absent-soft text-hr-absent-ink";
+  if (bucket === "half_day") return "bg-hr-fill text-hr-primary";
+  if (bucket === "short_leave") return "bg-hr-late-soft text-hr-late-ink";
+  return "bg-hr-subtle text-hr-muted";
 }
 
 function formatStatusLabel(status: string | undefined): string {
@@ -99,7 +99,7 @@ function formatStatusLabel(status: string | undefined): string {
 }
 
 function zohoSelectCls() {
-  return "w-full rounded-lg border border-[#E4E7EC] bg-white px-2.5 py-2 text-[12px] text-[#1F2937] outline-none transition focus:border-[#008CD3] focus:ring-2 focus:ring-[#008CD3]/15";
+  return "w-full rounded-lg border border-hr-line bg-white px-2.5 py-2 text-[12px] text-hr-ink outline-none transition focus:border-hr-primary focus:ring-2 focus:ring-hr-primary/15";
 }
 
 type TeamMemberAttendancePanelProps = {
@@ -173,6 +173,10 @@ export default function TeamMemberAttendancePanel({
     },
     [accessMode, appliedQuery, employeeId, orgId, teamId],
   );
+
+  // the panel sits below the roster unless the screen is very wide
+  const rootRef = useRef<HTMLDivElement>(null);
+  useEffect(() => { rootRef.current?.scrollIntoView({ block: "nearest" }); }, [employeeId]);
 
   useEffect(() => {
     const now = new Date();
@@ -318,23 +322,23 @@ export default function TeamMemberAttendancePanel({
           `,
         }}
       />
-      <div className={`${zohoCardCls()} team-group-panel-in flex min-h-0 flex-1 flex-col`}>
-      <div className="shrink-0 border-b border-[#E4E7EC] bg-gradient-to-r from-[#E8F4FB] via-white to-[#E6F4EA] px-4 py-3.5">
+      <div ref={rootRef} className={`${zohoCardCls()} team-group-panel-in flex min-h-0 flex-1 flex-col`}>
+      <div className="shrink-0 border-b border-hr-line bg-hr-fill px-4 py-3.5">
         <div className="flex items-start gap-2">
           <button
             type="button"
             onClick={onClose}
-            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-[#E4E7EC] bg-white text-[#6B7280] transition hover:bg-[#F5F7FA]"
+            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg border border-hr-line bg-white text-hr-muted transition hover:bg-hr-subtle"
             aria-label="Close attendance history"
           >
             <ArrowLeft className="h-4 w-4" />
           </button>
           <div className="min-w-0 flex-1">
-            <p className="text-[10px] font-semibold uppercase tracking-wide text-[#008CD3]">
+            <p className="text-[11px] font-semibold uppercase tracking-wide text-hr-primary">
               Attendance history
             </p>
-            <h3 className="truncate text-[13.5px] font-semibold text-[#1F2937]">{displayName}</h3>
-            <p className="truncate text-[11.5px] text-[#6B7280]">
+            <h3 className="truncate text-[13.5px] font-semibold text-hr-ink">{displayName}</h3>
+            <p className="truncate text-[11.5px] text-hr-muted">
               {profile?.user_email || "Team member"} · {profile?.user_role_name || "employee"}
             </p>
           </div>
@@ -342,7 +346,7 @@ export default function TeamMemberAttendancePanel({
             type="button"
             onClick={() => void loadHistory(true)}
             disabled={loading || refreshing}
-            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-[#E4E7EC] bg-white text-[#008CD3] transition hover:bg-[#F5F7FA] disabled:opacity-50"
+            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg border border-hr-line bg-white text-hr-primary transition hover:bg-hr-subtle disabled:opacity-50"
             aria-label="Refresh"
           >
             <RefreshCw className={`h-4 w-4 ${refreshing ? "animate-spin" : ""}`} />
@@ -350,7 +354,7 @@ export default function TeamMemberAttendancePanel({
         </div>
       </div>
 
-      <div className="shrink-0 space-y-2.5 border-b border-[#E4E7EC] bg-white px-4 py-3">
+      <div className="shrink-0 space-y-2.5 border-b border-hr-line bg-white px-4 py-3">
         <div className="grid grid-cols-3 gap-2">
           <input
             type="number"
@@ -383,7 +387,7 @@ export default function TeamMemberAttendancePanel({
             type="button"
             onClick={applySelectedQuery}
             disabled={loading || refreshing}
-            className="inline-flex min-h-[38px] items-center justify-center rounded-lg bg-[#008CD3] px-3 text-[11.5px] font-semibold text-white transition hover:bg-[#0070AA] disabled:opacity-50"
+            className="inline-flex min-h-[38px] items-center justify-center rounded-lg bg-hr-primary px-3 text-[11.5px] font-semibold text-white transition hover:bg-hr-primary-dark disabled:opacity-50"
           >
             Apply
           </button>
@@ -391,46 +395,46 @@ export default function TeamMemberAttendancePanel({
             type="button"
             onClick={resetFilters}
             disabled={loading || refreshing}
-            className="inline-flex min-h-[38px] items-center justify-center rounded-lg border border-[#E4E7EC] bg-white px-3 text-[11.5px] font-semibold text-[#374151] transition hover:bg-[#F5F7FA] disabled:opacity-50"
+            className="inline-flex min-h-[38px] items-center justify-center rounded-lg border border-hr-line bg-white px-3 text-[11.5px] font-semibold text-hr-text transition hover:bg-hr-subtle disabled:opacity-50"
           >
             Reset
           </button>
         </div>
-        <p className="text-[11px] text-[#9CA3AF]">
+        <p className="text-[11px] text-hr-muted">
           Showing {appliedQuery.month}/{appliedQuery.year}
           {appliedQuery.date ? ` · day ${appliedQuery.date}` : ""}
         </p>
       </div>
 
-      <div className="shrink-0 grid grid-cols-5 gap-1.5 border-b border-[#E4E7EC] bg-[#FAFBFC] px-3 py-2.5">
+      <div className="shrink-0 grid grid-cols-5 gap-1.5 border-b border-hr-line bg-hr-subtle px-3 py-2.5">
         {[
-          { label: "Present", value: monthlyKpi.daysPresent, cls: "text-[#0F9D58]" },
-          { label: "Late", value: monthlyKpi.late, cls: "text-[#E8710A]" },
-          { label: "Leave", value: monthlyKpi.leave, cls: "text-[#D93025]" },
-          { label: "Half", value: monthlyKpi.halfDay, cls: "text-[#008CD3]" },
-          { label: "Short", value: monthlyKpi.shortLeave, cls: "text-[#F9A825]" },
+          { label: "Present", value: monthlyKpi.daysPresent, cls: "text-hr-success-ink" },
+          { label: "Late", value: monthlyKpi.late, cls: "text-hr-late-ink" },
+          { label: "Leave", value: monthlyKpi.leave, cls: "text-hr-absent-ink" },
+          { label: "Half", value: monthlyKpi.halfDay, cls: "text-hr-primary" },
+          { label: "Short", value: monthlyKpi.shortLeave, cls: "text-hr-late-ink" },
         ].map((item) => (
           <div
             key={item.label}
-            className="rounded-lg border border-[#E4E7EC] bg-white px-1.5 py-1.5 text-center"
+            className="rounded-lg border border-hr-line bg-white px-1.5 py-1.5 text-center"
           >
-            <p className="text-[9px] font-semibold uppercase tracking-wide text-[#9CA3AF]">
+            <p className="text-[11px] font-semibold uppercase tracking-wide text-hr-muted">
               {item.label}
             </p>
-            <p className={`text-[13.5px] font-bold tabular-nums ${item.cls}`}>{item.value}</p>
+            <p className={`text-[13.5px] font-semibold tabular-nums ${item.cls}`}>{item.value}</p>
           </div>
         ))}
       </div>
 
-      <div className="shrink-0 border-b border-[#E4E7EC] bg-[#F9FAFB] p-2">
-        <div className="flex gap-1 rounded-lg bg-[#F5F7FA] p-0.5">
+      <div className="shrink-0 border-b border-hr-line bg-hr-subtle p-2">
+        <div className="flex gap-1 rounded-lg bg-hr-subtle p-0.5">
           <button
             type="button"
             onClick={() => setPanelTab("log")}
             className={`flex flex-1 items-center justify-center gap-1 rounded-lg px-2 py-2 text-[11.5px] font-semibold transition ${
               panelTab === "log"
-                ? "bg-white text-[#008CD3] shadow-sm ring-1 ring-[#E4E7EC]"
-                : "text-[#6B7280] hover:text-[#374151]"
+                ? "bg-white text-hr-primary shadow-sm ring-1 ring-hr-line"
+                : "text-hr-muted hover:text-hr-text"
             }`}
           >
             <ClipboardList className="h-3.5 w-3.5" />
@@ -441,8 +445,8 @@ export default function TeamMemberAttendancePanel({
             onClick={() => setPanelTab("insights")}
             className={`flex flex-1 items-center justify-center gap-1 rounded-lg px-2 py-2 text-[11.5px] font-semibold transition ${
               panelTab === "insights"
-                ? "bg-white text-[#008CD3] shadow-sm ring-1 ring-[#E4E7EC]"
-                : "text-[#6B7280] hover:text-[#374151]"
+                ? "bg-white text-hr-primary shadow-sm ring-1 ring-hr-line"
+                : "text-hr-muted hover:text-hr-text"
             }`}
           >
             <BarChart3 className="h-3.5 w-3.5" />
@@ -453,31 +457,31 @@ export default function TeamMemberAttendancePanel({
 
       <div className="relative min-h-0 flex-1 overflow-y-auto">
         {error ? (
-          <div className="mx-3 mt-3 flex items-start gap-2 rounded-lg border border-[#F5C6C2] bg-[#FCE8E6] px-3 py-2.5 text-[11.5px] text-[#D93025]">
+          <div className="mx-3 mt-3 flex items-start gap-2 rounded-lg border border-hr-absent/25 bg-hr-absent-soft px-3 py-2.5 text-[11.5px] text-hr-absent-ink">
             <AlertCircle className="mt-0.5 h-3.5 w-3.5 shrink-0" />
             <span>{error}</span>
           </div>
         ) : null}
 
         {loading ? (
-          <div className="flex flex-col items-center justify-center gap-2 py-16 text-[#6B7280]">
-            <Loader2 className="h-7 w-7 animate-spin text-[#008CD3]" />
+          <div className="flex flex-col items-center justify-center gap-2 py-16 text-hr-muted">
+            <Loader2 className="h-7 w-7 animate-spin text-hr-primary" />
             <p className="text-[12px]">Loading attendance history…</p>
           </div>
         ) : null}
 
         {!loading && !error && panelTab === "log" && !hasAttendance ? (
-          <div className="mx-3 mt-3 rounded-xl border border-dashed border-[#E4E7EC] bg-[#FAFBFC] px-4 py-12 text-center">
-            <CalendarDays className="mx-auto h-8 w-8 text-[#CBD5E1]" />
-            <p className="mt-3 text-[13px] font-semibold text-[#1F2937]">No records found</p>
-            <p className="mt-1 text-[11.5px] text-[#6B7280]">
+          <div className="mx-3 mt-3 rounded-xl border border-dashed border-hr-line bg-hr-subtle px-4 py-12 text-center">
+            <CalendarDays className="mx-auto h-8 w-8 text-hr-idle" />
+            <p className="mt-3 text-[13px] font-semibold text-hr-ink">No records found</p>
+            <p className="mt-1 text-[11.5px] text-hr-muted">
               Try another month or clear the day filter.
             </p>
           </div>
         ) : null}
 
         {!loading && !error && panelTab === "log" && hasAttendance ? (
-          <ul className="divide-y divide-[#EEF2F6]">
+          <ul className="divide-y divide-hr-line">
             {sortedRows.map((row, index) => {
               const dateValue = row.attendance_date || row.attendance_history;
               const statusCls = statusBadgeClass(row.attendance_status);
@@ -485,25 +489,25 @@ export default function TeamMemberAttendancePanel({
                 <li key={`${String(dateValue)}-${index}`} className="px-4 py-3">
                   <div className="flex items-start justify-between gap-2">
                     <div className="min-w-0">
-                      <p className="text-[12px] font-semibold text-[#1F2937]">
+                      <p className="text-[12px] font-semibold text-hr-ink">
                         {formatDate(dateValue)}
                       </p>
-                      <div className="mt-1 grid grid-cols-2 gap-x-3 text-[11.5px] text-[#6B7280]">
+                      <div className="mt-1 grid grid-cols-2 gap-x-3 text-[11.5px] text-hr-muted">
                         <p>
-                          <span className="text-[#9CA3AF]">In </span>
+                          <span className="text-hr-muted">In </span>
                           {formatTime(row.check_in)}
                         </p>
                         <p>
-                          <span className="text-[#9CA3AF]">Out </span>
+                          <span className="text-hr-muted">Out </span>
                           {formatTime(row.check_out)}
                         </p>
                       </div>
-                      <p className="mt-1 text-[11px] font-medium text-[#008CD3]">
+                      <p className="mt-1 text-[11px] font-medium text-hr-primary">
                         {formatWorkingTime(row.working_time)} worked
                       </p>
                     </div>
                     <span
-                      className={`shrink-0 rounded-full px-2 py-0.5 text-[10px] font-semibold uppercase ${statusCls}`}
+                      className={`shrink-0 rounded-full px-2 py-0.5 text-[11px] font-semibold uppercase ${statusCls}`}
                     >
                       {formatStatusLabel(row.attendance_status)}
                     </span>
@@ -516,28 +520,28 @@ export default function TeamMemberAttendancePanel({
 
         {!loading && !error && panelTab === "insights" ? (
           <div className="space-y-3 p-3">
-            <div className="rounded-xl border border-[#E4E7EC] bg-white p-3">
+            <div className="rounded-xl border border-hr-line bg-white p-3">
               <div className="flex items-center gap-2">
-                <BarChart3 className="h-4 w-4 text-[#008CD3]" />
-                <h4 className="text-[12px] font-semibold text-[#1F2937]">Status distribution</h4>
+                <BarChart3 className="h-4 w-4 text-hr-primary" />
+                <h4 className="text-[12px] font-semibold text-hr-ink">Status distribution</h4>
               </div>
               <div className="mt-3 space-y-2.5">
                 {statusDistribution.length === 0 ? (
-                  <p className="text-[11.5px] text-[#6B7280]">No data for this period.</p>
+                  <p className="text-[11.5px] text-hr-muted">No data for this period.</p>
                 ) : (
                   statusDistribution.map((item) => (
                     <div key={item.status}>
                       <div className="mb-1 flex items-center justify-between text-[11px]">
-                        <span className="font-medium capitalize text-[#1F2937]">
+                        <span className="font-medium capitalize text-hr-ink">
                           {formatStatusLabel(item.status)}
                         </span>
-                        <span className="text-[#6B7280]">
+                        <span className="text-hr-muted">
                           {item.count} ({item.percentage}%)
                         </span>
                       </div>
-                      <div className="h-2 overflow-hidden rounded-full bg-[#F5F7FA]">
+                      <div className="h-2 overflow-hidden rounded-full bg-hr-subtle">
                         <div
-                          className="h-full rounded-full bg-[#008CD3]"
+                          className="h-full rounded-full bg-hr-primary"
                           style={{ width: `${item.percentage}%` }}
                         />
                       </div>
@@ -547,26 +551,26 @@ export default function TeamMemberAttendancePanel({
               </div>
             </div>
 
-            <div className="rounded-xl border border-[#E4E7EC] bg-white p-3">
+            <div className="rounded-xl border border-hr-line bg-white p-3">
               <div className="flex items-center gap-2">
-                <CalendarDays className="h-4 w-4 text-[#008CD3]" />
-                <h4 className="text-[12px] font-semibold text-[#1F2937]">Monthly activity</h4>
+                <CalendarDays className="h-4 w-4 text-hr-primary" />
+                <h4 className="text-[12px] font-semibold text-hr-ink">Monthly activity</h4>
               </div>
               <div className="mt-3 space-y-2.5">
                 {monthlyTrend.length === 0 ? (
-                  <p className="text-[11.5px] text-[#6B7280]">No trend data available.</p>
+                  <p className="text-[11.5px] text-hr-muted">No trend data available.</p>
                 ) : (
                   monthlyTrend.map((item) => {
                     const width = Math.max(8, Math.round((item.count / maxMonthlyTrend) * 100));
                     return (
                       <div key={item.month}>
                         <div className="mb-1 flex items-center justify-between text-[11px]">
-                          <span className="font-medium text-[#1F2937]">{item.month}</span>
-                          <span className="text-[#6B7280]">{item.count} records</span>
+                          <span className="font-medium text-hr-ink">{item.month}</span>
+                          <span className="text-hr-muted">{item.count} records</span>
                         </div>
-                        <div className="h-2 overflow-hidden rounded-full bg-[#F5F7FA]">
+                        <div className="h-2 overflow-hidden rounded-full bg-hr-subtle">
                           <div
-                            className="h-full rounded-full bg-[#0F9D58]"
+                            className="h-full rounded-full bg-hr-success"
                             style={{ width: `${width}%` }}
                           />
                         </div>
@@ -585,5 +589,5 @@ export default function TeamMemberAttendancePanel({
 }
 
 function zohoCardCls() {
-  return "overflow-hidden rounded-2xl border border-[#E4E7EC] bg-white shadow-sm";
+  return "overflow-hidden rounded-xl border border-hr-line bg-white shadow-sm";
 }

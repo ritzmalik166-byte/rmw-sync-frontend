@@ -7,8 +7,8 @@ import { type MeetingDetail, type MeetingInput, type MeetingPerson, meetingReque
 const two = (n: number) => String(n).padStart(2, "0");
 const day = (d: Date) => d.toLocaleDateString("en-CA");
 const time = (d: Date) => `${two(d.getHours())}:${two(d.getMinutes())}`;
-const FIELD = "h-11 w-full rounded-xl border border-[#ddd3e8] bg-white px-3.5 text-[16px] text-[#0b0b4f] outline-none transition placeholder:text-[#6a6d8f] focus:border-[#6b42e0] focus:ring-2 focus:ring-[#6b42e0]/20 disabled:opacity-60 sm:text-[13px]";
-const LABEL = "mb-1.5 block text-[12.5px] font-semibold text-[#23265a]";
+const FIELD = "h-11 w-full rounded-xl border border-hr-field bg-white px-3.5 text-[16px] text-hr-ink outline-none transition placeholder:text-hr-muted focus:border-hr-primary focus:ring-2 focus:ring-hr-primary/20 disabled:opacity-60 sm:text-[13px]";
+const LABEL = "mb-1.5 block text-[12.5px] font-semibold text-hr-ink";
 const LENGTHS = [15, 30, 45, 60, 90, 120, 180];
 
 /** Schedule a meeting, or change one (`edit`). */
@@ -62,9 +62,9 @@ export default function MeetingForm({ orgId, edit, onClose, onSaved }: { orgId: 
           <label className="block"><span className={LABEL}>Length</span><select className={FIELD} value={length} onChange={(e) => setLength(Number(e.target.value))}>{[...new Set([...LENGTHS, length])].sort((a, b) => a - b).map((n) => <option key={n} value={n}>{n < 60 ? `${n} minutes` : `${n / 60} ${n === 60 ? "hour" : "hours"}`}</option>)}</select></label>
           <label className="block"><span className={LABEL}>Room password</span><input className={FIELD} value={password} maxLength={20} autoComplete="off" onChange={(e) => setPassword(e.target.value.replace(/\s/g, ""))} placeholder="Made for you" /></label>
         </div>
-        {people ? <PeopleField label="Members" choices={all.map((person) => ({ person }))} value={members} onChange={(v) => { setMembers(v); setError(null); }} empty="No one invited yet" /> : <p className="text-[12.5px] text-[#4a4d78]">{error ? "" : "Loading people…"}</p>}
-        <label className="block"><span className={LABEL}>What is it about? <span className="font-normal text-[#4a4d78]">Optional</span></span><textarea className={`${FIELD} h-20 resize-none py-2.5`} value={agenda} maxLength={1000} onChange={(e) => setAgenda(e.target.value)} /></label>
-        {error ? <p role="alert" className="rounded-xl bg-[#fdd9de] px-3 py-2.5 text-[12.5px] font-medium text-[#b80f36]">{error}</p> : null}
+        {people ? <PeopleField label="Members" choices={all.map((person) => ({ person }))} value={members} onChange={(v) => { setMembers(v); setError(null); }} empty="No one invited yet" /> : <p className="text-[12.5px] text-hr-muted">{error ? "" : "Loading people…"}</p>}
+        <label className="block"><span className={LABEL}>What is it about? <span className="font-normal text-hr-muted">Optional</span></span><textarea className={`${FIELD} h-20 resize-none py-2.5`} value={agenda} maxLength={1000} onChange={(e) => setAgenda(e.target.value)} /></label>
+        {error ? <p role="alert" className="rounded-xl bg-hr-absent-soft px-3 py-2.5 text-[12.5px] font-medium text-hr-absent-ink">{error}</p> : null}
       </form>
     </Dialog>
   );

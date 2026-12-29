@@ -22,8 +22,8 @@ export function ServiceIcon({ id }: { id: string }) {
 }
 
 export const CATEGORY = {
-  employee: { name: "Employee dashboard", short: "Employee", icon: <FaUser />, tile: "bg-[#d5f2de] text-[#0a7040]", pill: "bg-[#d5f2de] text-[#0a5c36]" },
-  management: { name: "Management dashboard", short: "Management", icon: <FaTableColumns />, tile: "bg-[#ece5ff] text-[#5a34cb]", pill: "bg-[#ece5ff] text-[#4a2ab0]" },
+  employee: { name: "Employee dashboard", short: "Employee", icon: <FaUser />, tile: "bg-hr-success-soft text-hr-success-ink", pill: "bg-hr-success-soft text-hr-success-ink" },
+  management: { name: "Management dashboard", short: "Management", icon: <FaTableColumns />, tile: "bg-hr-half-soft text-hr-primary", pill: "bg-hr-half-soft text-hr-primary" },
 } satisfies Record<Category, { name: string; short: string; icon: ReactNode; tile: string; pill: string }>;
 
 export const LEVEL_TEXT: Record<Level, { label: string; meaning: string }> = {
@@ -42,8 +42,8 @@ export function Switch({ on, onChange, label, disabled }: { on: boolean; onChang
   return (
     <button type="button" role="switch" aria-checked={on} aria-label={label} disabled={disabled} onClick={onChange}
       className="group -my-2 flex h-10 w-[52px] shrink-0 items-center justify-end rounded-xl outline-none disabled:cursor-not-allowed disabled:opacity-50">
-      <span className={`flex h-[26px] w-[46px] items-center rounded-full p-[3px] transition-colors group-focus-visible:ring-2 group-focus-visible:ring-[#5a34cb]/50 group-focus-visible:ring-offset-2 ${on ? "bg-gradient-to-r from-[#6b42e0] to-[#5a34cb]" : "bg-[#c3bcd3] group-enabled:group-hover:bg-[#aaa1c0]"}`}>
-        <span className={`h-5 w-5 rounded-full bg-white shadow-[0_1px_4px_rgba(20,13,64,.35)] transition-transform ${on ? "translate-x-5" : ""}`} />
+      <span className={`flex h-[26px] w-[46px] items-center rounded-full p-[3px] transition-colors group-focus-visible:ring-2 group-focus-visible:ring-hr-primary/50 group-focus-visible:ring-offset-2 ${on ? "bg-hr-primary" : "bg-hr-idle group-enabled:group-hover:bg-hr-idle"}`}>
+        <span className={`h-5 w-5 rounded-full bg-white transition-transform ${on ? "translate-x-5" : ""}`} />
       </span>
     </button>
   );
@@ -51,34 +51,13 @@ export function Switch({ on, onChange, label, disabled }: { on: boolean; onChang
 
 export function LevelPicker({ levels, value, onChange, max, disabled, label }: { levels: Level[]; value: Level; onChange: (l: Level) => void; /** Whether the signed-in person may give this level. */ max: (l: Level) => boolean; disabled?: boolean; label: string }) {
   return (
-    <div role="radiogroup" aria-label={`What they can do in ${label}`} className="grid auto-cols-fr grid-flow-col gap-1 rounded-xl bg-[#ece5f5] p-1">
+    <div role="radiogroup" aria-label={`What they can do in ${label}`} className="grid auto-cols-fr grid-flow-col gap-1 rounded-xl bg-hr-fill p-1">
       {levels.map((l) => (
         <button key={l} type="button" role="radio" aria-checked={value === l} disabled={disabled || !max(l)} title={max(l) ? LEVEL_TEXT[l].meaning : "You do not have this yourself"} onClick={() => onChange(l)}
-          className={`h-9 min-w-0 rounded-lg px-2 text-[12px] font-semibold transition disabled:cursor-not-allowed ${value === l ? "bg-white text-[#5a34cb] shadow-sm" : "text-[#4a4d78] enabled:hover:bg-white/60 disabled:opacity-45"}`}>
+          className={`h-9 min-w-0 rounded-lg px-2 text-[12px] font-semibold transition disabled:cursor-not-allowed ${value === l ? "bg-white text-hr-primary shadow-sm" : "text-hr-muted enabled:hover:bg-white disabled:opacity-45"}`}>
           {LEVEL_TEXT[l].label}
         </button>
       ))}
     </div>
-  );
-}
-
-/** Two dashboards with switches and a key. */
-export function AccessScene() {
-  const shadow = { filter: "drop-shadow(0 6px 8px rgba(20,13,64,.3))" };
-  const toggle = (x: number, y: number, on: boolean) => <g key={`${x}-${y}`}><rect x={x} y={y} width="26" height="14" rx="7" fill={on ? "#22c98d" : "#cfc4ee"} /><circle cx={on ? x + 19 : x + 7} cy={y + 7} r="5" fill="#fff" /></g>;
-  return (
-    <svg viewBox="0 0 240 170" className="h-auto w-[108px] min-[400px]:w-[128px] sm:w-[220px] lg:w-[250px]" aria-hidden>
-      <ellipse cx="120" cy="160" rx="100" ry="8" fill="#140d40" opacity=".3" />
-      <g transform="rotate(-7 74 96)" style={shadow}>
-        <rect x="20" y="36" width="104" height="112" rx="15" fill="#e6f8ec" /><path d="M20 51a15 15 0 0 1 15-15h74a15 15 0 0 1 15 15v9H20z" fill="#22c98d" /><circle cx="35" cy="48" r="4" fill="#fff" /><rect x="45" y="45" width="40" height="6" rx="3" fill="#fff" opacity=".85" />
-        {[74, 96, 118].map((y) => <rect key={y} x="32" y={y} width="42" height="8" rx="4" fill="#a9dcbb" />)}{toggle(86, 71, true)}{toggle(86, 93, true)}{toggle(86, 115, true)}
-      </g>
-      <g transform="rotate(6 160 92)" style={shadow}>
-        <rect x="102" y="22" width="116" height="124" rx="16" fill="#fff" /><path d="M102 38a16 16 0 0 1 16-16h84a16 16 0 0 1 16 16v12H102z" fill="#5a34cb" /><circle cx="118" cy="36" r="4" fill="#ffb14d" /><rect x="128" y="33" width="46" height="6" rx="3" fill="#fff" opacity=".85" />
-        {[64, 88, 112].map((y) => <rect key={y} x="115" y={y} width="50" height="9" rx="4.5" fill="#d9cff6" />)}{toggle(178, 61, true)}{toggle(178, 85, false)}{toggle(178, 109, true)}
-      </g>
-      <g transform="rotate(-28 120 140)" style={shadow}><circle cx="98" cy="140" r="16" fill="#ffb14d" /><circle cx="98" cy="140" r="6.5" fill="#4a2fae" /><path d="M113 136h44v8h-8v7h-8v-7h-28z" fill="#ffb14d" /></g>
-      <circle cx="16" cy="28" r="5" fill="#ff8c6e" /><circle cx="228" cy="150" r="4" fill="#2fe39b" /><circle cx="96" cy="14" r="4" fill="#b9a5ff" />
-    </svg>
   );
 }

@@ -1,5 +1,6 @@
 "use client";
 
+import BackCloses from "@/components/portal-dashboard/kit/BackCloses";
 import { useCallback, useEffect, useState, Suspense } from "react";
 import Link from "next/link";
 import { useParams, useSearchParams } from "next/navigation";
@@ -59,15 +60,15 @@ function fmtDateOnly(iso: string | null | undefined) {
 function exitStatusPillClass(status: string) {
   const s = String(status).toLowerCase();
   if (s === "approved") {
-    return "bg-emerald-50 text-emerald-800 ring-emerald-200/80";
+    return "bg-hr-success-soft text-hr-success-ink ring-hr-success/25";
   }
   if (s === "rejected") {
-    return "bg-rose-50 text-rose-800 ring-rose-200/80";
+    return "bg-hr-absent-soft text-hr-absent-ink ring-hr-absent/25";
   }
   if (s === "in_progress") {
-    return "bg-sky-50 text-sky-800 ring-sky-200/80";
+    return "bg-hr-half-soft text-hr-primary ring-hr-line/80";
   }
-  return "bg-amber-50 text-amber-800 ring-amber-200/80";
+  return "bg-hr-late-soft text-hr-late-ink ring-hr-late/25";
 }
 
 function truthyReturned(v: unknown): boolean {
@@ -185,14 +186,14 @@ function initialsFromName(name: string | null | undefined): string {
 }
 
 const WA_AVATAR_COLORS = [
-  "bg-[#DFE5E7] text-[#54656F]",
-  "bg-[#FFD279] text-[#7A4F01]",
-  "bg-[#FEAA57] text-[#7A3E00]",
-  "bg-[#A5B337] text-[#3D4A0A]",
-  "bg-[#35CD96] text-[#0B5E44]",
-  "bg-[#53BDEB] text-[#0B4F6E]",
-  "bg-[#E67EAB] text-[#6B2348]",
-  "bg-[#7F66FF] text-[#2E1F7A]",
+  "bg-hr-fill text-hr-muted",
+  "bg-hr-late-soft text-hr-late-ink",
+  "bg-hr-late-soft text-hr-late-ink",
+  "bg-hr-success text-hr-success-ink",
+  "bg-hr-success text-hr-success-ink",
+  "bg-hr-primary text-hr-primary",
+  "bg-hr-leave text-hr-leave-ink",
+  "bg-hr-primary text-hr-primary",
 ];
 
 function avatarColorClass(name: string | null | undefined) {
@@ -220,8 +221,8 @@ function resolveAvatarSrc(userImage: string | null | undefined, name: string | n
 }
 
 const mobileLabelCls =
-  "text-[10px] font-semibold uppercase tracking-wide text-[#9CA3AF]";
-const mobileCaptionCls = "text-[11px] leading-snug text-[#6B7280]";
+  "text-[11px] font-semibold uppercase tracking-wide text-hr-muted";
+const mobileCaptionCls = "text-[11px] leading-snug text-hr-muted";
 
 function ProfilePhotoZoomModal({
   open,
@@ -247,11 +248,11 @@ function ProfilePhotoZoomModal({
 
   return (
     <div
-      className="fixed inset-0 z-[10060] flex items-center justify-center bg-[#111B21]/80 p-4 backdrop-blur-sm"
+      className="fixed inset-0 z-[10060] flex items-center justify-center bg-hr-nav/80 p-4"
       role="dialog"
       aria-modal="true"
       aria-labelledby="exit-employee-photo-zoom-title"
-    >
+    ><BackCloses onClose={onClose} />
       <button
         type="button"
         className="absolute inset-0"
@@ -262,7 +263,7 @@ function ProfilePhotoZoomModal({
         <button
           type="button"
           onClick={onClose}
-          className="absolute -right-1 -top-1 z-[2] flex h-8 w-8 items-center justify-center rounded-full border border-[#E4E7EC] bg-white text-[#1F2937] shadow-lg active:scale-95"
+          className="absolute -right-1 -top-1 z-[2] flex h-8 w-8 items-center justify-center rounded-full border border-hr-line bg-white text-hr-ink shadow-lg active:scale-95"
           aria-label="Close"
         >
           <X className="h-5 w-5" aria-hidden />
@@ -271,7 +272,7 @@ function ProfilePhotoZoomModal({
         <img
           src={imageUrl}
           alt={alt}
-          className="max-h-[min(78vh,560px)] w-full rounded-xl bg-white object-contain shadow-2xl ring-1 ring-[#E4E7EC]"
+          className="max-h-[min(78vh,560px)] w-full rounded-xl bg-white object-contain shadow-2xl ring-1 ring-hr-line"
         />
         <p
           id="exit-employee-photo-zoom-title"
@@ -322,7 +323,7 @@ function UserAvatarButton({
           e.stopPropagation();
           onZoom(profileUrl, displayName);
         }}
-        className={`${box} shrink-0 overflow-hidden rounded-full ring-2 ring-[#E4E7EC] transition active:opacity-90`}
+        className={`${box} shrink-0 overflow-hidden rounded-full ring-2 ring-hr-line transition active:opacity-90`}
         aria-label={`View ${displayName} profile photo`}
       >
         {img}
@@ -332,7 +333,7 @@ function UserAvatarButton({
 
   return (
     <span
-      className={`flex ${box} shrink-0 items-center justify-center rounded-full font-semibold ring-2 ring-[#E4E7EC] ${textSize} ${avatarColorClass(name)}`}
+      className={`flex ${box} shrink-0 items-center justify-center rounded-full font-semibold ring-2 ring-hr-line ${textSize} ${avatarColorClass(name)}`}
       aria-hidden
     >
       {initialsFromName(name)}
@@ -341,23 +342,23 @@ function UserAvatarButton({
 }
 
 function searchFieldCls() {
-  return "w-full rounded-lg border border-[#E4E7EC] bg-white py-2 pl-9 pr-3 text-[12px] text-[#1F2937] outline-none transition placeholder:text-[#9CA3AF] focus:border-[#008CD3] focus:ring-2 focus:ring-[#008CD3]/15 lg:rounded-xl lg:py-2.5 lg:pl-10 lg:pr-4 lg:text-sm";
+  return "w-full rounded-lg border border-hr-line bg-white py-2 pl-9 pr-3 text-[12px] text-hr-ink outline-none transition placeholder:text-hr-muted focus:border-hr-primary focus:ring-2 focus:ring-hr-primary/15 lg:rounded-xl lg:py-2.5 lg:pl-10 lg:pr-4 lg:text-sm";
 }
 
 function waFieldCls() {
-  return "mt-2 w-full rounded-lg border border-[#E4E7EC] bg-white px-3 py-2.5 text-[13px] text-[#1F2937] outline-none focus:border-[#008CD3] focus:ring-2 focus:ring-[#008CD3]/15 lg:rounded-xl lg:py-2 lg:text-sm";
+  return "mt-2 w-full rounded-lg border border-hr-line bg-white px-3 py-2.5 text-[13px] text-hr-ink outline-none focus:border-hr-primary focus:ring-2 focus:ring-hr-primary/15 lg:rounded-xl lg:py-2 lg:text-sm";
 }
 
 function zohoPrimaryBtnCls() {
-  return "inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-lg bg-[#008CD3] px-4 py-2.5 text-[13px] font-semibold text-white shadow-sm transition active:scale-[0.98] disabled:pointer-events-none disabled:opacity-50 sm:w-auto lg:rounded-xl lg:bg-teal-600 lg:hover:bg-teal-700";
+  return "inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-lg bg-hr-primary px-4 py-2.5 text-[13px] font-semibold text-white shadow-sm transition active:scale-[0.98] disabled:pointer-events-none disabled:opacity-50 sm:w-auto lg:rounded-xl lg:bg-hr-primary lg:hover:bg-hr-primary-dark";
 }
 
 function zohoSecondaryBtnCls() {
-  return "inline-flex min-h-[44px] w-full items-center justify-center rounded-lg border border-[#E4E7EC] bg-white px-4 py-2.5 text-[13px] font-medium text-[#1F2937] transition active:scale-[0.98] disabled:opacity-50 sm:w-auto lg:rounded-xl lg:border-slate-200 lg:hover:bg-slate-50";
+  return "inline-flex min-h-[44px] w-full items-center justify-center rounded-lg border border-hr-line bg-white px-4 py-2.5 text-[13px] font-medium text-hr-ink transition active:scale-[0.98] disabled:opacity-50 sm:w-auto lg:rounded-xl lg:border-hr-field lg:hover:bg-hr-subtle";
 }
 
 function zohoDangerBtnCls() {
-  return "inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-lg bg-[#D93025] px-4 py-2.5 text-[13px] font-semibold text-white shadow-sm transition active:scale-[0.98] disabled:opacity-50 sm:w-auto lg:rounded-xl lg:bg-rose-600 lg:hover:bg-rose-700";
+  return "inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-lg bg-hr-absent px-4 py-2.5 text-[13px] font-semibold text-white shadow-sm transition active:scale-[0.98] disabled:opacity-50 sm:w-auto lg:rounded-xl lg:bg-hr-absent lg:hover:bg-hr-absent";
 }
 
 function waPrimaryBtnCls() {
@@ -374,42 +375,34 @@ function waDangerBtnCls() {
 
 function waExitStatusChip(status: string | null | undefined) {
   const s = normalizeExitApplicationStatus(status);
-  if (s === "approved") return "bg-[#E7FCE3] text-[#0B5E44]";
-  if (s === "rejected") return "bg-[#FFECEC] text-[#C62828]";
-  if (s === "in_progress") return "bg-[#E3F2FD] text-[#1565C0]";
-  return "bg-[#FFF8E1] text-[#8D6E00]";
+  if (s === "approved") return "bg-hr-success-soft text-hr-success-ink";
+  if (s === "rejected") return "bg-hr-absent-soft text-hr-absent-ink";
+  if (s === "in_progress") return "bg-hr-half-soft text-hr-primary";
+  return "bg-hr-late-soft text-hr-late-ink";
 }
 
 function waModalShellClass() {
-  return "fixed inset-0 z-[10050] flex items-end justify-center bg-[#111B21]/50 p-0 sm:items-center sm:p-4";
+  return "fixed inset-0 z-[10050] flex items-end justify-center bg-hr-nav/50 p-0 sm:items-center sm:p-4";
 }
 
 function waModalPanelClass() {
-  return "relative flex max-h-[min(92dvh,100%)] w-full max-w-lg flex-col overflow-hidden rounded-t-2xl bg-white shadow-2xl sm:max-h-[min(90vh,720px)] sm:rounded-2xl sm:border sm:border-slate-200";
+  return "relative flex max-h-[min(92dvh,100%)] w-full max-w-lg flex-col overflow-hidden rounded-t-2xl bg-white shadow-2xl sm:max-h-[min(90vh,720px)] sm:rounded-xl sm:border sm:border-hr-field";
 }
 
-function waModalHeaderClass(accent = "teal") {
-  const top =
-    accent === "rose"
-      ? "sm:[border-top:3px_solid_#fb7185]"
-      : accent === "indigo"
-        ? "sm:[border-top:3px_solid_#4f46e5]"
-        : accent === "emerald"
-          ? "sm:[border-top:3px_solid_#10b981]"
-          : "sm:[border-top:3px_solid_#0d9488]";
-  return `flex shrink-0 items-center justify-between gap-2 border-b border-[#E4E7EC] bg-gradient-to-r from-[#008CD3] to-[#0070AA] px-4 py-3 sm:border-slate-100 sm:bg-white sm:px-5 sm:py-4 ${top}`;
+function waModalHeaderClass() {
+  return `flex shrink-0 items-center justify-between gap-2 border-b border-hr-line bg-white px-4 py-3 sm:px-5 sm:py-4`;
 }
 
 function waModalFooterClass() {
-  return "flex shrink-0 flex-col-reverse gap-2 border-t border-[#E4E7EC] bg-[#F9FAFB] px-4 pt-3 sm:flex-row sm:justify-end sm:gap-2 sm:border-slate-100 sm:bg-slate-50/90 sm:px-5";
+  return "flex shrink-0 flex-col-reverse gap-2 border-t border-hr-line bg-hr-subtle px-4 pt-3 sm:flex-row sm:justify-end sm:gap-2 sm:border-hr-line sm:bg-hr-subtle/90 sm:px-5";
 }
 
 export default function EmployeeExitDetailPage() {
   return (
     <Suspense
       fallback={
-        <div className="flex min-h-[40vh] flex-col items-center justify-center gap-3 text-slate-500">
-          <Loader2 className="h-8 w-8 animate-spin text-teal-600" />
+        <div className="flex min-h-[40vh] flex-col items-center justify-center gap-3 text-hr-muted">
+          <Loader2 className="h-8 w-8 animate-spin text-hr-primary" />
           <p className="text-sm">Loading exit process…</p>
         </div>
       }
@@ -981,35 +974,35 @@ function EmployeeExitDetailPageContent() {
       : null;
 
   return (
-    <div className="min-h-full bg-[#F5F7FA] lg:bg-[#f4f6f9] lg:pb-20">
+    <div className="pb-2">
       {/* Mobile: Zoho-style header */}
-      <div className="sticky top-0 z-20 border-b border-[#E4E7EC] bg-white/95 shadow-sm backdrop-blur lg:hidden">
-        <div className="bg-gradient-to-r from-[#008CD3] via-[#007EBF] to-[#0070AA] px-3 pb-3 pt-2.5 text-white">
+      <div className="hrms-card overflow-hidden lg:hidden">
+        <div className="px-3 pb-1 pt-3 text-hr-ink">
           <div className="flex items-center gap-2">
             <Link
               href={teamHref}
-              className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-white/15 active:bg-white/25"
+              className="flex max-md:hidden h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-hr-fill text-hr-text active:bg-hr-line"
               aria-label="Back to team"
             >
               <ArrowLeft className="h-[18px] w-[18px]" />
             </Link>
             <div className="min-w-0 flex-1">
-              <p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-white/75">
+              <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-hr-muted">
                 Exit process
               </p>
-              <h1 className="truncate text-[14px] font-bold leading-tight">
+              <h1 className="truncate text-[14px] font-semibold leading-tight">
                 {!data && loading
                   ? "Loading…"
                   : data?.employee_name ?? `Exit #${exitProcessId}`}
               </h1>
-              <p className="truncate text-[11.5px] text-white/80">
+              <p className="truncate text-[11.5px] text-hr-muted">
                 {data?.employee_email ?? "Exit process detail"}
                 {employeeProfileImage ? " · tap photo to enlarge" : ""}
               </p>
             </div>
             {data ? (
               <span
-                className={`shrink-0 rounded-full px-2 py-0.5 text-[10px] font-semibold uppercase ${waExitStatusChip(data.application_status)}`}
+                className={`shrink-0 rounded-full px-2 py-0.5 text-[11px] font-semibold uppercase ${waExitStatusChip(data.application_status)}`}
               >
                 {String(data.application_status).replace(/_/g, " ")}
               </span>
@@ -1017,7 +1010,7 @@ function EmployeeExitDetailPageContent() {
           </div>
         </div>
         <div className="bg-white px-3 pb-2.5 pt-2">
-          <div className="flex rounded-lg bg-[#F5F7FA] p-0.5">
+          <div className="flex rounded-lg bg-hr-subtle p-0.5">
             {(
               [
                 { id: "overview" as const, label: "Overview" },
@@ -1040,13 +1033,13 @@ function EmployeeExitDetailPageContent() {
                 onClick={() => setMobileMainTab(tab.id)}
                 className={`relative flex flex-1 items-center justify-center gap-1 rounded-md py-2 text-[11px] font-semibold transition ${
                   mobileMainTab === tab.id
-                    ? "bg-white text-[#008CD3] shadow-sm ring-1 ring-[#E4E7EC]"
-                    : "text-[#6B7280]"
+                    ? "bg-white text-hr-primary shadow-sm ring-1 ring-hr-line"
+                    : "text-hr-muted"
                 }`}
               >
                 {tab.label}
                 {"badge" in tab && tab.badge > 0 ? (
-                  <span className="inline-flex h-4 min-w-4 items-center justify-center rounded-full bg-[#008CD3]/15 px-1 text-[9px] font-bold text-[#008CD3]">
+                  <span className="inline-flex h-4 min-w-4 items-center justify-center rounded-full bg-hr-primary/15 px-1 text-[11px] font-semibold text-hr-primary">
                     {tab.badge > 9 ? "9+" : tab.badge}
                   </span>
                 ) : null}
@@ -1058,34 +1051,33 @@ function EmployeeExitDetailPageContent() {
 
       {/* Desktop header */}
       <div className="hidden lg:block">
-      <div className="relative isolate overflow-hidden bg-slate-950 px-4 pb-12 pt-8 sm:px-8">
-        <div className="pointer-events-none absolute -left-20 top-0 h-72 w-72 rounded-full bg-teal-500/20 blur-[90px]" />
+      <div className="hrms-card px-5 py-4">
 
-        <div className="relative mx-auto max-w-4xl">
+        <div className="">
           <Link
             href={teamHref}
-            className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-3 py-1.5 text-xs font-semibold text-teal-100 transition hover:bg-white/15"
+            className="inline-flex items-center gap-2 rounded-lg text-[13px] font-semibold text-hr-primary hover:underline"
           >
             <ArrowLeft className="h-3.5 w-3.5" />
             Back to team
           </Link>
 
-          <div className="mt-6 flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+          <div className="mt-3 flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
             <div className="flex gap-4">
-              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-white/10 ring-1 ring-white/15 backdrop-blur">
-                <ShieldAlert className="h-6 w-6 text-rose-300" aria-hidden />
+              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-hr-half-soft text-hr-primary">
+                <ShieldAlert className="h-5 w-5" aria-hidden />
               </div>
               <div>
-                <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-teal-300/90">
+                <p className="text-[11px] font-medium text-hr-muted">
                   Exit detail
                 </p>
-                <h1 className="mt-1 text-2xl font-semibold tracking-tight text-white sm:text-3xl">
+                <h1 className="mt-0.5 text-[18px] font-semibold leading-8 text-hr-ink">
                   {!data && loading
                     ? "Loading…"
                     : data?.employee_name ?? `Exit #${exitProcessId}`}
                 </h1>
                 {data ? (
-                  <p className="mt-2 text-sm text-slate-400">{data.employee_email}</p>
+                  <p className="mt-2 text-sm text-hr-muted">{data.employee_email}</p>
                 ) : null}
               </div>
             </div>
@@ -1103,7 +1095,7 @@ function EmployeeExitDetailPageContent() {
                             : undefined
                         }
                         onClick={() => void handleMoveForward()}
-                        className="inline-flex items-center justify-center gap-2 rounded-xl bg-teal-500 px-4 py-2 text-xs font-semibold tracking-wide text-white shadow-sm transition hover:bg-teal-400 disabled:opacity-50"
+                        className="inline-flex items-center justify-center gap-2 rounded-xl bg-hr-primary px-4 py-2 text-xs font-semibold tracking-wide text-white shadow-sm transition hover:bg-hr-primary-dark disabled:opacity-50"
                       >
                         {forwardBusy ? (
                           <>
@@ -1121,7 +1113,7 @@ function EmployeeExitDetailPageContent() {
                         type="button"
                         disabled={rejectBusy}
                         onClick={openRejectModal}
-                        className="inline-flex items-center justify-center gap-2 rounded-xl border border-rose-300/50 bg-rose-500/15 px-4 py-2 text-xs font-semibold tracking-wide text-rose-100 shadow-sm transition hover:bg-rose-500/25 disabled:opacity-50"
+                        className="inline-flex items-center justify-center gap-2 rounded-xl border border-hr-absent/25 bg-hr-absent-soft px-4 py-2 text-xs font-semibold text-hr-absent-ink shadow-sm transition hover:bg-hr-absent/25 disabled:opacity-50"
                       >
                         <Ban className="h-4 w-4" aria-hidden />
                         Reject application
@@ -1134,7 +1126,7 @@ function EmployeeExitDetailPageContent() {
                       disabled={approveDisabled}
                       title={approveBlockReason ?? undefined}
                       onClick={openApproveModal}
-                      className="inline-flex items-center justify-center gap-2 rounded-xl border border-emerald-300/50 bg-emerald-500/20 px-4 py-2 text-xs font-semibold tracking-wide text-emerald-100 shadow-sm transition hover:bg-emerald-500/30 disabled:opacity-50"
+                      className="inline-flex items-center justify-center gap-2 rounded-xl border border-hr-success/25 bg-hr-success-soft px-4 py-2 text-xs font-semibold text-hr-success-ink shadow-sm transition hover:bg-hr-success/30 disabled:opacity-50"
                     >
                       <CheckCircle2 className="h-4 w-4" aria-hidden />
                       Approve application
@@ -1144,18 +1136,18 @@ function EmployeeExitDetailPageContent() {
                     <button
                       type="button"
                       onClick={openCorrectionModal}
-                      className="inline-flex items-center justify-center gap-2 rounded-xl border border-white/25 bg-white/10 px-4 py-2 text-xs font-semibold tracking-wide text-white backdrop-blur-sm transition hover:bg-white/20"
+                      className="inline-flex items-center justify-center gap-2 rounded-xl border border-hr-field bg-white px-4 py-2 text-xs font-semibold text-hr-ink transition hover:bg-hr-fill"
                     >
-                      <PencilLine className="h-4 w-4 text-teal-200" aria-hidden />
+                      <PencilLine className="h-4 w-4" aria-hidden />
                       Edit correction
                     </button>
                   ) : null}
                 </div>
                 {forwardError ? (
-                  <p className="max-w-sm text-right text-xs text-rose-200">{forwardError}</p>
+                  <p className="max-w-sm text-right text-xs text-hr-absent-ink">{forwardError}</p>
                 ) : null}
                 <span
-                  className={`inline-flex self-end rounded-full px-3 py-1 text-[11px] font-bold uppercase tracking-wide ring-1 ${exitStatusPillClass(
+                  className={`inline-flex self-end rounded-full px-3 py-1 text-[11px] font-semibold uppercase tracking-wide ring-1 ${exitStatusPillClass(
                     data.application_status,
                   )}`}
                 >
@@ -1168,30 +1160,30 @@ function EmployeeExitDetailPageContent() {
       </div>
       </div>
 
-      <div className="relative z-10 mx-auto max-w-4xl lg:px-4 lg:sm:px-8">
-        <div className="lg:-mt-6">
+      <div className="">
+        <div className="mt-4">
 
           {correctionSavedMsg ? (
-            <div className="mx-3 mt-2 rounded-lg border border-[#C8E6C9] bg-[#E6F4EA] px-3 py-2.5 text-[11.5px] leading-snug text-[#0F9D58] lg:mx-0 lg:mb-6 lg:rounded-2xl lg:border lg:border-teal-200 lg:bg-teal-50 lg:text-sm lg:text-teal-950">
+            <div className="mx-3 mt-2 rounded-lg border border-hr-success/25 bg-hr-success-soft px-3 py-2.5 text-[11.5px] leading-snug text-hr-success-ink lg:mx-0 lg:mb-6 lg:rounded-xl lg:border lg:border-hr-line lg:bg-hr-half-soft lg:text-sm lg:text-hr-ink">
               {correctionSavedMsg}
             </div>
           ) : null}
 
           {teamMismatch ? (
-            <div className="mx-3 mt-2 rounded-lg border border-[#F9D4A5] bg-[#FFF8E1] px-3 py-2.5 text-[11.5px] leading-snug text-[#8D6E00] lg:mx-0 lg:mb-6 lg:rounded-2xl lg:border lg:border-amber-200 lg:bg-amber-50 lg:text-sm lg:text-amber-950">
+            <div className="mx-3 mt-2 rounded-lg border border-hr-late/25 bg-hr-late-soft px-3 py-2.5 text-[11.5px] leading-snug text-hr-late-ink lg:mx-0 lg:mb-6 lg:rounded-xl lg:border lg:border-hr-late/25 lg:bg-hr-late-soft lg:text-sm lg:text-hr-late-ink">
               This record is linked to a different team in the organization than the URL
               you opened. You still have full details below.
             </div>
           ) : null}
 
           {loading ? (
-            <div className="flex min-h-[40vh] flex-col items-center justify-center gap-3 bg-[#F0F2F5] py-16 text-[#667781] lg:min-h-0 lg:rounded-[22px] lg:border lg:border-slate-200 lg:bg-white lg:py-0 lg:shadow-lg">
-              <Loader2 className="h-8 w-8 animate-spin text-[#128C7E] lg:text-teal-600" />
-              <p className="text-[13.5px] lg:text-sm lg:text-slate-600">Loading exit process…</p>
+            <div className="flex min-h-[40vh] flex-col items-center justify-center gap-3 bg-hr-fill py-16 text-hr-muted lg:min-h-0 lg:rounded-xl lg:border lg:border-hr-field lg:bg-white lg:py-0 lg:shadow-lg">
+              <Loader2 className="h-8 w-8 animate-spin text-hr-success-ink lg:text-hr-primary" />
+              <p className="text-[13.5px] lg:text-sm lg:text-hr-muted">Loading exit process…</p>
             </div>
           ) : error ? (
-            <div className="mx-3 mt-3 rounded-lg bg-[#FFECEC] px-4 py-10 text-center lg:mx-0 lg:rounded-2xl lg:border lg:border-rose-200 lg:bg-white lg:px-6 lg:py-12 lg:shadow-lg">
-              <p className="text-[13.5px] text-[#8B1A1A] lg:text-rose-800">{error}</p>
+            <div className="mx-3 mt-3 rounded-lg bg-hr-absent-soft px-4 py-10 text-center lg:mx-0 lg:rounded-xl lg:border lg:border-hr-absent/25 lg:bg-white lg:px-6 lg:py-12 lg:shadow-lg">
+              <p className="text-[13.5px] text-hr-absent-ink lg:text-hr-absent-ink">{error}</p>
               <button
                 type="button"
                 onClick={() => void load()}
@@ -1201,15 +1193,15 @@ function EmployeeExitDetailPageContent() {
               </button>
             </div>
           ) : !data ? (
-            <p className="px-4 text-[#667781] lg:text-slate-600">No data.</p>
+            <p className="px-4 text-hr-muted lg:text-hr-muted">No data.</p>
           ) : (
             <>
               {/* Mobile tab panels */}
               <div className="lg:hidden">
                 {mobileMainTab === "overview" ? (
                   <div className="space-y-2 p-3">
-                    <section className="overflow-hidden rounded-lg border border-[#E4E7EC] bg-white shadow-sm">
-                      <div className="flex items-center gap-3 border-b border-[#EEF2F6] px-3 py-3">
+                    <section className="overflow-hidden rounded-lg border border-hr-line bg-white shadow-sm">
+                      <div className="flex items-center gap-3 border-b border-hr-line px-3 py-3">
                         <UserAvatarButton
                           name={data.employee_name}
                           userImage={employeeProfileImage}
@@ -1217,14 +1209,14 @@ function EmployeeExitDetailPageContent() {
                           onZoom={openPhotoZoom}
                         />
                         <div className="min-w-0 flex-1">
-                          <p className="truncate text-[13px] font-semibold text-[#1F2937]">
+                          <p className="truncate text-[13px] font-semibold text-hr-ink">
                             {data.employee_name ?? "—"}
                           </p>
-                          <p className="truncate text-[11.5px] text-[#6B7280]">
+                          <p className="truncate text-[11.5px] text-hr-muted">
                             {data.employee_email ?? "—"}
                           </p>
                           <span
-                            className={`mt-1.5 inline-flex rounded-full px-2 py-0.5 text-[10px] font-semibold uppercase ${waExitStatusChip(data.application_status)}`}
+                            className={`mt-1.5 inline-flex rounded-full px-2 py-0.5 text-[11px] font-semibold uppercase ${waExitStatusChip(data.application_status)}`}
                           >
                             {String(data.application_status).replace(/_/g, " ")}
                           </span>
@@ -1241,23 +1233,23 @@ function EmployeeExitDetailPageContent() {
                       ].map((row) => (
                         <div
                           key={row.label}
-                          className="flex flex-col gap-0.5 border-b border-[#EEF2F6] px-3 py-2.5 last:border-b-0"
+                          className="flex flex-col gap-0.5 border-b border-hr-line px-3 py-2.5 last:border-b-0"
                         >
                           <span className={mobileLabelCls}>{row.label}</span>
                           <span
-                            className={`text-[12px] font-semibold text-[#1F2937] ${"cap" in row && row.cap ? "capitalize" : ""}`}
+                            className={`text-[12px] font-semibold text-hr-ink ${"cap" in row && row.cap ? "capitalize" : ""}`}
                           >
                             {row.value}
                           </span>
                         </div>
                       ))}
                     </section>
-                    <section className="overflow-hidden rounded-lg border border-[#E4E7EC] bg-white shadow-sm">
-                      <div className="border-b border-[#EEF2F6] bg-[#F9FAFB] px-3 py-2">
+                    <section className="overflow-hidden rounded-lg border border-hr-line bg-white shadow-sm">
+                      <div className="border-b border-hr-line bg-hr-subtle px-3 py-2">
                         <p className={mobileLabelCls}>Reason & response</p>
                       </div>
                       <div className="px-3 py-3">
-                        <p className="whitespace-pre-wrap text-[12px] leading-relaxed text-[#1F2937]">
+                        <p className="whitespace-pre-wrap text-[12px] leading-relaxed text-hr-ink">
                           {data.action_reason?.trim() || "—"}
                         </p>
                         {data.response_message?.trim() ? (
@@ -1274,17 +1266,17 @@ function EmployeeExitDetailPageContent() {
                   <div className="m-3 space-y-2">
                     {isInProgressExitStatus(data.application_status) &&
                     !handoversComplete ? (
-                      <div className="rounded-lg border border-amber-200 bg-amber-50 px-3 py-2.5 text-[11.5px] text-amber-950">
+                      <div className="rounded-lg border border-hr-late/25 bg-hr-late-soft px-3 py-2.5 text-[11.5px] text-hr-late-ink">
                         Complete all handover tasks before you can confirm asset returns
                         and approve this exit.
                       </div>
                     ) : null}
                     {showReturnCheckpoints && assetsAwaitingReturn.length > 0 ? (
-                      <div className="rounded-lg border border-teal-200 bg-teal-50 px-3 py-3">
-                        <p className="text-[11.5px] font-semibold text-teal-950">
+                      <div className="rounded-lg border border-hr-line bg-hr-half-soft px-3 py-3">
+                        <p className="text-[11.5px] font-semibold text-hr-ink">
                           Confirm physical return
                         </p>
-                        <p className="mt-1 text-[11px] leading-snug text-teal-900/90">
+                        <p className="mt-1 text-[11px] leading-snug text-hr-primary/90">
                           Handover tasks are complete. Select every asset card you received
                           back, then confirm in the database.
                         </p>
@@ -1293,7 +1285,7 @@ function EmployeeExitDetailPageContent() {
                             type="button"
                             disabled={returnAssetsBusy || allReturnAssetsSelected}
                             onClick={selectAllReturnAssets}
-                            className="rounded-lg border border-teal-300 bg-white px-3 py-1.5 text-[11px] font-semibold text-teal-900"
+                            className="rounded-lg border border-hr-line bg-white px-3 py-1.5 text-[11px] font-semibold text-hr-primary"
                           >
                             Select all
                           </button>
@@ -1301,7 +1293,7 @@ function EmployeeExitDetailPageContent() {
                             type="button"
                             disabled={returnAssetsBusy || !allReturnAssetsSelected}
                             onClick={() => void handleConfirmAssetReturns()}
-                            className="inline-flex items-center gap-1.5 rounded-lg bg-teal-600 px-3 py-1.5 text-[11px] font-semibold text-white disabled:opacity-50"
+                            className="inline-flex items-center gap-1.5 rounded-lg bg-hr-primary px-3 py-1.5 text-[11px] font-semibold text-white disabled:opacity-50"
                           >
                             {returnAssetsBusy ? (
                               <Loader2 className="h-3.5 w-3.5 animate-spin" />
@@ -1312,18 +1304,18 @@ function EmployeeExitDetailPageContent() {
                           </button>
                         </div>
                         {returnAssetsError ? (
-                          <p className="mt-2 text-[11px] text-rose-700">{returnAssetsError}</p>
+                          <p className="mt-2 text-[11px] text-hr-absent-ink">{returnAssetsError}</p>
                         ) : null}
                       </div>
                     ) : null}
                     {showReturnCheckpoints && allAssetsReturned ? (
-                      <div className="rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2 text-[11.5px] text-emerald-900">
+                      <div className="rounded-lg border border-hr-success/25 bg-hr-success-soft px-3 py-2 text-[11.5px] text-hr-success-ink">
                         All assets are marked returned. You can approve the application.
                       </div>
                     ) : null}
-                  <ul className="overflow-hidden rounded-lg border border-[#E4E7EC] bg-white shadow-sm">
+                  <ul className="overflow-hidden rounded-lg border border-hr-line bg-white shadow-sm">
                     {data.employee_assets?.length === 0 ? (
-                      <li className="px-4 py-10 text-center text-[12px] text-[#6B7280]">
+                      <li className="px-4 py-10 text-center text-[12px] text-hr-muted">
                         No assets on file.
                       </li>
                     ) : (
@@ -1352,9 +1344,9 @@ function EmployeeExitDetailPageContent() {
                         return (
                           <li
                             key={a.id}
-                            className={`border-b border-[#EEF2F6] px-3 py-2.5 last:border-b-0 ${
+                            className={`border-b border-hr-line px-3 py-2.5 last:border-b-0 ${
                               showReturnCheckpoint && isSelectedForReturn
-                                ? "bg-teal-50/80 ring-1 ring-inset ring-teal-200"
+                                ? "bg-hr-half-soft/80 ring-1 ring-inset ring-hr-line"
                                 : ""
                             }`}
                           >
@@ -1366,22 +1358,22 @@ function EmployeeExitDetailPageContent() {
                                     checked={isSelectedForReturn}
                                     disabled={returnAssetsBusy}
                                     onChange={() => toggleReturnAssetSelection(a.id)}
-                                    className="mt-0.5 h-4 w-4 shrink-0 rounded border-slate-300 text-teal-600 focus:ring-teal-500"
+                                    className="mt-0.5 h-4 w-4 shrink-0 rounded border-hr-field text-hr-primary focus:ring-hr-primary"
                                   />
-                                  <span className="text-[12px] font-semibold text-[#1F2937]">
+                                  <span className="text-[12px] font-semibold text-hr-ink">
                                     {a.asset_name ?? `#${a.id}`}
                                   </span>
                                 </label>
                               ) : (
-                              <p className="text-[12px] font-semibold text-[#1F2937]">
+                              <p className="text-[12px] font-semibold text-hr-ink">
                                 {a.asset_name ?? `#${a.id}`}
                               </p>
                               )}
                               <span
-                                className={`shrink-0 rounded-full px-2 py-0.5 text-[10px] font-semibold uppercase ${
+                                className={`shrink-0 rounded-full px-2 py-0.5 text-[11px] font-semibold uppercase ${
                                   assetReturned
-                                    ? "bg-[#E6F4EA] text-[#0F9D58]"
-                                    : "bg-[#F5F7FA] text-[#6B7280]"
+                                    ? "bg-hr-success-soft text-hr-success-ink"
+                                    : "bg-hr-subtle text-hr-muted"
                                 }`}
                               >
                                 {assetReturned ? "Returned" : "Outstanding"}
@@ -1400,7 +1392,7 @@ function EmployeeExitDetailPageContent() {
                               <button
                                 type="button"
                                 onClick={() => void openEmployeePickerForAsset(a.id)}
-                                className="mt-2.5 w-full rounded-lg border border-[#E4E7EC] bg-[#F9FAFB] py-2 text-[12px] font-semibold text-[#008CD3] active:scale-[0.98]"
+                                className="mt-2.5 w-full rounded-lg border border-hr-line bg-hr-subtle py-2 text-[12px] font-semibold text-hr-primary active:scale-[0.98]"
                               >
                                 {hasAssignee ? "Change custodian" : "Assign custodian"}
                               </button>
@@ -1419,25 +1411,25 @@ function EmployeeExitDetailPageContent() {
                 ) : null}
 
                 {mobileMainTab === "tasks" ? (
-                  <ul className="m-3 overflow-hidden rounded-lg border border-[#E4E7EC] bg-white shadow-sm">
+                  <ul className="m-3 overflow-hidden rounded-lg border border-hr-line bg-white shadow-sm">
                     {data.handover_queries?.length === 0 ? (
-                      <li className="px-4 py-10 text-center text-[12px] text-[#6B7280]">
+                      <li className="px-4 py-10 text-center text-[12px] text-hr-muted">
                         No handover tasks.
                       </li>
                     ) : (
                       data.handover_queries?.map((h) => (
                         <li
                           key={h.handover_query_id}
-                          className="border-b border-[#EEF2F6] px-3 py-2.5 last:border-b-0"
+                          className="border-b border-hr-line px-3 py-2.5 last:border-b-0"
                         >
                           <div className="flex items-start justify-between gap-2">
-                            <p className="min-w-0 flex-1 text-[12px] font-semibold text-[#1F2937]">
+                            <p className="min-w-0 flex-1 text-[12px] font-semibold text-hr-ink">
                               {h.custom_task_name?.trim()
                                 ? h.custom_task_name
                                 : (h.asset_name ?? `Task #${h.handover_query_id}`)}
                             </p>
                             {h.handover_status ? (
-                              <span className="shrink-0 rounded-full bg-[#F5F7FA] px-2 py-0.5 text-[10px] font-semibold uppercase text-[#6B7280]">
+                              <span className="shrink-0 rounded-full bg-hr-subtle px-2 py-0.5 text-[11px] font-semibold uppercase text-hr-muted">
                                 {String(h.handover_status).replace(/_/g, " ")}
                               </span>
                             ) : null}
@@ -1446,7 +1438,7 @@ function EmployeeExitDetailPageContent() {
                             {h.manager_name ?? "—"} · Due {fmtDateOnly(h.handover_date)}
                           </p>
                           {h.remarks?.trim() ? (
-                            <p className="mt-1 text-[11.5px] text-[#1F2937]">{h.remarks}</p>
+                            <p className="mt-1 text-[11.5px] text-hr-ink">{h.remarks}</p>
                           ) : null}
                         </li>
                       ))
@@ -1495,7 +1487,7 @@ function EmployeeExitDetailPageContent() {
                       </button>
                     ) : null}
                     {isInProgressExitStatus(data.application_status) && approveBlockReason ? (
-                      <p className="rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-[11.5px] text-amber-950">
+                      <p className="rounded-lg border border-hr-late/25 bg-hr-late-soft px-3 py-2 text-[11.5px] text-hr-late-ink">
                         {approveBlockReason}
                       </p>
                     ) : null}
@@ -1505,19 +1497,19 @@ function EmployeeExitDetailPageContent() {
                         onClick={openCorrectionModal}
                         className={`w-full ${zohoSecondaryBtnCls()}`}
                       >
-                        <PencilLine className="h-4 w-4 text-[#008CD3]" />
+                        <PencilLine className="h-4 w-4 text-hr-primary" />
                         Edit correction
                       </button>
                     ) : null}
                     {forwardError ? (
-                      <p className="rounded-lg border border-[#F5C6C2] bg-[#FCE8E6] px-3 py-2 text-[11.5px] text-[#D93025]">
+                      <p className="rounded-lg border border-hr-absent/25 bg-hr-absent-soft px-3 py-2 text-[11.5px] text-hr-absent-ink">
                         {forwardError}
                       </p>
                     ) : null}
                     {!isPendingExitStatus(data.application_status) &&
                     !isInProgressExitStatus(data.application_status) &&
                     !isTerminationAction(data.action_type) ? (
-                      <p className={`rounded-lg border border-dashed border-[#E4E7EC] bg-white px-4 py-8 text-center ${mobileCaptionCls}`}>
+                      <p className={`rounded-lg border border-dashed border-hr-line bg-white px-4 py-8 text-center ${mobileCaptionCls}`}>
                         No actions available for this status.
                       </p>
                     ) : null}
@@ -1527,88 +1519,88 @@ function EmployeeExitDetailPageContent() {
 
               {/* Desktop sections */}
               <div className="hidden space-y-6 lg:block">
-              <section className="overflow-hidden rounded-[22px] border border-slate-200/90 bg-white shadow-[0_12px_40px_-12px_rgba(15,23,42,0.12)] ring-1 ring-slate-950/[0.04]">
-                <header className="border-b border-slate-100 bg-slate-50/80 px-5 py-4 sm:px-6">
-                  <h2 className="flex items-center gap-2 text-base font-semibold text-slate-900">
-                    <ClipboardList className="h-4 w-4 text-teal-600" />
+              <section className="overflow-hidden rounded-xl border border-hr-field/90 bg-white ring-1 ring-hr-muted/[0.04]">
+                <header className="border-b border-hr-line bg-hr-subtle/80 px-5 py-4 sm:px-6">
+                  <h2 className="flex items-center gap-2 text-base font-semibold text-hr-ink">
+                    <ClipboardList className="h-4 w-4 text-hr-primary" />
                     Overview
                   </h2>
                 </header>
                 <div className="grid gap-4 p-5 sm:grid-cols-2 sm:p-6">
                   <dl className="space-y-3 text-sm">
                     <div>
-                      <dt className="text-xs font-semibold uppercase tracking-wide text-slate-500">
+                      <dt className="text-xs font-semibold uppercase tracking-wide text-hr-muted">
                         Action type
                       </dt>
-                      <dd className="mt-0.5 capitalize text-slate-900">{data.action_type}</dd>
+                      <dd className="mt-0.5 capitalize text-hr-ink">{data.action_type}</dd>
                     </div>
                     <div>
-                      <dt className="text-xs font-semibold uppercase tracking-wide text-slate-500">
+                      <dt className="text-xs font-semibold uppercase tracking-wide text-hr-muted">
                         Team
                       </dt>
-                      <dd className="mt-0.5 text-slate-900">
+                      <dd className="mt-0.5 text-hr-ink">
                         {data.team_name ?? `Team #${data.team_id ?? "—"}`}
                       </dd>
                     </div>
                     <div>
-                      <dt className="text-xs font-semibold uppercase tracking-wide text-slate-500">
+                      <dt className="text-xs font-semibold uppercase tracking-wide text-hr-muted">
                         Last working day
                       </dt>
-                      <dd className="mt-0.5 text-slate-900">
+                      <dd className="mt-0.5 text-hr-ink">
                         {fmtDateOnly(data.last_working_day)}
                       </dd>
                     </div>
                     <div>
-                      <dt className="text-xs font-semibold uppercase tracking-wide text-slate-500">
+                      <dt className="text-xs font-semibold uppercase tracking-wide text-hr-muted">
                         Exit date
                       </dt>
-                      <dd className="mt-0.5 text-slate-900">{fmtDateOnly(data.exit_date)}</dd>
+                      <dd className="mt-0.5 text-hr-ink">{fmtDateOnly(data.exit_date)}</dd>
                     </div>
                   </dl>
                   <dl className="space-y-3 text-sm">
                     <div>
-                      <dt className="text-xs font-semibold uppercase tracking-wide text-slate-500">
+                      <dt className="text-xs font-semibold uppercase tracking-wide text-hr-muted">
                         Opened by
                       </dt>
-                      <dd className="mt-0.5 text-slate-900">
+                      <dd className="mt-0.5 text-hr-ink">
                         {data.action_performed_by_name ?? "—"}
                       </dd>
                     </div>
                     <div>
-                      <dt className="text-xs font-semibold uppercase tracking-wide text-slate-500">
+                      <dt className="text-xs font-semibold uppercase tracking-wide text-hr-muted">
                         Response by
                       </dt>
-                      <dd className="mt-0.5 text-slate-900">{data.response_by_name ?? "—"}</dd>
+                      <dd className="mt-0.5 text-hr-ink">{data.response_by_name ?? "—"}</dd>
                     </div>
                     <div>
-                      <dt className="text-xs font-semibold uppercase tracking-wide text-slate-500">
+                      <dt className="text-xs font-semibold uppercase tracking-wide text-hr-muted">
                         Resolved at
                       </dt>
-                      <dd className="mt-0.5 text-slate-900">{fmtLong(data.resolved_at)}</dd>
+                      <dd className="mt-0.5 text-hr-ink">{fmtLong(data.resolved_at)}</dd>
                     </div>
                     <div>
-                      <dt className="text-xs font-semibold uppercase tracking-wide text-slate-500">
+                      <dt className="text-xs font-semibold uppercase tracking-wide text-hr-muted">
                         Created / Updated
                       </dt>
-                      <dd className="mt-0.5 text-xs leading-relaxed text-slate-700">
+                      <dd className="mt-0.5 text-xs leading-relaxed text-hr-muted">
                         {fmtLong(data.created_at)} · {fmtLong(data.updated_at)}
                       </dd>
                     </div>
                   </dl>
                 </div>
-                <div className="border-t border-slate-100 px-5 py-4 sm:px-6">
-                  <h3 className="text-xs font-semibold uppercase tracking-wide text-slate-500">
+                <div className="border-t border-hr-line px-5 py-4 sm:px-6">
+                  <h3 className="text-xs font-semibold uppercase tracking-wide text-hr-muted">
                     Reason &amp; response
                   </h3>
-                  <p className="mt-2 whitespace-pre-wrap text-sm leading-relaxed text-slate-800">
+                  <p className="mt-2 whitespace-pre-wrap text-sm leading-relaxed text-hr-text">
                     {data.action_reason?.trim() || "—"}
                   </p>
                   {data.response_message?.trim() ? (
                     <>
-                      <h3 className="mt-5 text-xs font-semibold uppercase tracking-wide text-slate-500">
+                      <h3 className="mt-5 text-xs font-semibold uppercase tracking-wide text-hr-muted">
                         Response message
                       </h3>
-                      <p className="mt-2 whitespace-pre-wrap text-sm leading-relaxed text-slate-700">
+                      <p className="mt-2 whitespace-pre-wrap text-sm leading-relaxed text-hr-muted">
                         {data.response_message}
                       </p>
                     </>
@@ -1616,27 +1608,27 @@ function EmployeeExitDetailPageContent() {
                 </div>
               </section>
 
-              <section className="overflow-hidden rounded-[22px] border border-slate-200/90 bg-white shadow-[0_12px_40px_-12px_rgba(15,23,42,0.12)] ring-1 ring-slate-950/[0.04]">
-                <header className="flex items-center justify-between border-b border-slate-100 bg-slate-50/80 px-5 py-4 sm:px-6">
-                  <h2 className="flex items-center gap-2 text-base font-semibold text-slate-900">
-                    <Package className="h-4 w-4 text-indigo-500" />
+              <section className="overflow-hidden rounded-xl border border-hr-field/90 bg-white ring-1 ring-hr-muted/[0.04]">
+                <header className="flex items-center justify-between border-b border-hr-line bg-hr-subtle/80 px-5 py-4 sm:px-6">
+                  <h2 className="flex items-center gap-2 text-base font-semibold text-hr-ink">
+                    <Package className="h-4 w-4 text-hr-primary" />
                     Employee assets ({data.employee_assets?.length ?? 0})
                   </h2>
                 </header>
-                <div className="divide-y divide-slate-100 p-4 sm:p-6">
+                <div className="divide-y divide-hr-line p-4 sm:p-6">
                   {isInProgressExitStatus(data.application_status) &&
                   !handoversComplete ? (
-                    <div className="mb-4 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-950">
+                    <div className="mb-4 rounded-xl border border-hr-late/25 bg-hr-late-soft px-4 py-3 text-sm text-hr-late-ink">
                       Complete all handover tasks before you can confirm asset returns and
                       approve this exit.
                     </div>
                   ) : null}
                   {showReturnCheckpoints && assetsAwaitingReturn.length > 0 ? (
-                    <div className="mb-4 rounded-xl border border-teal-200 bg-teal-50 px-4 py-4">
-                      <p className="text-sm font-semibold text-teal-950">
+                    <div className="mb-4 rounded-xl border border-hr-line bg-hr-half-soft px-4 py-4">
+                      <p className="text-sm font-semibold text-hr-ink">
                         Confirm physical return
                       </p>
-                      <p className="mt-1 text-xs leading-relaxed text-teal-900/90">
+                      <p className="mt-1 text-xs leading-relaxed text-hr-primary/90">
                         All handover tasks are marked completed. Select every outstanding asset
                         you have received back, then save to the database.
                       </p>
@@ -1645,7 +1637,7 @@ function EmployeeExitDetailPageContent() {
                           type="button"
                           disabled={returnAssetsBusy || allReturnAssetsSelected}
                           onClick={selectAllReturnAssets}
-                          className="rounded-xl border border-teal-300 bg-white px-3 py-2 text-xs font-semibold text-teal-900 shadow-sm hover:bg-teal-50 disabled:opacity-50"
+                          className="rounded-xl border border-hr-line bg-white px-3 py-2 text-xs font-semibold text-hr-primary shadow-sm hover:bg-hr-half-soft disabled:opacity-50"
                         >
                           Select all ({assetsAwaitingReturn.length})
                         </button>
@@ -1653,7 +1645,7 @@ function EmployeeExitDetailPageContent() {
                           type="button"
                           disabled={returnAssetsBusy || !allReturnAssetsSelected}
                           onClick={() => void handleConfirmAssetReturns()}
-                          className="inline-flex items-center gap-2 rounded-xl bg-teal-600 px-4 py-2 text-xs font-semibold text-white shadow-sm hover:bg-teal-700 disabled:opacity-50"
+                          className="inline-flex items-center gap-2 rounded-xl bg-hr-primary px-4 py-2 text-xs font-semibold text-white shadow-sm hover:bg-hr-primary-dark disabled:opacity-50"
                         >
                           {returnAssetsBusy ? (
                             <Loader2 className="h-4 w-4 animate-spin" aria-hidden />
@@ -1662,22 +1654,22 @@ function EmployeeExitDetailPageContent() {
                           )}
                           Confirm asset returns
                         </button>
-                        <span className="text-xs text-teal-800">
+                        <span className="text-xs text-hr-primary">
                           {selectedReturnCount} of {assetsAwaitingReturn.length} selected
                         </span>
                       </div>
                       {returnAssetsError ? (
-                        <p className="mt-2 text-sm text-rose-700">{returnAssetsError}</p>
+                        <p className="mt-2 text-sm text-hr-absent-ink">{returnAssetsError}</p>
                       ) : null}
                     </div>
                   ) : null}
                   {showReturnCheckpoints && allAssetsReturned ? (
-                    <div className="mb-4 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-900">
+                    <div className="mb-4 rounded-xl border border-hr-success/25 bg-hr-success-soft px-4 py-3 text-sm text-hr-success-ink">
                       All assets are marked returned. You may approve the exit application.
                     </div>
                   ) : null}
                   {data.employee_assets?.length === 0 ? (
-                    <p className="py-6 text-center text-sm text-slate-500">No assets on file.</p>
+                    <p className="py-6 text-center text-sm text-hr-muted">No assets on file.</p>
                   ) : (
                     data.employee_assets?.map((a) => {
                       const assetReturned = truthyReturned(a.is_returned);
@@ -1711,7 +1703,7 @@ function EmployeeExitDetailPageContent() {
                           key={a.id}
                           className={`py-4 first:pt-0 last:pb-0 ${
                             showReturnCheckpoint && isSelectedForReturn
-                              ? "-mx-2 rounded-xl bg-teal-50/80 px-2 ring-1 ring-teal-200"
+                              ? "-mx-2 rounded-xl bg-hr-half-soft/80 px-2 ring-1 ring-hr-line"
                               : ""
                           }`}
                         >
@@ -1723,38 +1715,38 @@ function EmployeeExitDetailPageContent() {
                                   checked={isSelectedForReturn}
                                   disabled={returnAssetsBusy}
                                   onChange={() => toggleReturnAssetSelection(a.id)}
-                                  className="mt-1 h-4 w-4 shrink-0 rounded border-slate-300 text-teal-600 focus:ring-teal-500"
+                                  className="mt-1 h-4 w-4 shrink-0 rounded border-hr-field text-hr-primary focus:ring-hr-primary"
                                 />
-                                <span className="font-semibold text-slate-900">
+                                <span className="font-semibold text-hr-ink">
                                   {a.asset_name ?? `#${a.id}`}
                                 </span>
                               </label>
                             ) : (
-                              <p className="font-semibold text-slate-900">
+                              <p className="font-semibold text-hr-ink">
                                 {a.asset_name ?? `#${a.id}`}
                               </p>
                             )}
                             <span
-                              className={`rounded-full px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide ring-1 ${
+                              className={`rounded-full px-2 py-0.5 text-[11px] font-semibold uppercase tracking-wide ring-1 ${
                                 assetReturned
-                                  ? "bg-emerald-50 text-emerald-800 ring-emerald-200/80"
-                                  : "bg-slate-100 text-slate-700 ring-slate-200"
+                                  ? "bg-hr-success-soft text-hr-success-ink ring-hr-success/25"
+                                  : "bg-hr-fill text-hr-muted ring-hr-field"
                               }`}
                             >
                               {assetReturned ? "Returned" : "Not returned"}
                             </span>
                           </div>
                           {a.asset_summary ? (
-                            <p className="mt-1 text-xs text-slate-600">{a.asset_summary}</p>
+                            <p className="mt-1 text-xs text-hr-muted">{a.asset_summary}</p>
                           ) : null}
-                          <dl className="mt-3 grid gap-1 text-xs text-slate-600 sm:grid-cols-2">
+                          <dl className="mt-3 grid gap-1 text-xs text-hr-muted sm:grid-cols-2">
                             <div>
                               Type:{" "}
-                              <span className="font-medium text-slate-800">{a.asset_type ?? "—"}</span>
+                              <span className="font-medium text-hr-text">{a.asset_type ?? "—"}</span>
                             </div>
                             <div>
                               Custodian when returned:{" "}
-                              <span className="font-medium text-slate-800">
+                              <span className="font-medium text-hr-text">
                                 {assetReturned
                                   ? (a.returned_to_name ?? "—")
                                   : (custodyLabel ?? "Not assigned")}
@@ -1762,7 +1754,7 @@ function EmployeeExitDetailPageContent() {
                             </div>
                             <div className="sm:col-span-2">
                               Handover:{" "}
-                              <span className="font-medium text-slate-800">
+                              <span className="font-medium text-hr-text">
                                 {fmtLong(a.handover_date_time)}
                               </span>
                             </div>
@@ -1772,16 +1764,16 @@ function EmployeeExitDetailPageContent() {
                               <button
                                 type="button"
                                 onClick={() => void openEmployeePickerForAsset(a.id)}
-                                className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-3 py-2 text-[11px] font-semibold text-slate-800 shadow-sm transition hover:bg-slate-50"
+                                className="inline-flex items-center gap-2 rounded-xl border border-hr-field bg-white px-3 py-2 text-[11px] font-semibold text-hr-text shadow-sm transition hover:bg-hr-subtle"
                               >
                                 {hasAssignee ? (
                                   <>
-                                    <UserRoundCog className="h-4 w-4 text-indigo-600" aria-hidden />
+                                    <UserRoundCog className="h-4 w-4 text-hr-primary" aria-hidden />
                                     Change user
                                   </>
                                 ) : (
                                   <>
-                                    <UserRoundPlus className="h-4 w-4 text-indigo-600" aria-hidden />
+                                    <UserRoundPlus className="h-4 w-4 text-hr-primary" aria-hidden />
                                     Assign to user
                                   </>
                                 )}
@@ -1789,7 +1781,7 @@ function EmployeeExitDetailPageContent() {
                             </div>
                           ) : null}
                           {showReturnCheckpoint ? (
-                            <p className="mt-2 text-xs text-teal-800">
+                            <p className="mt-2 text-xs text-hr-primary">
                               Check this card when the asset has been physically returned.
                             </p>
                           ) : null}
@@ -1800,16 +1792,16 @@ function EmployeeExitDetailPageContent() {
                 </div>
               </section>
 
-              <section className="overflow-hidden rounded-[22px] border border-slate-200/90 bg-white shadow-[0_12px_40px_-12px_rgba(15,23,42,0.12)] ring-1 ring-slate-950/[0.04]">
-                <header className="flex items-center gap-2 border-b border-slate-100 bg-slate-50/80 px-5 py-4 sm:px-6">
-                  <Layers className="h-4 w-4 text-teal-600" />
-                  <h2 className="text-base font-semibold text-slate-900">
+              <section className="overflow-hidden rounded-xl border border-hr-field/90 bg-white ring-1 ring-hr-muted/[0.04]">
+                <header className="flex items-center gap-2 border-b border-hr-line bg-hr-subtle/80 px-5 py-4 sm:px-6">
+                  <Layers className="h-4 w-4 text-hr-primary" />
+                  <h2 className="text-base font-semibold text-hr-ink">
                     Handover tasks ({data.handover_queries?.length ?? 0})
                   </h2>
                 </header>
-                <div className="divide-y divide-slate-100 p-4 sm:p-6">
+                <div className="divide-y divide-hr-line p-4 sm:p-6">
                   {data.handover_queries?.length === 0 ? (
-                    <p className="py-6 text-center text-sm text-slate-500">
+                    <p className="py-6 text-center text-sm text-hr-muted">
                       No handover queries.
                     </p>
                   ) : (
@@ -1819,23 +1811,23 @@ function EmployeeExitDetailPageContent() {
                         className="space-y-2 py-4 first:pt-0 last:pb-0"
                       >
                         <div className="flex flex-wrap items-center justify-between gap-2">
-                          <p className="font-semibold text-slate-900">
+                          <p className="font-semibold text-hr-ink">
                             {h.custom_task_name?.trim()
                               ? h.custom_task_name
                               : (h.asset_name ?? `Task #${h.handover_query_id}`)}
                           </p>
                           {h.handover_status ? (
-                            <span className="rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-semibold uppercase text-slate-700 ring-1 ring-slate-200">
+                            <span className="rounded-full bg-hr-fill px-2 py-0.5 text-[11px] font-semibold uppercase text-hr-muted ring-1 ring-hr-field">
                               {String(h.handover_status).replace(/_/g, " ")}
                             </span>
                           ) : null}
                         </div>
-                        <p className="text-xs text-slate-600">
+                        <p className="text-xs text-hr-muted">
                           Manager: {h.manager_name ?? "—"} · Due:{" "}
                           <span className="font-medium">{fmtDateOnly(h.handover_date)}</span>
                         </p>
                         {h.remarks?.trim() ? (
-                          <p className="whitespace-pre-wrap text-sm text-slate-700">{h.remarks}</p>
+                          <p className="whitespace-pre-wrap text-sm text-hr-muted">{h.remarks}</p>
                         ) : null}
                       </div>
                     ))
@@ -1854,7 +1846,7 @@ function EmployeeExitDetailPageContent() {
           role="dialog"
           aria-modal="true"
           aria-labelledby="correction-dialog-title"
-        >
+        ><BackCloses onClose={() => !corrBusy && setCorrectionOpen(false)} />
           <button
             type="button"
             className="absolute inset-0 cursor-default"
@@ -1863,15 +1855,15 @@ function EmployeeExitDetailPageContent() {
             onClick={() => !corrBusy && setCorrectionOpen(false)}
           />
           <div className={waModalPanelClass()}>
-            <div className={waModalHeaderClass("teal")}>
+            <div className={waModalHeaderClass()}>
               <div className="min-w-0 flex-1 pr-2">
                 <h2
                   id="correction-dialog-title"
-                  className="text-[13.5px] font-semibold text-white sm:text-lg sm:font-bold sm:text-slate-900"
+                  className="text-[13.5px] font-semibold text-hr-ink sm:text-[16px]"
                 >
                   Correct termination
                 </h2>
-                <p className="mt-1 text-[11.5px] text-white/80 sm:text-sm sm:text-slate-500">
+                <p className="mt-1 text-[11.5px] text-hr-muted sm:text-sm sm:text-hr-muted">
                   Adjust termination reason, dates, or response message.
                 </p>
               </div>
@@ -1879,7 +1871,7 @@ function EmployeeExitDetailPageContent() {
                 type="button"
                 disabled={corrBusy}
                 onClick={() => setCorrectionOpen(false)}
-                className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-white/25 bg-white/10 text-white active:bg-white/20 sm:border-slate-200 sm:bg-white sm:text-slate-700"
+                className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-hr-line bg-white text-hr-muted active:bg-hr-fill"
                 aria-label="Close"
               >
                 <X className="h-5 w-5" />
@@ -1887,14 +1879,14 @@ function EmployeeExitDetailPageContent() {
             </div>
             <div className="min-h-0 flex-1 space-y-4 overflow-y-auto overscroll-contain px-4 py-4 sm:px-5">
               {corrModalError ? (
-                <div className="rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-sm text-rose-900">
+                <div className="rounded-xl border border-hr-absent/25 bg-hr-absent-soft px-3 py-2 text-sm text-hr-absent-ink">
                   {corrModalError}
                 </div>
               ) : null}
               <div>
                 <label
                   htmlFor="corr-reason"
-                  className="text-xs font-semibold uppercase tracking-wide text-slate-500"
+                  className="text-xs font-semibold uppercase tracking-wide text-hr-muted"
                 >
                   Termination reason
                 </label>
@@ -1910,7 +1902,7 @@ function EmployeeExitDetailPageContent() {
                 <div>
                   <label
                     htmlFor="corr-last-day"
-                    className="text-[12px] font-medium text-[#667781] sm:text-xs sm:font-semibold sm:uppercase sm:tracking-wide sm:text-slate-500"
+                    className="text-[12px] font-medium text-hr-muted sm:text-xs sm:font-semibold sm:uppercase sm:tracking-wide sm:text-hr-muted"
                   >
                     Last working day
                   </label>
@@ -1925,7 +1917,7 @@ function EmployeeExitDetailPageContent() {
                 <div>
                   <label
                     htmlFor="corr-exit-date"
-                    className="text-[12px] font-medium text-[#667781] sm:text-xs sm:font-semibold sm:uppercase sm:tracking-wide sm:text-slate-500"
+                    className="text-[12px] font-medium text-hr-muted sm:text-xs sm:font-semibold sm:uppercase sm:tracking-wide sm:text-hr-muted"
                   >
                     Exit date
                   </label>
@@ -1941,7 +1933,7 @@ function EmployeeExitDetailPageContent() {
               <div>
                 <label
                   htmlFor="corr-response"
-                  className="text-[12px] font-medium text-[#667781] sm:text-xs sm:font-semibold sm:uppercase sm:tracking-wide sm:text-slate-500"
+                  className="text-[12px] font-medium text-hr-muted sm:text-xs sm:font-semibold sm:uppercase sm:tracking-wide sm:text-hr-muted"
                 >
                   Response message
                 </label>
@@ -1996,7 +1988,11 @@ function EmployeeExitDetailPageContent() {
           role="dialog"
           aria-modal="true"
           aria-labelledby="assign-picker-title"
-        >
+        ><BackCloses onClose={() => {
+              if (assignHandoverSaving) return;
+              setAssignPickerOpen(false);
+              setAssignForAssetId(null);
+            }} />
           <button
             type="button"
             className="absolute inset-0 cursor-default"
@@ -2009,15 +2005,15 @@ function EmployeeExitDetailPageContent() {
             }}
           />
           <div className={waModalPanelClass()}>
-            <div className={waModalHeaderClass("indigo")}>
+            <div className={waModalHeaderClass()}>
               <div className="min-w-0 flex-1 pr-2">
                 <h2
                   id="assign-picker-title"
-                  className="text-[13.5px] font-semibold text-white sm:text-lg sm:font-bold sm:text-slate-900"
+                  className="text-[13.5px] font-semibold text-hr-ink sm:text-[16px]"
                 >
                   {assignPickerIsChange ? "Change handover manager" : "Assign to user"}
                 </h2>
-                <p className="mt-1 text-[11.5px] text-white/80 sm:text-sm sm:text-slate-500">
+                <p className="mt-1 text-[11.5px] text-hr-muted sm:text-sm sm:text-hr-muted">
                   Pick an organization member to receive custody of this asset.
                 </p>
               </div>
@@ -2028,15 +2024,15 @@ function EmployeeExitDetailPageContent() {
                   setAssignPickerOpen(false);
                   setAssignForAssetId(null);
                 }}
-                className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-white/25 bg-white/10 text-white active:bg-white/20 sm:border-slate-200 sm:bg-white sm:text-slate-700"
+                className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-hr-line bg-white text-hr-muted active:bg-hr-fill"
                 aria-label="Close"
               >
                 <X className="h-5 w-5" />
               </button>
             </div>
-            <div className="shrink-0 border-b border-[#E9EDEF] px-4 py-3 sm:px-5">
+            <div className="shrink-0 border-b border-hr-line px-4 py-3 sm:px-5">
               <div className="relative">
-                <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#8696A0]" />
+                <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-hr-muted" />
                 <input
                   type="search"
                   value={assignSearch}
@@ -2048,27 +2044,27 @@ function EmployeeExitDetailPageContent() {
             </div>
             <div className="min-h-0 flex-1 space-y-2 overflow-y-auto overscroll-contain px-4 py-4 sm:px-5">
               {assignPersistError ? (
-                <div className="rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-sm text-rose-900">
+                <div className="rounded-xl border border-hr-absent/25 bg-hr-absent-soft px-3 py-2 text-sm text-hr-absent-ink">
                   {assignPersistError}
                 </div>
               ) : null}
               {assignFetchError ? (
-                <div className="rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-sm text-rose-900">
+                <div className="rounded-xl border border-hr-absent/25 bg-hr-absent-soft px-3 py-2 text-sm text-hr-absent-ink">
                   {assignFetchError}
                 </div>
               ) : null}
               {assignLoading ? (
                 <div className="flex flex-col items-center gap-3 py-10">
-                  <Loader2 className="h-8 w-8 animate-spin text-indigo-600" />
-                  <p className="text-sm text-slate-600">Loading organization members…</p>
+                  <Loader2 className="h-8 w-8 animate-spin text-hr-primary" />
+                  <p className="text-sm text-hr-muted">Loading organization members…</p>
                 </div>
               ) : assignHandoverSaving ? (
                 <div className="flex flex-col items-center gap-3 py-10">
-                  <Loader2 className="h-8 w-8 animate-spin text-indigo-600" />
-                  <p className="text-sm text-slate-600">Saving handover…</p>
+                  <Loader2 className="h-8 w-8 animate-spin text-hr-primary" />
+                  <p className="text-sm text-hr-muted">Saving handover…</p>
                 </div>
               ) : assignModalFilteredEmployees.length === 0 ? (
-                <p className="py-6 text-center text-sm text-slate-500">
+                <p className="py-6 text-center text-sm text-hr-muted">
                   No members match your search.
                 </p>
               ) : (
@@ -2079,7 +2075,7 @@ function EmployeeExitDetailPageContent() {
                   return (
                     <div
                       key={String(row.user_id)}
-                      className="flex items-center gap-2.5 rounded-lg border border-[#EEF2F6] bg-[#F9FAFB] px-2.5 py-2 lg:border-slate-100 lg:bg-slate-50/60 lg:px-3 lg:py-2.5"
+                      className="flex items-center gap-2.5 rounded-lg border border-hr-line bg-hr-subtle px-2.5 py-2 lg:border-hr-line lg:bg-hr-subtle/60 lg:px-3 lg:py-2.5"
                     >
                       <UserAvatarButton
                         name={row.user_name}
@@ -2088,7 +2084,7 @@ function EmployeeExitDetailPageContent() {
                         onZoom={openPhotoZoom}
                       />
                       <div className="min-w-0 flex-1">
-                        <p className="truncate text-[12px] font-semibold text-[#1F2937] lg:text-sm">
+                        <p className="truncate text-[12px] font-semibold text-hr-ink lg:text-sm">
                           {row.user_name ?? `User #${row.user_id}`}
                         </p>
                         <p className={`truncate ${mobileCaptionCls}`}>
@@ -2099,7 +2095,7 @@ function EmployeeExitDetailPageContent() {
                         type="button"
                         disabled={assignHandoverSaving}
                         onClick={() => void assignCustodian(uid)}
-                        className="shrink-0 rounded-lg bg-[#008CD3] px-3 py-2 text-[11.5px] font-semibold text-white active:scale-[0.98] disabled:opacity-50 lg:bg-indigo-600 lg:hover:bg-indigo-700"
+                        className="shrink-0 rounded-lg bg-hr-primary px-3 py-2 text-[11.5px] font-semibold text-white active:scale-[0.98] disabled:opacity-50 lg:bg-hr-primary lg:hover:bg-hr-primary-dark"
                       >
                         {assignPickerIsChange ? "Update" : "Assign"}
                       </button>
@@ -2134,7 +2130,7 @@ function EmployeeExitDetailPageContent() {
           role="dialog"
           aria-modal="true"
           aria-labelledby="reject-exit-title"
-        >
+        ><BackCloses onClose={() => !rejectBusy && setRejectModalOpen(false)} />
           <button
             type="button"
             className="absolute inset-0 cursor-default"
@@ -2143,12 +2139,12 @@ function EmployeeExitDetailPageContent() {
             onClick={() => !rejectBusy && setRejectModalOpen(false)}
           />
           <div className={waModalPanelClass()}>
-            <div className={waModalHeaderClass("rose")}>
+            <div className={waModalHeaderClass()}>
               <div className="min-w-0 flex-1 pr-2">
-                <h2 id="reject-exit-title" className="text-[13.5px] font-semibold text-white sm:text-lg sm:font-bold sm:text-slate-900">
+                <h2 id="reject-exit-title" className="text-[13.5px] font-semibold text-hr-ink sm:text-[16px]">
                   Reject application
                 </h2>
-                <p className="mt-1 text-[11.5px] text-white/80 sm:text-sm sm:text-slate-500">
+                <p className="mt-1 text-[11.5px] text-hr-muted sm:text-sm sm:text-hr-muted">
                   Send a rejection message for this exit application.
                 </p>
               </div>
@@ -2156,7 +2152,7 @@ function EmployeeExitDetailPageContent() {
                 type="button"
                 disabled={rejectBusy}
                 onClick={() => setRejectModalOpen(false)}
-                className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-white/25 bg-white/10 text-white active:bg-white/20 sm:border-slate-200 sm:bg-white sm:text-slate-700"
+                className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-hr-line bg-white text-hr-muted active:bg-hr-fill"
                 aria-label="Close"
               >
                 <X className="h-5 w-5" />
@@ -2164,14 +2160,14 @@ function EmployeeExitDetailPageContent() {
             </div>
             <div className="min-h-0 flex-1 space-y-4 overflow-y-auto overscroll-contain px-4 py-4 sm:px-5">
               {rejectModalError ? (
-                <div className="rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-sm text-rose-900">
+                <div className="rounded-xl border border-hr-absent/25 bg-hr-absent-soft px-3 py-2 text-sm text-hr-absent-ink">
                   {rejectModalError}
                 </div>
               ) : null}
               <div>
                 <label
                   htmlFor="reject-msg"
-                  className="text-xs font-semibold uppercase tracking-wide text-slate-500"
+                  className="text-xs font-semibold uppercase tracking-wide text-hr-muted"
                 >
                   Response message / reason
                 </label>
@@ -2226,7 +2222,7 @@ function EmployeeExitDetailPageContent() {
           role="dialog"
           aria-modal="true"
           aria-labelledby="approve-exit-title"
-        >
+        ><BackCloses onClose={() => !approveBusy && setApproveModalOpen(false)} />
           <button
             type="button"
             className="absolute inset-0 cursor-default"
@@ -2235,15 +2231,15 @@ function EmployeeExitDetailPageContent() {
             onClick={() => !approveBusy && setApproveModalOpen(false)}
           />
           <div className={waModalPanelClass()}>
-            <div className={waModalHeaderClass("emerald")}>
+            <div className={waModalHeaderClass()}>
               <div className="min-w-0 flex-1 pr-2">
                 <h2
                   id="approve-exit-title"
-                  className="text-[13.5px] font-semibold text-white sm:text-lg sm:font-bold sm:text-slate-900"
+                  className="text-[13.5px] font-semibold text-hr-ink sm:text-[16px]"
                 >
                   Approve application
                 </h2>
-                <p className="mt-1 text-[11.5px] text-white/80 sm:text-sm sm:text-slate-500">
+                <p className="mt-1 text-[11.5px] text-hr-muted sm:text-sm sm:text-hr-muted">
                   Complete this exit after assets and handover tasks are done.
                 </p>
               </div>
@@ -2251,7 +2247,7 @@ function EmployeeExitDetailPageContent() {
                 type="button"
                 disabled={approveBusy}
                 onClick={() => setApproveModalOpen(false)}
-                className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-white/25 bg-white/10 text-white active:bg-white/20 sm:border-slate-200 sm:bg-white sm:text-slate-700"
+                className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-hr-line bg-white text-hr-muted active:bg-hr-fill"
                 aria-label="Close"
               >
                 <X className="h-5 w-5" />
@@ -2259,14 +2255,14 @@ function EmployeeExitDetailPageContent() {
             </div>
             <div className="min-h-0 flex-1 space-y-4 overflow-y-auto overscroll-contain px-4 py-4 sm:px-5">
               {approveModalError ? (
-                <div className="rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-sm text-rose-900">
+                <div className="rounded-xl border border-hr-absent/25 bg-hr-absent-soft px-3 py-2 text-sm text-hr-absent-ink">
                   {approveModalError}
                 </div>
               ) : null}
               <div>
                 <label
                   htmlFor="approve-msg"
-                  className="text-xs font-semibold uppercase tracking-wide text-slate-500"
+                  className="text-xs font-semibold uppercase tracking-wide text-hr-muted"
                 >
                   Response message
                 </label>

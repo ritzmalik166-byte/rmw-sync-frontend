@@ -1,29 +1,10 @@
 "use client";
 
+import BackCloses from "@/components/portal-dashboard/kit/BackCloses";
 import { useCallback, useEffect, useMemo, useState, Suspense, type ReactNode } from "react";
 import Link from "next/link";
 import { useParams, useRouter, useSearchParams } from "next/navigation";
-import {
-  AlertTriangle,
-  ArrowLeft,
-  BarChart3,
-  CalendarClock,
-  ClipboardList,
-  Crown,
-  Eye,
-  Layers,
-  Loader2,
-  RefreshCw,
-  Search,
-  Settings2,
-  ShieldAlert,
-  Trash2,
-  UserPlus,
-  Users,
-  UserMinus,
-  ChevronRight,
-  X,
-} from "lucide-react";
+import { AlertTriangle, ArrowLeft, BarChart3, ClipboardList, Crown, Loader2, RefreshCw, Search, Settings2, ShieldAlert, Trash2, UserPlus, UserMinus, ChevronRight, X } from "lucide-react";
 import { getAllOrgUsers, isWorkingUser, type OrgUserRow } from "@/services/adminUser";
 import {
   addMemberToOrgTeam,
@@ -72,14 +53,14 @@ function memberInitials(name: string | null | undefined) {
 }
 
 const WA_AVATAR_COLORS = [
-  "bg-[#DFE5E7] text-[#54656F]",
-  "bg-[#FFD279] text-[#7A4F01]",
-  "bg-[#FEAA57] text-[#7A3E00]",
-  "bg-[#A5B337] text-[#3D4A0A]",
-  "bg-[#35CD96] text-[#0B5E44]",
-  "bg-[#53BDEB] text-[#0B4F6E]",
-  "bg-[#E67EAB] text-[#6B2348]",
-  "bg-[#7F66FF] text-[#2E1F7A]",
+  "bg-hr-fill text-hr-muted",
+  "bg-hr-late-soft text-hr-late-ink",
+  "bg-hr-late-soft text-hr-late-ink",
+  "bg-hr-success text-hr-success-ink",
+  "bg-hr-success text-hr-success-ink",
+  "bg-hr-primary text-hr-primary",
+  "bg-hr-leave text-hr-leave-ink",
+  "bg-hr-primary text-hr-primary",
 ];
 
 function avatarColorClass(name: string | null | undefined) {
@@ -110,8 +91,8 @@ function resolveMemberAvatarSrc(
 }
 
 const mobileLabelCls =
-  "text-[10px] font-semibold uppercase tracking-wide text-[#9CA3AF]";
-const mobileCaptionCls = "text-[11px] leading-snug text-[#6B7280]";
+  "text-[11px] font-semibold uppercase tracking-wide text-hr-muted";
+const mobileCaptionCls = "text-[11px] leading-snug text-hr-muted";
 
 function ProfilePhotoZoomModal({
   open,
@@ -137,11 +118,11 @@ function ProfilePhotoZoomModal({
 
   return (
     <div
-      className="fixed inset-0 z-[10060] flex items-center justify-center bg-[#111B21]/80 p-4 backdrop-blur-sm"
+      className="fixed inset-0 z-[10060] flex items-center justify-center bg-hr-nav/80 p-4"
       role="dialog"
       aria-modal="true"
       aria-labelledby="team-member-photo-zoom-title"
-    >
+    ><BackCloses onClose={onClose} />
       <button
         type="button"
         className="absolute inset-0"
@@ -152,7 +133,7 @@ function ProfilePhotoZoomModal({
         <button
           type="button"
           onClick={onClose}
-          className="absolute -right-1 -top-1 z-[2] flex h-8 w-8 items-center justify-center rounded-full border border-[#E4E7EC] bg-white text-[#1F2937] shadow-lg active:scale-95"
+          className="absolute -right-1 -top-1 z-[2] flex h-8 w-8 items-center justify-center rounded-full border border-hr-line bg-white text-hr-ink shadow-lg active:scale-95"
           aria-label="Close"
         >
           <X className="h-5 w-5" aria-hidden />
@@ -161,7 +142,7 @@ function ProfilePhotoZoomModal({
         <img
           src={imageUrl}
           alt={alt}
-          className="max-h-[min(78vh,560px)] w-full rounded-xl bg-white object-contain shadow-2xl ring-1 ring-[#E4E7EC]"
+          className="max-h-[min(78vh,560px)] w-full rounded-xl bg-white object-contain shadow-2xl ring-1 ring-hr-line"
         />
         <p
           id="team-member-photo-zoom-title"
@@ -206,8 +187,8 @@ function TeamMemberAvatar({
 
   const adminBadge =
     isAdmin && profileUrl ? (
-      <span className="absolute -bottom-0.5 -right-0.5 flex h-4 w-4 items-center justify-center rounded-full bg-[#FFF8E1] ring-2 ring-white">
-        <Crown className="h-2.5 w-2.5 text-[#8D6E00]" aria-hidden />
+      <span className="absolute -bottom-0.5 -right-0.5 flex h-4 w-4 items-center justify-center rounded-full bg-hr-late-soft ring-2 ring-white">
+        <Crown className="h-2.5 w-2.5 text-hr-late-ink" aria-hidden />
       </span>
     ) : null;
 
@@ -220,7 +201,7 @@ function TeamMemberAvatar({
           e.stopPropagation();
           onZoom(profileUrl, displayName);
         }}
-        className={`relative ${box} shrink-0 overflow-hidden rounded-full ring-2 ring-[#E4E7EC] transition active:opacity-90`}
+        className={`relative ${box} shrink-0 overflow-hidden rounded-full ring-2 ring-hr-line transition active:opacity-90`}
         aria-label={`View ${displayName} profile photo`}
       >
         {img}
@@ -231,8 +212,8 @@ function TeamMemberAvatar({
 
   return (
     <span
-      className={`relative flex ${box} shrink-0 items-center justify-center rounded-full font-semibold ring-2 ring-[#E4E7EC] ${textSize} ${
-        isAdmin ? "bg-[#FFF8E1] text-[#8D6E00]" : avatarColorClass(name)
+      className={`relative flex ${box} shrink-0 items-center justify-center rounded-full font-semibold ring-2 ring-hr-line ${textSize} ${
+        isAdmin ? "bg-hr-late-soft text-hr-late-ink" : avatarColorClass(name)
       }`}
       aria-hidden
     >
@@ -243,69 +224,69 @@ function TeamMemberAvatar({
 }
 
 function zohoPrimaryBtnCls() {
-  return "inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-lg bg-[#008CD3] px-4 py-2.5 text-[13px] font-semibold text-white shadow-sm transition active:scale-[0.98] disabled:pointer-events-none disabled:opacity-50 sm:w-auto";
+  return "inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-lg bg-hr-primary px-4 py-2.5 text-[13px] font-semibold text-white shadow-sm transition active:scale-[0.98] disabled:pointer-events-none disabled:opacity-50 sm:w-auto";
 }
 
 function zohoSecondaryBtnCls() {
-  return "inline-flex min-h-[44px] w-full items-center justify-center rounded-lg border border-[#E4E7EC] bg-white px-4 py-2.5 text-[13px] font-medium text-[#1F2937] transition active:scale-[0.98] disabled:opacity-50 sm:w-auto";
+  return "inline-flex min-h-[44px] w-full items-center justify-center rounded-lg border border-hr-line bg-white px-4 py-2.5 text-[13px] font-medium text-hr-ink transition active:scale-[0.98] disabled:opacity-50 sm:w-auto";
 }
 
 function searchFieldCls() {
-  return "w-full rounded-lg border border-[#E4E7EC] bg-white py-2 pl-9 pr-3 text-[12px] text-[#1F2937] outline-none transition placeholder:text-[#9CA3AF] focus:border-[#008CD3] focus:ring-2 focus:ring-[#008CD3]/15 lg:rounded-xl lg:py-2.5 lg:pl-10 lg:pr-4 lg:text-sm lg:shadow-sm";
+  return "w-full rounded-lg border border-hr-line bg-white py-2 pl-9 pr-3 text-[12px] text-hr-ink outline-none transition placeholder:text-hr-muted focus:border-hr-primary focus:ring-2 focus:ring-hr-primary/15 lg:rounded-xl lg:py-2.5 lg:pl-10 lg:pr-4 lg:text-sm lg:shadow-sm";
 }
 
 function zohoCardCls() {
-  return "overflow-hidden rounded-2xl border border-[#E4E7EC] bg-white shadow-sm";
+  return "overflow-hidden rounded-xl border border-hr-line bg-white shadow-sm";
 }
 
 function zohoDesktopPrimaryBtnCls() {
-  return "inline-flex items-center justify-center gap-2 rounded-xl bg-[#008CD3] px-4 py-2.5 text-sm font-semibold text-white shadow-md shadow-[#008CD3]/20 transition hover:bg-[#0070AA] disabled:opacity-50";
+  return "inline-flex items-center justify-center gap-2 rounded-xl bg-hr-primary px-4 py-2.5 text-sm font-semibold text-white shadow-md/20 transition hover:bg-hr-primary-dark disabled:opacity-50";
 }
 
 function zohoDesktopSecondaryBtnCls() {
-  return "inline-flex items-center justify-center gap-2 rounded-xl border border-[#E4E7EC] bg-white px-4 py-2.5 text-sm font-semibold text-[#374151] transition hover:bg-[#F9FAFB] disabled:opacity-50";
+  return "inline-flex items-center justify-center gap-2 rounded-xl border border-hr-line bg-white px-4 py-2.5 text-sm font-semibold text-hr-text transition hover:bg-hr-subtle disabled:opacity-50";
 }
 
 function zohoDesktopDangerBtnCls() {
-  return "inline-flex items-center justify-center gap-2 rounded-xl border border-[#FFCDD2] bg-[#FCE8E6] px-4 py-2.5 text-sm font-semibold text-[#C62828] transition hover:bg-[#FFEBEE] disabled:opacity-50";
+  return "inline-flex items-center justify-center gap-2 rounded-xl border border-hr-absent/25 bg-hr-absent-soft px-4 py-2.5 text-sm font-semibold text-hr-absent-ink transition hover:bg-hr-absent-soft disabled:opacity-50";
 }
 
 function waFieldCls() {
-  return "mt-2 w-full rounded-lg border border-[#E4E7EC] bg-white px-3 py-2.5 text-[13px] text-[#1F2937] outline-none focus:border-[#008CD3] focus:ring-2 focus:ring-[#008CD3]/15 lg:rounded-xl lg:py-2.5 lg:text-sm lg:shadow-sm";
+  return "mt-2 w-full rounded-lg border border-hr-line bg-white px-3 py-2.5 text-[13px] text-hr-ink outline-none focus:border-hr-primary focus:ring-2 focus:ring-hr-primary/15 lg:rounded-xl lg:py-2.5 lg:text-sm lg:shadow-sm";
 }
 
 function waPrimaryBtnCls() {
-  return "inline-flex min-h-[44px] items-center justify-center gap-2 rounded-lg bg-[#25D366] px-4 py-2.5 text-[13.5px] font-medium text-white transition active:scale-[0.98] disabled:pointer-events-none disabled:opacity-50 lg:rounded-xl lg:bg-teal-600 lg:py-2.5 lg:text-sm lg:font-semibold lg:hover:bg-teal-700";
+  return "inline-flex min-h-[44px] items-center justify-center gap-2 rounded-lg bg-hr-success px-4 py-2.5 text-[13.5px] font-medium text-white transition active:scale-[0.98] disabled:pointer-events-none disabled:opacity-50 lg:rounded-xl lg:bg-hr-primary lg:py-2.5 lg:text-sm lg:font-semibold lg:hover:bg-hr-primary-dark";
 }
 
 function waSecondaryBtnCls() {
-  return "inline-flex min-h-[44px] items-center justify-center rounded-lg border border-[#E9EDEF] bg-white px-4 py-2.5 text-[13.5px] font-medium text-[#111B21] transition active:scale-[0.98] disabled:opacity-50 lg:rounded-xl lg:border-slate-200 lg:py-2.5 lg:text-sm lg:font-semibold lg:text-slate-700 lg:hover:bg-slate-50";
+  return "inline-flex min-h-[44px] items-center justify-center rounded-lg border border-hr-line bg-white px-4 py-2.5 text-[13.5px] font-medium text-hr-ink transition active:scale-[0.98] disabled:opacity-50 lg:rounded-xl lg:border-hr-field lg:py-2.5 lg:text-sm lg:font-semibold lg:text-hr-muted lg:hover:bg-hr-subtle";
 }
 
 function waDangerBtnCls() {
-  return "inline-flex min-h-[40px] items-center justify-center gap-1.5 rounded-lg border border-[#FFCDD2] bg-[#FFECEC] px-3 py-2 text-[12px] font-medium text-[#C62828] active:scale-[0.98] lg:rounded-xl lg:border-rose-200/90 lg:bg-gradient-to-b lg:from-white lg:to-rose-50 lg:px-3.5 lg:py-2 lg:text-[11px] lg:font-semibold lg:uppercase lg:tracking-wide";
+  return "inline-flex min-h-[40px] items-center justify-center gap-1.5 rounded-lg border border-hr-absent/25 bg-hr-absent-soft px-3 py-2 text-[12px] font-medium text-hr-absent-ink active:scale-[0.98] lg:rounded-xl lg:border-hr-absent/25 lg:lg:px-3.5 lg:py-2 lg:text-[11px] lg:font-semibold lg:uppercase lg:tracking-wide";
 }
 
 function waExitStatusChip(status: string) {
   const s = String(status).toLowerCase();
-  if (s === "approved") return "bg-[#E7FCE3] text-[#0B5E44]";
-  if (s === "rejected") return "bg-[#FFECEC] text-[#C62828]";
-  if (s === "in_progress") return "bg-[#E3F2FD] text-[#1565C0]";
-  return "bg-[#FFF8E1] text-[#8D6E00]";
+  if (s === "approved") return "bg-hr-success-soft text-hr-success-ink";
+  if (s === "rejected") return "bg-hr-absent-soft text-hr-absent-ink";
+  if (s === "in_progress") return "bg-hr-half-soft text-hr-primary";
+  return "bg-hr-late-soft text-hr-late-ink";
 }
 
 function exitStatusPillClass(status: string) {
   const s = String(status).toLowerCase();
   if (s === "approved") {
-    return "bg-emerald-50 text-emerald-800 ring-emerald-200/80";
+    return "bg-hr-success-soft text-hr-success-ink ring-hr-success/25";
   }
   if (s === "rejected") {
-    return "bg-rose-50 text-rose-800 ring-rose-200/80";
+    return "bg-hr-absent-soft text-hr-absent-ink ring-hr-absent/25";
   }
   if (s === "in_progress") {
-    return "bg-sky-50 text-sky-800 ring-sky-200/80";
+    return "bg-hr-half-soft text-hr-primary ring-hr-line/80";
   }
-  return "bg-amber-50 text-amber-800 ring-amber-200/80";
+  return "bg-hr-late-soft text-hr-late-ink ring-hr-late/25";
 }
 
 function memberHasExitProcess(m: OrgTeamMemberRow): boolean {
@@ -340,7 +321,7 @@ function MemberExitStatusBadge({
 
   return (
     <span
-      className={`inline-flex items-center rounded-full px-2.5 py-1 text-[10px] font-bold uppercase tracking-wide ring-1 ${exitStatusPillClass(status)}`}
+      className={`inline-flex items-center rounded-full px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wide ring-1 ${exitStatusPillClass(status)}`}
     >
       {exitStatusLabel(status)}
     </span>
@@ -382,29 +363,29 @@ function modalShell(
 ) {
   return (
     <div
-      className="fixed inset-0 z-[10050] flex items-end justify-center bg-[#111B21]/50 p-0 sm:items-center sm:p-4"
+      className="fixed inset-0 z-[10050] flex items-end justify-center bg-hr-nav/50 p-0 sm:items-center sm:p-4"
       role="dialog"
       aria-modal="true"
       aria-labelledby="team-detail-modal"
-    >
+    ><BackCloses onClose={onClose} />
       <button
         type="button"
         className="absolute inset-0 cursor-default"
         aria-label="Close"
         onClick={onClose}
       />
-      <div className="relative flex max-h-[min(92dvh,100%)] w-full max-w-lg flex-col overflow-hidden rounded-t-2xl bg-white shadow-2xl sm:max-h-[min(90vh,720px)] sm:rounded-2xl sm:border sm:border-slate-200/90">
-        <div className="flex shrink-0 items-center justify-between gap-2 border-b border-[#E4E7EC] bg-gradient-to-r from-[#008CD3] to-[#0070AA] px-4 py-3 sm:border-slate-100 sm:bg-white sm:px-5 sm:py-4 sm:[border-top:3px_solid_#0d9488]">
+      <div className="relative flex max-h-[min(92dvh,100%)] w-full max-w-lg flex-col overflow-hidden rounded-t-2xl bg-white shadow-2xl sm:max-h-[min(90vh,720px)] sm:rounded-xl sm:border sm:border-hr-field/90">
+        <div className="flex shrink-0 items-center justify-between gap-2 border-b border-hr-line bg-white px-4 py-3 sm:px-5 sm:py-4">
           <h2
             id="team-detail-modal"
-            className="min-w-0 flex-1 pr-2 text-[13.5px] font-semibold leading-snug text-white sm:text-lg sm:font-bold sm:text-slate-900"
+            className="min-w-0 flex-1 pr-2 text-[13.5px] font-semibold leading-snug text-hr-ink sm:text-[16px]"
           >
             {title}
           </h2>
           <button
             type="button"
             onClick={onClose}
-            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-white/25 bg-white/10 text-white active:bg-white/20 sm:border-slate-200 sm:bg-white sm:text-slate-700"
+            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-hr-line bg-white text-hr-muted active:bg-hr-fill"
             aria-label="Close"
           >
             <X className="h-5 w-5" />
@@ -415,7 +396,7 @@ function modalShell(
         </div>
         {footer ? (
           <div
-            className="shrink-0 border-t border-[#E4E7EC] bg-[#F9FAFB] px-4 pt-3 sm:bg-slate-50/90 sm:px-5"
+            className="shrink-0 border-t border-hr-line bg-hr-subtle px-4 pt-3 sm:bg-hr-subtle/90 sm:px-5"
             style={{ paddingBottom: "max(12px, env(safe-area-inset-bottom))" }}
           >
             {footer}
@@ -430,8 +411,8 @@ export default function TeamDetailPage() {
   return (
     <Suspense
       fallback={
-        <div className="flex min-h-[40vh] flex-col items-center justify-center gap-3 text-slate-500">
-          <Loader2 className="h-8 w-8 animate-spin text-teal-600" />
+        <div className="flex min-h-[40vh] flex-col items-center justify-center gap-3 text-hr-muted">
+          <Loader2 className="h-8 w-8 animate-spin text-hr-primary" />
           <p className="text-sm">Loading team…</p>
         </div>
       }
@@ -652,8 +633,8 @@ function TeamDetailPageContent() {
 
   if (loading && !detail) {
     return (
-      <div className="flex min-h-[60vh] flex-col items-center justify-center gap-3 bg-[#F0F2F5] text-[#667781] lg:bg-[#f4f6f9] lg:text-slate-600">
-        <Loader2 className="h-8 w-8 animate-spin text-[#128C7E] lg:h-9 lg:w-9 lg:text-teal-600" />
+      <div className="flex min-h-[60vh] flex-col items-center justify-center gap-3 bg-hr-fill text-hr-muted lg:bg-hr-subtle lg:text-hr-muted">
+        <Loader2 className="h-8 w-8 animate-spin text-hr-success-ink lg:h-9 lg:w-9 lg:text-hr-primary" />
         <p className="text-[13.5px] lg:text-base">Loading team…</p>
       </div>
     );
@@ -662,13 +643,13 @@ function TeamDetailPageContent() {
   if (!detail) {
     return (
       <div className="mx-auto max-w-lg px-6 py-20 text-center">
-        <p className="text-[13.5px] text-[#111B21] lg:text-slate-700">Team could not be loaded.</p>
+        <p className="text-[13.5px] text-hr-ink lg:text-hr-muted">Team could not be loaded.</p>
         {banner?.type === "err" ? (
-          <p className="mt-2 text-sm text-rose-600">{banner.text}</p>
+          <p className="mt-2 text-sm text-hr-absent-ink">{banner.text}</p>
         ) : null}
         <Link
           href={backHref}
-          className="mt-6 inline-flex min-h-[44px] items-center gap-2 rounded-lg bg-[#128C7E] px-4 py-2.5 text-[13.5px] font-medium text-white active:scale-[0.98] lg:bg-transparent lg:p-0 lg:text-sm lg:font-semibold lg:text-teal-700 lg:hover:text-teal-900"
+          className="mt-6 inline-flex min-h-[44px] items-center gap-2 rounded-lg bg-hr-success px-4 py-2.5 text-[13.5px] font-medium text-white active:scale-[0.98] lg:bg-transparent lg:p-0 lg:text-sm lg:font-semibold lg:text-hr-primary lg:hover:text-hr-primary"
         >
           <ArrowLeft className="h-4 w-4" />
           Back to team management
@@ -708,26 +689,26 @@ function TeamDetailPageContent() {
   };
 
   return (
-    <div className="min-h-full bg-[#F5F7FA] pb-6 lg:overflow-hidden lg:pb-0">
+    <div className="pb-2">
       {/* Mobile & tablet: Zoho-style shell */}
       <div className="lg:hidden">
-        <div className="sticky top-0 z-20 border-b border-[#E4E7EC] bg-white/95 shadow-sm backdrop-blur">
-          <div className="bg-gradient-to-r from-[#008CD3] via-[#007EBF] to-[#0070AA] px-3 pb-3 pt-2.5 text-white">
+        <div className="hrms-card overflow-hidden">
+          <div className="px-3 pb-1 pt-3 text-hr-ink">
             <div className="flex items-center gap-2">
               <button
                 type="button"
                 onClick={() => router.push(backHref)}
-                className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-white/15 active:bg-white/25"
+                className="flex max-md:hidden h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-hr-fill text-hr-text active:bg-hr-line"
                 aria-label="Back to teams"
               >
                 <ArrowLeft className="h-[18px] w-[18px]" />
               </button>
               <div className="min-w-0 flex-1">
-                <p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-white/75">
+                <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-hr-muted">
                   Team
                 </p>
-                <h1 className="truncate text-[14px] font-bold leading-tight">{title}</h1>
-                <p className="truncate text-[11.5px] text-white/80">
+                <h1 className="truncate text-[14px] font-semibold leading-tight">{title}</h1>
+                <p className="truncate text-[11.5px] text-hr-muted">
                   {detail.total_number_of_members} members ·{" "}
                   {detail.admin_name ?? `User #${detail.admin_id}`}
                   {detail.members.some((m) => profileImageUrlFromRow(m.user_image))
@@ -738,7 +719,7 @@ function TeamDetailPageContent() {
               <button
                 type="button"
                 onClick={() => void loadAll()}
-                className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-white/15 active:bg-white/25"
+                className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-hr-fill text-hr-text active:bg-hr-line"
                 aria-label="Refresh"
               >
                 <RefreshCw className={`h-4 w-4 ${loading ? "animate-spin" : ""}`} />
@@ -746,7 +727,7 @@ function TeamDetailPageContent() {
             </div>
           </div>
           <div className="bg-white px-3 pb-2.5 pt-2">
-            <div className="flex rounded-lg bg-[#F5F7FA] p-0.5">
+            <div className="flex rounded-lg bg-hr-subtle p-0.5">
               {mobileTabs.map((tab) => (
                 <button
                   key={tab.id}
@@ -754,13 +735,13 @@ function TeamDetailPageContent() {
                   onClick={() => setMobileMainTab(tab.id)}
                   className={`relative flex flex-1 items-center justify-center gap-1 rounded-md py-2 text-[11px] font-semibold transition ${
                     mobileMainTab === tab.id
-                      ? "bg-white text-[#008CD3] shadow-sm ring-1 ring-[#E4E7EC]"
-                      : "text-[#6B7280]"
+                      ? "bg-white text-hr-primary shadow-sm ring-1 ring-hr-line"
+                      : "text-hr-muted"
                   }`}
                 >
                   {tab.label}
                   {tab.badge != null && tab.badge > 0 ? (
-                    <span className="inline-flex h-4 min-w-4 items-center justify-center rounded-full bg-[#008CD3]/15 px-1 text-[9px] font-bold text-[#008CD3]">
+                    <span className="inline-flex h-4 min-w-4 items-center justify-center rounded-full bg-hr-primary/15 px-1 text-[11px] font-semibold text-hr-primary">
                       {tab.badge > 9 ? "9+" : tab.badge}
                     </span>
                   ) : null}
@@ -774,8 +755,8 @@ function TeamDetailPageContent() {
           <div
             className={`mx-3 mt-2 rounded-lg px-3 py-2.5 text-[11.5px] leading-snug ${
               banner.type === "ok"
-                ? "border border-[#C8E6C9] bg-[#E6F4EA] text-[#0F9D58]"
-                : "border border-[#F5C6C2] bg-[#FCE8E6] text-[#D93025]"
+                ? "border border-hr-success/25 bg-hr-success-soft text-hr-success-ink"
+                : "border border-hr-absent/25 bg-hr-absent-soft text-hr-absent-ink"
             }`}
             role="status"
           >
@@ -786,7 +767,7 @@ function TeamDetailPageContent() {
         {mobileMainTab === "members" ? (
           <div className="space-y-2 p-3">
             <div className="relative">
-              <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#9CA3AF]" />
+              <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-hr-muted" />
               <input
                 type="search"
                 placeholder="Search by name or email"
@@ -795,9 +776,9 @@ function TeamDetailPageContent() {
                 className={searchFieldCls()}
               />
             </div>
-            <ul className="overflow-hidden rounded-lg border border-[#E4E7EC] bg-white shadow-sm">
+            <ul className="overflow-hidden rounded-lg border border-hr-line bg-white shadow-sm">
               {filteredTableMembers.length === 0 ? (
-                <li className="px-4 py-10 text-center text-[12px] text-[#6B7280]">
+                <li className="px-4 py-10 text-center text-[12px] text-hr-muted">
                   No members match your search.
                 </li>
               ) : (
@@ -806,7 +787,7 @@ function TeamDetailPageContent() {
                   return (
                     <li
                       key={m.team_member_id}
-                      className="border-b border-[#EEF2F6] last:border-b-0"
+                      className="border-b border-hr-line last:border-b-0"
                     >
                       <div className="flex items-start gap-2.5 px-3 py-2.5">
                         <TeamMemberAvatar
@@ -817,16 +798,16 @@ function TeamDetailPageContent() {
                         />
                         <div className="min-w-0 flex-1">
                           <div className="flex flex-wrap items-center gap-1.5">
-                            <p className="truncate text-[12px] font-semibold text-[#1F2937]">
+                            <p className="truncate text-[12px] font-semibold text-hr-ink">
                               {m.user_name}
                             </p>
                             {isAdmin ? (
-                              <span className="shrink-0 rounded-full bg-[#FFF8E1] px-2 py-0.5 text-[10px] font-semibold text-[#8D6E00]">
+                              <span className="shrink-0 rounded-full bg-hr-late-soft px-2 py-0.5 text-[11px] font-semibold text-hr-late-ink">
                                 Admin
                               </span>
                             ) : null}
                           </div>
-                          <p className="truncate text-[11.5px] text-[#6B7280]">{m.user_email}</p>
+                          <p className="truncate text-[11.5px] text-hr-muted">{m.user_email}</p>
                           <p className={`mt-0.5 ${mobileCaptionCls}`}>
                             Joined {fmtLong(m.joined_date)}
                           </p>
@@ -846,7 +827,7 @@ function TeamDetailPageContent() {
                                 user_name: m.user_name,
                               })
                             }
-                            className="mt-2 inline-flex items-center gap-1 rounded-lg border border-[#B8DDF0] bg-[#E8F4FB] px-2.5 py-1.5 text-[11px] font-semibold text-[#0070AA] active:scale-[0.98]"
+                            className="mt-2 inline-flex items-center gap-1 rounded-lg border border-hr-line bg-hr-fill px-2.5 py-1.5 text-[11px] font-semibold text-hr-primary active:scale-[0.98]"
                           >
                             <BarChart3 className="h-3.5 w-3.5" />
                             View attendance
@@ -863,16 +844,16 @@ function TeamDetailPageContent() {
 
         {mobileMainTab === "info" ? (
           <div className="space-y-2 p-3">
-            <section className="overflow-hidden rounded-lg border border-[#E4E7EC] bg-white shadow-sm">
-              <div className="border-b border-[#EEF2F6] bg-[#F9FAFB] px-3 py-2">
+            <section className="overflow-hidden rounded-lg border border-hr-line bg-white shadow-sm">
+              <div className="border-b border-hr-line bg-hr-subtle px-3 py-2">
                 <p className={`${mobileLabelCls}`}>About</p>
               </div>
-              <p className="px-3 py-3 text-[12px] leading-relaxed text-[#1F2937]">
+              <p className="px-3 py-3 text-[12px] leading-relaxed text-hr-ink">
                 {detail.team_info?.trim() ||
                   "No description yet — add context so others know what this team owns."}
               </p>
             </section>
-            <section className="overflow-hidden rounded-lg border border-[#E4E7EC] bg-white shadow-sm">
+            <section className="overflow-hidden rounded-lg border border-hr-line bg-white shadow-sm">
               {[
                 ["Total members", String(detail.total_number_of_members)],
                 [
@@ -890,10 +871,10 @@ function TeamDetailPageContent() {
               ].map(([label, value, sub]) => (
                 <div
                   key={label}
-                  className="border-b border-[#EEF2F6] px-3 py-2.5 last:border-b-0"
+                  className="border-b border-hr-line px-3 py-2.5 last:border-b-0"
                 >
                   <p className={mobileLabelCls}>{label}</p>
-                  <p className="mt-0.5 text-[12px] font-semibold text-[#1F2937]">{value}</p>
+                  <p className="mt-0.5 text-[12px] font-semibold text-hr-ink">{value}</p>
                   {sub ? <p className={`mt-0.5 ${mobileCaptionCls}`}>{sub}</p> : null}
                 </div>
               ))}
@@ -904,13 +885,13 @@ function TeamDetailPageContent() {
         {mobileMainTab === "exits" ? (
           <div className="p-3">
             {exitListError ? (
-              <div className="rounded-lg border border-[#F5C6C2] bg-[#FCE8E6] px-3 py-2.5 text-[11.5px] text-[#D93025]">
+              <div className="rounded-lg border border-hr-absent/25 bg-hr-absent-soft px-3 py-2.5 text-[11.5px] text-hr-absent-ink">
                 {exitListError}
               </div>
             ) : exitProcesses.length === 0 ? (
-              <div className="rounded-lg border border-dashed border-[#E4E7EC] bg-white px-4 py-12 text-center">
-                <ClipboardList className="mx-auto h-8 w-8 text-[#9CA3AF]" />
-                <p className="mt-3 text-[13px] font-semibold text-[#1F2937]">
+              <div className="rounded-lg border border-dashed border-hr-line bg-white px-4 py-12 text-center">
+                <ClipboardList className="mx-auto h-8 w-8 text-hr-muted" />
+                <p className="mt-3 text-[13px] font-semibold text-hr-ink">
                   No exit processes yet
                 </p>
                 <p className={`mt-1 ${mobileCaptionCls}`}>
@@ -918,16 +899,16 @@ function TeamDetailPageContent() {
                 </p>
               </div>
             ) : (
-              <ul className="overflow-hidden rounded-lg border border-[#E4E7EC] bg-white shadow-sm">
+              <ul className="overflow-hidden rounded-lg border border-hr-line bg-white shadow-sm">
                 {exitProcesses.map((row) => {
                   const memberForExit = detail.members.find(
                     (m) => Number(m.user_id) === Number(row.employee_id),
                   );
                   return (
-                    <li key={row.id} className="border-b border-[#EEF2F6] last:border-b-0">
+                    <li key={row.id} className="border-b border-hr-line last:border-b-0">
                       <Link
                         href={`/dashboard/${orgId}/organization-employees/teams/0/exit/0?team_id=${encodeURIComponent(teamId)}&exit_process_id=${encodeURIComponent(String(row.id))}`}
-                        className="flex items-center gap-2.5 px-3 py-2.5 active:bg-[#F5F7FA]"
+                        className="flex items-center gap-2.5 px-3 py-2.5 active:bg-hr-subtle"
                       >
                         <TeamMemberAvatar
                           name={row.employee_name}
@@ -936,10 +917,10 @@ function TeamDetailPageContent() {
                           onZoom={openPhotoZoom}
                         />
                         <div className="min-w-0 flex-1">
-                          <p className="truncate text-[12px] font-semibold text-[#1F2937]">
+                          <p className="truncate text-[12px] font-semibold text-hr-ink">
                             {row.employee_name ?? `Employee #${row.employee_id}`}
                           </p>
-                          <p className="truncate text-[11.5px] capitalize text-[#6B7280]">
+                          <p className="truncate text-[11.5px] capitalize text-hr-muted">
                             {row.action_type}
                           </p>
                           <p className={`truncate ${mobileCaptionCls}`}>
@@ -948,11 +929,11 @@ function TeamDetailPageContent() {
                           </p>
                         </div>
                         <span
-                          className={`shrink-0 rounded-full px-2 py-0.5 text-[10px] font-semibold capitalize ${waExitStatusChip(row.application_status)}`}
+                          className={`shrink-0 rounded-full px-2 py-0.5 text-[11px] font-semibold capitalize ${waExitStatusChip(row.application_status)}`}
                         >
                           {String(row.application_status).replace(/_/g, " ")}
                         </span>
-                        <ChevronRight className="h-4 w-4 shrink-0 text-[#9CA3AF]" />
+                        <ChevronRight className="h-4 w-4 shrink-0 text-hr-muted" />
                       </Link>
                     </li>
                   );
@@ -963,25 +944,25 @@ function TeamDetailPageContent() {
         ) : null}
 
         {mobileMainTab === "manage" ? (
-          <ul className="m-3 overflow-hidden rounded-lg border border-[#E4E7EC] bg-white shadow-sm">
+          <ul className="m-3 overflow-hidden rounded-lg border border-hr-line bg-white shadow-sm">
             {[
               {
                 key: "add",
                 onClick: () => setModal("add"),
                 icon: UserPlus,
-                iconCls: "bg-[#E6F4EA] text-[#0F9D58]",
+                iconCls: "bg-hr-success-soft text-hr-success-ink",
                 title: "Add members",
                 sub: "Invite people to this team",
-                titleCls: "text-[#1F2937]",
+                titleCls: "text-hr-ink",
               },
               {
                 key: "admin",
                 onClick: () => setModal("admin"),
                 icon: Crown,
-                iconCls: "bg-[#FFF8E1] text-[#8D6E00]",
+                iconCls: "bg-hr-late-soft text-hr-late-ink",
                 title: "Change admin",
                 sub: `Current: ${detail.admin_name ?? `User #${detail.admin_id}`}`,
-                titleCls: "text-[#1F2937]",
+                titleCls: "text-hr-ink",
               },
               {
                 key: "update",
@@ -991,28 +972,28 @@ function TeamDetailPageContent() {
                   setModal("update");
                 },
                 icon: Settings2,
-                iconCls: "bg-[#E8F4FB] text-[#008CD3]",
+                iconCls: "bg-hr-fill text-hr-primary",
                 title: "Update team info",
                 sub: "Edit team name and description",
-                titleCls: "text-[#1F2937]",
+                titleCls: "text-hr-ink",
               },
               {
                 key: "remove",
                 onClick: () => setModal("remove"),
                 icon: UserMinus,
-                iconCls: "bg-[#FFECEC] text-[#C62828]",
+                iconCls: "bg-hr-absent-soft text-hr-absent-ink",
                 title: "Remove members",
                 sub: "Take people off the roster",
-                titleCls: "text-[#C62828]",
+                titleCls: "text-hr-absent-ink",
               },
             ].map((action) => {
               const Icon = action.icon;
               return (
-                <li key={action.key} className="border-b border-[#EEF2F6] last:border-b-0">
+                <li key={action.key} className="border-b border-hr-line last:border-b-0">
                   <button
                     type="button"
                     onClick={action.onClick}
-                    className="flex w-full items-center gap-3 px-3 py-3 text-left active:bg-[#F5F7FA]"
+                    className="flex w-full items-center gap-3 px-3 py-3 text-left active:bg-hr-subtle"
                   >
                     <span
                       className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg ${action.iconCls}`}
@@ -1025,7 +1006,7 @@ function TeamDetailPageContent() {
                       </p>
                       <p className={mobileCaptionCls}>{action.sub}</p>
                     </div>
-                    <ChevronRight className="h-4 w-4 shrink-0 text-[#9CA3AF]" />
+                    <ChevronRight className="h-4 w-4 shrink-0 text-hr-muted" />
                   </button>
                 </li>
               );
@@ -1035,7 +1016,7 @@ function TeamDetailPageContent() {
       </div>
 
       {attendancePanelMember ? (
-        <div className="fixed inset-0 z-[10040] flex flex-col bg-[#F5F7FA] p-3 lg:hidden">
+        <div className="fixed inset-0 z-[10040] flex flex-col bg-hr-subtle p-3 lg:hidden">
           <TeamMemberAttendancePanel
             orgId={orgId}
             teamId={detail.team_id}
@@ -1090,44 +1071,42 @@ function TeamDetailPageContent() {
 
       {terminateMember ? (
         <div
-          className="fixed inset-0 z-[10050] flex items-end justify-center bg-[#111B21]/50 p-0 sm:items-center sm:p-4"
+          className="fixed inset-0 z-[10050] flex items-end justify-center bg-hr-nav/50 p-0 sm:items-center sm:p-4"
           role="dialog"
           aria-modal="true"
           aria-labelledby="terminate-exit-dialog-title"
-        >
+        ><BackCloses onClose={() => !busy && closeTerminateModal()} />
           <button
             type="button"
             className="absolute inset-0 cursor-default"
             aria-label="Close dialog"
             onClick={() => !busy && closeTerminateModal()}
           />
-          <div className="relative flex max-h-[min(92dvh,100%)] w-full max-w-xl flex-col overflow-hidden rounded-t-2xl bg-white shadow-2xl sm:max-h-[min(92vh,720px)] sm:rounded-[22px] sm:border sm:border-white/10 sm:shadow-[0_24px_80px_-12px_rgba(15,23,42,0.45)] sm:ring-1 sm:ring-slate-950/[0.06]">
-            <div className="relative shrink-0 overflow-hidden bg-gradient-to-r from-[#008CD3] to-[#0070AA] px-4 py-3.5 text-white sm:bg-gradient-to-br sm:from-slate-950 sm:via-slate-900 sm:to-rose-950 sm:px-6 sm:pb-8 sm:pt-7">
+          <div className="relative flex max-h-[min(92dvh,100%)] w-full max-w-xl flex-col overflow-hidden rounded-t-2xl bg-white shadow-2xl sm:max-h-[min(92vh,720px)] sm:rounded-xl sm:border sm:border-white/10 sm:ring-1 sm:ring-hr-muted/[0.06]">
+            <div className="relative shrink-0 overflow-hidden border-b border-hr-line bg-white px-4 py-3.5 text-hr-ink sm:px-6 sm:py-5">
               <button
                 type="button"
                 onClick={() => !busy && closeTerminateModal()}
-                className="absolute right-3 top-3 flex h-8 w-8 items-center justify-center rounded-full text-white/90 active:bg-white/10 sm:hidden"
+                className="absolute right-3 top-3 flex h-8 w-8 items-center justify-center rounded-lg text-hr-muted active:bg-hr-fill sm:hidden"
                 aria-label="Close"
               >
                 <X className="h-5 w-5" />
               </button>
-              <div className="pointer-events-none absolute -right-16 top-0 hidden h-40 w-40 rounded-full bg-rose-500/25 blur-3xl sm:block" />
-              <div className="pointer-events-none absolute -left-10 bottom-0 hidden h-32 w-32 rounded-full bg-teal-500/15 blur-3xl sm:block" />
               <div className="relative flex items-start gap-4 pr-8 sm:pr-0">
-                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-white/10 ring-1 ring-white/15 backdrop-blur">
-                  <ShieldAlert className="h-6 w-6 text-rose-200 sm:text-rose-300" aria-hidden />
+                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-hr-absent-soft text-hr-absent-ink">
+                  <ShieldAlert className="h-5 w-5" aria-hidden />
                 </div>
                 <div className="min-w-0 flex-1">
-                  <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-white/75 sm:text-teal-300/90">
+                  <p className="text-[11px] font-medium text-hr-muted">
                     Offboarding
                   </p>
                   <h2
                     id="terminate-exit-dialog-title"
-                    className="mt-1 text-[15px] font-medium leading-snug text-white sm:text-xl sm:font-semibold sm:tracking-tight sm:text-2xl"
+                    className="text-[16px] font-semibold leading-6 text-hr-ink"
                   >
                     Initiate termination
                   </h2>
-                  <p className="mt-2 max-w-md text-[13px] leading-relaxed text-white/80 sm:text-sm sm:text-slate-300">
+                  <p className="mt-2 max-w-md text-[13px] leading-relaxed text-hr-muted">
                     Opens an employee exit record for HR review. You can refine dates before approvals are finalized.
                   </p>
                 </div>
@@ -1135,24 +1114,24 @@ function TeamDetailPageContent() {
             </div>
 
             <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 py-4 sm:px-6 sm:py-5">
-              <div className="flex items-center gap-3 rounded-xl border border-[#E4E7EC] bg-[#F9FAFB] p-3 sm:gap-4 sm:rounded-2xl sm:border-slate-100 sm:bg-gradient-to-r sm:from-slate-50 sm:to-white sm:p-4 sm:ring-1 sm:ring-slate-950/[0.03]">
+              <div className="flex items-center gap-3 rounded-xl border border-hr-line bg-hr-subtle p-3 sm:gap-4 sm:rounded-xl sm:border-hr-line sm:sm:p-4 sm:ring-1 sm:ring-hr-muted/[0.03]">
                 <TeamMemberAvatar
                   name={terminateMember.user_name}
                   userImage={terminateMember.user_image}
                   onZoom={openPhotoZoom}
                 />
                 <div className="min-w-0 flex-1">
-                  <p className="truncate font-semibold text-slate-900">{terminateMember.user_name}</p>
-                  <p className="truncate text-sm text-slate-500">{terminateMember.user_email}</p>
-                  <p className="mt-1 text-xs text-slate-400">
+                  <p className="truncate font-semibold text-hr-ink">{terminateMember.user_name}</p>
+                  <p className="truncate text-sm text-hr-muted">{terminateMember.user_email}</p>
+                  <p className="mt-1 text-xs text-hr-muted">
                     Team{" "}
-                    <span className="font-medium text-slate-600">{displayTeamTitle(detail.team_name)}</span>
+                    <span className="font-medium text-hr-muted">{displayTeamTitle(detail.team_name)}</span>
                   </p>
                 </div>
               </div>
 
-              <div className="mt-5 flex gap-3 rounded-xl border border-amber-200/80 bg-amber-50/90 px-4 py-3 text-sm text-amber-950">
-                <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-amber-600" aria-hidden />
+              <div className="mt-5 flex gap-3 rounded-xl border border-hr-late/25 bg-hr-late-soft/90 px-4 py-3 text-sm text-hr-late-ink">
+                <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-hr-late-ink" aria-hidden />
                 <p className="leading-snug">
                   This creates an exit workflow tied to your organization. Ensure documentation and policies are followed before confirming.
                 </p>
@@ -1162,10 +1141,10 @@ function TeamDetailPageContent() {
                 <div>
                   <label
                     htmlFor="terminate-reason"
-                    className="flex items-center justify-between text-xs font-semibold uppercase tracking-wide text-slate-500"
+                    className="flex items-center justify-between text-xs font-semibold uppercase tracking-wide text-hr-muted"
                   >
                     <span>Termination reason</span>
-                    <span className="font-normal normal-case text-slate-400">
+                    <span className="font-normal normal-case text-hr-muted">
                       {terminateReason.trim().length}/2000
                     </span>
                   </label>
@@ -1184,7 +1163,7 @@ function TeamDetailPageContent() {
                   <div>
                     <label
                       htmlFor="terminate-last-day"
-                      className="text-xs font-semibold uppercase tracking-wide text-slate-500"
+                      className="text-xs font-semibold uppercase tracking-wide text-hr-muted"
                     >
                       Last working day
                     </label>
@@ -1195,12 +1174,12 @@ function TeamDetailPageContent() {
                       onChange={(e) => setTerminateLastWorkingDay(e.target.value)}
                       className={waFieldCls()}
                     />
-                    <p className="mt-1.5 text-xs text-slate-500">Final day active on payroll.</p>
+                    <p className="mt-1.5 text-xs text-hr-muted">Final day active on payroll.</p>
                   </div>
                   <div>
                     <label
                       htmlFor="terminate-exit-date"
-                      className="text-xs font-semibold uppercase tracking-wide text-slate-500"
+                      className="text-xs font-semibold uppercase tracking-wide text-hr-muted"
                     >
                       Exit date
                     </label>
@@ -1211,7 +1190,7 @@ function TeamDetailPageContent() {
                       onChange={(e) => setTerminateExitDate(e.target.value)}
                       className={waFieldCls()}
                     />
-                    <p className="mt-1.5 text-xs text-slate-500">Official separation date if different.</p>
+                    <p className="mt-1.5 text-xs text-hr-muted">Official separation date if different.</p>
                   </div>
                 </div>
 
@@ -1219,7 +1198,7 @@ function TeamDetailPageContent() {
                   <div>
                     <label
                       htmlFor="terminate-status"
-                      className="text-xs font-semibold uppercase tracking-wide text-slate-500"
+                      className="text-xs font-semibold uppercase tracking-wide text-hr-muted"
                     >
                       Initial status
                     </label>
@@ -1242,10 +1221,10 @@ function TeamDetailPageContent() {
                   <div>
                     <label
                       htmlFor="terminate-internal"
-                      className="text-xs font-semibold uppercase tracking-wide text-slate-500"
+                      className="text-xs font-semibold uppercase tracking-wide text-hr-muted"
                     >
                       Internal note{" "}
-                      <span className="font-normal normal-case text-slate-400">(optional)</span>
+                      <span className="font-normal normal-case text-hr-muted">(optional)</span>
                     </label>
                     <input
                       id="terminate-internal"
@@ -1261,7 +1240,7 @@ function TeamDetailPageContent() {
             </div>
 
             <div
-              className="flex shrink-0 flex-col-reverse gap-2 border-t border-[#E4E7EC] bg-[#F9FAFB] px-4 pt-3 sm:flex-row sm:justify-end sm:gap-3 sm:border-slate-100 sm:bg-slate-50/95 sm:px-6 sm:py-4"
+              className="flex shrink-0 flex-col-reverse gap-2 border-t border-hr-line bg-hr-subtle px-4 pt-3 sm:flex-row sm:justify-end sm:gap-3 sm:border-hr-line sm:bg-hr-subtle/95 sm:px-6 sm:py-4"
               style={{ paddingBottom: "max(12px, env(safe-area-inset-bottom))" }}
             >
               <button
@@ -1323,7 +1302,7 @@ function TeamDetailPageContent() {
                     }
                   })()
                 }
-                className="inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-lg bg-gradient-to-r from-rose-600 to-rose-700 px-4 py-2.5 text-[13px] font-semibold text-white shadow-sm transition active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50 sm:w-auto sm:rounded-xl sm:px-5 sm:text-sm"
+                className="inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-lg bg-hr-absent px-4 py-2.5 text-[13px] font-semibold text-white shadow-sm transition active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50 sm:w-auto sm:rounded-xl sm:px-5 sm:text-sm"
               >
                 {busy ? (
                   <>
@@ -1347,7 +1326,7 @@ function TeamDetailPageContent() {
             "Change Admin of the team",
             closeChangeAdminBeforeTerminatePrompt,
             <>
-              <p className="text-sm text-slate-700 leading-relaxed">
+              <p className="text-sm text-hr-muted leading-relaxed">
                 This employee is the team admin. Assign a different member as admin
                 before you can start termination for them.
               </p>
@@ -1368,7 +1347,7 @@ function TeamDetailPageContent() {
                   setModal("admin");
                 }}
               >
-                <Crown className="h-4 w-4 text-amber-200" aria-hidden />
+                <Crown className="h-4 w-4 text-hr-nav-text" aria-hidden />
                 Change admin
               </button>
             </div>,
@@ -1383,14 +1362,14 @@ function TeamDetailPageContent() {
                 "Add member — " + displayTeamTitle(team.team_name),
                 closeModal,
                 <>
-                  <p className="text-sm text-slate-600">
+                  <p className="text-sm text-hr-muted">
                     Only people not already on this team are listed.
                   </p>
                   <div className="relative mt-3">
-                    <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+                    <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-hr-muted" />
                     <input
                       type="search"
-                      className="w-full rounded-xl border border-slate-200 py-2 pl-10 pr-3 text-sm outline-none focus:ring-2 focus:ring-teal-500/20"
+                      className="w-full rounded-xl border border-hr-field py-2 pl-10 pr-3 text-sm outline-none focus:ring-2 focus:ring-hr-primary/20"
                       placeholder="Search name or email…"
                       value={addSearch}
                       onChange={(e) => setAddSearch(e.target.value)}
@@ -1398,16 +1377,16 @@ function TeamDetailPageContent() {
                   </div>
                   <ul className="mt-3 max-h-64 space-y-2 overflow-y-auto">
                     {addCandidates.length === 0 ? (
-                      <li className="py-8 text-center text-sm text-slate-500">No matches.</li>
+                      <li className="py-8 text-center text-sm text-hr-muted">No matches.</li>
                     ) : (
                       addCandidates.map((u) => (
                         <li
                           key={String(u.id)}
-                          className="flex items-center justify-between gap-2 rounded-xl border border-slate-100 bg-slate-50/80 px-3 py-2"
+                          className="flex items-center justify-between gap-2 rounded-xl border border-hr-line bg-hr-subtle/80 px-3 py-2"
                         >
                           <div className="min-w-0 flex-1">
                             <div className="truncate text-sm font-medium">{u.user_name}</div>
-                            <div className="truncate text-xs text-slate-500">{u.user_email}</div>
+                            <div className="truncate text-xs text-hr-muted">{u.user_email}</div>
                           </div>
                           <button
                             type="button"
@@ -1419,7 +1398,7 @@ function TeamDetailPageContent() {
                                 await addMemberToOrgTeam(t, team.team_id, u.id as number | string);
                               })
                             }
-                            className="shrink-0 rounded-lg bg-teal-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-teal-700 disabled:opacity-50"
+                            className="shrink-0 rounded-lg bg-hr-primary px-3 py-1.5 text-xs font-semibold text-white hover:bg-hr-primary-dark disabled:opacity-50"
                           >
                             Add
                           </button>
@@ -1436,14 +1415,14 @@ function TeamDetailPageContent() {
                 "Remove member — " + displayTeamTitle(team.team_name),
                 closeModal,
                 <>
-                  <p className="text-sm text-rose-800/90">
+                  <p className="text-sm text-hr-absent-ink/90">
                     Soft-removes the member from the active roster.
                   </p>
                   <div className="relative mt-3">
-                    <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+                    <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-hr-muted" />
                     <input
                       type="search"
-                      className="w-full rounded-xl border border-slate-200 py-2 pl-10 pr-3 text-sm outline-none focus:ring-2 focus:ring-teal-500/20"
+                      className="w-full rounded-xl border border-hr-field py-2 pl-10 pr-3 text-sm outline-none focus:ring-2 focus:ring-hr-primary/20"
                       placeholder="Search…"
                       value={removeSearch}
                       onChange={(e) => setRemoveSearch(e.target.value)}
@@ -1453,11 +1432,11 @@ function TeamDetailPageContent() {
                     {removeCandidates.map((m) => (
                       <li
                         key={m.team_member_id}
-                        className="flex items-center justify-between gap-2 rounded-xl border border-slate-100 bg-slate-50/80 px-3 py-2"
+                        className="flex items-center justify-between gap-2 rounded-xl border border-hr-line bg-hr-subtle/80 px-3 py-2"
                       >
                         <div>
                           <div className="text-sm font-medium">{m.user_name}</div>
-                          <div className="text-xs text-slate-500">{m.user_email}</div>
+                          <div className="text-xs text-hr-muted">{m.user_email}</div>
                         </div>
                         <button
                           type="button"
@@ -1474,7 +1453,7 @@ function TeamDetailPageContent() {
                               await removeMemberFromOrgTeam(t, team.team_id, m.user_id);
                             })
                           }
-                          className="inline-flex items-center gap-1 rounded-lg bg-rose-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-rose-700 disabled:opacity-40"
+                          className="inline-flex items-center gap-1 rounded-lg bg-hr-absent px-3 py-1.5 text-xs font-semibold text-white hover:bg-hr-absent disabled:opacity-40"
                         >
                           <Trash2 className="h-3 w-3" />
                           Remove
@@ -1491,14 +1470,14 @@ function TeamDetailPageContent() {
                 "Change admin — " + displayTeamTitle(team.team_name),
                 closeModal,
                 <>
-                  <p className="text-sm text-slate-600">
+                  <p className="text-sm text-hr-muted">
                     New admin must be an active member of this team.
                   </p>
                   <div className="relative mt-3">
-                    <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+                    <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-hr-muted" />
                     <input
                       type="search"
-                      className="w-full rounded-xl border border-slate-200 py-2 pl-10 pr-3 text-sm outline-none focus:ring-2 focus:ring-teal-500/20"
+                      className="w-full rounded-xl border border-hr-field py-2 pl-10 pr-3 text-sm outline-none focus:ring-2 focus:ring-hr-primary/20"
                       placeholder="Search member…"
                       value={adminSearch}
                       onChange={(e) => setAdminSearch(e.target.value)}
@@ -1507,7 +1486,7 @@ function TeamDetailPageContent() {
                   <ul className="mt-3 max-h-64 space-y-2 overflow-y-auto">
                     {adminCandidates.filter((m) => Number(m.user_id) !== Number(team.admin_id))
                       .length === 0 ? (
-                      <li className="py-8 text-center text-sm text-slate-500">
+                      <li className="py-8 text-center text-sm text-hr-muted">
                         No other members to promote.
                       </li>
                     ) : (
@@ -1516,7 +1495,7 @@ function TeamDetailPageContent() {
                         .map((m) => (
                           <li
                             key={m.team_member_id}
-                            className="flex items-center justify-between gap-2 rounded-xl border border-slate-100 bg-slate-50/80 px-3 py-2"
+                            className="flex items-center justify-between gap-2 rounded-xl border border-hr-line bg-hr-subtle/80 px-3 py-2"
                           >
                             <span className="text-sm font-medium">{m.user_name}</span>
                             <button
@@ -1532,7 +1511,7 @@ function TeamDetailPageContent() {
                                   });
                                 })
                               }
-                              className="rounded-lg bg-amber-500 px-3 py-1.5 text-xs font-semibold text-slate-900 hover:bg-amber-400 disabled:opacity-50"
+                              className="rounded-lg bg-hr-primary px-3 py-1.5 text-xs font-semibold text-white hover:bg-hr-primary-dark disabled:opacity-50"
                             >
                               Make admin
                             </button>
@@ -1549,19 +1528,19 @@ function TeamDetailPageContent() {
                 "Update team — " + displayTeamTitle(team.team_name),
                 closeModal,
                 <>
-                  <label className="mb-1 block text-xs font-semibold uppercase text-slate-500">
+                  <label className="mb-1 block text-xs font-semibold uppercase text-hr-muted">
                     Name
                   </label>
                   <input
-                    className="mb-4 w-full rounded-xl border border-slate-200 px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-teal-500/20"
+                    className="mb-4 w-full rounded-xl border border-hr-field px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-hr-primary/20"
                     value={updateName}
                     onChange={(e) => setUpdateName(e.target.value)}
                   />
-                  <label className="mb-1 block text-xs font-semibold uppercase text-slate-500">
+                  <label className="mb-1 block text-xs font-semibold uppercase text-hr-muted">
                     Description
                   </label>
                   <textarea
-                    className="min-h-[100px] w-full rounded-xl border border-slate-200 px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-teal-500/20"
+                    className="min-h-[100px] w-full rounded-xl border border-hr-field px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-hr-primary/20"
                     value={updateInfo}
                     onChange={(e) => setUpdateInfo(e.target.value)}
                   />

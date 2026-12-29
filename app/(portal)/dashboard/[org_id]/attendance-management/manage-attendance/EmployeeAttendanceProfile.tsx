@@ -53,8 +53,8 @@ const TOP_GRID = "grid gap-x-[14px] gap-y-4 xl:grid-cols-[minmax(0,2fr)_minmax(0
 const ICON = "max-sm:h-8 max-sm:w-8 max-sm:text-[13.5px]";
 const CARD = "min-w-0 lg:max-[1399px]:px-3.5!";
 const SIDE = "flex h-full min-w-0 flex-col";
-const BTN = "inline-flex h-10 items-center justify-center gap-2.5 whitespace-nowrap rounded-xl border border-[#ded8e6] bg-[#fbf7f8] px-3.5 text-[13px] font-semibold shadow-[0_2px_5px_rgba(88,70,140,0.1)] transition hover:border-[#5a34cb] hover:text-[#5a34cb] disabled:pointer-events-none disabled:opacity-40";
-const SCROLL = "[scrollbar-color:#cdbff5_transparent] [scrollbar-width:thin]";
+const BTN = "inline-flex h-10 items-center justify-center gap-2.5 whitespace-nowrap rounded-xl border border-hr-line bg-hr-subtle px-3.5 text-[13px] font-semibold transition hover:border-hr-primary hover:text-hr-primary disabled:pointer-events-none disabled:opacity-40";
+const SCROLL = "[scrollbar-color:var(--color-hr-field)_transparent] [scrollbar-width:thin]";
 
 function ymd(d: Date) {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
@@ -77,7 +77,7 @@ const dateTime = (v: string | null | undefined) =>
   v ? new Date(v.replace(" ", "T")).toLocaleString("en-IN", { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" }) : "—";
 
 export function ProfileSkeleton() {
-  const block = "animate-pulse rounded-[18px] bg-white/70";
+  const block = "animate-pulse rounded-xl bg-white";
   return (
     <div className="space-y-4" aria-busy="true" aria-label="Loading attendance">
       <div className={`h-[56px] ${block}`} />
@@ -94,12 +94,12 @@ function MonthStepper({ value, onChange, className = "" }: { value: Ym; onChange
     return { year: d.getFullYear(), month: d.getMonth() + 1 };
   });
   const at = options.findIndex((o) => o.year === value.year && o.month === value.month);
-  const arrow = "flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-[12px] transition hover:bg-[#ece5ff] hover:text-[#5a34cb] disabled:pointer-events-none disabled:opacity-30";
+  const arrow = "flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-[12px] transition hover:bg-hr-half-soft hover:text-hr-primary disabled:pointer-events-none disabled:opacity-30";
   return (
-    <div className={`flex h-10 items-center justify-between rounded-xl border border-[#ded8e6] bg-[#fbf7f8] px-1 shadow-[0_2px_5px_rgba(88,70,140,0.1)] md:h-9 ${className}`}>
+    <div className={`flex h-10 items-center justify-between rounded-xl border border-hr-line bg-hr-subtle px-1 md:h-9 ${className}`}>
       <button type="button" className={arrow} onClick={() => onChange(options[at + 1])} disabled={at === options.length - 1} aria-label="Previous month"><FaChevronLeft aria-hidden /></button>
       <select aria-label="Month" value={at} onChange={(e) => onChange(options[Number(e.target.value)])}
-        className="h-8 cursor-pointer rounded-lg bg-transparent px-1 text-[13px] font-semibold outline-none focus-visible:ring-2 focus-visible:ring-[#6b42e0]/40">
+        className="h-8 cursor-pointer rounded-lg bg-transparent px-1 text-[13px] font-semibold outline-none focus-visible:ring-2 focus-visible:ring-hr-primary/40">
         {options.map((o, i) => <option key={i} value={i}>{MONTHS[o.month - 1]} {o.year}</option>)}
       </select>
       <button type="button" className={arrow} onClick={() => onChange(options[at - 1])} disabled={at === 0} aria-label="Next month"><FaChevronRight aria-hidden /></button>
@@ -113,8 +113,8 @@ function Line({ icon, tone, label, value, stacked = false }: { icon: ReactNode; 
     <div className="flex items-center gap-3 py-2">
       <span className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-xl text-[13.5px] ${tone}`} aria-hidden>{icon}</span>
       <div className={`min-w-0 flex-1 ${stacked ? "" : "flex items-center justify-between gap-3"}`}>
-        <dt className={stacked ? "text-[11.5px] leading-[18px] text-[#4a4d78]" : "text-[13px] font-semibold leading-5"}>{label}</dt>
-        <dd className={`min-w-0 leading-5 [overflow-wrap:anywhere] ${stacked ? "text-[13px] font-semibold" : "text-right text-[12.5px] text-[#3b3f6b]"}`}>{value}</dd>
+        <dt className={stacked ? "text-[11.5px] leading-[18px] text-hr-muted" : "text-[13px] font-semibold leading-5"}>{label}</dt>
+        <dd className={`min-w-0 leading-5 [overflow-wrap:anywhere] ${stacked ? "text-[13px] font-semibold" : "text-right text-[12.5px] text-hr-text"}`}>{value}</dd>
       </div>
     </div>
   );
@@ -137,7 +137,7 @@ export default function EmployeeAttendanceProfile({ employeeId }: { employeeId: 
   const p = dash.data?.profile;
   if (!p || !dash.data) {
     return dash.error ? (
-      <div className="space-y-4 text-[#0b0b4f]">
+      <div className="space-y-4 text-hr-ink">
         <Link href={base} className={BTN}><FaChevronLeft aria-hidden /> Everyone</Link>
         <ErrorBlock message={dash.error} onRetry={dash.reload} />
       </div>
@@ -151,8 +151,8 @@ export default function EmployeeAttendanceProfile({ employeeId }: { employeeId: 
     about: [p.emp_code || p.device_code, p.designation || p.role_name, p.department_name].filter(Boolean).join(" · "),
     photo: (
       <span className="relative shrink-0">
-        <UserAvatar name={name} image={profile.data?.profile.user_image} className="h-[49px] w-[49px] rounded-2xl text-[20px] sm:h-[60px] sm:w-[60px] sm:text-[24.5px]" />
-        {inNow ? <span className="absolute -bottom-1 -right-1 h-4 w-4 rounded-full border-2 border-white bg-[#0a9f55]" role="img" aria-label="Checked in now" title="Checked in now" /> : null}
+        <UserAvatar name={name} image={profile.data?.profile.user_image} className="h-[49px] w-[49px] rounded-xl text-[20px] sm:h-[60px] sm:w-[60px] sm:text-[24.5px]" />
+        {inNow ? <span className="absolute -bottom-1 -right-1 h-4 w-4 rounded-full border-2 border-white bg-hr-success" role="img" aria-label="Checked in now" title="Checked in now" /> : null}
       </span>
     ),
   };
@@ -167,7 +167,7 @@ export default function EmployeeAttendanceProfile({ employeeId }: { employeeId: 
   const square = `${BTN} w-11 px-0!`;
 
   return (
-    <div className="space-y-4 text-[#0b0b4f]">
+    <div className="space-y-4 text-hr-ink">
       {/* Back, sections and actions: one line on wide screens, two on smaller ones */}
       <div className="flex flex-wrap items-center gap-2.5">
         <Link href={base} aria-label="Back to everyone" title="Back to everyone" className={`${BTN} xl:w-11 xl:px-0!`}><FaChevronLeft aria-hidden /><span className="xl:hidden">Everyone</span></Link>
@@ -176,12 +176,12 @@ export default function EmployeeAttendanceProfile({ employeeId }: { employeeId: 
           {p.user_phone ? <a href={`tel:${p.user_phone}`} aria-label={`Call ${name}`} title={p.user_phone} className={`${square} max-sm:hidden`}><FaPhone aria-hidden /></a> : null}
           <Link href={`${base}/rules`} aria-label="Rules & policy" title="Rules & policy" className={square}><FaBookOpen aria-hidden /></Link>
           <button type="button" onClick={() => setExportOpen(true)}
-            className="inline-flex h-10 items-center justify-center gap-2.5 rounded-xl bg-gradient-to-r from-[#6b42e0] to-[#5a34cb] px-4 text-[13px] font-semibold text-white shadow-[0_3px_8px_rgba(90,52,203,0.3)] transition hover:brightness-110"><FaDownload aria-hidden /> Export</button>
+            className="inline-flex h-10 items-center justify-center gap-2.5 rounded-xl bg-hr-primary px-4 text-[13px] font-semibold text-white transition"><FaDownload aria-hidden /> Export</button>
         </div>
-        <div role="group" aria-label="Sections" className="grid min-w-0 grid-cols-5 gap-1 rounded-2xl border border-[#e0d6ea] bg-white/80 p-1.5 shadow-[0_4px_12px_rgba(88,70,140,0.1)] max-xl:w-full xl:order-2 xl:flex-1">
+        <div role="group" aria-label="Sections" className="grid min-w-0 grid-cols-5 gap-1 rounded-xl border border-hr-line bg-white p-1.5 max-xl:w-full xl:order-2 xl:flex-1">
           {TABS.map((t) => (
             <button key={t.id} type="button" aria-pressed={tab === t.id} onClick={() => setTab(t.id)}
-              className={`flex h-9 min-w-0 items-center justify-center gap-2 rounded-xl text-[13px] font-semibold transition active:scale-[0.98] max-sm:h-[52px] max-sm:flex-col max-sm:gap-1 max-sm:text-[11.5px] ${tab === t.id ? "bg-gradient-to-r from-[#6b42e0] to-[#5a34cb] text-white shadow-[0_3px_8px_rgba(90,52,203,0.3)]" : "text-[#4a4d78] hover:bg-[#ece5ff] hover:text-[#5a34cb]"}`}>
+              className={`flex h-9 min-w-0 items-center justify-center gap-2 rounded-xl text-[13px] font-semibold transition active:scale-[0.98] max-sm:h-[52px] max-sm:flex-col max-sm:gap-1 max-sm:text-[11.5px] ${tab === t.id ? "bg-hr-primary text-white" : "text-hr-muted hover:bg-hr-half-soft hover:text-hr-primary"}`}>
               <span aria-hidden>{t.icon}</span>{t.label}
             </button>
           ))}
@@ -237,19 +237,19 @@ function DaysTab({ orgId, person, dash, month, ym, setYm, onReload, fileName }: 
           ) : <div className="h-[142px]" />}
         </HistoryHero>
 
-        <HomeCard className={SIDE} bodyClassName="flex flex-1 flex-col justify-between gap-2.5" icon={<FaRegClock />} iconClassName={`${ICON} bg-[#eee1fd] text-[#6b2fd0]`} title="Today"
+        <HomeCard className={SIDE} bodyClassName="flex flex-1 flex-col justify-between gap-2.5" icon={<FaRegClock />} iconClassName={`${ICON} bg-hr-leave-soft text-hr-leave-ink`} title="Today"
           subtitle={now ? <span className="mt-0.5 block [&>span]:h-5 [&>span]:text-[11.5px]"><HomeStatus status={now.status === "pending" && now.check_in ? "present" : now.status} /></span> : "No record yet"}
           action={<button type="button" onClick={onReload} aria-label="Refresh attendance" className={`${BTN} h-9!`}><FaRotateRight className={loading ? "animate-spin" : ""} aria-hidden /><span className="xl:max-[1499px]:hidden">Refresh</span></button>}>
           <HistoryTiles items={[
-            { k: "In", v: fmtTime(now?.check_in), icon: <FaArrowRightToBracket />, bg: "bg-[#dcf1de]", fg: "text-[#0a9f55]" },
-            { k: "Out", v: fmtTime(now?.check_out), icon: <FaArrowRightFromBracket />, bg: "bg-[#fde2e6]", fg: "text-[#d3123f]" },
-            { k: "Worked", v: fmtDuration(now?.duration_min), icon: <FaBriefcase />, bg: "bg-[#deecfd]", fg: "text-[#0b70e0]" },
+            { k: "In", v: fmtTime(now?.check_in), icon: <FaArrowRightToBracket />, bg: "bg-hr-success-soft", fg: "text-hr-success-ink" },
+            { k: "Out", v: fmtTime(now?.check_out), icon: <FaArrowRightFromBracket />, bg: "bg-hr-absent-soft", fg: "text-hr-absent-ink" },
+            { k: "Worked", v: fmtDuration(now?.duration_min), icon: <FaBriefcase />, bg: "bg-hr-half-soft", fg: "text-hr-primary" },
           ]} />
-          <p className="flex flex-wrap items-baseline justify-between gap-x-3 text-[12px] leading-5"><b className="font-semibold">{shift?.name ?? "No shift assigned"}</b>{shift ? <span className="text-[#4a4d78]">{fmtShiftTime(shift.from)} – {fmtShiftTime(shift.to)}</span> : null}</p>
+          <p className="flex flex-wrap items-baseline justify-between gap-x-3 text-[12px] leading-5"><b className="font-semibold">{shift?.name ?? "No shift assigned"}</b>{shift ? <span className="text-hr-muted">{fmtShiftTime(shift.from)} – {fmtShiftTime(shift.to)}</span> : null}</p>
           <div className="flex items-center gap-3">
             <span className="shrink-0 [&>svg]:h-9 [&>svg]:w-10"><ProgressRing value={s?.attendance_rate ?? 0} /></span>
-            <p className="text-[13px] leading-5"><b className="text-[15px] tracking-[-0.02em] tabular-nums">{s ? `${s.attendance_rate}%` : "–"}</b> this month</p>
-            <p className="ml-auto text-right text-[11.5px] leading-[18px] text-[#4a4d78]">Synced<br />{dateTime(dash.last_sync)}</p>
+            <p className="text-[13px] leading-5"><b className="text-[15px] tabular-nums">{s ? `${s.attendance_rate}%` : "–"}</b> this month</p>
+            <p className="ml-auto text-right text-[11.5px] leading-[18px] text-hr-muted">Synced<br />{dateTime(dash.last_sync)}</p>
           </div>
         </HomeCard>
       </div>
@@ -263,8 +263,8 @@ function DaysTab({ orgId, person, dash, month, ym, setYm, onReload, fileName }: 
               const on = f.id === filter.id, n = past.filter(f.match).length;
               return (
                 <button key={f.id} type="button" aria-pressed={on} onClick={() => setFilterId(on ? "all" : f.id)}
-                  className={`inline-flex h-9 shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-xl px-2.5 text-[12px] font-semibold transition lg:flex-auto xl:max-[1399px]:px-1.5 ${on ? "bg-[#5a34cb] text-white" : "bg-[#ece5f5] text-[#4a4d78] hover:bg-[#ded2f7] hover:text-[#5a34cb]"} ${n || on ? "" : "opacity-55"}`}>
-                  <span className="text-[11px]" aria-hidden>{f.icon}</span>{f.label}<span className={`rounded-md px-1.5 text-[11px] leading-[18px] tabular-nums ${on ? "bg-white/20" : "bg-white/80"}`}>{n}</span>
+                  className={`inline-flex h-9 shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-xl px-2.5 text-[12px] font-semibold transition lg:flex-auto xl:max-[1399px]:px-1.5 ${on ? "bg-hr-primary text-white" : "bg-hr-fill text-hr-muted hover:bg-hr-leave-soft hover:text-hr-primary"} ${n || on ? "" : "opacity-55"}`}>
+                  <span className="text-[11px]" aria-hidden>{f.icon}</span>{f.label}<span className={`rounded-md px-1.5 text-[11px] leading-[18px] tabular-nums ${on ? "bg-white/20" : "bg-white"}`}>{n}</span>
                 </button>
               );
             })}
@@ -272,38 +272,38 @@ function DaysTab({ orgId, person, dash, month, ym, setYm, onReload, fileName }: 
 
           {/* the calendar sets the height on wide screens, the list scrolls beside it */}
           <div className={`grid gap-x-[14px] gap-y-4 transition-opacity lg:grid-cols-2 ${loading ? "opacity-60" : ""}`}>
-            <HomeCard className={`@container ${CARD}`} icon={<FaCalendarDays />} iconClassName={`${ICON} bg-[#ffc9cd]`} title={`${label} calendar`} subtitle="Select a day for punches and hours">
+            <HomeCard className={`@container ${CARD}`} icon={<FaCalendarDays />} iconClassName={`${ICON} bg-hr-absent-soft`} title={`${label} calendar`} subtitle="Select a day for punches and hours">
               <HistoryCalendar year={data.year} month={data.month} days={days} today={today} onSelect={setOpenDay} matches={filter.id === "all" ? undefined : filter.match} />
-              <dl className="mt-3.5 grid grid-cols-2 gap-2.5 border-t border-[#e9e0e6] pt-3.5 @min-[480px]:grid-cols-4">
+              <dl className="mt-3.5 grid grid-cols-2 gap-2.5 border-t border-hr-line pt-3.5 @min-[480px]:grid-cols-4">
                 {[
-                  { k: "Avg. day", v: fmtDuration(s.avg_minutes), icon: <FaHourglassHalf />, cls: "bg-[#deecfd] text-[#0b70e0]" },
-                  { k: "Late time", v: fmtDuration(days.reduce((a, d) => a + (Number(d.late_by_min) || 0), 0)), icon: <FaRegClock />, cls: "bg-[#ffdcb5] text-[#d95f00]" },
-                  { k: longest ? `Best · ${fmtDate(longest.date, { day: "numeric", month: "short" })}` : "Best day", v: fmtDuration(longest?.duration_min), icon: <FaTrophy />, cls: "bg-[#dcf1de] text-[#0a9f55]" },
-                  { k: "Total", v: fmtDuration(s.total_minutes), icon: <FaBriefcase />, cls: "bg-[#eee1fd] text-[#6b2fd0]" },
+                  { k: "Avg. day", v: fmtDuration(s.avg_minutes), icon: <FaHourglassHalf />, cls: "bg-hr-half-soft text-hr-primary" },
+                  { k: "Late time", v: fmtDuration(days.reduce((a, d) => a + (Number(d.late_by_min) || 0), 0)), icon: <FaRegClock />, cls: "bg-hr-late-soft text-hr-late-ink" },
+                  { k: longest ? `Best · ${fmtDate(longest.date, { day: "numeric", month: "short" })}` : "Best day", v: fmtDuration(longest?.duration_min), icon: <FaTrophy />, cls: "bg-hr-success-soft text-hr-success-ink" },
+                  { k: "Total", v: fmtDuration(s.total_minutes), icon: <FaBriefcase />, cls: "bg-hr-leave-soft text-hr-leave-ink" },
                 ].map((x) => (
                   <div key={x.k} className="flex min-w-0 items-center gap-2">
                     <span className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-xl text-[13.5px] ${x.cls}`} aria-hidden>{x.icon}</span>
-                    <div className="min-w-0"><dt className="truncate text-[11px] leading-4 text-[#4a4d78]">{x.k}</dt><dd className="whitespace-nowrap text-[13px] font-bold leading-5 tracking-[-0.02em] tabular-nums">{x.v}</dd></div>
+                    <div className="min-w-0"><dt className="truncate text-[11px] leading-4 text-hr-muted">{x.k}</dt><dd className="whitespace-nowrap text-[13px] font-semibold leading-5 tabular-nums">{x.v}</dd></div>
                   </div>
                 ))}
               </dl>
             </HomeCard>
 
             <div className="relative min-w-0">
-              <HomeCard className={`${CARD} flex flex-col lg:absolute lg:inset-0`} bodyClassName="flex min-h-0 flex-1 flex-col" icon={<FaClipboardList />} iconClassName={`${ICON} bg-[#e9e5f1]`}
+              <HomeCard className={`${CARD} flex flex-col lg:absolute lg:inset-0`} bodyClassName="flex min-h-0 flex-1 flex-col" icon={<FaClipboardList />} iconClassName={`${ICON} bg-hr-fill`}
                 title={filter.id === "all" ? "Day records" : filter.label} subtitle={`${plural(rows.length)} · newest first`}
                 action={<button type="button" disabled={!rows.length} title="Download the listed days" onClick={() => downloadCsv(rows, `${fileName}-${ym.year}-${String(ym.month).padStart(2, "0")}.csv`)} className={`${BTN} h-9!`}><FaDownload aria-hidden /> CSV</button>}>
                 {rows.length ? (
                   <ul className={`grid min-h-0 flex-1 content-start gap-2 md:grid-cols-2 lg:-mr-2.5 lg:grid-cols-1 lg:gap-1.5 lg:overflow-y-auto lg:pr-2 ${SCROLL} ${all ? "" : "max-lg:[&>li:nth-child(n+9)]:hidden"}`}>
-                    {rows.map((d) => <HistoryDayRow key={d.date} day={d} longest={longest?.duration_min ?? 0} onOpen={() => setOpenDay(d)} regularization={<FaChevronRight className="pointer-events-none shrink-0 text-[11px] text-[#8d87a8]" aria-hidden />} />)}
+                    {rows.map((d) => <HistoryDayRow key={d.date} day={d} longest={longest?.duration_min ?? 0} onOpen={() => setOpenDay(d)} regularization={<FaChevronRight className="pointer-events-none shrink-0 text-[11px] text-hr-muted" aria-hidden />} />)}
                   </ul>
                 ) : <HomeEmpty>No days match this filter.</HomeEmpty>}
-                {rows.length > SHORT_LIST ? <button type="button" onClick={() => setAll((v) => !v)} className="mt-3 h-10 w-full rounded-xl bg-[#ece5ff] text-[13px] font-semibold text-[#5a34cb] transition active:scale-[0.98] lg:hidden">{all ? "Show fewer days" : `Show all ${rows.length} days`}</button> : null}
+                {rows.length > SHORT_LIST ? <button type="button" onClick={() => setAll((v) => !v)} className="mt-3 h-10 w-full rounded-xl bg-hr-half-soft text-[13px] font-semibold text-hr-primary transition active:scale-[0.98] lg:hidden">{all ? "Show fewer days" : `Show all ${rows.length} days`}</button> : null}
               </HomeCard>
             </div>
           </div>
         </>
-      ) : loading ? <div className="grid gap-[14px] lg:grid-cols-2" aria-busy="true">{[0, 1].map((i) => <div key={i} className="h-[520px] animate-pulse rounded-[18px] bg-white/70" />)}</div> : null}
+      ) : loading ? <div className="grid gap-[14px] lg:grid-cols-2" aria-busy="true">{[0, 1].map((i) => <div key={i} className="h-[520px] animate-pulse rounded-xl bg-white" />)}</div> : null}
 
       {openDay ? <DayDetailsModal orgId={orgId} userId={person.id} day={openDay} onClose={() => setOpenDay(null)} /> : null}
     </>
@@ -336,35 +336,35 @@ function LeavesTab({ orgId, person, dash, month, ym, setYm }: MonthProps) {
             ]} />
           </div>
         </HistoryHero>
-        <HomeCard className={SIDE} icon={<FaGift />} iconClassName={`${ICON} bg-[#eee1fd] text-[#6b2fd0]`} title="Upcoming holidays" subtitle="Company calendar">
+        <HomeCard className={SIDE} icon={<FaGift />} iconClassName={`${ICON} bg-hr-leave-soft text-hr-leave-ink`} title="Upcoming holidays" subtitle="Company calendar">
           {dash.holidays.length ? (
-            <ul className={`divide-y divide-[#efe7ec] text-[12.5px] xl:max-h-[190px] xl:overflow-y-auto ${SCROLL}`}>
-              {dash.holidays.map((h) => <li key={`${h.holiday_date}${h.holiday_name}`} className="flex items-center justify-between gap-3 py-2.5 first:pt-0 last:pb-0"><span className="min-w-0 font-semibold leading-5">{h.holiday_name}</span><span className="shrink-0 text-[#4a4d78]">{fmtDate(h.holiday_date)}</span></li>)}
+            <ul className={`divide-y divide-hr-line text-[12.5px] xl:max-h-[190px] xl:overflow-y-auto ${SCROLL}`}>
+              {dash.holidays.map((h) => <li key={`${h.holiday_date}${h.holiday_name}`} className="flex items-center justify-between gap-3 py-2.5 first:pt-0 last:pb-0"><span className="min-w-0 font-semibold leading-5">{h.holiday_name}</span><span className="shrink-0 text-hr-muted">{fmtDate(h.holiday_date)}</span></li>)}
             </ul>
           ) : <HomeEmpty>No upcoming holidays.</HomeEmpty>}
         </HomeCard>
       </div>
 
       <div className="grid gap-x-[14px] gap-y-4 lg:grid-cols-2">
-        <HomeCard className={CARD} icon={<FaClipboardList />} iconClassName={`${ICON} bg-[#e9e5f1]`} title="Leave requests" subtitle="Sent from the portal">
+        <HomeCard className={CARD} icon={<FaClipboardList />} iconClassName={`${ICON} bg-hr-fill`} title="Leave requests" subtitle="Sent from the portal">
           <div role="group" aria-label="Filter requests" className="mb-3 grid grid-cols-4 gap-1.5">
             {REQUEST_FILTERS.map((f) => (
               <button key={f} type="button" aria-pressed={status === f} onClick={() => setStatus(f)}
-                className={`h-9 rounded-xl text-[12px] font-semibold capitalize transition ${status === f ? "bg-[#5a34cb] text-white" : "bg-[#ece5f5] text-[#4a4d78] hover:bg-[#ded2f7] hover:text-[#5a34cb]"}`}>{f}</button>
+                className={`h-9 rounded-xl text-[12px] font-semibold capitalize transition ${status === f ? "bg-hr-primary text-white" : "bg-hr-fill text-hr-muted hover:bg-hr-leave-soft hover:text-hr-primary"}`}>{f}</button>
             ))}
           </div>
           {requests.error ? <ErrorBlock message={requests.error} onRetry={requests.reload} /> : null}
-          {requests.loading && !requests.data ? <div className="space-y-2" aria-busy="true">{[0, 1, 2].map((i) => <div key={i} className="h-[72px] animate-pulse rounded-xl bg-[#ece5f5]" />)}</div> : null}
+          {requests.loading && !requests.data ? <div className="space-y-2" aria-busy="true">{[0, 1, 2].map((i) => <div key={i} className="h-[72px] animate-pulse rounded-xl bg-hr-fill" />)}</div> : null}
           {requests.data ? listed.length ? (
             <ul className={`space-y-2 lg:max-h-[560px] lg:overflow-y-auto ${SCROLL}`}>
               {listed.map((l) => (
-                <li key={l.key} className="flex items-start gap-3 rounded-xl border border-[#e9e0ee] bg-white/60 p-2.5">
+                <li key={l.key} className="flex items-start gap-3 rounded-xl border border-hr-line bg-white p-2.5">
                   <DateTile date={l.start} status={l.status} />
                   <div className="min-w-0 flex-1">
-                    <p className="flex items-start justify-between gap-2"><b className="min-w-0 text-[13px] font-semibold leading-5">{l.type}</b>{l.cancelled ? <span className="shrink-0 rounded-lg bg-[#e7e8f0] px-2 text-[11.5px] font-semibold leading-6 text-[#4a4d78]">Cancelled</span> : <StatusPill status={l.status} />}</p>
-                    <p className="text-[12px] leading-[18px] text-[#3b3f6b]">{dateRange(l.start, l.end)} · {l.duration === "Full day" ? plural(l.days) : l.duration}</p>
-                    {l.reason ? <p className="mt-1 text-[12px] leading-[18px] text-[#4a4d78] [overflow-wrap:anywhere]">{l.reason}</p> : null}
-                    {l.appliedAt ? <p className="mt-1 text-[11.5px] leading-4 text-[#4a4d78]">Applied {fmtDate(l.appliedAt)}</p> : null}
+                    <p className="flex items-start justify-between gap-2"><b className="min-w-0 text-[13px] font-semibold leading-5">{l.type}</b>{l.cancelled ? <span className="shrink-0 rounded-lg bg-hr-fill px-2 text-[11.5px] font-semibold leading-6 text-hr-muted">Cancelled</span> : <StatusPill status={l.status} />}</p>
+                    <p className="text-[12px] leading-[18px] text-hr-text">{dateRange(l.start, l.end)} · {l.duration === "Full day" ? plural(l.days) : l.duration}</p>
+                    {l.reason ? <p className="mt-1 text-[12px] leading-[18px] text-hr-muted [overflow-wrap:anywhere]">{l.reason}</p> : null}
+                    {l.appliedAt ? <p className="mt-1 text-[11.5px] leading-4 text-hr-muted">Applied {fmtDate(l.appliedAt)}</p> : null}
                   </div>
                 </li>
               ))}
@@ -373,26 +373,26 @@ function LeavesTab({ orgId, person, dash, month, ym, setYm }: MonthProps) {
         </HomeCard>
 
         <div className="grid min-w-0 gap-4 lg:grid-rows-[auto_1fr]">
-          <HomeCard className={CARD} icon={<FaUmbrellaBeach />} iconClassName={`${ICON} bg-[#dcf1de] text-[#0a9f55]`} title="Leave types" subtitle="Used and left in this leave year">
+          <HomeCard className={CARD} icon={<FaUmbrellaBeach />} iconClassName={`${ICON} bg-hr-success-soft text-hr-success-ink`} title="Leave types" subtitle="Used and left in this leave year">
             {dash.leaves.length ? (
               <ul className="space-y-3.5">
                 {dash.leaves.map((l) => (
                   <li key={l.leave_type_id}>
-                    <p className="flex items-baseline justify-between gap-3 text-[13px] leading-5"><b className="min-w-0 font-semibold">{l.leave_type_name}{l.short_name ? <span className="font-normal text-[#4a4d78]"> ({l.short_name})</span> : null}</b><span className="shrink-0 tabular-nums text-[#3b3f6b]"><b className="text-[15px] text-[#0b0b4f]">{l.remaining_leaves}</b> of {l.total_leaves} left</span></p>
-                    <span className="mt-1.5 block h-2 overflow-hidden rounded-full bg-[#e6e1ef]" aria-hidden><span className="block h-full rounded-full bg-[#0b70e0]" style={{ width: `${l.total_leaves ? Math.min(100, (l.used_leaves / l.total_leaves) * 100) : 0}%` }} /></span>
-                    <p className="mt-1 text-[11.5px] leading-[18px] text-[#4a4d78]">{l.used_leaves} used{l.carry_forward_limit != null ? ` · carry forward up to ${Number(l.carry_forward_limit)}` : ""}</p>
+                    <p className="flex items-baseline justify-between gap-3 text-[13px] leading-5"><b className="min-w-0 font-semibold">{l.leave_type_name}{l.short_name ? <span className="font-normal text-hr-muted"> ({l.short_name})</span> : null}</b><span className="shrink-0 tabular-nums text-hr-text"><b className="text-[15px] text-hr-ink">{l.remaining_leaves}</b> of {l.total_leaves} left</span></p>
+                    <span className="mt-1.5 block h-2 overflow-hidden rounded-full bg-hr-fill" aria-hidden><span className="block h-full rounded-full bg-hr-primary" style={{ width: `${l.total_leaves ? Math.min(100, (l.used_leaves / l.total_leaves) * 100) : 0}%` }} /></span>
+                    <p className="mt-1 text-[11.5px] leading-[18px] text-hr-muted">{l.used_leaves} used{l.carry_forward_limit != null ? ` · carry forward up to ${Number(l.carry_forward_limit)}` : ""}</p>
                   </li>
                 ))}
               </ul>
             ) : <HomeEmpty>No leave balance assigned yet.</HomeEmpty>}
           </HomeCard>
-          <HomeCard className={CARD} icon={<FaUserXmark />} iconClassName={`${ICON} bg-[#fdd9de] text-[15px] text-[#b80f36]`} title="Days away" subtitle="Leave, absent and half days" action={<MonthStepper value={ym} onChange={setYm} />}>
+          <HomeCard className={CARD} icon={<FaUserXmark />} iconClassName={`${ICON} bg-hr-absent-soft text-[15px] text-hr-absent-ink`} title="Days away" subtitle="Leave, absent and half days" action={<MonthStepper value={ym} onChange={setYm} />}>
             {month.error ? <ErrorBlock message={month.error} onRetry={month.reload} /> : null}
             {month.data ? away.length ? (
-              <ul className={`divide-y divide-[#efe7ec] transition-opacity lg:max-h-[280px] lg:overflow-y-auto ${SCROLL} ${month.loading ? "opacity-60" : ""}`}>
+              <ul className={`divide-y divide-hr-line transition-opacity lg:max-h-[280px] lg:overflow-y-auto ${SCROLL} ${month.loading ? "opacity-60" : ""}`}>
                 {away.map((d) => {
                   const look = DAY_STYLE[d.status === "leave" ? "leave" : d.status === "absent" ? "absent" : "half_day"];
-                  return <li key={d.date} className="flex items-center justify-between gap-3 py-2 text-[12.5px]"><span className="font-semibold">{fmtDate(d.date, { weekday: "short", day: "numeric", month: "short" })}</span><span className={`inline-flex h-6 items-center gap-1.5 rounded-lg border px-2 text-[11.5px] font-semibold ${look.cell} ${look.text}`}><span className="text-[10px]" aria-hidden>{look.icon}</span>{d.leave?.name ?? look.label}</span></li>;
+                  return <li key={d.date} className="flex items-center justify-between gap-3 py-2 text-[12.5px]"><span className="font-semibold">{fmtDate(d.date, { weekday: "short", day: "numeric", month: "short" })}</span><span className={`inline-flex h-6 items-center gap-1.5 rounded-lg border px-2 text-[11.5px] font-semibold ${look.cell} ${look.text}`}><span className="text-[11px]" aria-hidden>{look.icon}</span>{d.leave?.name ?? look.label}</span></li>;
                 })}
               </ul>
             ) : <HomeEmpty>No days away in this month.</HomeEmpty> : null}
@@ -405,9 +405,9 @@ function LeavesTab({ orgId, person, dash, month, ym, setYm }: MonthProps) {
 
 function ProfileTab({ person, profile }: { person: ViewedPerson; profile: Loaded<ProfileData> }) {
   const { data } = profile;
-  if (!data) return profile.error ? <ErrorBlock message={profile.error} onRetry={profile.reload} /> : <div className={TOP_GRID} aria-busy="true">{[0, 1].map((i) => <div key={i} className="h-[290px] animate-pulse rounded-[18px] bg-white/70" />)}</div>;
+  if (!data) return profile.error ? <ErrorBlock message={profile.error} onRetry={profile.reload} /> : <div className={TOP_GRID} aria-busy="true">{[0, 1].map((i) => <div key={i} className="h-[290px] animate-pulse rounded-xl bg-white" />)}</div>;
   const pr = data.profile, lt = data.lifetime;
-  const link = "font-semibold hover:text-[#5a34cb] hover:underline";
+  const link = "font-semibold hover:text-hr-primary hover:underline";
   const facts: [string, ReactNode][] = [
     ["Employee code", pr.employee_code || pr.emp_code], ["Device code", pr.device_code], ["Designation", pr.designation], ["Department", pr.department_name],
     ["Company", pr.company_name], ["Employment type", pr.employment_type], ["Work status", pr.essl_status], ["Date of joining", fmtDate(pr.date_of_joining)],
@@ -428,27 +428,27 @@ function ProfileTab({ person, profile }: { person: ViewedPerson; profile: Loaded
             ]} />
           </div>
         </HistoryHero>
-        <HomeCard className={SIDE} bodyClassName="flex flex-1 flex-col" icon={<FaIdCard />} iconClassName={`${ICON} bg-[#deecfd] text-[#0b70e0]`} title="Contact" subtitle="From the employee profile">
-          <dl className="flex flex-1 flex-col justify-evenly divide-y divide-[#efe7ec]">
-            <Line icon={<FaEnvelope />} tone="bg-[#eee1fd] text-[#6b2fd0]" stacked label="Email" value={pr.user_email ? <a href={`mailto:${pr.user_email}`} className={link}>{pr.user_email}</a> : "—"} />
-            <Line icon={<FaPhone />} tone="bg-[#dcf1de] text-[#0a7f45]" stacked label="Phone" value={pr.user_phone ? <a href={`tel:${pr.user_phone}`} className={link}>{pr.user_phone}</a> : "—"} />
-            <Line icon={<FaFingerprint />} tone="bg-[#deecfd] text-[#0b57b0]" stacked label="Last punch" value={dateTime(lt.last_punch)} />
+        <HomeCard className={SIDE} bodyClassName="flex flex-1 flex-col" icon={<FaIdCard />} iconClassName={`${ICON} bg-hr-half-soft text-hr-primary`} title="Contact" subtitle="From the employee profile">
+          <dl className="flex flex-1 flex-col justify-evenly divide-y divide-hr-line">
+            <Line icon={<FaEnvelope />} tone="bg-hr-leave-soft text-hr-leave-ink" stacked label="Email" value={pr.user_email ? <a href={`mailto:${pr.user_email}`} className={link}>{pr.user_email}</a> : "—"} />
+            <Line icon={<FaPhone />} tone="bg-hr-success-soft text-hr-success-ink" stacked label="Phone" value={pr.user_phone ? <a href={`tel:${pr.user_phone}`} className={link}>{pr.user_phone}</a> : "—"} />
+            <Line icon={<FaFingerprint />} tone="bg-hr-half-soft text-hr-primary" stacked label="Last punch" value={dateTime(lt.last_punch)} />
           </dl>
         </HomeCard>
       </div>
 
       <div className={TOP_GRID}>
-        <HomeCard className={CARD} icon={<FaBriefcase />} iconClassName={`${ICON} bg-[#ffe6c4] text-[15px] text-[#d97a00]`} title="Employment details" subtitle="Portal and biometric records">
+        <HomeCard className={CARD} icon={<FaBriefcase />} iconClassName={`${ICON} bg-hr-late-soft text-[15px] text-hr-late-ink`} title="Employment details" subtitle="Portal and biometric records">
           <dl className="grid grid-cols-2 gap-2 md:grid-cols-3">
-            {facts.map(([k, v]) => <div key={k} className="min-w-0 rounded-xl border border-[#e9e0ee] bg-white/60 px-3 py-2.5"><dt className="text-[11.5px] leading-[18px] text-[#4a4d78]">{k}</dt><dd className="text-[13px] font-semibold leading-5 [overflow-wrap:anywhere]">{v || "—"}</dd></div>)}
+            {facts.map(([k, v]) => <div key={k} className="min-w-0 rounded-xl border border-hr-line bg-white px-3 py-2.5"><dt className="text-[11.5px] leading-[18px] text-hr-muted">{k}</dt><dd className="text-[13px] font-semibold leading-5 [overflow-wrap:anywhere]">{v || "—"}</dd></div>)}
           </dl>
         </HomeCard>
         <div className="grid min-w-0 gap-x-[14px] gap-y-4 md:max-xl:grid-cols-2">
-          <HomeCard className={CARD} icon={<FaUsers />} iconClassName={`${ICON} bg-[#eee1fd] text-[15px] text-[#6b2fd0]`} title="Teams" subtitle={plural(data.teams.length, "team")}>
-            {data.teams.length ? <ul className="divide-y divide-[#efe7ec] text-[12.5px]">{data.teams.map((t) => <li key={t.team_name} className="flex justify-between gap-3 py-2 first:pt-0"><span className="min-w-0 font-semibold">{t.team_name}</span><span className="shrink-0 text-[#4a4d78]">since {fmtDate(t.joined_date)}</span></li>)}</ul> : <HomeEmpty>Not in any team.</HomeEmpty>}
+          <HomeCard className={CARD} icon={<FaUsers />} iconClassName={`${ICON} bg-hr-leave-soft text-[15px] text-hr-leave-ink`} title="Teams" subtitle={plural(data.teams.length, "team")}>
+            {data.teams.length ? <ul className="divide-y divide-hr-line text-[12.5px]">{data.teams.map((t) => <li key={t.team_name} className="flex justify-between gap-3 py-2 first:pt-0"><span className="min-w-0 font-semibold">{t.team_name}</span><span className="shrink-0 text-hr-muted">since {fmtDate(t.joined_date)}</span></li>)}</ul> : <HomeEmpty>Not in any team.</HomeEmpty>}
           </HomeCard>
-          <HomeCard className={CARD} icon={<FaFingerprint />} iconClassName={`${ICON} bg-[#dcf1de] text-[15px] text-[#0a7f45]`} title="Biometric enrolment" subtitle="Saved on the machine">
-            {data.biometric.enrolled.length ? <dl className="divide-y divide-[#efe7ec]">{data.biometric.enrolled.map((b) => <Line key={b.type} icon={<FaFingerprint />} tone="bg-[#dcf1de] text-[#0a9f55]" label={b.type.charAt(0).toUpperCase() + b.type.slice(1)} value={plural(b.templates, "template")} />)}</dl> : <HomeEmpty>No biometric templates enrolled.</HomeEmpty>}
+          <HomeCard className={CARD} icon={<FaFingerprint />} iconClassName={`${ICON} bg-hr-success-soft text-[15px] text-hr-success-ink`} title="Biometric enrolment" subtitle="Saved on the machine">
+            {data.biometric.enrolled.length ? <dl className="divide-y divide-hr-line">{data.biometric.enrolled.map((b) => <Line key={b.type} icon={<FaFingerprint />} tone="bg-hr-success-soft text-hr-success-ink" label={b.type.charAt(0).toUpperCase() + b.type.slice(1)} value={plural(b.templates, "template")} />)}</dl> : <HomeEmpty>No biometric templates enrolled.</HomeEmpty>}
           </HomeCard>
         </div>
       </div>

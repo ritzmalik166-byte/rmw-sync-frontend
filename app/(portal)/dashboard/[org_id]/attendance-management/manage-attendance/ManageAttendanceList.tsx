@@ -1,5 +1,7 @@
 "use client";
 
+import { EmptyIcon } from "@/components/portal-dashboard/kit";
+import { UsersRound } from "lucide-react";
 import { useCallback, useDeferredValue, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
@@ -94,12 +96,12 @@ const people = (n: number) => `${n} ${n === 1 ? "person" : "people"}`;
 
 function Badge({ bucket }: { bucket: Bucket }) {
   const { label, look } = BUCKETS[bucket];
-  return <span className={`inline-flex h-6 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg border px-2 text-[11.5px] font-semibold ${look.cell} ${look.text}`}><span className="text-[10px]" aria-hidden>{look.icon}</span>{label}</span>;
+  return <span className={`inline-flex h-6 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg border px-2 text-[11.5px] font-semibold ${look.cell} ${look.text}`}><span className="text-[11px]" aria-hidden>{look.icon}</span>{label}</span>;
 }
 
 const monthFacts = (r: EmployeeAttendanceRow) => [
-  { label: "Present", short: "Pres", value: r.total_present_days, cls: "text-[#0a7040]" }, { label: "Late", short: "Late", value: r.total_check_in_late_days, cls: "text-[#94480a]" },
-  { label: "Absent", short: "Abs", value: r.total_absent_days, cls: "text-[#b80f36]" }, { label: "Leave", short: "Lv", value: r.total_on_leave_days, cls: "text-[#0b57b0]" },
+  { label: "Present", short: "Pres", value: r.total_present_days, cls: "text-hr-success-ink" }, { label: "Late", short: "Late", value: r.total_check_in_late_days, cls: "text-hr-late-ink" },
+  { label: "Absent", short: "Abs", value: r.total_absent_days, cls: "text-hr-absent-ink" }, { label: "Leave", short: "Lv", value: r.total_on_leave_days, cls: "text-hr-primary" },
 ];
 
 /** One category of the day's counts in the page header. Each count lists its people. */
@@ -107,20 +109,20 @@ function StatGroup({ title, note, ids, counts, ready, active, onPick }: {
   title: string; note: string; ids: Bucket[]; counts: Record<Filter, number>; ready: boolean; active: Filter | null; onPick: (f: Filter) => void;
 }) {
   return (
-    <section className="@container flex min-w-0 flex-col rounded-xl border border-[#e4d8dc] bg-white/55 p-2 pt-2.5 md:pt-3">
+    <section className="@container flex min-w-0 flex-col rounded-xl border border-hr-line bg-white p-2 pt-2.5 md:pt-3">
       <header className="flex items-baseline justify-between gap-2 px-1.5 md:px-2">
-        <h3 className="whitespace-nowrap text-[14px] font-bold leading-6 tracking-[-0.02em]">{title}</h3>
-        <p className="truncate text-[11.5px] leading-5 text-[#4a4d78]">{note}</p>
+        <h3 className="whitespace-nowrap text-[14px] font-semibold leading-6">{title}</h3>
+        <p className="truncate text-[11.5px] leading-5 text-hr-muted">{note}</p>
       </header>
       <div className="mt-1 grid flex-1 grid-cols-3 gap-1 md:mt-2">
         {ids.map((id) => (
           <button key={id} type="button" aria-pressed={active === id} onClick={() => onPick(id)}
-            className={`min-w-0 rounded-xl px-1.5 py-1.5 text-left transition md:px-2 ${active === id ? "bg-[#ece5ff] ring-2 ring-[#5a34cb]" : "hover:bg-white"}`}>
-            <span className="flex items-center gap-1.5 text-[17.5px] font-bold leading-9 tracking-[-0.03em] tabular-nums @min-[285px]:gap-2 @min-[285px]:text-[21px]">
+            className={`min-w-0 rounded-xl px-1.5 py-1.5 text-left transition md:px-2 ${active === id ? "bg-hr-half-soft ring-2 ring-hr-primary" : "hover:bg-white"}`}>
+            <span className="flex items-center gap-1.5 text-[17.5px] font-semibold leading-9 tabular-nums @min-[285px]:gap-2 @min-[285px]:text-[21px]">
               <span className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-lg text-[12px] @min-[285px]:h-8 @min-[285px]:w-8 @min-[285px]:rounded-xl @min-[285px]:text-[13.5px] ${BUCKETS[id].look.solid}`} aria-hidden>{BUCKETS[id].look.icon}</span>
               {ready ? counts[id] : "–"}
             </span>
-            <span className="block truncate text-[12px] leading-5 text-[#23265a] @min-[285px]:text-[13px]">{BUCKETS[id].label}</span>
+            <span className="block truncate text-[12px] leading-5 text-hr-ink @min-[285px]:text-[13px]">{BUCKETS[id].label}</span>
           </button>
         ))}
       </div>
@@ -131,7 +133,7 @@ function StatGroup({ title, note, ids, counts, ready, active, onPick }: {
 const TOP_GRID = "grid gap-x-[14px] gap-y-4 xl:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]";
 
 export function AttendanceSkeleton() {
-  const block = "animate-pulse rounded-[18px] bg-white/70";
+  const block = "animate-pulse rounded-xl bg-white";
   return (
     <div className="space-y-4" aria-busy="true" aria-label="Loading attendance">
       <div className={TOP_GRID}><div className={`h-[290px] ${block}`} /><div className={`h-[290px] ${block}`} /></div>
@@ -258,8 +260,8 @@ export default function ManageAttendanceList() {
     q ? `Search: "${q}"` : "", `${people(found.filter((p) => p.userId).length)} linked to the portal, ${found.length} listed`,
   ].filter(Boolean).join(" · ");
 
-  const btn = "inline-flex h-9 items-center justify-center gap-2.5 whitespace-nowrap rounded-xl border border-[#ded8e6] bg-[#fbf7f8] px-3.5 text-[13px] font-semibold shadow-[0_2px_5px_rgba(88,70,140,0.1)] transition hover:border-[#5a34cb] hover:text-[#5a34cb] disabled:pointer-events-none disabled:opacity-40 max-md:h-10";
-  const arrow = "flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-[12px] transition hover:bg-[#ece5ff] hover:text-[#5a34cb] disabled:pointer-events-none disabled:opacity-30";
+  const btn = "inline-flex h-9 items-center justify-center gap-2.5 whitespace-nowrap rounded-xl border border-hr-line bg-hr-subtle px-3.5 text-[13px] font-semibold transition hover:border-hr-primary hover:text-hr-primary disabled:pointer-events-none disabled:opacity-40 max-md:h-10";
+  const arrow = "flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-[12px] transition hover:bg-hr-half-soft hover:text-hr-primary disabled:pointer-events-none disabled:opacity-30";
   const chips: { id: Filter; label: string; icon: ReactNode }[] = [
     { id: "all", label: "All", icon: <FaLayerGroup /> },
     ...BUCKET_IDS.map((b) => ({ id: b, label: BUCKETS[b].label, icon: BUCKETS[b].look.icon })),
@@ -267,25 +269,25 @@ export default function ManageAttendanceList() {
   ];
 
   const table = (
-    <div className="hidden min-h-0 flex-1 overflow-y-auto rounded-2xl border border-[#e9e0ee] bg-white/60 [scrollbar-color:#cdbff5_transparent] [scrollbar-width:thin] lg:block">
+    <div className="hidden min-h-0 flex-1 overflow-y-auto rounded-xl border border-hr-line bg-white [scrollbar-color:var(--color-hr-field)_transparent] [scrollbar-width:thin] lg:block">
       <table className="w-full table-fixed text-left text-[12.5px]">
         <colgroup><col /><col className="w-[84px]" /><col className="w-[84px]" /><col className="w-[78px] xl:max-[1399px]:hidden" /><col className="w-[104px]" /><col className="hidden w-[158px] min-[1600px]:table-column" /><col className="w-[88px]" /></colgroup>
-        <thead className="sticky top-0 z-[1] bg-[#f6f0f8] text-[11.5px] text-[#4a4d78]">
-          <tr className="border-b border-[#e9e0ee] *:px-2.5 *:py-3 *:font-semibold *:first:pl-4 *:last:pr-4">
+        <thead className="sticky top-0 z-[1] bg-hr-fill text-[11.5px] text-hr-muted">
+          <tr className="border-b border-hr-line *:px-2.5 *:py-3 *:font-semibold *:first:pl-4 *:last:pr-4">
             <th>Employee</th><th>Check in</th><th>Check out</th><th className="xl:max-[1399px]:hidden">Hours</th><th>Status</th><th className="hidden min-[1600px]:table-cell">This month</th><th><span className="sr-only">Actions</span></th>
           </tr>
         </thead>
-        <tbody className="divide-y divide-[#ece4f0]">
+        <tbody className="divide-y divide-hr-line">
           {shown.map((p) => {
             const href = historyHref(p);
             return (
-              <tr key={p.key} className="transition hover:bg-[#f4effc] *:px-2.5 *:py-2.5 *:first:pl-4 *:last:pr-4">
+              <tr key={p.key} className="transition hover:bg-hr-fill *:px-2.5 *:py-2.5 *:first:pl-4 *:last:pr-4">
                 <td>
                   <span className="flex min-w-0 items-center gap-3">
                     <UserAvatar name={p.name} image={p.image} className="h-9 w-9 rounded-xl text-[14px]" />
                     <span className="min-w-0">
-                      {href ? <Link href={href} title={p.name} className="block truncate text-[13px] font-bold leading-5 hover:text-[#5a34cb]">{p.name}</Link> : <span title={p.name} className="block truncate text-[13px] font-bold leading-5">{p.name}</span>}
-                      <span className="block truncate text-[11.5px] leading-[18px] text-[#4a4d78]">{[p.code, p.role].filter(Boolean).join(" · ")}</span>
+                      {href ? <Link href={href} title={p.name} className="block truncate text-[13px] font-semibold leading-5 hover:text-hr-primary">{p.name}</Link> : <span title={p.name} className="block truncate text-[13px] font-semibold leading-5">{p.name}</span>}
+                      <span className="block truncate text-[11.5px] leading-[18px] text-hr-muted">{[p.code, p.role].filter(Boolean).join(" · ")}</span>
                     </span>
                   </span>
                 </td>
@@ -295,16 +297,16 @@ export default function ManageAttendanceList() {
                 <td><Badge bucket={p.bucket} /></td>
                 <td className="hidden min-[1600px]:table-cell">
                   <span className="grid grid-cols-4 text-center">
-                    {monthFacts(p.row).map((m) => <span key={m.label} title={`${m.label} this month`}><b className={`block text-[13px] leading-[18px] tabular-nums ${m.cls}`}>{m.value ?? 0}</b><span className="block text-[11px] leading-[14px] text-[#4a4d78]">{m.short}</span></span>)}
+                    {monthFacts(p.row).map((m) => <span key={m.label} title={`${m.label} this month`}><b className={`block text-[13px] leading-[18px] tabular-nums ${m.cls}`}>{m.value ?? 0}</b><span className="block text-[11px] leading-[14px] text-hr-muted">{m.short}</span></span>)}
                   </span>
                 </td>
                 <td>
                   {href ? (
-                    <span className="flex justify-end gap-0.5 text-[13.5px] text-[#4a4d78] *:flex *:h-9 *:w-9 *:items-center *:justify-center *:rounded-full *:transition *:hover:bg-[#ece5ff] *:hover:text-[#5a34cb]">
+                    <span className="flex justify-end gap-0.5 text-[13.5px] text-hr-muted *:flex *:h-9 *:w-9 *:items-center *:justify-center *:rounded-full *:transition *:hover:bg-hr-half-soft *:hover:text-hr-primary">
                       <button type="button" onClick={() => setExportOne(p.row)} title="Export" aria-label={`Export attendance of ${p.name}`}><FaDownload aria-hidden /></button>
                       <Link href={href} title="History" aria-label={`Attendance history of ${p.name}`}><FaClockRotateLeft aria-hidden /></Link>
                     </span>
-                  ) : <span title="This person is on the biometric machine but not linked to a portal user" className="flex items-center justify-end gap-1.5 text-[11.5px] font-semibold text-[#94480a]"><FaLinkSlash aria-hidden /> Not linked</span>}
+                  ) : <span title="This person is on the biometric machine but not linked to a portal user" className="flex items-center justify-end gap-1.5 text-[11.5px] font-semibold text-hr-late-ink"><FaLinkSlash aria-hidden /> Not linked</span>}
                 </td>
               </tr>
             );
@@ -318,21 +320,21 @@ export default function ManageAttendanceList() {
     <ul className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:hidden">
       {shown.map((p) => (
         <li key={p.key} className="min-w-0">
-          <button type="button" aria-haspopup="dialog" onClick={() => setOpenKey(p.key)} className="flex w-full min-w-0 items-center gap-3 rounded-2xl border border-[#e9e0ee] bg-white/75 p-3 text-left transition active:scale-[0.99] active:bg-[#f4effc]">
+          <button type="button" aria-haspopup="dialog" onClick={() => setOpenKey(p.key)} className="flex w-full min-w-0 items-center gap-3 rounded-xl border border-hr-line bg-white p-3 text-left transition active:scale-[0.99] active:bg-hr-fill">
             <UserAvatar name={p.name} image={p.image} className="h-[40px] w-[40px] rounded-[14px] text-[16.5px]" />
             <span className="min-w-0 flex-1">
-              <span className="flex items-center gap-2"><span className="min-w-0 flex-1 truncate text-[13.5px] font-bold leading-5">{p.name}</span><Badge bucket={p.bucket} /></span>
-              <span className="mt-1 flex items-center gap-2 text-[12px] leading-[18px] text-[#4a4d78]">
+              <span className="flex items-center gap-2"><span className="min-w-0 flex-1 truncate text-[13.5px] font-semibold leading-5">{p.name}</span><Badge bucket={p.bucket} /></span>
+              <span className="mt-1 flex items-center gap-2 text-[12px] leading-[18px] text-hr-muted">
                 {p.row.attendance_check_in_time ? (
                   <>
-                    <span className="flex items-center gap-1.5 whitespace-nowrap tabular-nums"><FaArrowRightToBracket className="text-[11px] text-[#0b9a55]" aria-label="In" />{fmtTime(p.row.attendance_check_in_time)}</span>
-                    <span className="flex items-center gap-1.5 whitespace-nowrap tabular-nums"><FaArrowRightFromBracket className="text-[11px] text-[#d8123f]" aria-label="Out" />{fmtTime(p.row.attendance_check_out_time)}</span>
-                    <span className="ml-auto whitespace-nowrap font-semibold tabular-nums text-[#0b0b4f]">{p.minutes ? fmtDuration(p.minutes) : ""}</span>
+                    <span className="flex items-center gap-1.5 whitespace-nowrap tabular-nums"><FaArrowRightToBracket className="text-[11px] text-hr-success-ink" aria-label="In" />{fmtTime(p.row.attendance_check_in_time)}</span>
+                    <span className="flex items-center gap-1.5 whitespace-nowrap tabular-nums"><FaArrowRightFromBracket className="text-[11px] text-hr-absent-ink" aria-label="Out" />{fmtTime(p.row.attendance_check_out_time)}</span>
+                    <span className="ml-auto whitespace-nowrap font-semibold tabular-nums text-hr-ink">{p.minutes ? fmtDuration(p.minutes) : ""}</span>
                   </>
                 ) : <span className="truncate">{[p.code, p.role].filter(Boolean).join(" · ")}</span>}
               </span>
             </span>
-            <FaChevronRight className="shrink-0 text-[11px] text-[#8a72d8]" aria-hidden />
+            <FaChevronRight className="shrink-0 text-[11px] text-hr-primary" aria-hidden />
           </button>
         </li>
       ))}
@@ -340,51 +342,51 @@ export default function ManageAttendanceList() {
   );
 
   const shortList = (list: Person[], meta: (p: Person) => ReactNode) => (
-    <ul className="-mx-1.5 divide-y divide-[#ece4f0]">
+    <ul className="-mx-1.5 divide-y divide-hr-line">
       {list.slice(0, 6).map((p) => {
         const href = historyHref(p), cls = "flex min-w-0 items-center gap-3 rounded-xl px-1.5 py-2";
         const body = (
           <>
             <UserAvatar name={p.name} image={p.image} className="h-8 w-8 rounded-xl text-[13.5px]" />
-            <span className="min-w-0 flex-1"><span className="block truncate text-[13px] font-semibold leading-5">{p.name}</span><span className="block truncate text-[11.5px] leading-[17px] text-[#4a4d78]">{p.role || p.code}</span></span>
-            <span className="shrink-0 text-right text-[12px] font-medium tabular-nums text-[#23265a]">{meta(p)}</span>
+            <span className="min-w-0 flex-1"><span className="block truncate text-[13px] font-semibold leading-5">{p.name}</span><span className="block truncate text-[11.5px] leading-[17px] text-hr-muted">{p.role || p.code}</span></span>
+            <span className="shrink-0 text-right text-[12px] font-medium tabular-nums text-hr-ink">{meta(p)}</span>
           </>
         );
-        return <li key={p.key}>{href ? <Link href={href} className={`${cls} transition hover:bg-[#f4effc]`}>{body}</Link> : <div className={cls}>{body}</div>}</li>;
+        return <li key={p.key}>{href ? <Link href={href} className={`${cls} transition hover:bg-hr-fill`}>{body}</Link> : <div className={cls}>{body}</div>}</li>;
       })}
     </ul>
   );
-  const seeAll = (f: Filter) => (counts[f] ? <button type="button" onClick={() => choose(f)} className="text-[12.5px] font-semibold text-[#5a34cb] hover:underline">See all {counts[f]}</button> : null);
+  const seeAll = (f: Filter) => (counts[f] ? <button type="button" onClick={() => choose(f)} className="text-[12.5px] font-semibold text-hr-primary hover:underline">See all {counts[f]}</button> : null);
 
   const sideCard = "flex min-w-0 flex-col lg:max-[1399px]:px-3.5!";
   const icon = "max-sm:h-8 max-sm:w-8 max-sm:text-[13.5px]";
   // side by side on tablets and small laptops, stacked beside the list on wide screens
   const side = (
     <div className={`grid gap-x-[14px] gap-y-4 md:grid-cols-2 xl:min-h-[640px] xl:grid-cols-1 xl:grid-rows-2 ${tab === "office" ? "" : "max-lg:hidden"}`}>
-      <HomeCard className={sideCard} icon={<FaBuildingUser />} iconClassName={`${icon} bg-[#dcf1de] text-[15px] text-[#0a7f45]`} title={isToday ? "In the office" : "No check-out"} subtitle={isToday ? "Latest arrivals first" : "Checked in, never out"} action={seeAll("open")}>
+      <HomeCard className={sideCard} icon={<FaBuildingUser />} iconClassName={`${icon} bg-hr-success-soft text-[15px] text-hr-success-ink`} title={isToday ? "In the office" : "No check-out"} subtitle={isToday ? "Latest arrivals first" : "Checked in, never out"} action={seeAll("open")}>
         {stillIn.length ? shortList(stillIn, (p) => fmtTime(p.row.attendance_check_in_time)) : <HomeEmpty>{isToday ? "Nobody is checked in right now" : "Everyone checked out"}</HomeEmpty>}
       </HomeCard>
-      <HomeCard className={sideCard} icon={<FaUserXmark />} iconClassName={`${icon} bg-[#fdd9de] text-[15px] text-[#b80f36]`} title={isToday ? "Not in yet" : "Absent"} subtitle="Days absent this month" action={seeAll("absent")}>
+      <HomeCard className={sideCard} icon={<FaUserXmark />} iconClassName={`${icon} bg-hr-absent-soft text-[15px] text-hr-absent-ink`} title={isToday ? "Not in yet" : "Absent"} subtitle="Days absent this month" action={seeAll("absent")}>
         {missing.length ? shortList(missing, (p) => `${p.row.total_absent_days ?? 0} ${Number(p.row.total_absent_days) === 1 ? "day" : "days"}`) : <HomeEmpty>Nobody is absent</HomeEmpty>}
       </HomeCard>
     </div>
   );
 
   return (
-    <div className="space-y-4 text-[#0b0b4f]">
+    <div className="space-y-4 text-hr-ink">
       {/* Row 1: the day on the left, its summary on the right, as on the employee's attendance page */}
       <div className={TOP_GRID}>
-        <HistoryHero art="/portal/employee/art-calendar-purple.webp" title="Daily view" subtitle={fmtDate(date, { weekday: "long", day: "numeric", month: "short", year: "numeric" })} actions={
+        <HistoryHero title="Daily view" subtitle={fmtDate(date, { weekday: "long", day: "numeric", month: "short", year: "numeric" })} actions={
           <>
-            <div role="group" aria-label="Attendance date" className="flex h-10 items-center justify-between rounded-xl border border-[#ded8e6] bg-[#fbf7f8] px-1 shadow-[0_2px_5px_rgba(88,70,140,0.1)] max-md:w-full md:h-9">
+            <div role="group" aria-label="Attendance date" className="flex h-10 items-center justify-between rounded-xl border border-hr-line bg-hr-subtle px-1 max-md:w-full md:h-9">
               <button type="button" className={arrow} onClick={() => goTo(shiftDay(date, -1))} aria-label="Previous day"><FaChevronLeft aria-hidden /></button>
-              <input type="date" aria-label="Date" value={date} max={today} onChange={(e) => goTo(e.target.value)} className="h-8 w-[132px] cursor-pointer rounded-lg bg-transparent px-1 text-[13px] font-semibold tabular-nums outline-none focus-visible:ring-2 focus-visible:ring-[#6b42e0]/40" />
+              <input type="date" aria-label="Date" value={date} max={today} onChange={(e) => goTo(e.target.value)} className="h-8 w-[132px] cursor-pointer rounded-lg bg-transparent px-1 text-[13px] font-semibold tabular-nums outline-none focus-visible:ring-2 focus-visible:ring-hr-primary/40" />
               <button type="button" className={arrow} disabled={isToday} onClick={() => goTo(shiftDay(date, 1))} aria-label="Next day"><FaChevronRight aria-hidden /></button>
             </div>
             {!isToday ? <button type="button" onClick={() => goTo(today)} className={`${btn} max-md:flex-1`}>Today</button> : null}
             <Link href={`${base}/rules`} aria-label="Rules & policy" title="Rules & policy" className={`${btn} max-md:flex-1`}><FaBookOpen aria-hidden /> <span className="md:max-[1499px]:hidden">Rules</span></Link>
             <button type="button" disabled={!found.some((p) => p.userId)} onClick={() => setExportAll(true)} title="Export the listed people"
-              className="inline-flex h-10 items-center justify-center gap-2.5 rounded-xl bg-gradient-to-r from-[#6b42e0] to-[#5a34cb] px-4 text-[13px] font-semibold text-white shadow-[0_3px_8px_rgba(90,52,203,0.3)] transition hover:brightness-110 disabled:opacity-50 max-md:flex-1 md:h-9">
+              className="inline-flex h-10 items-center justify-center gap-2.5 rounded-xl bg-hr-primary px-4 text-[13px] font-semibold text-white transition disabled:opacity-50 max-md:flex-1 md:h-9">
               <FaDownload aria-hidden /> Export
             </button>
           </>
@@ -396,23 +398,23 @@ export default function ManageAttendanceList() {
         </HistoryHero>
 
         <HomeCard className="flex h-full min-w-0 flex-col" bodyClassName="flex flex-1 flex-col justify-between gap-3 md:max-xl:flex-row md:max-xl:items-center md:max-xl:gap-6"
-          icon={<FaHourglassHalf />} iconClassName={`${icon} bg-[#eee1fd] text-[#6b2fd0]`} title="Day summary"
-          subtitle={isToday ? <span className="inline-flex items-center gap-1.5"><span className="badge-pulse-dot h-1.5 w-1.5 rounded-full bg-[#0a9f55]" aria-hidden />Live, updates by itself</span> : "This day is over"}
+          icon={<FaHourglassHalf />} iconClassName={`${icon} bg-hr-leave-soft text-hr-leave-ink`} title="Day summary"
+          subtitle={isToday ? <span className="inline-flex items-center gap-1.5"><span className="badge-pulse-dot h-1.5 w-1.5 rounded-full bg-hr-success" aria-hidden />Live, updates by itself</span> : "This day is over"}
           action={<button type="button" className={btn} disabled={loading} onClick={() => void load(date, true)} aria-label="Refresh attendance"><FaRotateRight className={loading ? "animate-spin" : ""} aria-hidden /> <span className="xl:max-[1499px]:hidden">Refresh</span></button>}>
           <HistoryTiles items={[
-            { k: isToday ? "In office" : "No out", v: num(counts.open), icon: <FaBuildingUser />, bg: "bg-[#dcf1de]", fg: "text-[#0a9f55]" },
-            { k: "Left", v: num(punchedOut), icon: <FaArrowRightFromBracket />, bg: "bg-[#deecfd]", fg: "text-[#0b70e0]" },
-            { k: "Avg. hours", v: num(fmtDuration(average)), icon: <FaClock />, bg: "bg-[#eee1fd]", fg: "text-[#6b2fd0]" },
+            { k: isToday ? "In office" : "No out", v: num(counts.open), icon: <FaBuildingUser />, bg: "bg-hr-success-soft", fg: "text-hr-success-ink" },
+            { k: "Left", v: num(punchedOut), icon: <FaArrowRightFromBracket />, bg: "bg-hr-half-soft", fg: "text-hr-primary" },
+            { k: "Avg. hours", v: num(fmtDuration(average)), icon: <FaClock />, bg: "bg-hr-leave-soft", fg: "text-hr-leave-ink" },
           ]} />
           <div className="flex items-center gap-3 md:max-xl:shrink-0">
             <span className="shrink-0 [&>svg]:h-9 [&>svg]:w-10"><ProgressRing value={rows ? rate : 0} label={`${rate}% came in`} /></span>
-            <p className="text-[13px] leading-5"><b className="text-[15px] tracking-[-0.02em] tabular-nums">{num(`${rate}%`)}</b> came in</p>
-            <p className="ml-auto text-right text-[12px] leading-5 text-[#4a4d78]">{rows ? `${cameIn} of ${active.length} people` : failed ? "Not available" : "Loading…"}</p>
+            <p className="text-[13px] leading-5"><b className="text-[15px] tabular-nums">{num(`${rate}%`)}</b> came in</p>
+            <p className="ml-auto text-right text-[12px] leading-5 text-hr-muted">{rows ? `${cameIn} of ${active.length} people` : failed ? "Not available" : "Loading…"}</p>
           </div>
         </HomeCard>
       </div>
 
-      {notice ? <p role="alert" className="success-banner-enter flex items-center gap-3 rounded-2xl border border-[#f8d3ab] bg-[#ffefdd] px-4 py-2.5 text-[13px] font-medium text-[#94480a]"><span className="flex-1">{notice}</span><button type="button" onClick={() => setNotice(null)} className="h-8 rounded-lg px-2 font-semibold hover:bg-white/60">OK</button></p> : null}
+      {notice ? <p role="alert" className="success-banner-enter flex items-center gap-3 rounded-xl border border-hr-late/25 bg-hr-late-soft px-4 py-2.5 text-[13px] font-medium text-hr-late-ink"><span className="flex-1">{notice}</span><button type="button" onClick={() => setNotice(null)} className="h-8 rounded-lg px-2 font-semibold hover:bg-white">OK</button></p> : null}
       {error ? <div className="flex flex-wrap items-center gap-2.5 *:first:flex-1"><ErrorNote>{error}</ErrorNote><button type="button" className={BTN.plain} disabled={loading} onClick={() => void load(date, Boolean(rows))}>Try again</button></div> : null}
 
       <HistoryViewSwitch value={tab} onChange={setTab} options={[
@@ -424,14 +426,14 @@ export default function ManageAttendanceList() {
       <div className={rows ? TOP_GRID : ""}>
         <div className={`relative min-w-0 ${tab === "people" ? "" : "max-lg:hidden"}`}>
         <HomeCard className={`flex min-w-0 flex-col lg:max-[1399px]:px-3.5! ${rows ? "lg:max-xl:max-h-[720px] xl:absolute xl:inset-0" : ""}`} bodyClassName="flex min-h-0 flex-1 flex-col"
-          icon={<FaClipboardList />} iconClassName={`${icon} bg-[#e9e5f1]`} title={filterName}
+          icon={<FaClipboardList />} iconClassName={`${icon} bg-hr-fill`} title={filterName}
           subtitle={first ? "Loading…" : failed ? "Could not load" : people(found.length)}
           action={filtered ? <button type="button" className={`${BTN.plain} h-9! px-3!`} onClick={clear}>Clear filters</button> : null}>
           <div className="mb-2.5 shrink-0"><ActiveTabs value={left ? "inactive" : "active"} active={active.length} inactive={all.length - active.length} onChange={(w) => { setLeft(w === "inactive"); setFilter("all"); setRole(""); setLimit(PAGE); }} /></div>
           <div className="mb-2.5 grid shrink-0 grid-cols-[minmax(0,1fr)_44px] gap-2.5 lg:grid-cols-[minmax(0,1.5fr)_repeat(2,minmax(0,1fr))]">
             <SearchBox value={query} onChange={(v) => { setQuery(v); setLimit(PAGE); }} placeholder="Search people" />
-            <button type="button" aria-expanded={more} aria-label="More filters" onClick={() => setMore((v) => !v)} className={`relative flex h-10 items-center justify-center rounded-xl border transition lg:hidden ${more ? "border-[#5a34cb] bg-[#5a34cb] text-white" : "border-[#ddd3e8] bg-white text-[#5a34cb]"}`}>
-              <FaSliders aria-hidden />{extra ? <span className="absolute -right-1.5 -top-1.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-[#d8123f] px-1 text-[11px] font-bold text-white">{extra}</span> : null}
+            <button type="button" aria-expanded={more} aria-label="More filters" onClick={() => setMore((v) => !v)} className={`relative flex h-10 items-center justify-center rounded-xl border transition lg:hidden ${more ? "border-hr-primary bg-hr-primary text-white" : "border-hr-field bg-white text-hr-primary"}`}>
+              <FaSliders aria-hidden />{extra ? <span className="absolute -right-1.5 -top-1.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-hr-absent px-1 text-[11px] font-semibold text-white">{extra}</span> : null}
             </button>
             <div className={`col-span-2 grid-cols-2 gap-2.5 lg:contents ${more ? "grid" : "hidden"}`}>
               <select aria-label="Role" className={FIELD} value={role} onChange={(e) => { setRole(e.target.value); setLimit(PAGE); }}><option value="">All roles</option>{roles.map((r) => <option key={r}>{r}</option>)}</select>
@@ -443,22 +445,22 @@ export default function ManageAttendanceList() {
               const on = filter === c.id;
               return (
                 <button key={c.id} type="button" aria-pressed={on} onClick={() => { setFilter(c.id); setLimit(PAGE); }}
-                  className={`inline-flex h-9 shrink-0 items-center gap-1.5 rounded-xl px-3 text-[12px] font-semibold transition lg:h-7 lg:rounded-lg lg:px-2 lg:text-[11.5px] ${on ? "bg-[#5a34cb] text-white" : "bg-[#ece5f5] text-[#4a4d78] hover:bg-[#ded2f7] hover:text-[#5a34cb]"}`}>
+                  className={`inline-flex h-9 shrink-0 items-center gap-1.5 rounded-xl px-3 text-[12px] font-semibold transition lg:h-7 lg:rounded-lg lg:px-2 lg:text-[11.5px] ${on ? "bg-hr-primary text-white" : "bg-hr-fill text-hr-muted hover:bg-hr-leave-soft hover:text-hr-primary"}`}>
                   <span className="text-[11px]" aria-hidden>{c.icon}</span>{c.label}
                 </button>
               );
             })}
           </div>
           {first ? (
-            <div className="grid gap-2.5 sm:max-lg:grid-cols-2" aria-busy="true">{Array.from({ length: 8 }, (_, i) => <div key={i} className="h-[62px] animate-pulse rounded-2xl bg-[#efe8f3]" />)}</div>
+            <div className="grid gap-2.5 sm:max-lg:grid-cols-2" aria-busy="true">{Array.from({ length: 8 }, (_, i) => <div key={i} className="h-[62px] animate-pulse rounded-xl bg-hr-fill" />)}</div>
           ) : failed ? null : found.length ? (
             <>
               {table}{cards}
-              {found.length > shown.length ? <div className="mt-3 flex shrink-0 flex-wrap items-center justify-center gap-3 text-[12.5px] text-[#4a4d78]"><span>Showing {shown.length} of {found.length}</span><button type="button" className={BTN.plain} onClick={() => setLimit((n) => n + PAGE * 2)}>Show more</button></div> : null}
+              {found.length > shown.length ? <div className="mt-3 flex shrink-0 flex-wrap items-center justify-center gap-3 text-[12.5px] text-hr-muted"><span>Showing {shown.length} of {found.length}</span><button type="button" className={BTN.plain} onClick={() => setLimit((n) => n + PAGE * 2)}>Show more</button></div> : null}
             </>
           ) : (
-            <div className="flex flex-1 flex-col items-center justify-center rounded-2xl border border-dashed border-[#ddd3e2] bg-white/40 px-4 py-10 text-center">
-              <img src="/portal/employee/art-people.svg" alt="" className="h-[96px] w-auto" />
+            <div className="flex flex-1 flex-col items-center justify-center rounded-xl border border-dashed border-hr-field bg-white/40 px-4 py-10 text-center">
+              <EmptyIcon icon={UsersRound} />
               <p className="mt-2 text-[13.5px] font-semibold">{filtered ? "No one matches" : "No attendance for this day"}</p>
               {filtered ? <button type="button" className={`${BTN.plain} mt-3`} onClick={clear}>Clear filters</button> : null}
             </div>
@@ -480,17 +482,17 @@ function PersonSheet({ person: p, date, href, onClose, onExport }: { person: Per
   return (
     <LeaveSheet icon={<FaClock />} title={p.name} subtitle={[p.code, p.role].filter(Boolean).join(" · ")} onClose={onClose}
       footer={href ? <><button type="button" className={BTN.plain} onClick={onExport}><FaDownload aria-hidden /> Export</button><Link href={href} className={BTN.primary}><FaClockRotateLeft aria-hidden /> Full history</Link></> : undefined}>
-      <div className="flex items-center justify-between gap-3"><h3 className="text-[13px] font-bold">{fmtDate(date, { weekday: "short", day: "numeric", month: "long" })}</h3><Badge bucket={p.bucket} /></div>
+      <div className="flex items-center justify-between gap-3"><h3 className="text-[13px] font-semibold">{fmtDate(date, { weekday: "short", day: "numeric", month: "long" })}</h3><Badge bucket={p.bucket} /></div>
       <dl className="mt-3 grid grid-cols-3 gap-2 text-center">
         {[["Check in", fmtTime(p.row.attendance_check_in_time)], ["Check out", fmtTime(p.row.attendance_check_out_time)], ["Hours", fmtDuration(p.minutes)]].map(([k, v]) => (
-          <div key={k} className="rounded-xl bg-[#f1ecff] px-1 py-3"><dt className="text-[11.5px] leading-4 text-[#4a4d78]">{k}</dt><dd className="mt-1 whitespace-nowrap text-[14px] font-bold leading-6 tracking-[-0.02em] tabular-nums">{v}</dd></div>
+          <div key={k} className="rounded-xl bg-hr-fill px-1 py-3"><dt className="text-[11.5px] leading-4 text-hr-muted">{k}</dt><dd className="mt-1 whitespace-nowrap text-[14px] font-semibold leading-6 tabular-nums">{v}</dd></div>
         ))}
       </dl>
-      <h3 className="mt-5 text-[13px] font-bold">This month</h3>
-      <dl className="mt-2 grid grid-cols-4 divide-x divide-[#e9e0ee] rounded-xl border border-[#e9e0ee] bg-white/70 py-3 text-center">
-        {monthFacts(p.row).map((m) => <div key={m.label} className="flex flex-col-reverse"><dt className="text-[11.5px] leading-4 text-[#4a4d78]">{m.label}</dt><dd className={`text-[17px] font-bold leading-7 tabular-nums ${m.cls}`}>{m.value ?? 0}</dd></div>)}
+      <h3 className="mt-5 text-[13px] font-semibold">This month</h3>
+      <dl className="mt-2 grid grid-cols-4 divide-x divide-hr-line rounded-xl border border-hr-line bg-white py-3 text-center">
+        {monthFacts(p.row).map((m) => <div key={m.label} className="flex flex-col-reverse"><dt className="text-[11.5px] leading-4 text-hr-muted">{m.label}</dt><dd className={`text-[17px] font-semibold leading-7 tabular-nums ${m.cls}`}>{m.value ?? 0}</dd></div>)}
       </dl>
-      {!href ? <p className="mt-4 flex items-center gap-2.5 rounded-xl bg-[#ffefdd] px-3 py-2.5 text-[12.5px] font-medium text-[#94480a]"><FaLinkSlash className="shrink-0" aria-hidden /> Not linked to a portal user, so there is no history to open.</p> : null}
+      {!href ? <p className="mt-4 flex items-center gap-2.5 rounded-xl bg-hr-late-soft px-3 py-2.5 text-[12.5px] font-medium text-hr-late-ink"><FaLinkSlash className="shrink-0" aria-hidden /> Not linked to a portal user, so there is no history to open.</p> : null}
     </LeaveSheet>
   );
 }

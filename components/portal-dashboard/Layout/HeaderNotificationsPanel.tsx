@@ -4,7 +4,6 @@ import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { FaBell } from "react-icons/fa6";
 import {
   Bell,
   ChevronRight,
@@ -84,14 +83,14 @@ function regTypeLabel(t: string): string {
 }
 
 function filterFieldCls() {
-  return "w-full rounded-xl border border-[#ddd3e8] bg-white px-3 py-2 text-[12px] text-[#0b0b4f] outline-none transition focus:border-[#6b42e0] focus:ring-2 focus:ring-[#6b42e0]/20";
+  return "w-full rounded-lg border border-[#ddd3e8] bg-white px-3 py-2 text-[12px] text-hr-ink outline-none transition focus:border-hr-primary focus:ring-2 focus:ring-hr-primary/20";
 }
 
 function tabBtnCls(active: boolean) {
-  return `relative flex min-h-[38px] flex-auto items-center justify-center gap-1 whitespace-nowrap rounded-xl px-2 py-2 text-[11.5px] font-semibold transition-all sm:text-[12px] ${
+  return `relative flex min-h-[38px] flex-auto items-center justify-center gap-1 whitespace-nowrap rounded-lg px-2 py-2 text-[11.5px] font-semibold transition-all sm:text-[12px] ${
     active
-      ? "bg-gradient-to-r from-[#6b42e0] to-[#5a34cb] text-white shadow-[0_3px_8px_rgba(90,52,203,0.3)]"
-      : "text-[#23265a] hover:bg-[#ece5ff] hover:text-[#5a34cb]"
+      ? "bg-hr-primary text-white"
+      : "text-hr-text hover:bg-hr-half-soft hover:text-hr-primary"
   }`;
 }
 
@@ -345,7 +344,7 @@ export default function HeaderNotificationsPanel() {
     open && mounted ? (
       <div
         ref={panelRef}
-        className="hrms-popup notifications-panel-enter fixed inset-x-3 top-[68px] z-[100050] flex max-h-[min(78dvh,640px)] flex-col [font-family:var(--font-inter),system-ui,sans-serif] sm:left-auto sm:right-5 sm:w-[420px] lg:right-7 lg:top-[84px]"
+        className="hrms-popup notifications-panel-enter fixed inset-x-3 top-[68px] z-[100050] flex max-h-[min(78dvh,640px)] flex-col [font-family:var(--font-inter),system-ui,sans-serif] sm:left-auto sm:right-5 sm:w-[420px] lg:right-6 lg:top-[66px]"
         role="dialog"
         aria-modal="true"
         aria-label="Request notifications"
@@ -353,12 +352,12 @@ export default function HeaderNotificationsPanel() {
         <div className="hrms-popup-header px-4 py-3.5">
           <div className="flex items-center justify-between gap-2">
             <div className="flex items-center gap-2.5">
-              <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-white/15">
+              <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-white/15">
                 <Bell className="h-4 w-4" aria-hidden />
               </span>
               <div>
-                <h2 className="text-[14px] font-bold leading-5 tracking-[-0.02em]">Notifications</h2>
-                <p className="text-[11.5px] leading-[18px] text-[#d9d2fa]">
+                <h2 className="text-[14px] font-semibold leading-5 tracking-[-0.02em]">Notifications</h2>
+                <p className="text-[11.5px] leading-[18px] text-hr-nav-text">
                   {pendingCount ? `${pendingCount} request${pendingCount === 1 ? "" : "s"} waiting for you` : "Nothing is waiting for you"}
                 </p>
               </div>
@@ -374,7 +373,7 @@ export default function HeaderNotificationsPanel() {
           </div>
         </div>
 
-        <div className="flex shrink-0 gap-1 overflow-x-auto border-b [scrollbar-width:none] border-[#e9e0ee] bg-[#f8f5ff] p-2">
+        <div className="flex shrink-0 gap-1 overflow-x-auto border-b [scrollbar-width:none] border-hr-line bg-hr-subtle p-2">
           <button
             type="button"
             onClick={() => setActiveTab("leaves")}
@@ -383,7 +382,7 @@ export default function HeaderNotificationsPanel() {
             <span>Leave</span>
             {tabCounts.leaves > 0 ? (
               <span
-                className={`ml-0.5 rounded-full px-1.5 text-[10px] font-bold tabular-nums ${
+                className={`ml-0.5 rounded-full px-1.5 text-[10px] font-semibold tabular-nums ${
                   activeTab === "leaves"
                     ? "bg-white/25 text-white"
                     : "bg-amber-100 text-amber-700"
@@ -401,7 +400,7 @@ export default function HeaderNotificationsPanel() {
             <span>Corrections</span>
             {tabCounts.regularization > 0 ? (
               <span
-                className={`ml-0.5 rounded-full px-1.5 text-[10px] font-bold tabular-nums ${
+                className={`ml-0.5 rounded-full px-1.5 text-[10px] font-semibold tabular-nums ${
                   activeTab === "regularization"
                     ? "bg-white/25 text-white"
                     : "bg-amber-100 text-amber-700"
@@ -419,7 +418,7 @@ export default function HeaderNotificationsPanel() {
             <span>Comp off</span>
             {tabCounts.compoff > 0 ? (
               <span
-                className={`ml-0.5 rounded-full px-1.5 text-[10px] font-bold tabular-nums ${
+                className={`ml-0.5 rounded-full px-1.5 text-[10px] font-semibold tabular-nums ${
                   activeTab === "compoff"
                     ? "bg-white/25 text-white"
                     : "bg-amber-100 text-amber-700"
@@ -436,14 +435,14 @@ export default function HeaderNotificationsPanel() {
           >
             <span>Updates</span>
             {unreadUpdates > 0 ? (
-              <span className="ml-0.5 rounded-full bg-amber-100 px-1.5 text-[10px] font-bold tabular-nums text-amber-700">
+              <span className="ml-0.5 rounded-full bg-amber-100 px-1.5 text-[10px] font-semibold tabular-nums text-amber-700">
                 {unreadUpdates}
               </span>
             ) : null}
           </button>
         </div>
 
-        {activeTab === "updates" ? null : <div className="grid grid-cols-2 gap-2 border-b border-[#e9e0ee] px-3 py-3">
+        {activeTab === "updates" ? null : <div className="grid grid-cols-2 gap-2 border-b border-hr-line px-3 py-3">
           <label className="block">
             <span className={`mb-1 block ${dashLabelCls}`}>Status</span>
             <select
@@ -478,12 +477,12 @@ export default function HeaderNotificationsPanel() {
             updates?.length ? (
               <ul className="space-y-2 pb-1">
                 {updates.map((n) => (
-                  <li key={n.id} className="rounded-2xl bg-[#f1ecff] px-3 py-2.5">
-                    <p className="text-[12px] font-semibold text-[#0b0b4f]">{n.title}</p>
+                  <li key={n.id} className="rounded-lg bg-hr-fill px-3 py-2.5">
+                    <p className="text-[12px] font-semibold text-hr-ink">{n.title}</p>
                     <p className="mt-0.5 text-[11.5px] leading-[17px] text-slate-500">{n.body}</p>
                     <p className="mt-1 text-[11px] text-slate-400">{formatDate(n.created_at.replace(" ", "T"))}</p>
-                    {n.type === "task" || n.type === "task_manage" ? <Link href={n.type === "task" ? `/user-dashboard/${orgId}/tasks-management` : `/dashboard/${orgId}/tasks-management/manage-employees-tasks`} onClick={() => setOpen(false)} className="mt-1.5 inline-block text-[11.5px] font-semibold text-[#5a34cb] hover:underline">Open tasks</Link> : null}
-                    {n.type === "structure" ? <Link href={`/dashboard/${orgId}/organization-employees/manage-teams?tab=activity`} onClick={() => setOpen(false)} className="mt-1.5 inline-block text-[11.5px] font-semibold text-[#5a34cb] hover:underline">See all changes</Link> : null}
+                    {n.type === "task" || n.type === "task_manage" ? <Link href={n.type === "task" ? `/user-dashboard/${orgId}/tasks-management` : `/dashboard/${orgId}/tasks-management/manage-employees-tasks`} onClick={() => setOpen(false)} className="mt-1.5 inline-block text-[11.5px] font-semibold text-hr-primary hover:underline">Open tasks</Link> : null}
+                    {n.type === "structure" ? <Link href={`/dashboard/${orgId}/organization-employees/manage-teams?tab=activity`} onClick={() => setOpen(false)} className="mt-1.5 inline-block text-[11.5px] font-semibold text-hr-primary hover:underline">See all changes</Link> : null}
                   </li>
                 ))}
               </ul>
@@ -494,15 +493,15 @@ export default function HeaderNotificationsPanel() {
             )
           ) : loading ? (
             <div className="flex flex-col items-center justify-center py-12 text-slate-500">
-              <Loader2 className="mb-2 h-6 w-6 animate-spin text-[#5a34cb]" />
+              <Loader2 className="mb-2 h-6 w-6 animate-spin text-hr-primary" />
               <p className="text-[12px]">Loading requests…</p>
             </div>
           ) : error ? (
-            <div className="rounded-xl border border-rose-200 bg-rose-50 px-3 py-2.5 text-[12px] text-rose-800">
+            <div className="rounded-lg border border-rose-200 bg-rose-50 px-3 py-2.5 text-[12px] text-rose-800">
               {error}
             </div>
           ) : activeRows.length === 0 ? (
-            <div className="rounded-xl border border-dashed border-[#ddd3e2] px-4 py-10 text-center">
+            <div className="rounded-lg border border-dashed border-[#ddd3e2] px-4 py-10 text-center">
               <p className="text-[12px] font-medium text-slate-700">
                 No requests match your filters
               </p>
@@ -574,12 +573,12 @@ export default function HeaderNotificationsPanel() {
           )}
         </div>
 
-        <div className="flex items-center gap-2 border-t border-[#e9e0ee] px-3 py-3">
+        <div className="flex items-center gap-2 border-t border-hr-line px-3 py-3">
           <button
             type="button"
             onClick={() => (activeTab === "updates" ? reloadUpdates() : void loadTabData())}
             disabled={loading}
-            className="inline-flex h-9 flex-1 items-center justify-center gap-2 rounded-xl border border-[#ddd3e8] bg-white text-[12.5px] font-semibold text-[#0b0b4f] transition hover:border-[#5a34cb] hover:text-[#5a34cb] disabled:opacity-60"
+            className="inline-flex h-9 flex-1 items-center justify-center gap-2 rounded-lg border border-[#ddd3e8] bg-white text-[12.5px] font-semibold text-hr-ink transition hover:border-hr-primary hover:text-hr-primary disabled:opacity-60"
           >
             <RefreshCw
               className={`h-3.5 w-3.5 ${loading ? "animate-spin" : ""}`}
@@ -590,7 +589,7 @@ export default function HeaderNotificationsPanel() {
           <Link
             href={manageHref}
             onClick={() => setOpen(false)}
-            className="inline-flex h-9 flex-1 items-center justify-center gap-1.5 rounded-xl bg-gradient-to-r from-[#6b42e0] to-[#5a34cb] text-[12.5px] font-semibold text-white transition hover:brightness-110"
+            className="inline-flex h-9 flex-1 items-center justify-center gap-1.5 rounded-lg bg-hr-primary text-[12.5px] font-semibold text-white transition hover:brightness-110"
           >
             View all
             <ChevronRight className="h-3.5 w-3.5" aria-hidden />
@@ -612,11 +611,7 @@ export default function HeaderNotificationsPanel() {
             if (activeTab === "updates") openUpdates();
           }
         }}
-        className={`relative inline-flex h-9 w-9 items-center justify-center rounded-full border text-[16.5px] shadow-[0_2px_6px_rgba(60,45,120,0.1)] transition active:scale-95 lg:h-10 lg:w-10 ${
-          open
-            ? "border-[#5a34cb] bg-[#5a34cb] text-white"
-            : "border-[#e4deea] bg-[#fbf5f5] text-[#171a55] hover:text-[#5a34cb]"
-        }`}
+        className={`relative flex h-10 w-10 items-center justify-center rounded-lg text-hr-text transition-colors hover:bg-hr-fill lg:h-11 lg:w-11 ${open ? "bg-hr-half-soft !text-hr-primary" : ""}`}
         aria-label={
           badgeCount > 0
             ? `${pendingCount} pending requests, ${unreadUpdates} new updates`
@@ -624,9 +619,9 @@ export default function HeaderNotificationsPanel() {
         }
         aria-expanded={open}
       >
-        <FaBell aria-hidden />
+        <Bell size={19} strokeWidth={1.8} aria-hidden />
         {badgeCount > 0 ? (
-          <span className="absolute -right-0.5 -top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-[#fb2347] px-1 text-[10.5px] font-semibold leading-none text-white">
+          <span className="absolute right-1 top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-hr-absent-ink px-1 text-[10.5px] font-semibold leading-none text-white">
             {badgeCount > 99 ? "99+" : badgeCount}
           </span>
         ) : null}
@@ -657,14 +652,14 @@ function NotificationRow({
     <Link
       href={href}
       onClick={onNavigate}
-      className="group flex items-start gap-3 rounded-2xl bg-[#f8f5ff] px-3 py-2.5 transition hover:bg-[#ece5ff]"
+      className="group flex items-start gap-3 rounded-lg bg-hr-subtle px-3 py-2.5 transition hover:bg-hr-half-soft"
     >
       <div className="min-w-0 flex-1">
-        <p className="truncate text-[12px] font-semibold text-[#0b0b4f]">
+        <p className="truncate text-[12px] font-semibold text-hr-ink">
           {title}
         </p>
-        <p className="mt-0.5 truncate text-[11.5px] text-[#4a4d78]">{subtitle}</p>
-        <p className="mt-1 text-[11px] text-[#5c5f82]">{meta}</p>
+        <p className="mt-0.5 truncate text-[11.5px] text-hr-muted">{subtitle}</p>
+        <p className="mt-1 text-[11px] text-hr-muted">{meta}</p>
       </div>
       <div className="flex shrink-0 flex-col items-end gap-1.5">
         <span
@@ -672,7 +667,7 @@ function NotificationRow({
         >
           {status}
         </span>
-        <ChevronRight className="h-3.5 w-3.5 text-slate-300 transition group-hover:text-[#5a34cb]" />
+        <ChevronRight className="h-3.5 w-3.5 text-slate-300 transition group-hover:text-hr-primary" />
       </div>
     </Link>
   );

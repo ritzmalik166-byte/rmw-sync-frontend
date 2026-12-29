@@ -50,21 +50,21 @@ function StockFields({ orgId, stock, people, itemId, onClose, onDone }: Common &
     if (!who.length) return setError("Choose who gets it.");
     void run(() => sendAssets(orgId, "POST", "/asset-management/assign", { item_ids: ids, employee_id: who[0], given_at: given || null }), `${plural(ids.length)} assigned to ${people.find((p) => p.id === who[0])?.name}.`);
   }
-  if (!stock.length) return <p className="rounded-xl border border-dashed border-[#ddd3e2] py-8 text-center text-[12.5px] text-[#4a4d78]">Nothing is in stock. Choose “Something new” instead.</p>;
+  if (!stock.length) return <p className="rounded-xl border border-dashed border-hr-field py-8 text-center text-[12.5px] text-hr-muted">Nothing is in stock. Choose “Something new” instead.</p>;
   return (
     <form onSubmit={submit} className="space-y-4">
       <fieldset className="min-w-0">
-        <legend className={LABEL}>Which assets? {picked.length ? <span className="font-normal text-[#4a4d78]">({picked.length} chosen)</span> : null}</legend>
+        <legend className={LABEL}>Which assets? {picked.length ? <span className="font-normal text-hr-muted">({picked.length} chosen)</span> : null}</legend>
         {stock.length > 6 ? <SearchBox value={search} onChange={setSearch} placeholder="Search name, type or serial number" className="mb-2" /> : null}
-        <ul className="grid max-h-[250px] gap-2 overflow-y-auto overscroll-contain pr-1 [scrollbar-color:#cdbff5_transparent] [scrollbar-width:thin] sm:grid-cols-2 xl:grid-cols-3">
+        <ul className="grid max-h-[250px] gap-2 overflow-y-auto overscroll-contain pr-1 [scrollbar-color:var(--color-hr-field)_transparent] [scrollbar-width:thin] sm:grid-cols-2 xl:grid-cols-3">
           {shown.map((i) => {
             const on = picked.includes(i.id);
             return (
               <li key={i.id} className="min-w-0">
-                <label className={`flex h-full cursor-pointer items-center gap-2.5 rounded-xl border py-2 pl-3 pr-2.5 transition has-focus-visible:ring-2 has-focus-visible:ring-[#6b42e0]/40 ${on ? "border-[#6b42e0] bg-[#f1ecff]" : "border-[#e9e0ee] bg-white/70 hover:border-[#5a34cb]/50"}`}>
-                  <input type="checkbox" checked={on} disabled={busy} onChange={() => { setError(null); setPicked(on ? picked.filter((x) => x !== i.id) : [...picked, i.id]); }} className="h-[18px] w-[18px] shrink-0 accent-[#5a34cb] outline-none" />
+                <label className={`flex h-full cursor-pointer items-center gap-2.5 rounded-xl border py-2 pl-3 pr-2.5 transition has-focus-visible:ring-2 has-focus-visible:ring-hr-primary/40 ${on ? "border-hr-primary bg-hr-fill" : "border-hr-line bg-white hover:border-hr-primary/50"}`}>
+                  <input type="checkbox" checked={on} disabled={busy} onChange={() => { setError(null); setPicked(on ? picked.filter((x) => x !== i.id) : [...picked, i.id]); }} className="h-[18px] w-[18px] shrink-0 accent-hr-primary outline-none" />
                   <AssetPicture type={i.asset_type} url={i.asset_image_url} name="" className="h-9 w-9 shrink-0 rounded-lg" iconClassName="text-[15px]" />
-                  <span className="min-w-0"><span className="block truncate text-[12.5px] font-semibold leading-5">{i.asset_name}</span><span className="block truncate text-[11.5px] leading-4 text-[#4a4d78]">{[assetType(i.asset_type).label, i.serial_number].filter(Boolean).join(" · ")}</span></span>
+                  <span className="min-w-0"><span className="block truncate text-[12.5px] font-semibold leading-5">{i.asset_name}</span><span className="block truncate text-[11.5px] leading-4 text-hr-muted">{[assetType(i.asset_type).label, i.serial_number].filter(Boolean).join(" · ")}</span></span>
                 </label>
               </li>
             );
@@ -124,7 +124,7 @@ function ItemFields({ orgId, item, people = [], recipients = false, onClose, onD
         <Field label="Notes" className="sm:col-span-2"><input className={FIELD} maxLength={600} value={f.notes} disabled={busy} onChange={set("notes")} placeholder={software ? "Plan, who pays for it…" : "Colour, what comes with it…"} /></Field>
         <div className="sm:col-span-2"><PhotoInput photo={photo} onPick={setPhoto} onProblem={setError} label={item?.asset_image_url ? "New photo" : "Photo"} /></div>
       </div>
-      {recipients ? <fieldset className="min-w-0"><legend className={LABEL}>Who gets it? <span className="font-normal text-[#4a4d78]">Each person gets one</span></legend><PeoplePicker people={people} value={who} onChange={(ids) => { setError(null); setWho(ids); }} many disabled={busy} /></fieldset> : null}
+      {recipients ? <fieldset className="min-w-0"><legend className={LABEL}>Who gets it? <span className="font-normal text-hr-muted">Each person gets one</span></legend><PeoplePicker people={people} value={who} onChange={(ids) => { setError(null); setWho(ids); }} many disabled={busy} /></fieldset> : null}
       {error ? <ErrorNote>{error}</ErrorNote> : null}
       <Actions busy={busy} onClose={onClose} label={item ? "Save changes" : recipients ? "Assign" : "Add to stock"} icon={<FaCheck aria-hidden />} />
     </form>

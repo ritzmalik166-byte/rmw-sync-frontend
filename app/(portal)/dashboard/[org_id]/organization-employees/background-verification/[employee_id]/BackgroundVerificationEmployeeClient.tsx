@@ -1,5 +1,6 @@
 "use client";
 
+import BackCloses from "@/components/portal-dashboard/kit/BackCloses";
 import UserAvatar from "@/components/portal-dashboard/user-layout/UserAvatar";
 import Link from "next/link";
 import { useParams, useSearchParams } from "next/navigation";
@@ -98,11 +99,11 @@ function statusLabel(status: string): string {
 
 function statusBadgeClass(status: string): string {
   const s = String(status).toLowerCase();
-  if (s === "verified") return "bg-emerald-50 text-emerald-700 ring-1 ring-emerald-200/70";
-  if (s === "failed") return "bg-rose-50 text-rose-700 ring-1 ring-rose-200/70";
-  if (s === "in_progress") return "bg-[#E8F4FB] text-[#008CD3] ring-1 ring-[#008CD3]/20";
-  if (s === "unable_to_contact") return "bg-slate-100 text-slate-600 ring-1 ring-slate-200/80";
-  return "bg-amber-50 text-amber-700 ring-1 ring-amber-200/70";
+  if (s === "verified") return "bg-hr-success-soft text-hr-success-ink ring-1 ring-hr-success/25";
+  if (s === "failed") return "bg-hr-absent-soft text-hr-absent-ink ring-1 ring-hr-absent/25";
+  if (s === "in_progress") return "bg-hr-fill text-hr-primary ring-1 ring-hr-primary/20";
+  if (s === "unable_to_contact") return "bg-hr-fill text-hr-muted ring-1 ring-hr-field/80";
+  return "bg-hr-late-soft text-hr-late-ink ring-1 ring-hr-late/25";
 }
 
 function canShowVerifyButton(status: string): boolean {
@@ -144,7 +145,7 @@ function BgvEmployeeDetailSkeleton() {
       </div>
 
       <div className={`${dashCardCls} hidden overflow-hidden lg:block`}>
-        <div className="border-b border-slate-100 bg-gradient-to-r from-[#F8FAFC] via-white to-[#F0F9FF]/40 px-6 py-5">
+        <div className="border-b border-hr-line bg-hr-subtle px-6 py-5">
           <div className="flex items-center gap-4">
             <Shimmer className="h-9 w-9 rounded-xl" />
             <div className="space-y-2">
@@ -158,7 +159,7 @@ function BgvEmployeeDetailSkeleton() {
 
       <div className={`${dashCardCls} p-5`}>
         <div className="flex flex-col gap-4 sm:flex-row sm:items-start">
-          <Shimmer className="h-14 w-14 shrink-0 rounded-2xl" />
+          <Shimmer className="h-14 w-14 shrink-0 rounded-xl" />
           <div className="min-w-0 flex-1 space-y-3">
             <Shimmer className="h-5 w-48" />
             <Shimmer className="h-4 w-64 max-w-full" />
@@ -205,19 +206,19 @@ function zohoSecondaryBtnCls() {
 }
 
 function labelCls() {
-  return "text-[11px] font-semibold uppercase tracking-wide text-slate-400";
+  return "text-[11px] font-semibold uppercase tracking-wide text-hr-muted";
 }
 
 function valueCls() {
-  return "mt-0.5 text-[13px] font-medium text-slate-900";
+  return "mt-0.5 text-[13px] font-medium text-hr-ink";
 }
 
 function filterFieldCls() {
-  return "w-full rounded-xl border border-slate-200/90 bg-white px-3 py-2.5 text-[12px] text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-[#008CD3] focus:ring-2 focus:ring-[#008CD3]/15";
+  return "w-full rounded-xl border border-hr-field/90 bg-white px-3 py-2.5 text-[12px] text-hr-ink outline-none transition placeholder:text-hr-muted focus:border-hr-primary focus:ring-2 focus:ring-hr-primary/15";
 }
 
 function editLabelCls() {
-  return "mb-1.5 block text-[11px] font-semibold uppercase tracking-wide text-slate-500";
+  return "mb-1.5 block text-[11px] font-semibold uppercase tracking-wide text-hr-muted";
 }
 
 type ReferenceEditForm = {
@@ -292,7 +293,7 @@ function ContactLink({
   return (
     <a
       href={href}
-      className="inline-flex items-center gap-1.5 text-[13px] font-medium text-[#008CD3] underline-offset-2 hover:underline"
+      className="inline-flex items-center gap-1.5 text-[13px] font-medium text-hr-primary underline-offset-2 hover:underline"
     >
       {icon === "mail" ? (
         <Mail className="h-3.5 w-3.5 shrink-0" aria-hidden />
@@ -568,7 +569,7 @@ function BackgroundVerificationEmployeeClientContent() {
           <span className={`${iconBadgeCls("blue")} mx-auto`}>
             <ShieldCheck className="h-4 w-4" aria-hidden />
           </span>
-          <p className="mt-4 text-[13.5px] font-semibold text-slate-900">
+          <p className="mt-4 text-[13.5px] font-semibold text-hr-ink">
             Employee not specified
           </p>
           <p className={`mt-1 ${dashSectionMetaCls}`}>
@@ -586,20 +587,20 @@ function BackgroundVerificationEmployeeClientContent() {
   return (
     <div className={`${dashPageCls} pb-8`}>
       {/* Mobile header */}
-      <div className="sticky top-0 z-20 -mx-3 border-b border-slate-200/80 bg-white/95 px-3 pb-3 pt-3 shadow-[0_1px_3px_rgba(15,23,42,0.06)] backdrop-blur-md sm:-mx-5 sm:px-4 lg:hidden">
+      <div className="hrms-card px-4 py-3 lg:hidden">
         <div className="flex items-center gap-3">
           <Link
             href={listHref}
-            className={`${btnGhostCls()} !min-h-[36px] !w-9 !px-0`}
+            className={`${btnGhostCls()} !min-h-11 !w-11 !px-0 max-md:!hidden`}
             aria-label="Back to list"
           >
             <ArrowLeft className="h-4 w-4" aria-hidden />
           </Link>
           <div className="min-w-0 flex-1">
-            <p className="text-[10px] font-semibold uppercase tracking-wide text-slate-400">
+            <p className="text-[11px] font-semibold uppercase tracking-wide text-hr-muted">
               Background verification
             </p>
-            <h1 className="truncate text-[15px] font-semibold tracking-tight text-slate-900">
+            <h1 className="truncate text-[15px] font-semibold tracking-tight text-hr-ink">
               {employee?.employee_name ?? "Employee detail"}
             </h1>
           </div>
@@ -607,7 +608,7 @@ function BackgroundVerificationEmployeeClientContent() {
             type="button"
             onClick={() => void loadDetails(true)}
             disabled={isBusy}
-            className={`${btnGhostCls()} !min-h-[36px] !w-9 !px-0`}
+            className={`${btnGhostCls()} !min-h-11 !w-11 !px-0`}
             aria-label="Refresh"
           >
             <RefreshCw className={`h-4 w-4 ${refreshing ? "animate-spin" : ""}`} aria-hidden />
@@ -617,7 +618,7 @@ function BackgroundVerificationEmployeeClientContent() {
 
       {/* Desktop header */}
       <header className={`${dashCardCls} hidden overflow-hidden lg:block`}>
-        <div className="border-b border-slate-100 bg-gradient-to-r from-[#F8FAFC] via-white to-[#F0F9FF]/40 px-6 py-5">
+        <div className="border-b border-hr-line bg-hr-subtle px-6 py-5">
           <div className="flex flex-wrap items-start justify-between gap-4">
             <div className="flex min-w-0 items-start gap-4">
               <Link
@@ -631,10 +632,10 @@ function BackgroundVerificationEmployeeClientContent() {
                 <ShieldCheck className="h-5 w-5" aria-hidden />
               </span>
               <div className="min-w-0">
-                <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-slate-400">
+                <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-hr-muted">
                   Organization · Background verification
                 </p>
-                <h1 className="text-[18.5px] font-semibold tracking-tight text-slate-900">
+                <h1 className="text-[18.5px] font-semibold tracking-tight text-hr-ink">
                   Employee verification detail
                 </h1>
                 <p className={`mt-1 ${dashSectionMetaCls}`}>
@@ -660,8 +661,8 @@ function BackgroundVerificationEmployeeClientContent() {
           role="status"
           className={`rounded-xl border px-4 py-3 text-sm ${
             notice.type === "ok"
-              ? "border-emerald-200 bg-emerald-50 text-emerald-900"
-              : "border-rose-200 bg-rose-50 text-rose-900"
+              ? "border-hr-success/25 bg-hr-success-soft text-hr-success-ink"
+              : "border-hr-absent/25 bg-hr-absent-soft text-hr-absent-ink"
           }`}
         >
           {notice.text}
@@ -672,7 +673,7 @@ function BackgroundVerificationEmployeeClientContent() {
         <BgvEmployeeDetailSkeleton />
       ) : error ? (
         <div className={`${dashCardCls} px-6 py-14 text-center`}>
-          <p className="text-[13px] font-medium text-rose-700">{error}</p>
+          <p className="text-[13px] font-medium text-hr-absent-ink">{error}</p>
           <button
             type="button"
             onClick={() => void loadDetails(true)}
@@ -686,7 +687,7 @@ function BackgroundVerificationEmployeeClientContent() {
           <span className={`${iconBadgeCls("blue")} mx-auto h-10 w-10`}>
             <ShieldCheck className="h-5 w-5" aria-hidden />
           </span>
-          <p className="mt-4 text-[13.5px] font-semibold text-slate-900">No references found</p>
+          <p className="mt-4 text-[13.5px] font-semibold text-hr-ink">No references found</p>
           <p className={`mt-1 ${dashSectionMetaCls}`}>
             This employee has not submitted any previous company references yet.
           </p>
@@ -699,7 +700,7 @@ function BackgroundVerificationEmployeeClientContent() {
           {/* Employee profile */}
           <div className={`${dashCardCls} p-4 sm:p-5`}>
             <div className="flex flex-col gap-4 sm:flex-row sm:items-start">
-              <div className="flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-2xl bg-gradient-to-br from-sky-400 to-[#008CD3] text-[16px] font-semibold text-white shadow-sm">
+              <div className="flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-hr-primary text-[16px] font-semibold text-white shadow-sm">
                 {employee.employee_image ? (
                   <UserAvatar name={employee.employee_name} image={String(employee.employee_image)} className="h-full w-full text-[16px]" />
                 ) : (
@@ -709,7 +710,7 @@ function BackgroundVerificationEmployeeClientContent() {
               <div className="min-w-0 flex-1">
                 <div className="flex flex-wrap items-start justify-between gap-2">
                   <div>
-                    <h2 className="text-[16px] font-semibold tracking-tight text-slate-900">
+                    <h2 className="text-[16px] font-semibold tracking-tight text-hr-ink">
                       {employee.employee_name ?? `Employee #${employee.employee_id}`}
                     </h2>
                     <p className={`mt-0.5 ${dashSectionMetaCls}`}>
@@ -717,14 +718,14 @@ function BackgroundVerificationEmployeeClientContent() {
                     </p>
                   </div>
                   <div className="flex flex-wrap gap-2">
-                    <span className="inline-flex rounded-full bg-slate-100 px-2.5 py-1 text-[11.5px] font-semibold text-slate-600">
+                    <span className="inline-flex rounded-full bg-hr-fill px-2.5 py-1 text-[11.5px] font-semibold text-hr-muted">
                       {statusSummary.total} reference{statusSummary.total === 1 ? "" : "s"}
                     </span>
-                    <span className="inline-flex rounded-full bg-emerald-50 px-2.5 py-1 text-[11.5px] font-semibold text-emerald-700 ring-1 ring-emerald-200/70">
+                    <span className="inline-flex rounded-full bg-hr-success-soft px-2.5 py-1 text-[11.5px] font-semibold text-hr-success-ink ring-1 ring-hr-success/25">
                       {statusSummary.verified} verified
                     </span>
                     {statusSummary.pending > 0 ? (
-                      <span className="inline-flex rounded-full bg-amber-50 px-2.5 py-1 text-[11.5px] font-semibold text-amber-700 ring-1 ring-amber-200/70">
+                      <span className="inline-flex rounded-full bg-hr-late-soft px-2.5 py-1 text-[11.5px] font-semibold text-hr-late-ink ring-1 ring-hr-late/25">
                         {statusSummary.pending} pending / in progress
                       </span>
                     ) : null}
@@ -764,17 +765,17 @@ function BackgroundVerificationEmployeeClientContent() {
               <span className={iconBadgeCls("blue")}>
                 <Building2 className="h-4 w-4" aria-hidden />
               </span>
-              <h2 className="text-[13.5px] font-semibold tracking-tight text-slate-900">
+              <h2 className="text-[13.5px] font-semibold tracking-tight text-hr-ink">
                 Previous company references
               </h2>
             </div>
 
             {references.map((ref) => (
               <article key={ref.id} className={`${zohoPanelCls()} p-4 sm:p-5`}>
-                <div className="flex flex-wrap items-start justify-between gap-3 border-b border-slate-200 pb-4">
+                <div className="flex flex-wrap items-start justify-between gap-3 border-b border-hr-field pb-4">
                   <div className="min-w-0">
                     <div className="flex flex-wrap items-center gap-2">
-                      <h3 className="text-[14px] font-semibold text-slate-900">
+                      <h3 className="text-[14px] font-semibold text-hr-ink">
                         {ref.previous_company_name}
                       </h3>
                       <span
@@ -784,7 +785,7 @@ function BackgroundVerificationEmployeeClientContent() {
                       </span>
                     </div>
                     {ref.designation ? (
-                      <p className="mt-0.5 flex items-center gap-1 text-[12px] text-slate-500">
+                      <p className="mt-0.5 flex items-center gap-1 text-[12px] text-hr-muted">
                         <Briefcase className="h-3.5 w-3.5" aria-hidden />
                         {ref.designation}
                         {ref.employee_code ? ` · Code ${ref.employee_code}` : ""}
@@ -816,14 +817,14 @@ function BackgroundVerificationEmployeeClientContent() {
                 <div className="mt-4 grid gap-5 lg:grid-cols-2">
                   {/* Employment & company */}
                   <div className="space-y-4">
-                    <p className="flex items-center gap-1.5 text-[12px] font-semibold text-slate-700">
-                      <Building2 className="h-4 w-4 text-[#008CD3]" aria-hidden />
+                    <p className="flex items-center gap-1.5 text-[12px] font-semibold text-hr-muted">
+                      <Building2 className="h-4 w-4 text-hr-primary" aria-hidden />
                       Company details
                     </p>
                     <div className="grid gap-3 sm:grid-cols-2">
                       <InfoField label="Employment period">
                         <span className="inline-flex items-center gap-1">
-                          <CalendarDays className="h-3.5 w-3.5 text-slate-400" aria-hidden />
+                          <CalendarDays className="h-3.5 w-3.5 text-hr-muted" aria-hidden />
                           {formatDate(ref.employment_start_date)} –{" "}
                           {formatDate(ref.employment_end_date)}
                         </span>
@@ -848,8 +849,8 @@ function BackgroundVerificationEmployeeClientContent() {
 
                   {/* Reference contact */}
                   <div className="space-y-4">
-                    <p className="flex items-center gap-1.5 text-[12px] font-semibold text-slate-700">
-                      <User className="h-4 w-4 text-[#008CD3]" aria-hidden />
+                    <p className="flex items-center gap-1.5 text-[12px] font-semibold text-hr-muted">
+                      <User className="h-4 w-4 text-hr-primary" aria-hidden />
                       Reference contact
                     </p>
                     <div className="grid gap-3 sm:grid-cols-2">
@@ -898,9 +899,9 @@ function BackgroundVerificationEmployeeClientContent() {
                 </div>
 
                 {/* Verification block */}
-                <div className="mt-5 rounded-xl border border-slate-100 bg-slate-50/80 p-4">
-                  <p className="flex items-center gap-1.5 text-[12px] font-semibold text-slate-700">
-                    <ShieldCheck className="h-4 w-4 text-[#008CD3]" aria-hidden />
+                <div className="mt-5 rounded-xl border border-hr-line bg-hr-subtle/80 p-4">
+                  <p className="flex items-center gap-1.5 text-[12px] font-semibold text-hr-muted">
+                    <ShieldCheck className="h-4 w-4 text-hr-primary" aria-hidden />
                     Verification record
                   </p>
                   <div className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
@@ -934,9 +935,9 @@ function BackgroundVerificationEmployeeClientContent() {
                     ) : null}
                   </div>
                   {ref.verification_notes ? (
-                    <div className="mt-3 border-t border-slate-200 pt-3">
+                    <div className="mt-3 border-t border-hr-field pt-3">
                       <p className={labelCls()}>Notes</p>
-                      <p className="mt-1 whitespace-pre-wrap text-[13px] text-slate-700">
+                      <p className="mt-1 whitespace-pre-wrap text-[13px] text-hr-muted">
                         {ref.verification_notes}
                       </p>
                     </div>
@@ -961,28 +962,28 @@ function BackgroundVerificationEmployeeClientContent() {
       {/* Verification modal */}
       {verifyModal ? (
         <div
-          className="fixed inset-0 z-[99999] flex items-end justify-center bg-slate-900/40 backdrop-blur-[2px] p-0 sm:items-center sm:p-4"
+          className="fixed inset-0 z-[99999] flex items-end justify-center bg-hr-nav/40 p-0 sm:items-center sm:p-4"
           role="dialog"
           aria-modal="true"
           aria-labelledby="verify-detail-modal-title"
-        >
-          <div className="max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-t-2xl bg-white p-4 shadow-xl sm:rounded-2xl sm:p-5">
+        ><BackCloses onClose={() => setVerifyModal(null)} />
+          <div className="max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-t-2xl bg-white p-4 shadow-xl sm:rounded-xl sm:p-5">
             <div className="mb-4 flex items-start justify-between gap-3">
               <div>
                 <h2
                   id="verify-detail-modal-title"
-                  className="text-[14px] font-semibold text-slate-900"
+                  className="text-[14px] font-semibold text-hr-ink"
                 >
                   Update verification
                 </h2>
-                <p className="mt-0.5 text-[12px] text-slate-500">
+                <p className="mt-0.5 text-[12px] text-hr-muted">
                   {verifyModal.previous_company_name}
                 </p>
               </div>
               <button
                 type="button"
                 onClick={() => setVerifyModal(null)}
-                className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-slate-500 hover:bg-slate-100"
+                className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-hr-muted hover:bg-hr-fill"
                 aria-label="Close"
               >
                 <X className="h-4 w-4" aria-hidden />
@@ -991,7 +992,7 @@ function BackgroundVerificationEmployeeClientContent() {
 
             <div className="space-y-4">
               <label className="block">
-                <span className="mb-1 block text-[11.5px] font-medium text-slate-700">
+                <span className="mb-1 block text-[11.5px] font-medium text-hr-muted">
                   Verification status
                 </span>
                 <select
@@ -999,7 +1000,7 @@ function BackgroundVerificationEmployeeClientContent() {
                   onChange={(e) =>
                     setVerifyStatus(e.target.value as BackgroundVerificationStatus)
                   }
-                  className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-[13px] outline-none focus:border-[#008CD3] focus:ring-2 focus:ring-[#008CD3]/15"
+                  className="w-full rounded-lg border border-hr-field bg-white px-3 py-2 text-[13px] outline-none focus:border-hr-primary focus:ring-2 focus:ring-hr-primary/15"
                 >
                   {STATUS_OPTIONS.map((o) => (
                     <option key={o.value} value={o.value}>
@@ -1010,7 +1011,7 @@ function BackgroundVerificationEmployeeClientContent() {
               </label>
 
               <label className="block">
-                <span className="mb-1 block text-[11.5px] font-medium text-slate-700">
+                <span className="mb-1 block text-[11.5px] font-medium text-hr-muted">
                   Verification notes
                 </span>
                 <textarea
@@ -1018,7 +1019,7 @@ function BackgroundVerificationEmployeeClientContent() {
                   onChange={(e) => setVerifyNotes(e.target.value)}
                   rows={4}
                   placeholder="Record outcome after contacting the reference…"
-                  className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-[13px] outline-none focus:border-[#008CD3] focus:ring-2 focus:ring-[#008CD3]/15"
+                  className="w-full rounded-lg border border-hr-field bg-white px-3 py-2 text-[13px] outline-none focus:border-hr-primary focus:ring-2 focus:ring-hr-primary/15"
                 />
               </label>
             </div>
@@ -1048,21 +1049,25 @@ function BackgroundVerificationEmployeeClientContent() {
       {/* Edit reference modal */}
       {editModal && editForm ? (
         <div
-          className="fixed inset-0 z-[99999] flex items-end justify-center bg-slate-900/40 backdrop-blur-[2px] p-0 sm:items-center sm:p-4"
+          className="fixed inset-0 z-[99999] flex items-end justify-center bg-hr-nav/40 p-0 sm:items-center sm:p-4"
           role="dialog"
           aria-modal="true"
           aria-labelledby="edit-reference-modal-title"
-        >
-          <div className="max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-t-2xl bg-white p-4 shadow-xl sm:rounded-2xl sm:p-5">
+        ><BackCloses onClose={() => {
+                  setEditModal(null);
+                  setEditForm(null);
+                  setEditError(null);
+                }} />
+          <div className="max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-t-2xl bg-white p-4 shadow-xl sm:rounded-xl sm:p-5">
             <div className="mb-4 flex items-start justify-between gap-3">
               <div>
                 <h2
                   id="edit-reference-modal-title"
-                  className="text-[14px] font-semibold text-slate-900"
+                  className="text-[14px] font-semibold text-hr-ink"
                 >
                   Edit reference
                 </h2>
-                <p className="mt-0.5 text-[12px] text-slate-500">
+                <p className="mt-0.5 text-[12px] text-hr-muted">
                   Correct company or contact details for this previous employer record.
                 </p>
               </div>
@@ -1073,7 +1078,7 @@ function BackgroundVerificationEmployeeClientContent() {
                   setEditForm(null);
                   setEditError(null);
                 }}
-                className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-slate-500 hover:bg-slate-100"
+                className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-hr-muted hover:bg-hr-fill"
                 aria-label="Close"
               >
                 <X className="h-4 w-4" aria-hidden />
@@ -1081,13 +1086,13 @@ function BackgroundVerificationEmployeeClientContent() {
             </div>
 
             {editError ? (
-              <p className="mb-4 rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-[12px] text-slate-900">
+              <p className="mb-4 rounded-lg border border-hr-absent/25 bg-hr-absent-soft px-3 py-2 text-[12px] text-hr-ink">
                 {editError}
               </p>
             ) : null}
 
             <div className="space-y-4">
-              <p className="text-[12px] font-semibold text-slate-700">Company</p>
+              <p className="text-[12px] font-semibold text-hr-muted">Company</p>
               <div className="grid gap-3 sm:grid-cols-2">
                 <label className="sm:col-span-2 block">
                   <span className={editLabelCls()}>Previous company name *</span>
@@ -1163,7 +1168,7 @@ function BackgroundVerificationEmployeeClientContent() {
                 </label>
               </div>
 
-              <p className="pt-1 text-[12px] font-semibold text-slate-700">Reference contact</p>
+              <p className="pt-1 text-[12px] font-semibold text-hr-muted">Reference contact</p>
               <div className="grid gap-3 sm:grid-cols-2">
                 <label className="block">
                   <span className={editLabelCls()}>Contact name *</span>

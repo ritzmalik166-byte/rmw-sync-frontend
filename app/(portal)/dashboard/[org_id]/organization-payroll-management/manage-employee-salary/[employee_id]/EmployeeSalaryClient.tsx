@@ -35,7 +35,7 @@ export default function EmployeeSalaryClient({ employeeId }: { employeeId: strin
   const data = fresh?.salary.employee.user_id === Number(employeeId) ? fresh : first.data;
   if (!data) {
     if (first.loading) return <HomeSkeleton />;
-    return <div className="space-y-3 text-[#0b0b4f]"><ErrorNote>{first.error ?? "Could not load this salary."}</ErrorNote><div className="flex gap-2">{back}<button type="button" className={BTN.plain} onClick={first.reload}>Try again</button></div></div>;
+    return <div className="space-y-3 text-hr-ink"><ErrorNote>{first.error ?? "Could not load this salary."}</ErrorNote><div className="flex gap-2">{back}<button type="button" className={BTN.plain} onClick={first.reload}>Try again</button></div></div>;
   }
 
   const { salary, months } = data;
@@ -48,12 +48,12 @@ export default function EmployeeSalaryClient({ employeeId }: { employeeId: strin
   };
 
   return (
-    <div className="space-y-4 text-[#0b0b4f]">
-      {saved ? <p role="status" className="success-banner-enter flex items-center gap-2.5 rounded-2xl border border-[#bfe6cb] bg-[#e3f5e7] px-4 py-2.5 text-[13px] font-medium text-[#0a6b3b]"><FaCircleCheck className="shrink-0" aria-hidden /><span className="flex-1">{saved}</span><button type="button" onClick={() => setSaved(null)} className="h-8 rounded-lg px-2 font-semibold hover:bg-white/60">OK</button></p> : null}
+    <div className="space-y-4 text-hr-ink">
+      {saved ? <p role="status" className="success-banner-enter flex items-center gap-2.5 rounded-xl border border-hr-success/25 bg-hr-success-soft px-4 py-2.5 text-[13px] font-medium text-hr-success-ink"><FaCircleCheck className="shrink-0" aria-hidden /><span className="flex-1">{saved}</span><button type="button" onClick={() => setSaved(null)} className="h-8 rounded-lg px-2 font-semibold hover:bg-white">OK</button></p> : null}
       <SalaryView overview={salary} months={months} onReload={reload}
         person={{
           name: employee.user_name, about: [card?.emp_code ?? employee.emp_code, card?.designation, card?.department].filter(Boolean).join(" · ") || "Salary and payslips",
-          photo: <UserAvatar name={employee.user_name} image={employee.user_image} className="h-[53px] w-[53px] rounded-2xl text-[22px] sm:h-[60px] sm:w-[60px]" />,
+          photo: <UserAvatar name={employee.user_name} image={employee.user_image} className="h-[53px] w-[53px] rounded-xl text-[22px] sm:h-[60px] sm:w-[60px]" />,
         }}
         onDownload={async (m, kind) => {
           if (kind === "pdf") await downloadPayslipPdf(orgId, m.period_year, m.period_month, employeeId);

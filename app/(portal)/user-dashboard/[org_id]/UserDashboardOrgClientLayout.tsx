@@ -22,15 +22,15 @@ function UserDashboardComponent({
       className={`hrms-canvas relative flex w-full ${
         containScroll
           ? "h-dvh max-h-dvh min-h-0 overflow-hidden"
-          : "min-h-screen overflow-x-clip"
+          : "min-h-dvh overflow-x-clip"
       }`}
     >
       <LeftSideBar />
       <section
         className={
           containScroll
-            ? "flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden pb-[calc(4.5rem+env(safe-area-inset-bottom,0px))] lg:pb-0"
-            : "flex min-w-0 flex-1 flex-col pb-[calc(4.5rem+env(safe-area-inset-bottom))] lg:pb-0"
+            ? "flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden pb-[calc(4.5rem+env(safe-area-inset-bottom,0px))] md:pb-0"
+            : "flex min-w-0 flex-1 flex-col pb-[calc(4.5rem+env(safe-area-inset-bottom))] md:pb-0"
         }
       >
         <UserHeader />

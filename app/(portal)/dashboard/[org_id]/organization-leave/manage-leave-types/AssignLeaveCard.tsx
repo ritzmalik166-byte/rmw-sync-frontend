@@ -15,10 +15,10 @@ const nameOf = (p: LeavePerson) => p.name?.trim() || `Employee ${p.id}`;
 
 function Choice<T extends string>({ label, options, value, onChange }: { label: string; options: { id: T; label: string }[]; value: T; onChange: (v: T) => void }) {
   return (
-    <div role="group" aria-label={label} className="grid grid-cols-2 gap-1 rounded-xl bg-[#ece5f5] p-1">
+    <div role="group" aria-label={label} className="grid grid-cols-2 gap-1 rounded-xl bg-hr-fill p-1">
       {options.map((o) => (
         <button key={o.id} type="button" aria-pressed={value === o.id} onClick={() => onChange(o.id)}
-          className={`min-h-9 rounded-lg px-1.5 py-1 text-[12px] font-semibold leading-4 transition ${value === o.id ? "bg-[#5f3ad0] text-white shadow" : "text-[#4a4d78] hover:bg-white/70"}`}>{o.label}</button>
+          className={`min-h-9 rounded-lg px-1.5 py-1 text-[12px] font-semibold leading-4 transition ${value === o.id ? "bg-white text-hr-primary shadow-sm" : "text-hr-muted hover:bg-white"}`}>{o.label}</button>
       ))}
     </div>
   );
@@ -27,11 +27,11 @@ function Choice<T extends string>({ label, options, value, onChange }: { label: 
 /** One numbered question of the form. */
 function Step({ n, title, hint, children }: { n: number; title: string; hint: string; children: ReactNode }) {
   return (
-    <div className="flex min-w-0 flex-col rounded-2xl border border-[#ebe2ee] bg-white/70 p-3.5">
+    <div className="flex min-w-0 flex-col rounded-xl border border-hr-line bg-white p-3.5">
       <p className="flex items-center gap-2 text-[13px] font-semibold leading-5">
-        <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#5a34cb] text-[11.5px] font-bold text-white" aria-hidden>{n}</span>{title}
+        <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-hr-primary text-[11.5px] font-semibold text-white" aria-hidden>{n}</span>{title}
       </p>
-      <p className="mb-3 mt-1 text-[11.5px] leading-[18px] text-[#4a4d78]">{hint}</p>
+      <p className="mb-3 mt-1 text-[11.5px] leading-[18px] text-hr-muted">{hint}</p>
       <div className="mt-auto">{children}</div>
     </div>
   );
@@ -100,7 +100,7 @@ export default function AssignLeaveCard({ orgId, type, typeName, all, ready, pro
   }
 
   return (
-    <HomeCard icon={<FaUserPlus />} iconClassName="bg-[#c9ecd0] text-[15px]! text-[#0a7040]" title={`Assign ${typeName}`} subtitle="Answer three questions, then assign">
+    <HomeCard icon={<FaUserPlus />} iconClassName="bg-hr-success-soft text-[15px]! text-hr-success-ink" title={`Assign ${typeName}`} subtitle="Answer three questions, then assign">
       <form onSubmit={review} noValidate className="space-y-4">
         <div className="@container"><div className="grid gap-3 @min-[580px]:grid-cols-3">
           <Step n={1} title="How many days?" hint="Each person gets this many.">
@@ -127,36 +127,36 @@ export default function AssignLeaveCard({ orgId, type, typeName, all, ready, pro
             </div>
             <div className="flex min-h-11 items-center justify-between gap-3 text-[12px]">
               <label className="flex cursor-pointer items-center gap-2.5 py-2 pl-3 font-semibold">
-                <input type="checkbox" className="h-[18px] w-[18px] accent-[#5a34cb]" checked={allShown} disabled={!shown.length} onChange={() => toggle(shown.map((p) => p.id), !allShown)} />Select all {shown.length}
+                <input type="checkbox" className="h-[18px] w-[18px] accent-hr-primary" checked={allShown} disabled={!shown.length} onChange={() => toggle(shown.map((p) => p.id), !allShown)} />Select all {shown.length}
               </label>
-              {picked.size ? <button type="button" onClick={() => setPicked(new Set())} className="py-2 font-semibold text-[#5a34cb] hover:underline">Clear {picked.size}</button> : null}
+              {picked.size ? <button type="button" onClick={() => setPicked(new Set())} className="py-2 font-semibold text-hr-primary hover:underline">Clear {picked.size}</button> : null}
             </div>
             {shown.length ? (
-              <ul className="grid max-h-[380px] gap-2 overflow-y-auto overscroll-contain pr-1 [scrollbar-color:#cdbff5_transparent] [scrollbar-width:thin] md:grid-cols-2">
+              <ul className="grid max-h-[380px] gap-2 overflow-y-auto overscroll-contain pr-1 [scrollbar-color:var(--color-hr-field)_transparent] [scrollbar-width:thin] md:grid-cols-2">
                 {shown.map((p) => {
                   const on = picked.has(p.id);
                   return (
                     <li key={p.id} className="min-w-0">
-                      <label className={`flex h-full cursor-pointer items-center gap-2.5 rounded-xl border py-2 pl-3 pr-2.5 transition has-focus-visible:ring-2 has-focus-visible:ring-[#6b42e0]/40 ${on ? "border-[#6b42e0] bg-[#f1ecff]" : "border-[#e9e0ee] bg-white/70 hover:border-[#5a34cb]/50"}`}>
-                        <input type="checkbox" className="h-[18px] w-[18px] shrink-0 accent-[#5a34cb] outline-none" checked={on} onChange={() => toggle([p.id], !on)} />
+                      <label className={`flex h-full cursor-pointer items-center gap-2.5 rounded-xl border py-2 pl-3 pr-2.5 transition has-focus-visible:ring-2 has-focus-visible:ring-hr-primary/40 ${on ? "border-hr-primary bg-hr-fill" : "border-hr-line bg-white hover:border-hr-primary/50"}`}>
+                        <input type="checkbox" className="h-[18px] w-[18px] shrink-0 accent-hr-primary outline-none" checked={on} onChange={() => toggle([p.id], !on)} />
                         <UserAvatar view={false} name={nameOf(p)} image={p.image} className="h-8 w-8 shrink-0 rounded-full text-[13.5px]" />
                         <span className="min-w-0 flex-1"><span className="block truncate text-[12.5px] font-semibold leading-5">{nameOf(p)}</span>
-                          <span className="block truncate text-[11.5px] capitalize leading-4 text-[#4a4d78]">{[p.code, p.role === "hr" ? "HR" : p.role].filter(Boolean).join(" · ") || "No code"}</span></span>
-                        <span className={`shrink-0 rounded-lg px-2 py-0.5 text-[11.5px] font-semibold tabular-nums ${p.total === null ? "bg-[#e9e5f1] text-[#4a4d78]" : "bg-[#c9ecd0] text-[#0a7040]"}`}>{p.total === null ? "None" : `${p.remaining} of ${p.total} left`}</span>
+                          <span className="block truncate text-[11.5px] capitalize leading-4 text-hr-muted">{[p.code, p.role === "hr" ? "HR" : p.role].filter(Boolean).join(" · ") || "No code"}</span></span>
+                        <span className={`shrink-0 rounded-lg px-2 py-0.5 text-[11.5px] font-semibold tabular-nums ${p.total === null ? "bg-hr-fill text-hr-muted" : "bg-hr-success-soft text-hr-success-ink"}`}>{p.total === null ? "None" : `${p.remaining} of ${p.total} left`}</span>
                       </label>
                     </li>
                   );
                 })}
               </ul>
-            ) : <p className="rounded-xl border border-dashed border-[#ddd3e2] py-8 text-center text-[12.5px] text-[#4a4d78]">No one matches.</p>}
+            ) : <p className="rounded-xl border border-dashed border-hr-field py-8 text-center text-[12.5px] text-hr-muted">No one matches.</p>}
           </fieldset>
         ) : null}
 
-        {done ? <p role="status" className="success-banner-enter flex items-center gap-3 rounded-xl bg-[#e2f6e6] px-3 py-2.5 text-[13px] font-medium text-[#0a5c36]"><FaCheck className="shrink-0" aria-hidden />{done}</p> : null}
+        {done ? <p role="status" className="success-banner-enter flex items-center gap-3 rounded-xl bg-hr-success-soft px-3 py-2.5 text-[13px] font-medium text-hr-success-ink"><FaCheck className="shrink-0" aria-hidden />{done}</p> : null}
         {error && !confirming ? <ErrorNote>{error}</ErrorNote> : null}
-        <div className="flex flex-col gap-3 border-t border-[#e9e0e6] pt-4 sm:flex-row sm:items-center sm:justify-between">
-          <p className="text-[12.5px] leading-5 text-[#4a4d78]" aria-live="polite">
-            {ready ? chosen.length ? <><b className="text-[#0b0b4f]">{people(getting)}</b> will get leave{had ? ` · ${had} already ${had === 1 ? "has" : "have"} it` : ""}</> : "No one selected yet" : problem ? "" : "Loading employees…"}
+        <div className="flex flex-col gap-3 border-t border-hr-line pt-4 sm:flex-row sm:items-center sm:justify-between">
+          <p className="text-[12.5px] leading-5 text-hr-muted" aria-live="polite">
+            {ready ? chosen.length ? <><b className="text-hr-ink">{people(getting)}</b> will get leave{had ? ` · ${had} already ${had === 1 ? "has" : "have"} it` : ""}</> : "No one selected yet" : problem ? "" : "Loading employees…"}
           </p>
           <button type="submit" className={`${BTN.primary} max-sm:h-10`} disabled={!ready}><FaUserCheck aria-hidden /> Assign leave</button>
         </div>

@@ -14,7 +14,7 @@ function GetEmployeePageContent() {
   if (!userId) {
     return (
       <HomeEmpty>
-        No employee chosen. <Link href={`/dashboard/${orgId}/organization-employees/manage-employees`} className="font-semibold text-[#5a34cb] hover:underline">Pick one from Employees</Link>
+        No employee chosen. <Link href={`/dashboard/${orgId}/organization-employees/manage-employees`} className="font-semibold text-hr-primary hover:underline">Pick one from Employees</Link>
       </HomeEmpty>
     );
   }

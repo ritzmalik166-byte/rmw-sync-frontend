@@ -58,7 +58,7 @@ export default function MySalaryPage() {
         if (isLocked(e)) lock("Your salary was locked. Enter your password to open it again.");
         return isLocked(e);
       }}
-      actions={<button type="button" onClick={() => lock(null)} className={quietBtn}><FaLock className="text-[#5a34cb]" aria-hidden /> Lock</button>}
+      actions={<button type="button" onClick={() => lock(null)} className={quietBtn}><FaLock className="text-hr-primary" aria-hidden /> Lock</button>}
       second={{ label: "Why money is cut", short: "Why cut?", icon: <FaCircleQuestion />, content: (slip) => <SalaryGuide slip={slip} overview={overview} /> }} />
   );
 }

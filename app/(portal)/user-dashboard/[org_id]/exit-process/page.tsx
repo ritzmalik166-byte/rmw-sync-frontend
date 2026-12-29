@@ -22,15 +22,15 @@ import {
 import { fetchMyOrgTeam } from "@/services/orgTeams";
 
 function zohoPrimaryBtnCls(full = false) {
-  return `inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-lg bg-[#008CD3] px-4 py-2.5 text-[13px] font-medium text-white transition active:scale-[0.98] hover:bg-[#0070AA] disabled:pointer-events-none disabled:opacity-50 ${full ? "w-full flex-1" : ""}`;
+  return `inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-lg bg-hr-primary px-4 py-2.5 text-[13px] font-medium text-white transition active:scale-[0.98] hover:bg-hr-primary-dark disabled:pointer-events-none disabled:opacity-50 ${full ? "w-full flex-1" : ""}`;
 }
 
 function zohoSecondaryBtnCls(full = false) {
-  return `inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-lg border border-[#E4E7EC] bg-white px-4 py-2.5 text-[13px] font-medium text-[#374151] transition active:scale-[0.98] hover:bg-[#F5F7FA] disabled:pointer-events-none disabled:opacity-50 ${full ? "w-full flex-1" : ""}`;
+  return `inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-lg border border-hr-line bg-white px-4 py-2.5 text-[13px] font-medium text-hr-text transition active:scale-[0.98] hover:bg-hr-subtle disabled:pointer-events-none disabled:opacity-50 ${full ? "w-full flex-1" : ""}`;
 }
 
 function zohoInputCls() {
-  return "mt-1.5 w-full rounded-lg border border-[#E4E7EC] bg-white px-3.5 py-2.5 text-[13.5px] text-[#1F2937] outline-none transition placeholder:text-[#9CA3AF] focus:border-[#008CD3] focus:ring-2 focus:ring-[#008CD3]/15 lg:text-sm";
+  return "mt-1.5 w-full rounded-lg border border-hr-line bg-white px-3.5 py-2.5 text-[13.5px] text-hr-ink outline-none transition placeholder:text-hr-muted focus:border-hr-primary focus:ring-2 focus:ring-hr-primary/15 lg:text-sm";
 }
 
 function formatDate(value: string | null | undefined): string {
@@ -75,12 +75,12 @@ function statusChipClass(status: string | null | undefined): string {
     .toLowerCase()
     .replace(/\s+/g, "_");
   if (s === "approved" || s === "handover_completed") {
-    return "bg-[#E7FCE3] text-[#0B5E44] ring-[#B7E4C7]";
+    return "bg-hr-success-soft text-hr-success-ink ring-hr-success/25";
   }
-  if (s === "rejected") return "bg-[#FFECEC] text-[#C62828] ring-[#FFCDD2]";
-  if (s === "in_progress") return "bg-[#E3F2FD] text-[#1565C0] ring-[#BBDEFB]";
-  if (s === "pending") return "bg-[#FFF8E1] text-[#8D6E00] ring-[#FFE082]";
-  return "bg-[#F0F2F5] text-[#54656F] ring-[#E4E7EC]";
+  if (s === "rejected") return "bg-hr-absent-soft text-hr-absent-ink ring-hr-absent/25";
+  if (s === "in_progress") return "bg-hr-half-soft text-hr-primary ring-hr-line";
+  if (s === "pending") return "bg-hr-late-soft text-hr-late-ink ring-hr-late/25";
+  return "bg-hr-fill text-hr-muted ring-hr-line";
 }
 
 function statusLabel(status: string | null | undefined): string {
@@ -104,11 +104,11 @@ function ReadOnlyField({
   value: string;
 }) {
   return (
-    <div className="rounded-lg border border-[#E4E7EC] bg-[#FAFBFC] px-3.5 py-3">
-      <dt className="text-[11px] font-semibold uppercase tracking-wide text-[#6B7280]">
+    <div className="rounded-lg border border-hr-line bg-hr-subtle px-3.5 py-3">
+      <dt className="text-[11px] font-semibold uppercase tracking-wide text-hr-muted">
         {label}
       </dt>
-      <dd className="mt-1 text-[13.5px] font-medium text-[#111827]">{value}</dd>
+      <dd className="mt-1 text-[13.5px] font-medium text-hr-ink">{value}</dd>
     </div>
   );
 }
@@ -116,17 +116,17 @@ function ReadOnlyField({
 function ExitProcessView({ data }: { data: EmployeeExitProcessDetail }) {
   return (
     <div className="space-y-5 lg:space-y-6">
-      <section className="overflow-hidden rounded-xl border border-[#E4E7EC] bg-white shadow-sm lg:rounded-2xl lg:[border-top:3px_solid_#008CD3]">
-        <div className="border-b border-[#E4E7EC] bg-[#F8FAFC] px-4 py-4 lg:px-6">
+      <section className="overflow-hidden rounded-xl border border-hr-line bg-white shadow-sm lg:rounded-xl ">
+        <div className="border-b border-hr-line bg-hr-subtle px-4 py-4 lg:px-6">
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div>
-              <p className="text-[11px] font-bold uppercase tracking-wide text-[#008CD3]">
+              <p className="text-[11px] font-semibold uppercase tracking-wide text-hr-primary">
                 Exit application
               </p>
-              <h2 className="mt-1 text-[16px] font-semibold text-[#111827] lg:text-xl">
+              <h2 className="mt-1 text-[16px] font-semibold text-hr-ink lg:text-xl">
                 {data.employee_name ?? "Your exit process"}
               </h2>
-              <p className="mt-1 text-[12px] text-[#6B7280]">
+              <p className="mt-1 text-[12px] text-hr-muted">
                 Reference #{data.id} · Submitted {formatDateTime(data.created_at)}
               </p>
             </div>
@@ -162,10 +162,10 @@ function ExitProcessView({ data }: { data: EmployeeExitProcessDetail }) {
       </section>
 
       {data.response_message || data.response_by_name || data.resolved_at ? (
-        <section className="overflow-hidden rounded-xl border border-[#E4E7EC] bg-white shadow-sm lg:rounded-2xl">
-          <div className="border-b border-[#E4E7EC] px-4 py-3 lg:px-6">
-            <h3 className="flex items-center gap-2 text-[13.5px] font-semibold text-[#111827]">
-              <ShieldAlert className="h-4 w-4 text-[#008CD3]" />
+        <section className="overflow-hidden rounded-xl border border-hr-line bg-white shadow-sm lg:rounded-xl">
+          <div className="border-b border-hr-line px-4 py-3 lg:px-6">
+            <h3 className="flex items-center gap-2 text-[13.5px] font-semibold text-hr-ink">
+              <ShieldAlert className="h-4 w-4 text-hr-primary" />
               Organization response
             </h3>
           </div>
@@ -188,35 +188,35 @@ function ExitProcessView({ data }: { data: EmployeeExitProcessDetail }) {
         </section>
       ) : null}
 
-      <section className="overflow-hidden rounded-xl border border-[#E4E7EC] bg-white shadow-sm lg:rounded-2xl">
-        <div className="border-b border-[#E4E7EC] px-4 py-3 lg:px-6">
-          <h3 className="flex items-center gap-2 text-[13.5px] font-semibold text-[#111827]">
-            <Package className="h-4 w-4 text-[#008CD3]" />
+      <section className="overflow-hidden rounded-xl border border-hr-line bg-white shadow-sm lg:rounded-xl">
+        <div className="border-b border-hr-line px-4 py-3 lg:px-6">
+          <h3 className="flex items-center gap-2 text-[13.5px] font-semibold text-hr-ink">
+            <Package className="h-4 w-4 text-hr-primary" />
             Assigned assets
-            <span className="rounded-full bg-[#E8F4FB] px-2 py-0.5 text-[11px] font-semibold text-[#008CD3]">
+            <span className="rounded-full bg-hr-fill px-2 py-0.5 text-[11px] font-semibold text-hr-primary">
               {data.employee_assets.length}
             </span>
           </h3>
         </div>
         {data.employee_assets.length === 0 ? (
-          <p className="px-4 py-8 text-center text-[13px] text-[#6B7280] lg:px-6">
+          <p className="px-4 py-8 text-center text-[13px] text-hr-muted lg:px-6">
             No assets recorded for this exit.
           </p>
         ) : (
-          <ul className="divide-y divide-[#E4E7EC]">
+          <ul className="divide-y divide-hr-line">
             {data.employee_assets.map((asset) => (
               <li key={asset.id} className="px-4 py-4 lg:px-6">
                 <div className="flex flex-wrap items-start justify-between gap-3">
                   <div>
-                    <p className="text-[13.5px] font-medium text-[#111827]">
+                    <p className="text-[13.5px] font-medium text-hr-ink">
                       {asset.asset_name ?? "Asset"}
                     </p>
-                    <p className="mt-0.5 text-[12px] text-[#6B7280]">
+                    <p className="mt-0.5 text-[12px] text-hr-muted">
                       {asset.asset_type ?? "—"}
                       {asset.asset_summary ? ` · ${asset.asset_summary}` : ""}
                     </p>
                     {asset.returned_to_name ? (
-                      <p className="mt-1 text-[11.5px] text-[#6B7280]">
+                      <p className="mt-1 text-[11.5px] text-hr-muted">
                         Returned to {asset.returned_to_name}
                       </p>
                     ) : null}
@@ -224,8 +224,8 @@ function ExitProcessView({ data }: { data: EmployeeExitProcessDetail }) {
                   <span
                     className={`rounded-full px-2.5 py-1 text-[11px] font-semibold ring-1 ${
                       truthyReturned(asset.is_returned)
-                        ? "bg-[#E7FCE3] text-[#0B5E44] ring-[#B7E4C7]"
-                        : "bg-[#FFF8E1] text-[#8D6E00] ring-[#FFE082]"
+                        ? "bg-hr-success-soft text-hr-success-ink ring-hr-success/25"
+                        : "bg-hr-late-soft text-hr-late-ink ring-hr-late/25"
                     }`}
                   >
                     {truthyReturned(asset.is_returned) ? "Returned" : "Pending"}
@@ -237,39 +237,39 @@ function ExitProcessView({ data }: { data: EmployeeExitProcessDetail }) {
         )}
       </section>
 
-      <section className="overflow-hidden rounded-xl border border-[#E4E7EC] bg-white shadow-sm lg:rounded-2xl">
-        <div className="border-b border-[#E4E7EC] px-4 py-3 lg:px-6">
-          <h3 className="flex items-center gap-2 text-[13.5px] font-semibold text-[#111827]">
-            <ClipboardList className="h-4 w-4 text-[#008CD3]" />
+      <section className="overflow-hidden rounded-xl border border-hr-line bg-white shadow-sm lg:rounded-xl">
+        <div className="border-b border-hr-line px-4 py-3 lg:px-6">
+          <h3 className="flex items-center gap-2 text-[13.5px] font-semibold text-hr-ink">
+            <ClipboardList className="h-4 w-4 text-hr-primary" />
             Handover tasks
-            <span className="rounded-full bg-[#E8F4FB] px-2 py-0.5 text-[11px] font-semibold text-[#008CD3]">
+            <span className="rounded-full bg-hr-fill px-2 py-0.5 text-[11px] font-semibold text-hr-primary">
               {data.handover_queries.length}
             </span>
           </h3>
         </div>
         {data.handover_queries.length === 0 ? (
-          <p className="px-4 py-8 text-center text-[13px] text-[#6B7280] lg:px-6">
+          <p className="px-4 py-8 text-center text-[13px] text-hr-muted lg:px-6">
             No handover tasks yet.
           </p>
         ) : (
-          <ul className="divide-y divide-[#E4E7EC]">
+          <ul className="divide-y divide-hr-line">
             {data.handover_queries.map((task) => (
               <li key={task.handover_query_id} className="px-4 py-4 lg:px-6">
                 <div className="flex flex-wrap items-start justify-between gap-3">
                   <div>
-                    <p className="text-[13.5px] font-medium text-[#111827]">
+                    <p className="text-[13.5px] font-medium text-hr-ink">
                       {task.custom_task_name ??
                         task.asset_name ??
                         `Task #${task.handover_query_id}`}
                     </p>
-                    <p className="mt-0.5 text-[12px] text-[#6B7280]">
+                    <p className="mt-0.5 text-[12px] text-hr-muted">
                       Manager: {task.manager_name ?? "—"}
                       {task.handover_date
                         ? ` · Due ${formatDate(task.handover_date)}`
                         : ""}
                     </p>
                     {task.remarks ? (
-                      <p className="mt-2 text-[12px] text-[#4B5563]">
+                      <p className="mt-2 text-[12px] text-hr-muted">
                         {task.remarks}
                       </p>
                     ) : null}
@@ -286,7 +286,7 @@ function ExitProcessView({ data }: { data: EmployeeExitProcessDetail }) {
         )}
       </section>
 
-      <p className="rounded-lg border border-[#E8F4FB] bg-[#F5FAFD] px-4 py-3 text-[12px] text-[#4B5563]">
+      <p className="rounded-lg border border-hr-line bg-hr-subtle px-4 py-3 text-[12px] text-hr-muted">
         This page is read-only. Contact your manager or HR if you need changes
         to your exit request.
       </p>
@@ -372,16 +372,16 @@ function ResignationForm({
   return (
     <form
       onSubmit={(e) => void handleSubmit(e)}
-      className="overflow-hidden rounded-xl border border-[#E4E7EC] bg-white shadow-sm lg:rounded-2xl lg:[border-top:3px_solid_#008CD3]"
+      className="overflow-hidden rounded-xl border border-hr-line bg-white shadow-sm lg:rounded-xl "
     >
-      <div className="border-b border-[#E4E7EC] bg-[#F8FAFC] px-4 py-4 lg:px-6">
-        <p className="text-[11px] font-bold uppercase tracking-wide text-[#008CD3]">
+      <div className="border-b border-hr-line bg-hr-subtle px-4 py-4 lg:px-6">
+        <p className="text-[11px] font-semibold uppercase tracking-wide text-hr-primary">
           New request
         </p>
-        <h2 className="mt-1 text-[16px] font-semibold text-[#111827] lg:text-xl">
+        <h2 className="mt-1 text-[16px] font-semibold text-hr-ink lg:text-xl">
           Submit resignation
         </h2>
-        <p className="mt-1 text-[12px] text-[#6B7280]">
+        <p className="mt-1 text-[12px] text-hr-muted">
           Share your reason and preferred dates. HR or your manager will review
           the request.
         </p>
@@ -390,7 +390,7 @@ function ResignationForm({
       <div className="space-y-4 p-4 lg:p-6">
         {formError ? (
           <div
-            className="rounded-lg border border-[#FFCDD2] bg-[#FFECEC] px-4 py-3 text-[13px] text-[#C62828]"
+            className="rounded-lg border border-hr-absent/25 bg-hr-absent-soft px-4 py-3 text-[13px] text-hr-absent-ink"
             role="alert"
           >
             {formError}
@@ -398,8 +398,8 @@ function ResignationForm({
         ) : null}
 
         <label className="block">
-          <span className="text-[12px] font-semibold text-[#374151]">
-            Reason for resignation <span className="text-[#C62828]">*</span>
+          <span className="text-[12px] font-semibold text-hr-text">
+            Reason for resignation <span className="text-hr-absent-ink">*</span>
           </span>
           <textarea
             className={`${zohoInputCls()} min-h-[120px] resize-y`}
@@ -412,7 +412,7 @@ function ResignationForm({
 
         <div className="grid gap-4 sm:grid-cols-2">
           <label className="block">
-            <span className="text-[12px] font-semibold text-[#374151]">
+            <span className="text-[12px] font-semibold text-hr-text">
               Last working day
             </span>
             <input
@@ -423,7 +423,7 @@ function ResignationForm({
             />
           </label>
           <label className="block">
-            <span className="text-[12px] font-semibold text-[#374151]">
+            <span className="text-[12px] font-semibold text-hr-text">
               Exit date
             </span>
             <input
@@ -517,26 +517,26 @@ export default function ExitProcessPage() {
   }, [load]);
 
   return (
-    <div className="min-h-full bg-[#F5F7FA] pb-[calc(5rem+env(safe-area-inset-bottom))] lg:pb-10">
-      <div className="sticky top-0 z-20 border-b border-[#E4E7EC] bg-white/95 backdrop-blur-sm lg:static lg:border-0 lg:bg-transparent">
-        <div className="mx-auto flex max-w-3xl items-center gap-2 px-4 py-3 lg:max-w-4xl lg:px-0 lg:py-0 lg:pt-2">
+    <div className="pb-2">
+      <div className="hrms-card">
+        <div className="flex items-center gap-2 px-4 py-4 sm:px-5">
           <Link
             href={homeHref}
-            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-[#E4E7EC] text-[#374151] transition hover:bg-[#F5F7FA] lg:hidden"
+            className="hidden h-11 w-11 shrink-0 items-center justify-center rounded-lg border border-hr-line text-hr-text transition hover:bg-hr-subtle md:flex lg:hidden"
             aria-label="Back to home"
           >
             <ArrowLeft className="h-5 w-5" />
           </Link>
-          <div className="min-w-0 flex-1 lg:rounded-2xl lg:border lg:border-[#E4E7EC] lg:bg-white lg:px-6 lg:py-5 lg:shadow-sm lg:[border-top:3px_solid_#008CD3]">
+          <div className="min-w-0 flex-1">
             <div className="flex flex-wrap items-start justify-between gap-3">
               <div>
-                <p className="hidden text-[11px] font-bold uppercase tracking-wide text-[#008CD3] lg:block">
+                <p className="hidden text-[11px] font-semibold uppercase tracking-wide text-hr-primary lg:block">
                   Employee services
                 </p>
-                <h1 className="text-[16px] font-semibold text-[#111827] lg:text-2xl">
+                <h1 className="text-[18px] font-semibold leading-7 text-hr-ink">
                   Exit process
                 </h1>
-                <p className="mt-0.5 text-[12px] text-[#6B7280] lg:mt-1 lg:text-sm">
+                <p className="mt-0.5 text-[12px] text-hr-muted lg:mt-1 lg:text-sm">
                   View your resignation status or submit a new request.
                 </p>
               </div>
@@ -557,15 +557,15 @@ export default function ExitProcessPage() {
         </div>
       </div>
 
-      <div className="mx-auto max-w-3xl px-4 pt-4 lg:max-w-4xl lg:px-0 lg:pt-6">
+      <div className="pt-4">
         {loading ? (
-          <div className="flex flex-col items-center justify-center gap-3 py-20 text-[#6B7280]">
-            <Loader2 className="h-8 w-8 animate-spin text-[#008CD3]" />
+          <div className="flex flex-col items-center justify-center gap-3 py-20 text-hr-muted">
+            <Loader2 className="h-8 w-8 animate-spin text-hr-primary" />
             <p className="text-[13.5px]">Loading your exit process…</p>
           </div>
         ) : loadError ? (
-          <div className="rounded-xl border border-[#FFCDD2] bg-[#FFECEC] px-4 py-8 text-center">
-            <p className="text-[13.5px] font-medium text-[#C62828]">{loadError}</p>
+          <div className="rounded-xl border border-hr-absent/25 bg-hr-absent-soft px-4 py-8 text-center">
+            <p className="text-[13.5px] font-medium text-hr-absent-ink">{loadError}</p>
             <button
               type="button"
               onClick={() => void load()}
@@ -578,15 +578,15 @@ export default function ExitProcessPage() {
           <ExitProcessView data={exitProcess} />
         ) : showApplyForm ? (
           <div className="space-y-4">
-            <div className="flex items-start gap-3 rounded-xl border border-[#E8F4FB] bg-[#F5FAFD] px-4 py-4">
-              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#E8F4FB] text-[#008CD3]">
+            <div className="flex items-start gap-3 rounded-xl border border-hr-line bg-hr-subtle px-4 py-4">
+              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-hr-fill text-hr-primary">
                 <Briefcase className="h-5 w-5" />
               </span>
               <div>
-                <p className="text-[13.5px] font-semibold text-[#111827]">
+                <p className="text-[13.5px] font-semibold text-hr-ink">
                   No active exit process
                 </p>
-                <p className="mt-1 text-[12px] text-[#6B7280]">
+                <p className="mt-1 text-[12px] text-hr-muted">
                   You have not submitted a resignation yet. Complete the form
                   below to start your exit request.
                 </p>

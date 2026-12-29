@@ -42,11 +42,11 @@ function Viewer({ name, image }: Shown) {
 
   return createPortal(
     <div role="dialog" aria-modal="true" aria-label={`Photo of ${name}`} onMouseDown={(e) => e.target === e.currentTarget && close()}
-      className="drawer-backdrop-enter fixed inset-0 z-[100010] flex flex-col items-center justify-center gap-5 bg-[#100a34]/90 p-4 backdrop-blur-md [font-family:var(--font-inter),system-ui,sans-serif]">
+      className="drawer-backdrop-enter fixed inset-0 z-[100010] flex flex-col items-center justify-center gap-5 bg-hr-nav/90 p-4 [font-family:var(--font-inter),system-ui,sans-serif]">
       <button ref={closeRef} type="button" onClick={close} aria-label="Close" className={`${round} absolute right-4 top-4 z-10`}><FaXmark aria-hidden /></button>
       <div ref={ref} {...handlers} onDoubleClick={() => (place.zoom > 1 ? setPlace(CENTRE) : zoomTo(2.5))}
-        className={`success-banner-enter relative aspect-square w-[min(92vw,calc(100dvh-190px),640px)] touch-none select-none overflow-hidden rounded-[28px] bg-white/5 shadow-[0_30px_80px_rgba(0,0,0,0.5)] ${place.zoom > 1 ? (moving ? "cursor-grabbing" : "cursor-grab") : "cursor-zoom-in"}`}>
-        {state === "failed" ? <p className="flex h-full items-center justify-center px-6 text-center text-[14px] text-[#d3caf7]">This photo could not be opened.</p> : (
+        className={`success-banner-enter relative aspect-square w-[min(92vw,calc(100dvh-190px),640px)] touch-none select-none overflow-hidden rounded-xl bg-white/5 ${place.zoom > 1 ? (moving ? "cursor-grabbing" : "cursor-grab") : "cursor-zoom-in"}`}>
+        {state === "failed" ? <p className="flex h-full items-center justify-center px-6 text-center text-[14px] text-hr-nav-text">This photo could not be opened.</p> : (
           <img src={image} alt={`Photo of ${name}`} draggable={false} onLoad={() => setState("ready")} onError={() => setState("failed")}
             className={`h-full w-full object-contain ${moving ? "" : "transition-transform duration-150"}`} style={{ transform: `translate(${place.x * 100}%, ${place.y * 100}%) scale(${place.zoom})` }} />
         )}

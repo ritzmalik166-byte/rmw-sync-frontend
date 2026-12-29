@@ -1899,7 +1899,7 @@ export default function GetEmployeeClient({ userId }: { userId: string }) {
   if (loading) return <HomeSkeleton />;
   if (!data) {
     return (
-      <div className="space-y-3 text-[#0b0b4f] [font-family:var(--font-inter),system-ui,sans-serif]">
+      <div className="space-y-3 text-hr-ink [font-family:var(--font-inter),system-ui,sans-serif]">
         <Notice error={error ?? "This employee could not be loaded."} />
         <div className="flex gap-2"><Link href={employeesHref} className={QUIET}><FaArrowLeft aria-hidden /> Employees</Link><button type="button" onClick={refreshAll} className={QUIET}><FaArrowRotateRight aria-hidden /> Try again</button></div>
       </div>
@@ -1945,13 +1945,13 @@ export default function GetEmployeeClient({ userId }: { userId: string }) {
     <HomeCard icon={<FaCalendarCheck />} iconClassName={TONE.green} title="Attendance" subtitle={month} className={`flex h-full flex-col ${className}`} bodyClassName="flex flex-1 flex-col"
       action={fullAttendanceHref ? <Link href={fullAttendanceHref} className={LINK}>Full history</Link> : null}>
       <HistoryTiles items={[
-        { k: "Present", v: present, icon: <FaCheck />, bg: "bg-[#d9f3e0]", fg: "text-[#0a9f55]" }, { k: "Late", v: late, icon: <FaRegClock />, bg: "bg-[#fee0c0]", fg: "text-[#c25700]" }, { k: "Absent", v: absent, icon: <FaXmark />, bg: "bg-[#fdd9de]", fg: "text-[#c4123b]" },
+        { k: "Present", v: present, icon: <FaCheck />, bg: "bg-hr-success-soft", fg: "text-hr-success-ink" }, { k: "Late", v: late, icon: <FaRegClock />, bg: "bg-hr-late-soft", fg: "text-hr-late-ink" }, { k: "Absent", v: absent, icon: <FaXmark />, bg: "bg-hr-absent-soft", fg: "text-hr-absent-ink" },
       ]} />
-      <div className="mt-3 flex items-center gap-3.5 rounded-xl border border-[#d3ebdb] bg-[#eef9f0] px-3.5 py-2">
+      <div className="mt-3 flex items-center gap-3.5 rounded-xl border border-hr-success/25 bg-hr-success-soft px-3.5 py-2">
         <ProgressRing value={attendanceRate ?? 0} label={attendanceRate == null ? "No attendance yet" : `${attendanceRate}% attendance`} />
         <div>
-          <p className="text-[17px] font-bold leading-6 tracking-[-0.03em] tabular-nums">{attendanceRate == null ? "—" : `${attendanceRate}%`}</p>
-          <p className="text-[12px] leading-5 text-[#3b3f6b]">{attendanceRate == null ? "No attendance this month" : "Attendance this month"}</p>
+          <p className="text-[17px] font-semibold leading-6 tabular-nums">{attendanceRate == null ? "—" : `${attendanceRate}%`}</p>
+          <p className="text-[12px] leading-5 text-hr-text">{attendanceRate == null ? "No attendance this month" : "Attendance this month"}</p>
         </div>
       </div>
     </HomeCard>
@@ -1960,13 +1960,13 @@ export default function GetEmployeeClient({ userId }: { userId: string }) {
   const side = "grid min-w-0 items-start gap-[14px] md:max-xl:grid-cols-2";
 
   return (
-    <div className="space-y-4 text-[#0b0b4f] [font-family:var(--font-inter),system-ui,sans-serif]">
+    <div className="space-y-4 text-hr-ink [font-family:var(--font-inter),system-ui,sans-serif]">
       <div className="grid gap-[14px] xl:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
         <HistoryHero title={employeeName} subtitle={[role === "—" ? "Employee" : role, orgName].join(" · ")}
           art={(
             <button type="button" disabled={!canZoom} onClick={() => openPhoto(employeeName, profileImageUrl ?? "")} aria-label={`View ${employeeName}'s photo`}
-              className="shrink-0 rounded-full bg-gradient-to-br from-[#fba806] via-[#f3184a] to-[#6b42e0] p-[3px] shadow-[0_6px_14px_rgba(90,52,203,0.28)] transition enabled:active:scale-95">
-              <UserAvatar view={false} name={employeeName} image={profileImageUrl} className="h-[62px] w-[62px] rounded-full border-[3px] border-[#fbf0e6] text-[25px] sm:h-[81px] sm:w-[81px] sm:text-[33.5px]" />
+              className="shrink-0 rounded-full bg-hr-late p-[3px] transition enabled:active:scale-95">
+              <UserAvatar view={false} name={employeeName} image={profileImageUrl} className="h-[62px] w-[62px] rounded-full border-[3px] border-hr-line text-[25px] sm:h-[81px] sm:w-[81px] sm:text-[33.5px]" />
             </button>
           )}
           actions={(
@@ -1989,8 +1989,8 @@ export default function GetEmployeeClient({ userId }: { userId: string }) {
         <section className="hrms-card flex flex-col gap-3 px-4 py-3.5 sm:flex-row sm:items-center sm:px-[21px]">
           <span className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-[14px] max-sm:hidden ${TONE.orange}`} aria-hidden><FaRightFromBracket /></span>
           <div className="min-w-0 flex-1">
-            <h2 className="text-[13.5px] font-bold leading-5">{exitPending ? "Exit request waiting" : exitInProgress ? "Exit in progress" : "Exit record"}</h2>
-            <p className="text-[12px] leading-[18px] text-[#4a4d78]">Status: {formatLabel(exitRow.application_status)}</p>
+            <h2 className="text-[13.5px] font-semibold leading-5">{exitPending ? "Exit request waiting" : exitInProgress ? "Exit in progress" : "Exit record"}</h2>
+            <p className="text-[12px] leading-[18px] text-hr-muted">Status: {formatLabel(exitRow.application_status)}</p>
           </div>
           {viewerCanManageExit ? (
             <div className="flex flex-wrap gap-2 max-sm:*:flex-1">
@@ -2014,11 +2014,11 @@ export default function GetEmployeeClient({ userId }: { userId: string }) {
           <div className="grid min-w-0 gap-[14px]">
             <HomeCard icon={<FaAddressCard />} iconClassName={TONE.purple} title="Personal details" subtitle="Contact, role and emergency">
               <dl className="grid grid-cols-1 gap-2.5 min-[420px]:grid-cols-2 md:grid-cols-3">
-                <Fact label="Email" icon={<FaEnvelope />} tone="red" value={info?.user_email ? <a href={`mailto:${info.user_email}`} className="hover:text-[#5a34cb] hover:underline">{info.user_email}</a> : null} />
-                <Fact label="Phone" icon={<FaMobileScreenButton />} tone="blue" value={info?.user_phone ? <a href={`tel:${info.user_phone}`} className="hover:text-[#5a34cb] hover:underline">{info.user_phone}</a> : null} />
+                <Fact label="Email" icon={<FaEnvelope />} tone="red" value={info?.user_email ? <a href={`mailto:${info.user_email}`} className="hover:text-hr-primary hover:underline">{info.user_email}</a> : null} />
+                <Fact label="Phone" icon={<FaMobileScreenButton />} tone="blue" value={info?.user_phone ? <a href={`tel:${info.user_phone}`} className="hover:text-hr-primary hover:underline">{info.user_phone}</a> : null} />
                 <Fact label="Role" icon={<FaBriefcase />} tone="orange" value={role} />
                 <Fact label="Emergency contact" icon={<FaUserGroup />} tone="green" value={asText(info?.emergency_contact_name)} />
-                <Fact label="Emergency number" icon={<FaPhone />} tone="yellow" value={info?.emergency_number ? <a href={`tel:${info.emergency_number}`} className="hover:text-[#5a34cb] hover:underline">{String(info.emergency_number)}</a> : null} />
+                <Fact label="Emergency number" icon={<FaPhone />} tone="yellow" value={info?.emergency_number ? <a href={`tel:${info.emergency_number}`} className="hover:text-hr-primary hover:underline">{String(info.emergency_number)}</a> : null} />
                 <Fact label="Relation" icon={<FaHeart />} tone="red" value={formatLabel(info?.relation_blood_line)} />
               </dl>
             </HomeCard>
@@ -2050,7 +2050,7 @@ export default function GetEmployeeClient({ userId }: { userId: string }) {
               {employeeHasBankInfo ? (
                 <dl className="space-y-2.5 text-[12.5px] leading-5">
                   {([["Account holder", asText(info?.account_holder_name)], ["Bank", asText(info?.bank_name)], ["Branch", asText(info?.bank_branch)], ["Account number", maskAccountNumber(info?.account_number)], ["IFSC", asText(info?.ifsc_code)], ["UAN", asText(info?.uan_number)]] as const).map(([k, v]) => (
-                    <div key={k} className="flex justify-between gap-4"><dt className="shrink-0 text-[#4a4d78]">{k}</dt><dd className="min-w-0 text-right font-semibold [overflow-wrap:anywhere]">{v}</dd></div>
+                    <div key={k} className="flex justify-between gap-4"><dt className="shrink-0 text-hr-muted">{k}</dt><dd className="min-w-0 text-right font-semibold [overflow-wrap:anywhere]">{v}</dd></div>
                   ))}
                 </dl>
               ) : <AddTile icon={<FaBuildingColumns />} title="Add bank details" text="Needed to pay salary" onClick={openBankAdd} />}
@@ -2059,7 +2059,7 @@ export default function GetEmployeeClient({ userId }: { userId: string }) {
             <HomeCard icon={<FaClockRotateLeft />} iconClassName={TONE.yellow} title="Recent activity" subtitle="Leave, files, assets and punches">
               {activity.length ? (
                 <ul className="max-h-[330px] space-y-2 overflow-y-auto [scrollbar-width:thin]">
-                  {activity.map((a) => <Row key={a.key} icon={a.icon} tone={a.tone} title={a.title} sub={a.text} pill={<span className="shrink-0 text-[11.5px] text-[#4a4d78]">{a.when}</span>} />)}
+                  {activity.map((a) => <Row key={a.key} icon={a.icon} tone={a.tone} title={a.title} sub={a.text} pill={<span className="shrink-0 text-[11.5px] text-hr-muted">{a.when}</span>} />)}
                 </ul>
               ) : <HomeEmpty>Nothing has happened yet.</HomeEmpty>}
             </HomeCard>
@@ -2099,8 +2099,8 @@ export default function GetEmployeeClient({ userId }: { userId: string }) {
           <div className={side}>
             <HomeCard icon={<FaChartSimple />} iconClassName={TONE.green} title="Month totals" subtitle={month}>
               {monthFacts.length ? (
-                <dl className="divide-y divide-[#efe8f3] text-[12.5px] leading-5">
-                  {monthFacts.map(([k, v]) => <div key={k} className="flex justify-between gap-4 py-1.5 first:pt-0"><dt className="text-[#4a4d78]">{k}</dt><dd className="font-bold tabular-nums">{v}</dd></div>)}
+                <dl className="divide-y divide-hr-line text-[12.5px] leading-5">
+                  {monthFacts.map(([k, v]) => <div key={k} className="flex justify-between gap-4 py-1.5 first:pt-0"><dt className="text-hr-muted">{k}</dt><dd className="font-semibold tabular-nums">{v}</dd></div>)}
                 </dl>
               ) : <HomeEmpty>No totals for this month.</HomeEmpty>}
               <AttendanceRules orgId={orgId} />
@@ -2180,8 +2180,8 @@ export default function GetEmployeeClient({ userId }: { userId: string }) {
                     const total = asNumber(r.total_leaves), left = asNumber(r.remaining_leaves);
                     return (
                       <li key={String(r.id ?? i)}>
-                        <div className="flex items-baseline justify-between gap-3 text-[12.5px] leading-5"><span className="truncate text-[#23265a]">{formatMonthYear(r.month, r.year)}</span><span className="shrink-0 tabular-nums text-[#4a4d78]"><b className="text-[13.5px] font-bold text-[#0b0b4f]">{left}</b> of {total}</span></div>
-                        <div className="mt-1 h-[7px] overflow-hidden rounded-full bg-[#e6e2ee]"><div className="h-full rounded-full bg-[#0b9a55]" style={{ width: `${total ? Math.min(100, Math.max(0, (left / total) * 100)) : 0}%` }} /></div>
+                        <div className="flex items-baseline justify-between gap-3 text-[12.5px] leading-5"><span className="truncate text-hr-ink">{formatMonthYear(r.month, r.year)}</span><span className="shrink-0 tabular-nums text-hr-muted"><b className="text-[13.5px] font-semibold text-hr-ink">{left}</b> of {total}</span></div>
+                        <div className="mt-1 h-[7px] overflow-hidden rounded-full bg-hr-fill"><div className="h-full rounded-full bg-hr-success" style={{ width: `${total ? Math.min(100, Math.max(0, (left / total) * 100)) : 0}%` }} /></div>
                       </li>
                     );
                   })}
@@ -2268,7 +2268,7 @@ export default function GetEmployeeClient({ userId }: { userId: string }) {
               <Fragment key={d.address_type}>
                 <AddressForm draft={d} disabled={addressAdding && i === 1 && sameAsPermanent} onChange={(field, value) => updateAddressDraft(i, field, value)} />
                 {addressAdding && i === 0 ? (
-                  <label className="flex cursor-pointer items-center gap-2.5 rounded-xl bg-[#f1ecff] px-3.5 py-2.5 text-[12.5px] font-semibold"><input type="checkbox" checked={sameAsPermanent} onChange={(e) => toggleSameAsPermanent(e.target.checked)} className="h-4 w-4 accent-[#5a34cb]" /> Current address is the same</label>
+                  <label className="flex cursor-pointer items-center gap-2.5 rounded-xl bg-hr-fill px-3.5 py-2.5 text-[12.5px] font-semibold"><input type="checkbox" checked={sameAsPermanent} onChange={(e) => toggleSameAsPermanent(e.target.checked)} className="h-4 w-4 accent-hr-primary" /> Current address is the same</label>
                 ) : null}
               </Fragment>
             ))}
@@ -2321,8 +2321,8 @@ export default function GetEmployeeClient({ userId }: { userId: string }) {
           <Notice error={assetError} />
           <div className="space-y-3">
             {assetDraftRows.map((row, i) => (
-              <section key={row.key} className="rounded-2xl border border-[#e9e0ee] bg-white/70 p-3.5">
-                <header className="mb-3 flex items-center justify-between"><h3 className="text-[13px] font-bold">Asset {i + 1}</h3>
+              <section key={row.key} className="rounded-xl border border-hr-line bg-white p-3.5">
+                <header className="mb-3 flex items-center justify-between"><h3 className="text-[13px] font-semibold">Asset {i + 1}</h3>
                   {assetDraftRows.length > 1 ? <button type="button" onClick={() => setAssetDraftRows((rows) => rows.filter((r) => r.key !== row.key))} className={MINI_RED}><FaTrashCan aria-hidden /> Remove</button> : null}</header>
                 <div className="grid gap-3 sm:grid-cols-2">
                   <Field label="Name" required full><input value={row.asset_name} onChange={(e) => setDraftRow(row.key, { asset_name: e.target.value })} placeholder="e.g. MacBook Pro 14" className={INPUT} /></Field>
@@ -2344,7 +2344,7 @@ export default function GetEmployeeClient({ userId }: { userId: string }) {
             <div className="space-y-3">
               {assetViewTarget.asset_image_url ? (isPdf(assetViewTarget.asset_image_url)
                 ? <a href={assetViewTarget.asset_image_url} target="_blank" rel="noopener noreferrer" className={LINK}><FaFileLines aria-hidden /> Open the attached PDF</a>
-                : <img src={assetViewTarget.asset_image_url} alt="" className="max-h-52 w-full rounded-xl border border-[#e9e0ee] bg-white object-contain" />) : null}
+                : <img src={assetViewTarget.asset_image_url} alt="" className="max-h-52 w-full rounded-xl border border-hr-line bg-white object-contain" />) : null}
               <dl className="grid gap-2.5 min-[420px]:grid-cols-2">
                 <Fact label="Status" value={formatLabel(assetViewTarget.asset_status)} icon={<FaCheck />} tone="green" />
                 <Fact label="Returned" value={assetViewTarget.is_returned ? "Yes" : "No"} icon={<FaArrowRotateRight />} tone="orange" />
@@ -2352,7 +2352,7 @@ export default function GetEmployeeClient({ userId }: { userId: string }) {
                 <Fact label="Added" value={formatDateTime(assetViewTarget.created_at)} icon={<FaCalendarDay />} tone="blue" />
                 <Fact label="Updated" value={formatDateTime(assetViewTarget.updated_at)} icon={<FaClockRotateLeft />} tone="yellow" />
               </dl>
-              {assetViewTarget.asset_summary ? <p className="rounded-xl bg-[#f6f2ff] px-3.5 py-2.5 text-[12.5px] leading-5">{assetViewTarget.asset_summary}</p> : null}
+              {assetViewTarget.asset_summary ? <p className="rounded-xl bg-hr-subtle px-3.5 py-2.5 text-[12.5px] leading-5">{assetViewTarget.asset_summary}</p> : null}
             </div>
           )}
         </LeaveSheet>
@@ -2431,7 +2431,7 @@ export default function GetEmployeeClient({ userId }: { userId: string }) {
                   <><Fact label="Checked by" value={asText(referenceViewTarget.verification_by_name)} icon={<FaUserCheck />} tone="green" /><Fact label="Checked on" value={formatDateTime(referenceViewTarget.verified_at)} icon={<FaClock />} tone="blue" /></>
                 ) : null}
               </dl>
-              {referenceViewTarget.verification_notes ? <p className="rounded-xl bg-[#f6f2ff] px-3.5 py-2.5 text-[12.5px] leading-5">{referenceViewTarget.verification_notes}</p> : null}
+              {referenceViewTarget.verification_notes ? <p className="rounded-xl bg-hr-subtle px-3.5 py-2.5 text-[12.5px] leading-5">{referenceViewTarget.verification_notes}</p> : null}
             </div>
           )}
         </LeaveSheet>

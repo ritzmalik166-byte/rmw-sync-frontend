@@ -68,8 +68,8 @@ export function TaskForm({ desk, task, person, department, send, onClose, onDone
         {error ? <ErrorNote>{error}</ErrorNote> : null}
         <label className="block"><span className={LABEL}>Task</span><input value={v.title} onChange={set("title")} required maxLength={255} data-autofocus placeholder="Prepare the monthly report" className={FIELD} /></label>
         <PeopleField label={task ? "Assigned to" : "Assign to"} choices={choices} value={people} onChange={setPeople} single={Boolean(task)} empty="No one chosen yet" />
-        {task && people[0] !== task.employee_id ? <p className="-mt-2 text-[12px] text-[#94480a]">The new person starts this task from the beginning.</p> : null}
-        <label className="block"><span className={LABEL}>Details <span className="font-normal text-[#5c5f82]">(optional)</span></span><textarea value={v.description} onChange={set("description")} maxLength={5000} rows={3} placeholder="What should be done, and what should the result look like?" className={AREA} /></label>
+        {task && people[0] !== task.employee_id ? <p className="-mt-2 text-[12px] text-hr-late-ink">The new person starts this task from the beginning.</p> : null}
+        <label className="block"><span className={LABEL}>Details <span className="font-normal text-hr-muted">(optional)</span></span><textarea value={v.description} onChange={set("description")} maxLength={5000} rows={3} placeholder="What should be done, and what should the result look like?" className={AREA} /></label>
         <div><span className={LABEL}>Priority</span><Choice label="Priority" options={PRIORITIES} value={v.priority} onChange={(priority) => setV((now) => ({ ...now, priority }))} /></div>
         <div className="grid grid-cols-2 gap-3 min-[480px]:grid-cols-[1fr_1fr_auto]">
           <label className="block max-[479px]:col-span-2"><span className={LABEL}>Start</span><input type="date" value={v.start_date} onChange={set("start_date")} required className={FIELD} /></label>
@@ -117,24 +117,24 @@ export function TaskSheet({ orgId, id, version, send, onClose, onEdit }: { orgId
           <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-[12px]"><StageChip stage={taskStage(t)} /><PriorityFlag priority={t.task_priority} /><DueText task={t} now={new Date().getTime()} /></div>
           <TrackSteps stage={taskStage(t)} />
           {t.can_review ? (
-            <label className="block rounded-2xl bg-[#f1ecff] p-3.5"><span className={LABEL}>{t.employee_name} finished this task. Your note</span>
+            <label className="block rounded-xl bg-hr-fill p-3.5"><span className={LABEL}>{t.employee_name} finished this task. Your note</span>
               <textarea value={remarks} onChange={(e) => setRemarks(e.target.value)} maxLength={2000} rows={2} placeholder="Needed only when you send it back" className={AREA} /></label>
           ) : null}
-          <p className="whitespace-pre-wrap text-[13px] leading-[22px] text-[#23265a] [overflow-wrap:anywhere]">{t.task_description?.trim() || "No details were added."}</p>
-          {t.manager_remarks ? <div className="rounded-2xl bg-[#fff1de] p-3.5"><p className="text-[12px] font-bold text-[#94480a]">Manager’s note</p><p className="mt-0.5 whitespace-pre-wrap text-[13px] leading-5 [overflow-wrap:anywhere]">{t.manager_remarks}</p></div> : null}
-          <dl className="grid grid-cols-1 gap-x-5 gap-y-3 border-y border-[#e9e0e6] py-4 text-[13px] min-[420px]:grid-cols-2">
-            <div className="flex min-w-0 items-center gap-2.5"><UserAvatar name={t.employee_name} image={t.employee_image} className="h-8 w-8 rounded-full text-[13.5px]" /><div className="min-w-0"><dt className="text-[11.5px] leading-4 text-[#4a4d78]">Assigned to</dt><dd className="truncate font-semibold">{t.employee_name}</dd></div></div>
+          <p className="whitespace-pre-wrap text-[13px] leading-[22px] text-hr-ink [overflow-wrap:anywhere]">{t.task_description?.trim() || "No details were added."}</p>
+          {t.manager_remarks ? <div className="rounded-xl bg-hr-late-soft p-3.5"><p className="text-[12px] font-semibold text-hr-late-ink">Manager’s note</p><p className="mt-0.5 whitespace-pre-wrap text-[13px] leading-5 [overflow-wrap:anywhere]">{t.manager_remarks}</p></div> : null}
+          <dl className="grid grid-cols-1 gap-x-5 gap-y-3 border-y border-hr-line py-4 text-[13px] min-[420px]:grid-cols-2">
+            <div className="flex min-w-0 items-center gap-2.5"><UserAvatar name={t.employee_name} image={t.employee_image} className="h-8 w-8 rounded-full text-[13.5px]" /><div className="min-w-0"><dt className="text-[11.5px] leading-4 text-hr-muted">Assigned to</dt><dd className="truncate font-semibold">{t.employee_name}</dd></div></div>
             {[["Department", t.department_name ?? "None"], ["Assigned by", t.assigned_by_name], ["Reviewed by", t.reporting_manager_name], ["Start", localDate(t.task_start_date, { day: "numeric", month: "short", year: "numeric" })], ["Deadline", stamp(t.task_deadline)]].map(([k, x]) => (
-              <div key={k} className="min-w-0"><dt className="text-[11.5px] leading-4 text-[#4a4d78]">{k}</dt><dd className="truncate font-semibold">{x}</dd></div>
+              <div key={k} className="min-w-0"><dt className="text-[11.5px] leading-4 text-hr-muted">{k}</dt><dd className="truncate font-semibold">{x}</dd></div>
             ))}
           </dl>
           <section>
-            <h3 className="text-[13.5px] font-bold">What happened</h3>
+            <h3 className="text-[13.5px] font-semibold">What happened</h3>
             <ol className="mt-2.5 space-y-3">
               {data.events.map((e) => (
                 <li key={e.id} className="flex gap-3">
                   <span className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-[11.5px] ${EVENT[e.event].cls}`} aria-hidden>{EVENT[e.event].icon}</span>
-                  <div className="min-w-0 text-[12.5px] leading-[19px]"><p><b>{e.actor_name ?? "Someone"}</b> {EVENT[e.event].text}</p>{e.note ? <p className="text-[#4a4d78] [overflow-wrap:anywhere]">{e.note}</p> : null}<p className="text-[11.5px] text-[#5c5f82]">{stamp(e.created_at)}</p></div>
+                  <div className="min-w-0 text-[12.5px] leading-[19px]"><p><b>{e.actor_name ?? "Someone"}</b> {EVENT[e.event].text}</p>{e.note ? <p className="text-hr-muted [overflow-wrap:anywhere]">{e.note}</p> : null}<p className="text-[11.5px] text-hr-muted">{stamp(e.created_at)}</p></div>
                 </li>
               ))}
             </ol>

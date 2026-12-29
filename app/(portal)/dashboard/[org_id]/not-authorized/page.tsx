@@ -9,19 +9,19 @@ export default function NotAuthorizedPage() {
 
   return (
     <section className="mx-auto flex min-h-[60vh] max-w-lg flex-col items-center justify-center px-6 py-16 text-center">
-      <p className="text-[11px] font-semibold uppercase tracking-[0.15em] text-slate-500">
+      <p className="text-[11px] font-semibold uppercase tracking-[0.15em] text-hr-muted">
         Access denied
       </p>
-      <h1 className="mt-3 text-2xl font-bold text-[#0C123A]">
+      <h1 className="mt-3 text-2xl font-semibold text-hr-ink">
         You Are Not Authorized to View This Page
       </h1>
-      <p className="mt-3 text-sm text-slate-600">
+      <p className="mt-3 text-sm text-hr-muted">
         This page is not included in your organization&apos;s assigned features or sub-features.
         Contact your administrator if you believe this is a mistake.
       </p>
       <Link
         href={`/dashboard/${orgId}/home`}
-        className="mt-8 inline-flex rounded-lg bg-[#0C123A] px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-[#1a2564]"
+        className="mt-8 inline-flex rounded-lg bg-hr-nav px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-hr-primary"
       >
         Go to Home
       </Link>

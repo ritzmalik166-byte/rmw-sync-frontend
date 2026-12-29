@@ -64,7 +64,7 @@ export default function PhotoStudio({ orgId, userId, name, image, onSaved, onClo
 
   // sending is most of the bar; storing the photo is the rest, and the server cannot tell how far that is
   const percent = saving ? Math.round(sent * 90) : 0;
-  const choice = "flex w-full items-center gap-3.5 rounded-2xl border border-[#e9e0ee] bg-white/75 p-3.5 text-left transition hover:border-[#5a34cb]/60 hover:bg-white active:scale-[0.99] disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-[#5a34cb]";
+  const choice = "flex w-full items-center gap-3.5 rounded-xl border border-hr-line bg-white p-3.5 text-left transition hover:border-hr-primary/60 hover:bg-white active:scale-[0.99] disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-hr-primary";
 
   return (
     <LeaveSheet wide={view !== "start"} busy={busy} onClose={onClose} icon={view === "avatar" ? <FaFaceSmile /> : <FaCamera />}
@@ -72,9 +72,9 @@ export default function PhotoStudio({ orgId, userId, name, image, onSaved, onClo
       subtitle={view === "start" ? "Your colleagues can see it" : view === "photo" ? "Crop, zoom and add a filter" : "Change the skin, hair, eyes, beard, glasses and more"}
       footer={view === "start" ? null : saving ? (
         <div className="w-full! py-1" role="status">
-          <div className="flex justify-between text-[12.5px] font-semibold"><span>{sent < 1 ? "Uploading your picture" : "Almost done, saving it"}</span><span className="tabular-nums text-[#5a34cb]">{percent}%</span></div>
-          <div role="progressbar" aria-label="Upload" aria-valuemin={0} aria-valuemax={100} aria-valuenow={percent} className="mt-2 h-2.5 overflow-hidden rounded-full bg-[#e9e4f2]">
-            <div className={`h-full rounded-full bg-gradient-to-r from-[#8b5cf6] to-[#5a34cb] transition-[width] duration-300 ${sent >= 1 ? "animate-pulse" : ""}`} style={{ width: `${Math.max(3, percent)}%` }} />
+          <div className="flex justify-between text-[12.5px] font-semibold"><span>{sent < 1 ? "Uploading your picture" : "Almost done, saving it"}</span><span className="tabular-nums text-hr-primary">{percent}%</span></div>
+          <div role="progressbar" aria-label="Upload" aria-valuemin={0} aria-valuemax={100} aria-valuenow={percent} className="mt-2 h-2.5 overflow-hidden rounded-full bg-hr-fill">
+            <div className={`h-full rounded-full bg-hr-leave transition-[width] duration-300 ${sent >= 1 ? "animate-pulse" : ""}`} style={{ width: `${Math.max(3, percent)}%` }} />
           </div>
         </div>
       ) : (
@@ -85,26 +85,26 @@ export default function PhotoStudio({ orgId, userId, name, image, onSaved, onClo
         </>
       )}>
       <input ref={fileRef} type="file" accept="image/*" className="hidden" aria-label="Choose a photo" onChange={(e) => { const file = e.target.files?.[0]; e.target.value = ""; if (file) void open(() => openPicture(file)); }} />
-      {error ? <p role="alert" className="mb-4 rounded-xl bg-[#fdd9de] px-3.5 py-2.5 text-[12.5px] text-[#a50e30]">{error}</p> : null}
+      {error ? <p role="alert" className="mb-4 rounded-xl bg-hr-absent-soft px-3.5 py-2.5 text-[12.5px] text-hr-absent-ink">{error}</p> : null}
 
       {view === "start" ? (
         <div onDragOver={(e) => { e.preventDefault(); setOver(true); }} onDragLeave={(e) => { if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setOver(false); }} onDrop={onDrop} className="space-y-3">
           <div className="flex flex-col items-center gap-2 pb-2">
-            <UserAvatar name={name} image={image} className="h-36 w-36 rounded-full text-[58px] shadow-[0_10px_26px_rgba(60,40,140,0.25)]" />
-            {current ? <p className="text-[12px] text-[#4a4d78]">Click it to see it large</p> : null}
+            <UserAvatar name={name} image={image} className="h-36 w-36 rounded-full text-[58px]" />
+            {current ? <p className="text-[12px] text-hr-muted">Click it to see it large</p> : null}
           </div>
-          <button type="button" disabled={busy} onClick={() => fileRef.current?.click()} className={`${choice} ${over ? "border-[#5a34cb]! bg-[#f1ecff]!" : ""}`}>
-            <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-[#ece5ff] text-[17px] text-[#5a34cb]" aria-hidden><FaCloudArrowUp /></span>
-            <span><span className="block text-[13.5px] font-semibold">{opening ? "Opening the photo…" : "Choose a photo"}</span><span className="block text-[12px] text-[#4a4d78]">JPG, PNG or WebP. You can also drop it here</span></span>
+          <button type="button" disabled={busy} onClick={() => fileRef.current?.click()} className={`${choice} ${over ? "border-hr-primary! bg-hr-fill!" : ""}`}>
+            <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-hr-half-soft text-[17px] text-hr-primary" aria-hidden><FaCloudArrowUp /></span>
+            <span><span className="block text-[13.5px] font-semibold">{opening ? "Opening the photo…" : "Choose a photo"}</span><span className="block text-[12px] text-hr-muted">JPG, PNG or WebP. You can also drop it here</span></span>
           </button>
           <button type="button" disabled={busy} onClick={makeAvatar} className={choice}>
-            <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-[#fee0c0] text-[17px] text-[#a84a00]" aria-hidden><FaFaceSmile /></span>
-            <span><span className="block text-[13.5px] font-semibold">Make an avatar</span><span className="block text-[12px] text-[#4a4d78]">Anime, cartoon and more, with your own look</span></span>
+            <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-hr-late-soft text-[17px] text-hr-late-ink" aria-hidden><FaFaceSmile /></span>
+            <span><span className="block text-[13.5px] font-semibold">Make an avatar</span><span className="block text-[12px] text-hr-muted">Anime, cartoon and more, with your own look</span></span>
           </button>
           {current ? (
             <button type="button" disabled={busy} onClick={() => open(() => openSaved(current))} className={choice}>
-              <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-[#d9f3e0] text-[16px] text-[#0a7f45]" aria-hidden><FaPen /></span>
-              <span><span className="block text-[13.5px] font-semibold">Edit this picture</span><span className="block text-[12px] text-[#4a4d78]">Crop it again or add a filter</span></span>
+              <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-hr-success-soft text-[16px] text-hr-success-ink" aria-hidden><FaPen /></span>
+              <span><span className="block text-[13.5px] font-semibold">Edit this picture</span><span className="block text-[12px] text-hr-muted">Crop it again or add a filter</span></span>
             </button>
           ) : null}
         </div>

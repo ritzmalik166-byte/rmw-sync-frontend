@@ -36,7 +36,7 @@ export default function LateSettlementCard({ orgId, userId }: { orgId: string; u
     }
   }
 
-  if (done) return <p role="status" className="rounded-xl bg-[#c9ecd0] px-4 py-2.5 text-[12.5px] font-medium text-[#0a7040]">{done}</p>;
+  if (done) return <p role="status" className="rounded-xl bg-hr-success-soft px-4 py-2.5 text-[12.5px] font-medium text-hr-success-ink">{done}</p>;
   if (!pending || !data) return null;
   const left = data.leave_left;
   const fromLeave = Math.min(left, pending.penalty_days);
@@ -44,27 +44,27 @@ export default function LateSettlementCard({ orgId, userId }: { orgId: string; u
   const btn = "inline-flex min-h-11 items-center justify-center gap-2.5 rounded-xl px-4 py-2 text-[13px] font-semibold transition disabled:pointer-events-none disabled:opacity-50";
 
   return (
-    <section aria-labelledby="late-alert" className="flex flex-col gap-3.5 rounded-[18px] border border-[#f3c98f] bg-[#fff1de] p-4 text-[#0b0b4f] lg:flex-row lg:items-center lg:px-5">
-      <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-[#fb8c1a] text-[16.5px] text-white max-lg:hidden" aria-hidden><FaTriangleExclamation /></span>
+    <section aria-labelledby="late-alert" className="flex flex-col gap-3.5 rounded-xl border border-hr-late/25 bg-hr-late-soft p-4 text-hr-ink lg:flex-row lg:items-center lg:px-5">
+      <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-hr-late text-[16.5px] text-white max-lg:hidden" aria-hidden><FaTriangleExclamation /></span>
       <div className="min-w-0 flex-1">
-        <h2 id="late-alert" className="text-[14px] font-bold leading-6 tracking-[-0.02em]">
+        <h2 id="late-alert" className="text-[14px] font-semibold leading-6">
           {pending.late_count} lates in {MONTHS[pending.period_month - 1]} {pending.period_year} = {days(pending.penalty_days)} of leave
         </h2>
-        <p className="mt-0.5 text-[12.5px] leading-5 text-[#5a3a12]">
+        <p className="mt-0.5 text-[12.5px] leading-5 text-hr-late-ink">
           {left > 0
             ? <>Choose by <b>{fmtDate(pending.decide_by)}</b>. If nothing is chosen, casual leave is used automatically ({days(left)} left).</>
             : <>No casual leave is left, so {days(pending.penalty_days)} will be deducted from salary.</>}
         </p>
-        {error ? <p role="alert" className="mt-1.5 text-[12.5px] font-semibold text-[#9c0d2e]">{error}</p> : null}
+        {error ? <p role="alert" className="mt-1.5 text-[12.5px] font-semibold text-hr-absent-ink">{error}</p> : null}
       </div>
       {!userId ? (
         <div className="flex shrink-0 flex-col gap-2 sm:flex-row">
           {left > 0 ? (
-            <button type="button" disabled={busy !== null} onClick={() => void choose("leave")} className={`${btn} bg-gradient-to-r from-[#6b42e0] to-[#5a34cb] text-white hover:brightness-110`}>
+            <button type="button" disabled={busy !== null} onClick={() => void choose("leave")} className={`${btn} bg-hr-primary text-white`}>
               <FaCalendarCheck aria-hidden />{busy === "leave" ? "Saving…" : `Use ${days(fromLeave)} of leave${rest ? ` + ${days(rest)} salary` : ""}`}
             </button>
           ) : null}
-          <button type="button" disabled={busy !== null} onClick={() => void choose("salary")} className={`${btn} border border-[#e2c9a6] bg-white hover:border-[#5a34cb] hover:text-[#5a34cb]`}>
+          <button type="button" disabled={busy !== null} onClick={() => void choose("salary")} className={`${btn} border border-hr-late/25 bg-white hover:border-hr-primary hover:text-hr-primary`}>
             <FaWallet aria-hidden />{busy === "salary" ? "Saving…" : `Deduct ${days(pending.penalty_days)} of salary`}
           </button>
         </div>

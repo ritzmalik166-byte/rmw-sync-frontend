@@ -46,9 +46,9 @@ export default function MeetingRoom({ orgId, answer, start, onGone }: { orgId: s
 
   const screenLabel = local.isScreenShareEnabled ? "Stop sharing" : me?.screen === "yes" ? "Share screen" : me?.screen === "asked" ? "Waiting for host" : "Ask to share screen";
   return (
-    <div className="fixed inset-0 flex flex-col bg-[#120e3d] text-white [font-family:var(--font-inter),system-ui,sans-serif]">
+    <div className="fixed inset-0 flex flex-col bg-hr-nav text-white [font-family:var(--font-inter),system-ui,sans-serif]">
       <header className="flex h-14 shrink-0 items-center justify-between gap-4 px-4">
-        <div className="min-w-0"><h1 className="truncate text-[15px] font-bold leading-5">{state.meeting.title}</h1><p className="text-[12px] leading-4 text-white/75">Host: {owner ? "you" : state.meeting.owner_name}</p></div>
+        <div className="min-w-0"><h1 className="truncate text-[15px] font-semibold leading-5">{state.meeting.title}</h1><p className="text-[12px] leading-4 text-white/75">Host: {owner ? "you" : state.meeting.owner_name}</p></div>
         <p className="flex shrink-0 items-center gap-4 text-[12.5px] text-white/85"><span className="inline-flex items-center gap-2" aria-label={`${people.length} in the meeting`}><FaUsers aria-hidden /> {people.length}</span><span className="tabular-nums">{fmtLeft(Math.max(0, now - startOf(state.meeting)))}</span></p>
       </header>
 
@@ -66,11 +66,11 @@ export default function MeetingRoom({ orgId, answer, start, onGone }: { orgId: s
           )}
           {pages > 1 ? <nav aria-label="More people" className="flex items-center justify-center gap-3 text-[12.5px]"><button type="button" aria-label="Previous" disabled={!at} onClick={() => setPage(at - 1)} className="flex h-9 w-9 items-center justify-center rounded-full bg-white/10 disabled:opacity-40"><FaChevronLeft aria-hidden /></button><span className="tabular-nums">{at + 1} of {pages}</span><button type="button" aria-label="Next" disabled={at === pages - 1} onClick={() => setPage(at + 1)} className="flex h-9 w-9 items-center justify-center rounded-full bg-white/10 disabled:opacity-40"><FaChevronRight aria-hidden /></button></nav> : null}
           <div className="pointer-events-none absolute inset-x-0 top-2 z-10 flex flex-col items-center gap-2 px-2 [&>*]:pointer-events-auto">
-            {connected !== "yes" ? <p role="status" className="rounded-xl bg-[#ffc46b] px-4 py-2 text-[12.5px] font-semibold text-[#4a2a00]">{connected === "no" ? "Connecting…" : "Connection lost. Connecting again…"}</p> : null}
-            {needsClick ? <button type="button" onClick={actions.startAudio} className="rounded-xl bg-white px-4 py-2 text-[12.5px] font-semibold text-[#3d2596]">Click to hear the others</button> : null}
-            {toast ? <p role="status" className="rounded-xl bg-white px-4 py-2 text-[12.5px] font-medium text-[#0b0b4f] shadow-lg">{toast}</p> : null}
+            {connected !== "yes" ? <p role="status" className="rounded-xl bg-hr-late-soft px-4 py-2 text-[12.5px] font-semibold text-hr-late-ink">{connected === "no" ? "Connecting…" : "Connection lost. Connecting again…"}</p> : null}
+            {needsClick ? <button type="button" onClick={actions.startAudio} className="rounded-xl bg-white px-4 py-2 text-[12.5px] font-semibold text-hr-primary">Click to hear the others</button> : null}
+            {toast ? <p role="status" className="rounded-xl bg-white px-4 py-2 text-[12.5px] font-medium text-hr-ink shadow-lg">{toast}</p> : null}
             {asks.slice(0, 3).map(({ member, what }) => (
-              <div key={`${member.user_id}${what}`} role="alertdialog" aria-label="Permission" className="flex flex-wrap items-center gap-3 rounded-2xl bg-white px-4 py-3 text-[13px] text-[#0b0b4f] shadow-xl">
+              <div key={`${member.user_id}${what}`} role="alertdialog" aria-label="Permission" className="flex flex-wrap items-center gap-3 rounded-xl bg-white px-4 py-3 text-[13px] text-hr-ink shadow-xl">
                 <span><b className="font-semibold">{member.name}</b> wants to share {what === "screen" ? "their screen" : "files"}</span>
                 <span className="flex gap-2"><button type="button" className={`${plainBtn} h-9!`} onClick={() => void actions.decide(member.user_id, `${what}_stop`)}>Refuse</button><button type="button" className={`${primaryBtn} h-9!`} onClick={() => void actions.decide(member.user_id, `${what}_allow`)}>Allow</button></span>
               </div>
@@ -78,8 +78,8 @@ export default function MeetingRoom({ orgId, answer, start, onGone }: { orgId: s
           </div>
         </main>
         {panel ? (
-          <aside aria-label={panel === "chat" ? "Messages" : "People"} className="flex w-[340px] shrink-0 flex-col overflow-hidden rounded-2xl bg-white text-[#0b0b4f] max-lg:fixed max-lg:inset-x-0 max-lg:bottom-0 max-lg:top-14 max-lg:z-30 max-lg:w-auto max-lg:rounded-b-none">
-            <header className="flex h-12 shrink-0 items-center justify-between border-b border-[#e9e0ee] pl-4 pr-2"><h2 className="text-[14px] font-bold">{panel === "chat" ? "Messages" : `People (${people.length})`}</h2><button type="button" aria-label="Close" onClick={() => show(panel)} className="flex h-9 w-9 items-center justify-center rounded-xl hover:bg-[#f1ecff]"><FaXmark aria-hidden /></button></header>
+          <aside aria-label={panel === "chat" ? "Messages" : "People"} className="flex w-[340px] shrink-0 flex-col overflow-hidden rounded-xl bg-white text-hr-ink max-lg:fixed max-lg:inset-x-0 max-lg:bottom-0 max-lg:top-14 max-lg:z-30 max-lg:w-auto max-lg:rounded-b-none">
+            <header className="flex h-12 shrink-0 items-center justify-between border-b border-hr-line pl-4 pr-2"><h2 className="text-[14px] font-semibold">{panel === "chat" ? "Messages" : `People (${people.length})`}</h2><button type="button" aria-label="Close" onClick={() => show(panel)} className="flex h-9 w-9 items-center justify-center rounded-xl hover:bg-hr-fill"><FaXmark aria-hidden /></button></header>
             {panel === "chat" ? <Chat messages={state.messages} me={me} meId={state.me} actions={actions} /> : <People members={state.members} here={new Map(people.map((p) => [Number(p.identity), p]))} meId={state.me} owner={owner} actions={actions} />}
           </aside>
         ) : null}
@@ -93,7 +93,7 @@ export default function MeetingRoom({ orgId, answer, start, onGone }: { orgId: s
         <Ctl label="People" on={panel === "people"} onClick={() => show("people")}><FaUsers /></Ctl>
         <Ctl label="Messages" on={panel === "chat"} badge={unread} onClick={() => show("chat")}><FaMessage /></Ctl>
         <Ctl label="Devices" onClick={() => setSettings(true)}><FaGear /></Ctl>
-        <button type="button" onClick={() => setLeaving(true)} className="flex h-11 items-center gap-2 rounded-full bg-[#d9213f] px-5 text-[13px] font-semibold text-white hover:bg-[#b81935]"><FaPhoneSlash aria-hidden /> Exit</button>
+        <button type="button" onClick={() => setLeaving(true)} className="flex h-11 items-center gap-2 rounded-full bg-hr-absent px-5 text-[13px] font-semibold text-white hover:bg-hr-absent"><FaPhoneSlash aria-hidden /> Exit</button>
       </footer>
 
       {[...room.remoteParticipants.values()].flatMap((p) => [Track.Source.Microphone, Track.Source.ScreenShareAudio].map((s) => p.getTrackPublication(s)?.track).filter((t) => t !== undefined)).map((t) => <Sound key={t.sid} track={t} />)}
@@ -101,7 +101,7 @@ export default function MeetingRoom({ orgId, answer, start, onGone }: { orgId: s
       {leaving ? (
         <Dialog title="Leave this meeting?" onClose={() => setLeaving(false)}
           footer={<><button type="button" className={plainBtn} onClick={() => setLeaving(false)}>Stay</button>{owner ? <button type="button" className={plainBtn} onClick={() => void actions.end()}>End for everyone</button> : null}<button type="button" className={dangerBtn} onClick={() => void actions.leave()}>Leave</button></>}>
-          <p className="text-[13px] leading-5 text-[#23265a]">{owner ? "If you leave, the meeting goes on without a host: nobody can allow sharing or mute people until you are back." : "You can come back with the link and password while the meeting is running."}</p>
+          <p className="text-[13px] leading-5 text-hr-ink">{owner ? "If you leave, the meeting goes on without a host: nobody can allow sharing or mute people until you are back." : "You can come back with the link and password while the meeting is running."}</p>
         </Dialog>
       ) : null}
     </div>
@@ -111,8 +111,8 @@ export default function MeetingRoom({ orgId, answer, start, onGone }: { orgId: s
 function Ctl({ label, off, on, badge, disabled, onClick, children }: { label: string; off?: boolean; on?: boolean; badge?: number; disabled?: boolean; onClick: () => void; children: React.ReactNode }) {
   return (
     <button type="button" aria-label={label} title={label} disabled={disabled} onClick={onClick}
-      className={`relative flex h-11 w-11 items-center justify-center rounded-full text-[16px] transition disabled:cursor-not-allowed disabled:opacity-50 ${off ? "bg-[#ffd9de] text-[#b01030]" : on ? "bg-[#8f6bff] text-white" : "bg-white/12 text-white hover:bg-white/20"}`}>
-      {children}{badge ? <span className="absolute -right-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-[#d9213f] px-1 text-[11px] font-bold text-white" aria-label={`${badge} new`}>{badge > 99 ? "99+" : badge}</span> : null}
+      className={`relative flex h-11 w-11 items-center justify-center rounded-full text-[16px] transition disabled:cursor-not-allowed disabled:opacity-50 ${off ? "bg-hr-absent-soft text-hr-absent-ink" : on ? "bg-hr-primary text-white" : "bg-white/12 text-white hover:bg-white/20"}`}>
+      {children}{badge ? <span className="absolute -right-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-hr-absent px-1 text-[11px] font-semibold text-white" aria-label={`${badge} new`}>{badge > 99 ? "99+" : badge}</span> : null}
     </button>
   );
 }
@@ -131,23 +131,23 @@ function Chat({ messages, me, meId, actions }: { messages: RoomMessage[]; me?: M
   return (
     <>
       <div className="min-h-0 flex-1 space-y-3 overflow-y-auto overscroll-contain p-3" aria-live="polite">
-        {messages.length ? null : <p className="px-4 py-8 text-center text-[12.5px] text-[#4a4d78]">No messages yet.</p>}
+        {messages.length ? null : <p className="px-4 py-8 text-center text-[12.5px] text-hr-muted">No messages yet.</p>}
         {messages.map((m) => (
           <div key={m.id} className={`flex flex-col ${m.user_id === meId ? "items-end" : "items-start"}`}>
-            <p className="mb-0.5 px-1 text-[11.5px] text-[#4a4d78]">{m.user_id === meId ? "You" : m.name}, {fmtClock(m.created_at)}</p>
-            <div className={`max-w-[88%] rounded-2xl px-3 py-2 text-[13px] leading-5 [overflow-wrap:anywhere] ${m.user_id === meId ? "bg-[#5a34cb] text-white" : "bg-[#f1ecff]"}`}>
+            <p className="mb-0.5 px-1 text-[11.5px] text-hr-muted">{m.user_id === meId ? "You" : m.name}, {fmtClock(m.created_at)}</p>
+            <div className={`max-w-[88%] rounded-xl px-3 py-2 text-[13px] leading-5 [overflow-wrap:anywhere] ${m.user_id === meId ? "bg-hr-primary text-white" : "bg-hr-fill"}`}>
               {m.file_url ? <a href={m.file_url} target="_blank" rel="noreferrer" className="flex items-center gap-2.5 font-medium underline-offset-2 hover:underline"><FaFile className="shrink-0" aria-hidden /><span>{m.file_name}<span className="block text-[11.5px] font-normal opacity-85">{Math.max(1, Math.round((m.file_size ?? 0) / 1024)).toLocaleString("en-IN")} KB</span></span><FaDownload className="shrink-0" aria-hidden /></a> : <span className="whitespace-pre-wrap">{m.content}</span>}
             </div>
           </div>
         ))}
         <div ref={end} />
       </div>
-      <form onSubmit={send} className="shrink-0 border-t border-[#e9e0ee] p-3">
-        {me?.files === "yes" ? null : <button type="button" disabled={me?.files === "asked"} onClick={() => void actions.ask("files")} className="mb-2 text-[12px] font-semibold text-[#4f2bb8] underline-offset-2 hover:underline disabled:text-[#4a4d78]">{me?.files === "asked" ? "Waiting for the host to allow files" : "Ask the host to let you share files"}</button>}
+      <form onSubmit={send} className="shrink-0 border-t border-hr-line p-3">
+        {me?.files === "yes" ? null : <button type="button" disabled={me?.files === "asked"} onClick={() => void actions.ask("files")} className="mb-2 text-[12px] font-semibold text-hr-primary underline-offset-2 hover:underline disabled:text-hr-muted">{me?.files === "asked" ? "Waiting for the host to allow files" : "Ask the host to let you share files"}</button>}
         <div className="flex items-center gap-2">
-          {me?.files === "yes" ? <><input ref={pick} type="file" hidden accept={FILE_TYPES} onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ""; void share(f); }} /><button type="button" aria-label="Share a file" disabled={busy} onClick={() => pick.current?.click()} className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl hover:bg-[#f1ecff] disabled:opacity-50"><FaPaperclip aria-hidden /></button></> : null}
-          <input value={text} onChange={(e) => setText(e.target.value)} maxLength={2000} aria-label="Message" placeholder="Message everyone" className="h-10 min-w-0 flex-1 rounded-xl border border-[#ddd3e8] px-3 text-[16px] outline-none placeholder:text-[#6a6d8f] focus:border-[#6b42e0] sm:text-[13px]" />
-          <button type="submit" aria-label="Send" disabled={busy || !text.trim()} className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#5a34cb] text-white disabled:opacity-50"><FaPaperPlane aria-hidden /></button>
+          {me?.files === "yes" ? <><input ref={pick} type="file" hidden accept={FILE_TYPES} onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ""; void share(f); }} /><button type="button" aria-label="Share a file" disabled={busy} onClick={() => pick.current?.click()} className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl hover:bg-hr-fill disabled:opacity-50"><FaPaperclip aria-hidden /></button></> : null}
+          <input value={text} onChange={(e) => setText(e.target.value)} maxLength={2000} aria-label="Message" placeholder="Message everyone" className="h-10 min-w-0 flex-1 rounded-xl border border-hr-field px-3 text-[16px] outline-none placeholder:text-hr-muted focus:border-hr-primary sm:text-[13px]" />
+          <button type="submit" aria-label="Send" disabled={busy || !text.trim()} className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-hr-primary text-white disabled:opacity-50"><FaPaperPlane aria-hidden /></button>
         </div>
       </form>
     </>
@@ -162,13 +162,13 @@ function People({ members, here, meId, owner, actions }: { members: Member[]; he
   const row = (m: Member) => {
     const p = here.get(m.user_id), role = [m.is_owner ? "Host" : null, m.designation && titleCase(m.designation), m.department].filter(Boolean).join(", ");
     return (
-      <li key={m.user_id} data-person={m.user_id} className="rounded-xl px-2 py-1.5 hover:bg-[#f7f4ff]">
+      <li key={m.user_id} data-person={m.user_id} className="rounded-xl px-2 py-1.5 hover:bg-hr-subtle">
         <div className="flex items-center gap-3">
           <UserAvatar view={false} name={m.name} image={m.image} className="h-9 w-9 shrink-0 rounded-full text-[14px]" />
-          <span className="min-w-0 flex-1"><span className="block truncate text-[13px] font-semibold leading-[18px]">{m.name}{m.user_id === meId ? " (you)" : ""}</span><span className="block text-[11.5px] leading-4 text-[#4a4d78]">{m.blocked ? "Removed from this meeting" : p ? `${role || "Team member"}${m.joined_at ? `, joined ${fmtClock(m.joined_at)}` : ""}` : role || "Team member"}</span></span>
-          {m.hand_at ? <FaHand className="text-[#b86a00]" aria-label="Hand raised" /> : null}
-          {p ? <>{p.isMicrophoneEnabled ? <FaMicrophone className="text-[#0a7040]" aria-label="Microphone on" /> : <FaMicrophoneSlash className="text-[#b80f36]" aria-label={m.mic_locked ? "Muted by the host" : "Microphone off"} />}{p.isCameraEnabled ? <FaVideo className="text-[#0a7040]" aria-label="Camera on" /> : <FaVideoSlash className="text-[#b80f36]" aria-label={m.cam_locked ? "Camera off by the host" : "Camera off"} />}</> : null}
-          {owner && !m.is_owner && (p || m.blocked) ? <button type="button" aria-label={`Options for ${m.name}`} aria-expanded={open === m.user_id} onClick={() => setOpen(open === m.user_id ? null : m.user_id)} className="flex h-8 w-8 items-center justify-center rounded-lg hover:bg-[#e6dcff]"><FaEllipsisVertical aria-hidden /></button> : null}
+          <span className="min-w-0 flex-1"><span className="block truncate text-[13px] font-semibold leading-[18px]">{m.name}{m.user_id === meId ? " (you)" : ""}</span><span className="block text-[11.5px] leading-4 text-hr-muted">{m.blocked ? "Removed from this meeting" : p ? `${role || "Team member"}${m.joined_at ? `, joined ${fmtClock(m.joined_at)}` : ""}` : role || "Team member"}</span></span>
+          {m.hand_at ? <FaHand className="text-hr-late-ink" aria-label="Hand raised" /> : null}
+          {p ? <>{p.isMicrophoneEnabled ? <FaMicrophone className="text-hr-success-ink" aria-label="Microphone on" /> : <FaMicrophoneSlash className="text-hr-absent-ink" aria-label={m.mic_locked ? "Muted by the host" : "Microphone off"} />}{p.isCameraEnabled ? <FaVideo className="text-hr-success-ink" aria-label="Camera on" /> : <FaVideoSlash className="text-hr-absent-ink" aria-label={m.cam_locked ? "Camera off by the host" : "Camera off"} />}</> : null}
+          {owner && !m.is_owner && (p || m.blocked) ? <button type="button" aria-label={`Options for ${m.name}`} aria-expanded={open === m.user_id} onClick={() => setOpen(open === m.user_id ? null : m.user_id)} className="flex h-8 w-8 items-center justify-center rounded-lg hover:bg-hr-half-soft"><FaEllipsisVertical aria-hidden /></button> : null}
         </div>
         {open === m.user_id ? <Options m={m} here={Boolean(p)} act={(a) => { setOpen(null); void actions.decide(m.user_id, a); }} /> : null}
       </li>
@@ -178,7 +178,7 @@ function People({ members, here, meId, owner, actions }: { members: Member[]; he
     <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain p-2.5">
       {owner && inside.length > 1 ? <button type="button" onClick={() => void actions.muteAll()} className={`${plainBtn} mb-2 w-full`}><FaMicrophoneSlash aria-hidden /> Mute everyone</button> : null}
       <ul>{inside.map(row)}</ul>
-      {away.length ? <><h3 className="mb-1 mt-4 px-2 text-[12.5px] font-bold">Invited, not here ({away.length})</h3><ul>{away.map(row)}</ul></> : null}
+      {away.length ? <><h3 className="mb-1 mt-4 px-2 text-[12.5px] font-semibold">Invited, not here ({away.length})</h3><ul>{away.map(row)}</ul></> : null}
     </div>
   );
 }
@@ -191,7 +191,7 @@ function Options({ m, here, act }: { m: Member; here: boolean; act: (a: OwnerAct
     m.screen === "yes" ? ["screen_stop", "Stop screen sharing"] : ["screen_allow", "Allow screen sharing"], m.files === "yes" ? ["files_stop", "Stop file sharing"] : ["files_allow", "Allow file sharing"],
     ["remove", "Remove (can come back)", true], ["block", "Remove for the whole meeting", true],
   ] : [["unblock", "Let back in"]];
-  return <div className="my-1.5 grid gap-0.5 rounded-xl border border-[#e9e0ee] bg-white p-1.5">{items.map(([a, label, red]) => <button key={a} type="button" onClick={() => act(a)} className={`rounded-lg px-3 py-2 text-left text-[12.5px] font-medium hover:bg-[#f1ecff] ${red ? "text-[#b80f36]" : ""}`}>{label}</button>)}</div>;
+  return <div className="my-1.5 grid gap-0.5 rounded-xl border border-hr-line bg-white p-1.5">{items.map(([a, label, red]) => <button key={a} type="button" onClick={() => act(a)} className={`rounded-lg px-3 py-2 text-left text-[12.5px] font-medium hover:bg-hr-fill ${red ? "text-hr-absent-ink" : ""}`}>{label}</button>)}</div>;
 }
 
 const KINDS: [MediaDeviceKind, string][] = [["audioinput", "Microphone"], ["videoinput", "Camera"], ["audiooutput", "Speaker"]];
@@ -202,7 +202,7 @@ function Devices({ room, onClose }: { room: Room; onClose: () => void }) {
   return (
     <Dialog title="Devices" onClose={onClose} footer={<button type="button" className={primaryBtn} onClick={onClose}>Done</button>}>
       <div className="space-y-4">{KINDS.map(([kind, label]) => { const of = list.filter((d) => d.kind === kind); return of.length ? (
-        <label key={kind} className="block text-[12.5px] font-semibold text-[#23265a]">{label}<select value={chosen[kind] ?? "default"} onChange={(e) => { const id = e.target.value; setChosen((c) => ({ ...c, [kind]: id })); void room.switchActiveDevice(kind, id); }} className="mt-1.5 h-11 w-full rounded-xl border border-[#ddd3e8] bg-white px-3 text-[13px] font-normal text-[#0b0b4f]">{of.map((d, i) => <option key={d.deviceId || i} value={d.deviceId}>{d.label || `${label} ${i + 1}`}</option>)}</select></label>
+        <label key={kind} className="block text-[12.5px] font-semibold text-hr-ink">{label}<select value={chosen[kind] ?? "default"} onChange={(e) => { const id = e.target.value; setChosen((c) => ({ ...c, [kind]: id })); void room.switchActiveDevice(kind, id); }} className="mt-1.5 h-11 w-full rounded-xl border border-hr-field bg-white px-3 text-[13px] font-normal text-hr-ink">{of.map((d, i) => <option key={d.deviceId || i} value={d.deviceId}>{d.label || `${label} ${i + 1}`}</option>)}</select></label>
       ) : null; })}</div>
     </Dialog>
   );

@@ -10,7 +10,7 @@ export type RunChange = (changes: PositionChange[]) => Promise<void>;
 type Common = { p: Positions; busy: boolean; change: RunChange; onClose: () => void; onDone: (message: string) => void };
 
 export const itemLabel = (kind: Kind, item: Item) => (kind === "role" ? roleLabel(item.name) : item.name);
-const Hint = ({ children }: { children: ReactNode }) => <p className="mt-1.5 text-[11.5px] leading-[18px] text-[#4a4d78]">{children}</p>;
+const Hint = ({ children }: { children: ReactNode }) => <p className="mt-1.5 text-[11.5px] leading-[18px] text-hr-muted">{children}</p>;
 
 /** Runs the change, then closes; a problem stays readable inside the popup. */
 function useSubmit({ change, onDone }: Pick<Common, "change" | "onDone">) {
@@ -169,7 +169,7 @@ export function PersonPositionDialog({ orgId, userId, name, onClose, onDone }: {
   const problem = error ?? (p ? (person ? "You do not have permission to change roles and designations." : "This person is no longer active.") : null);
   return (
     <Dialog title={name} subtitle="Role and designation" onClose={onClose}>
-      {problem ? <ErrorNote>{problem}</ErrorNote> : <div className="space-y-4" aria-busy="true" aria-label="Loading">{[0, 1].map((i) => <div key={i} className="h-16 animate-pulse rounded-xl bg-[#efe8f3]" />)}</div>}
+      {problem ? <ErrorNote>{problem}</ErrorNote> : <div className="space-y-4" aria-busy="true" aria-label="Loading">{[0, 1].map((i) => <div key={i} className="h-16 animate-pulse rounded-xl bg-hr-fill" />)}</div>}
     </Dialog>
   );
 }

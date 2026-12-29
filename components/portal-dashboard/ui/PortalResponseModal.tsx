@@ -1,5 +1,6 @@
 "use client";
 
+import BackCloses from "@/components/portal-dashboard/kit/BackCloses";
 import { AlertCircle, CheckCircle2, Info, X } from "lucide-react";
 
 export type PortalResponseVariant = "success" | "error" | "info";
@@ -26,30 +27,30 @@ const VARIANT_STYLES: Record<
   }
 > = {
   success: {
-    topBorder: "border-t-[#0F9D58]",
-    headerBg: "bg-gradient-to-r from-[#E6F4EA] to-white",
-    iconWrap: "bg-[#C8E6C9]",
-    iconColor: "text-[#0F9D58]",
+    topBorder: "border-t-hr-success",
+    headerBg: "bg-hr-success-soft",
+    iconWrap: "bg-hr-success-soft",
+    iconColor: "text-hr-success-ink",
     button:
-      "bg-[#008CD3] hover:bg-[#0070AA] shadow-[#008CD3]/20 focus-visible:ring-[#008CD3]/30",
+      "bg-hr-primary hover:bg-hr-primary-dark/20 focus-visible:ring-hr-primary/30",
     Icon: CheckCircle2,
   },
   error: {
-    topBorder: "border-t-[#D93025]",
-    headerBg: "bg-gradient-to-r from-[#FCE8E6] to-white",
-    iconWrap: "bg-[#FFCDD2]",
-    iconColor: "text-[#D93025]",
+    topBorder: "border-t-hr-absent",
+    headerBg: "bg-hr-absent-soft",
+    iconWrap: "bg-hr-absent-soft",
+    iconColor: "text-hr-absent-ink",
     button:
-      "bg-[#D93025] hover:bg-[#B71C1C] shadow-[#D93025]/20 focus-visible:ring-[#D93025]/30",
+      "bg-hr-absent hover:bg-hr-absent/20 focus-visible:ring-hr-absent/30",
     Icon: AlertCircle,
   },
   info: {
-    topBorder: "border-t-[#008CD3]",
-    headerBg: "bg-gradient-to-r from-[#E8F4FB] to-white",
-    iconWrap: "bg-[#BBDEFB]",
-    iconColor: "text-[#008CD3]",
+    topBorder: "border-t-hr-primary",
+    headerBg: "bg-hr-fill",
+    iconWrap: "bg-hr-half-soft",
+    iconColor: "text-hr-primary",
     button:
-      "bg-[#008CD3] hover:bg-[#0070AA] shadow-[#008CD3]/20 focus-visible:ring-[#008CD3]/30",
+      "bg-hr-primary hover:bg-hr-primary-dark/20 focus-visible:ring-hr-primary/30",
     Icon: Info,
   },
 };
@@ -70,11 +71,11 @@ export default function PortalResponseModal({
 
   return (
     <div
-      className="fixed inset-0 z-[10080] flex items-end justify-center bg-[#1F2937]/40 p-0 backdrop-blur-[1px] sm:items-center sm:p-4"
+      className="fixed inset-0 z-[10080] flex items-end justify-center bg-hr-nav/40 p-0 sm:items-center sm:p-4"
       role="dialog"
       aria-modal="true"
       aria-labelledby="portal-response-title"
-    >
+    ><BackCloses onClose={onClose} />
       <button
         type="button"
         aria-label="Close dialog"
@@ -83,9 +84,9 @@ export default function PortalResponseModal({
       />
 
       <div
-        className={`relative w-full max-w-md overflow-hidden rounded-t-2xl border border-[#E4E7EC] bg-white shadow-2xl sm:rounded-2xl border-t-[3px] ${styles.topBorder}`}
+        className={`relative w-full max-w-md overflow-hidden rounded-t-2xl border border-hr-line bg-white shadow-2xl sm:rounded-xl border-t-[3px] ${styles.topBorder}`}
       >
-        <div className={`border-b border-[#E4E7EC] px-5 py-5 sm:px-6 ${styles.headerBg}`}>
+        <div className={`border-b border-hr-line px-5 py-5 sm:px-6 ${styles.headerBg}`}>
           <div className="flex items-start gap-3.5">
             <div
               className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full ${styles.iconWrap}`}
@@ -93,7 +94,7 @@ export default function PortalResponseModal({
               <Icon className={`h-6 w-6 ${styles.iconColor}`} strokeWidth={2.2} />
             </div>
             <div className="min-w-0 flex-1 pt-0.5">
-              <p className="text-[10px] font-semibold uppercase tracking-wider text-[#6B7280]">
+              <p className="text-[11px] font-semibold uppercase tracking-wider text-hr-muted">
                 {variant === "success"
                   ? "Success"
                   : variant === "error"
@@ -102,7 +103,7 @@ export default function PortalResponseModal({
               </p>
               <h3
                 id="portal-response-title"
-                className="mt-0.5 text-[16px] font-semibold text-[#1F2937]"
+                className="mt-0.5 text-[16px] font-semibold text-hr-ink"
               >
                 {title}
               </h3>
@@ -110,7 +111,7 @@ export default function PortalResponseModal({
             <button
               type="button"
               onClick={onClose}
-              className="rounded-lg border border-[#E4E7EC] p-2 text-[#6B7280] transition hover:bg-white/80"
+              className="rounded-lg border border-hr-line p-2 text-hr-muted transition hover:bg-white"
               aria-label="Close"
             >
               <X className="h-4 w-4" />
@@ -119,15 +120,15 @@ export default function PortalResponseModal({
         </div>
 
         <div className="space-y-3 px-5 py-5 sm:px-6">
-          <p className="text-[13px] leading-relaxed text-[#374151]">{message}</p>
+          <p className="text-[13px] leading-relaxed text-hr-text">{message}</p>
           {detail ? (
-            <div className="rounded-lg border border-[#E4E7EC] bg-[#F9FAFB] px-3.5 py-3 text-[12px] text-[#6B7280]">
+            <div className="rounded-lg border border-hr-line bg-hr-subtle px-3.5 py-3 text-[12px] text-hr-muted">
               {detail}
             </div>
           ) : null}
         </div>
 
-        <div className="border-t border-[#E4E7EC] bg-[#F9FAFB] px-5 py-4 sm:px-6">
+        <div className="border-t border-hr-line bg-hr-subtle px-5 py-4 sm:px-6">
           <button
             type="button"
             onClick={onClose}
