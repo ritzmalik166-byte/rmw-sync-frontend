@@ -30,10 +30,10 @@ const FILTERS: { id: "all" | DayStatus | "late"; label: string; icon: React.Reac
 ];
 
 const REG_BADGE: Record<RegularizationRow["reg_status"], { label: string; cls: string }> = {
-  pending: { label: "Pending", cls: "bg-[#ffdcb5] text-[#a84a00]" },
-  hr_pending: { label: "With HR", cls: "bg-[#deecfd] text-[#0b57b0]" },
-  approved: { label: "Approved", cls: "bg-[#c9ecd0] text-[#0a7040]" },
-  rejected: { label: "Rejected", cls: "bg-[#fdd9de] text-[#b80f36]" },
+  pending: { label: "Pending", cls: "bg-hr-late-soft text-hr-late-ink" },
+  hr_pending: { label: "With HR", cls: "bg-hr-half-soft text-hr-primary" },
+  approved: { label: "Approved", cls: "bg-hr-success-soft text-hr-success-ink" },
+  rejected: { label: "Rejected", cls: "bg-hr-absent-soft text-hr-absent-ink" },
 };
 
 /** Average clock time of day, e.g. "9:42 AM". */
@@ -126,20 +126,20 @@ export default function AttendanceRecords({ path }: { path: string }) {
     const d = new Date(ym.year, ym.month - 1 + delta, 1);
     setYm({ year: d.getFullYear(), month: d.getMonth() + 1 });
   };
-  const btnCls = "inline-flex h-9 items-center gap-2.5 rounded-xl border border-[#ded8e6] bg-[#fbf7f8] px-3.5 text-[13px] font-semibold shadow-[0_2px_5px_rgba(88,70,140,0.1)] transition hover:border-[#5a34cb] hover:text-[#5a34cb] disabled:pointer-events-none disabled:opacity-40";
-  const arrowCls = "flex h-8 w-8 items-center justify-center rounded-lg text-[12px] transition hover:bg-[#ece5ff] hover:text-[#5a34cb] disabled:pointer-events-none disabled:opacity-30";
+  const btnCls = "inline-flex h-9 items-center gap-2.5 rounded-xl border border-hr-line bg-hr-subtle px-3.5 text-[13px] font-semibold transition hover:border-hr-primary hover:text-hr-primary disabled:pointer-events-none disabled:opacity-40";
+  const arrowCls = "flex h-8 w-8 items-center justify-center rounded-lg text-[12px] transition hover:bg-hr-half-soft hover:text-hr-primary disabled:pointer-events-none disabled:opacity-30";
 
   return (
-    <div className="space-y-4 text-[#0b0b4f]">
+    <div className="space-y-4 text-hr-ink">
       <LateSettlementCard orgId={orgId} />
       {/* Row 1: header, split like the home page into a wide card and a side card */}
       <div className="grid gap-x-[14px] gap-y-4 xl:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
         <HistoryHero title="Daily records" subtitle="From biometric machine" actions={
               <>
-                <div className="flex h-10 flex-1 items-center justify-between rounded-xl border border-[#ded8e6] bg-[#fbf7f8] px-1 shadow-[0_2px_5px_rgba(88,70,140,0.1)] md:h-9 md:flex-none">
+                <div className="flex h-10 flex-1 items-center justify-between rounded-xl border border-hr-line bg-hr-subtle px-1 md:h-9 md:flex-none">
                   <button type="button" className={arrowCls} onClick={() => shiftMonth(-1)} disabled={atOldest} aria-label="Previous month"><FaChevronLeft aria-hidden /></button>
                   <select aria-label="Month" value={`${ym.year}-${ym.month}`}
-                    className="h-8 cursor-pointer rounded-lg bg-transparent px-1 text-[13px] font-semibold outline-none focus-visible:ring-2 focus-visible:ring-[#6b42e0]/40"
+                    className="h-8 cursor-pointer rounded-lg bg-transparent px-1 text-[13px] font-semibold outline-none focus-visible:ring-2 focus-visible:ring-hr-primary/40"
                     onChange={(e) => { const [y, m] = e.target.value.split("-").map(Number); setYm({ year: y, month: m }); }}>
                     {monthOptions.map((o) => <option key={`${o.year}-${o.month}`} value={`${o.year}-${o.month}`}>{MONTHS[o.month - 1]} {o.year}</option>)}
                   </select>
@@ -150,7 +150,7 @@ export default function AttendanceRecords({ path }: { path: string }) {
                   <FaDownload aria-hidden /> CSV
                 </button>
                 <button type="button" onClick={() => setRegDay(null)}
-                  className="inline-flex h-10 items-center justify-center gap-2.5 rounded-xl max-sm:w-full md:h-9 bg-gradient-to-r from-[#6b42e0] to-[#5a34cb] px-4 text-[13px] font-semibold text-white shadow-[0_3px_8px_rgba(90,52,203,0.3)] transition hover:brightness-110">
+                  className="inline-flex h-10 items-center justify-center gap-2.5 rounded-xl max-sm:w-full md:h-9 bg-hr-primary px-4 text-[13px] font-semibold text-white transition">
                   <FaPenToSquare aria-hidden /> Regularize
                 </button>
               </>
@@ -172,7 +172,7 @@ export default function AttendanceRecords({ path }: { path: string }) {
         </HistoryHero>
 
         <HomeCard className="flex h-full min-w-0 flex-col" bodyClassName="flex flex-1 flex-col justify-between gap-3 md:max-xl:flex-row md:max-xl:items-center md:max-xl:gap-6"
-          icon={<FaHourglassHalf />} iconClassName="max-sm:h-8 max-sm:w-8 max-sm:text-[13.5px] bg-[#eee1fd] text-[#6b2fd0]" title="Working hours" subtitle={shownMonth || "Loading…"}
+          icon={<FaHourglassHalf />} iconClassName="max-sm:h-8 max-sm:w-8 max-sm:text-[13.5px] bg-hr-leave-soft text-hr-leave-ink" title="Working hours" subtitle={shownMonth || "Loading…"}
           action={
             <button type="button" className={btnCls} onClick={() => { reload(); setRegsNonce((n) => n + 1); }} aria-label="Refresh attendance">
               <FaRotateRight className={loading ? "animate-spin" : ""} aria-hidden /> <span className="xl:max-[1499px]:hidden">Refresh</span>
@@ -181,14 +181,14 @@ export default function AttendanceRecords({ path }: { path: string }) {
           {s ? (
             <>
               <HistoryTiles items={[
-                  { k: "Avg. in", v: avgTime(days.map((d) => d.check_in)), icon: <FaArrowRightToBracket />, bg: "bg-[#dcf1de]", fg: "text-[#0a9f55]" },
-                  { k: "Avg. day", v: fmtDuration(s.avg_minutes), icon: <FaRegClock />, bg: "bg-[#eee1fd]", fg: "text-[#6b2fd0]" },
-                  { k: "Total", v: fmtDuration(s.total_minutes), icon: <FaBriefcase />, bg: "bg-[#deecfd]", fg: "text-[#0b70e0]" },
+                  { k: "Avg. in", v: avgTime(days.map((d) => d.check_in)), icon: <FaArrowRightToBracket />, bg: "bg-hr-success-soft", fg: "text-hr-success-ink" },
+                  { k: "Avg. day", v: fmtDuration(s.avg_minutes), icon: <FaRegClock />, bg: "bg-hr-leave-soft", fg: "text-hr-leave-ink" },
+                  { k: "Total", v: fmtDuration(s.total_minutes), icon: <FaBriefcase />, bg: "bg-hr-half-soft", fg: "text-hr-primary" },
                 ]} />
               <div className="flex items-center gap-3 md:max-xl:shrink-0">
                 <span className="shrink-0 [&>svg]:h-9 [&>svg]:w-10"><ProgressRing value={s.attendance_rate} /></span>
-                <p className="text-[13px] leading-5"><b className="text-[15px] tracking-[-0.02em] tabular-nums">{s.attendance_rate}%</b> attendance</p>
-                <p className="ml-auto text-right text-[12px] leading-5 text-[#4a4d78]">{s.worked_days} work days</p>
+                <p className="text-[13px] leading-5"><b className="text-[15px] tabular-nums">{s.attendance_rate}%</b> attendance</p>
+                <p className="ml-auto text-right text-[12px] leading-5 text-hr-muted">{s.worked_days} work days</p>
               </div>
             </>
           ) : <div className="h-[140px]" />}
@@ -196,7 +196,7 @@ export default function AttendanceRecords({ path }: { path: string }) {
       </div>
 
       {notice ? (
-        <p role="status" className="flex items-center justify-between gap-3 rounded-xl bg-[#c9ecd0] px-4 py-2.5 text-[12.5px] font-medium text-[#0a7040]">
+        <p role="status" className="flex items-center justify-between gap-3 rounded-xl bg-hr-success-soft px-4 py-2.5 text-[12.5px] font-medium text-hr-success-ink">
           {notice}
           <button type="button" onClick={() => setNotice(null)} className="font-semibold underline">Dismiss</button>
         </p>
@@ -204,7 +204,7 @@ export default function AttendanceRecords({ path }: { path: string }) {
       {error ? <ErrorBlock message={error} onRetry={reload} /> : null}
       {loading && !data ? (
         <div className="grid gap-[14px] lg:grid-cols-2" aria-busy="true" aria-label="Loading attendance">
-          {[0, 1].map((i) => <div key={i} className="h-[520px] animate-pulse rounded-[18px] bg-white/70" />)}
+          {[0, 1].map((i) => <div key={i} className="h-[520px] animate-pulse rounded-xl bg-white" />)}
         </div>
       ) : null}
 
@@ -219,20 +219,20 @@ export default function AttendanceRecords({ path }: { path: string }) {
       {/* Row 2: calendar sets the height, the records list scrolls inside it */}
       {s && data ? (
         <div className={`grid gap-x-[14px] gap-y-4 transition-opacity lg:grid-cols-2 ${loading ? "opacity-60" : ""}`}>
-          <HomeCard className={`@container min-w-0 lg:max-[1399px]:px-3.5! ${view === "calendar" ? "" : "max-lg:hidden"}`} icon={<FaCalendarDays />} iconClassName="max-sm:h-8 max-sm:w-8 max-sm:text-[13.5px] bg-[#ffc9cd]" title={`${shownMonth} calendar`} subtitle="Select a day for punches and hours">
+          <HomeCard className={`@container min-w-0 lg:max-[1399px]:px-3.5! ${view === "calendar" ? "" : "max-lg:hidden"}`} icon={<FaCalendarDays />} iconClassName="max-sm:h-8 max-sm:w-8 max-sm:text-[13.5px] bg-hr-absent-soft" title={`${shownMonth} calendar`} subtitle="Select a day for punches and hours">
             <HistoryCalendar year={data.year} month={data.month} days={days} today={today} onSelect={setDetailDay} />
-            <dl className="mt-3.5 grid grid-cols-2 gap-2.5 border-t border-[#e9e0e6] pt-3.5 @min-[430px]:grid-cols-4">
+            <dl className="mt-3.5 grid grid-cols-2 gap-2.5 border-t border-hr-line pt-3.5 @min-[430px]:grid-cols-4">
               {[
-                { k: "Late time", t: "Total minutes late this month", v: fmtDuration(days.reduce((a, d) => a + (Number(d.late_by_min) || 0), 0)), icon: <FaRegClock />, cls: "bg-[#ffdcb5] text-[#fb7a0a]" },
-                { k: "Leaves cut", t: "One leave for every 3 late days", v: Math.floor(s.late / 3), icon: <FaPlane />, cls: "bg-[#deecfd] text-[#0b70e0]" },
-                { k: longest ? `Best · ${fmtDate(longest.date, { day: "numeric", month: "short" })}` : "Best day", v: fmtDuration(longest?.duration_min), t: "Your longest working day this month", icon: <FaTrophy />, cls: "bg-[#dcf1de] text-[#0a9f55]" },
-                { k: "Punches", t: "Machine punches this month", v: days.reduce((a, d) => a + (Number(d.punch_count) || 0), 0), icon: <FaFingerprint />, cls: "bg-[#eee1fd] text-[#6b2fd0]" },
+                { k: "Late time", t: "Total minutes late this month", v: fmtDuration(days.reduce((a, d) => a + (Number(d.late_by_min) || 0), 0)), icon: <FaRegClock />, cls: "bg-hr-late-soft text-hr-late-ink" },
+                { k: "Leaves cut", t: "One leave for every 3 late days", v: Math.floor(s.late / 3), icon: <FaPlane />, cls: "bg-hr-half-soft text-hr-primary" },
+                { k: longest ? `Best · ${fmtDate(longest.date, { day: "numeric", month: "short" })}` : "Best day", v: fmtDuration(longest?.duration_min), t: "Your longest working day this month", icon: <FaTrophy />, cls: "bg-hr-success-soft text-hr-success-ink" },
+                { k: "Punches", t: "Machine punches this month", v: days.reduce((a, d) => a + (Number(d.punch_count) || 0), 0), icon: <FaFingerprint />, cls: "bg-hr-leave-soft text-hr-leave-ink" },
               ].map((x) => (
                 <div key={x.k} title={x.t} className="flex min-w-0 items-center gap-2">
                   <span className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-lg text-[11.5px] sm:h-8 sm:w-8 sm:rounded-xl sm:text-[13.5px] ${x.cls}`} aria-hidden>{x.icon}</span>
                   <div className="min-w-0">
-                    <dt className="truncate text-[11px] leading-4 text-[#4a4d78]">{x.k}</dt>
-                    <dd className="whitespace-nowrap text-[13px] font-bold leading-5 tracking-[-0.02em] tabular-nums">{x.v}</dd>
+                    <dt className="truncate text-[11px] leading-4 text-hr-muted">{x.k}</dt>
+                    <dd className="whitespace-nowrap text-[13px] font-semibold leading-5 tabular-nums">{x.v}</dd>
                   </div>
                 </div>
               ))}
@@ -241,19 +241,19 @@ export default function AttendanceRecords({ path }: { path: string }) {
 
           <div className={`relative min-w-0 ${view === "records" ? "" : "max-lg:hidden"}`}>
             <HomeCard className="flex flex-col lg:absolute lg:inset-0 lg:max-[1399px]:px-3.5!" bodyClassName="flex min-h-0 flex-1 flex-col"
-              icon={<FaClipboardList />} iconClassName="max-sm:h-8 max-sm:w-8 max-sm:text-[13.5px] bg-[#e9e5f1]" title="Day records"
+              icon={<FaClipboardList />} iconClassName="max-sm:h-8 max-sm:w-8 max-sm:text-[13.5px] bg-hr-fill" title="Day records"
               subtitle={`${rows.length} day${rows.length === 1 ? "" : "s"} listed · newest first`}
-              action={<Link href={`${path}/analytics`} className="inline-flex items-center gap-2 whitespace-nowrap text-[13px] font-semibold text-[#0b7bea] hover:underline"><FaChartColumn aria-hidden /> Analytics</Link>}>
+              action={<Link href={`${path}/analytics`} className="inline-flex items-center gap-2 whitespace-nowrap text-[13px] font-semibold text-hr-primary hover:underline"><FaChartColumn aria-hidden /> Analytics</Link>}>
               <div className="-mx-4 flex shrink-0 gap-1.5 overflow-x-auto px-4 pb-3 [scrollbar-width:none] sm:-mx-[21px] sm:px-[21px] lg:mx-0 lg:flex-wrap lg:gap-1 lg:overflow-visible lg:px-0" role="group" aria-label="Filter days">
                 {FILTERS.map((f) => (
                   <button key={f.id} type="button" onClick={() => setFilter(f.id)} aria-pressed={filter === f.id}
-                    className={`inline-flex h-9 shrink-0 items-center gap-1.5 rounded-xl px-3 text-[12px] lg:h-7 lg:gap-1 lg:rounded-lg lg:px-1.5 lg:text-[11.5px] font-semibold transition ${filter === f.id ? "bg-[#5a34cb] text-white" : "bg-[#ece5f5] text-[#4a4d78] hover:bg-[#ded2f7] hover:text-[#5a34cb]"}`}>
+                    className={`inline-flex h-9 shrink-0 items-center gap-1.5 rounded-xl px-3 text-[12px] lg:h-7 lg:gap-1 lg:rounded-lg lg:px-1.5 lg:text-[11.5px] font-semibold transition ${filter === f.id ? "bg-hr-primary text-white" : "bg-hr-fill text-hr-muted hover:bg-hr-leave-soft hover:text-hr-primary"}`}>
                     <span className="text-[11px]" aria-hidden>{f.icon}</span>{f.label}
                   </button>
                 ))}
               </div>
               {rows.length ? (
-                <ul className="grid min-h-0 flex-1 content-start gap-2 [scrollbar-color:#cdbff5_transparent] [scrollbar-width:thin] md:grid-cols-2 lg:-mr-2.5 lg:grid-cols-1 lg:gap-1.5 lg:overflow-y-auto lg:pr-2">
+                <ul className="grid min-h-0 flex-1 content-start gap-2 [scrollbar-color:var(--color-hr-field)_transparent] [scrollbar-width:thin] md:grid-cols-2 lg:-mr-2.5 lg:grid-cols-1 lg:gap-1.5 lg:overflow-y-auto lg:pr-2">
                   {rows.map((d) => {
                     const reg = regByDate.get(d.date);
                     const badge = reg ? { ...REG_BADGE[reg.reg_status], ...(reg.reg_status === "hr_pending" && reg.forwarded_to_role === "admin" ? { label: "With admin" } : {}) } : null;
