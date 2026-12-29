@@ -36,7 +36,7 @@ export function HistoryStatGroup({ title, note, items }: {
   const compact = wide || items[1]?.value >= 10 || items.some((x) => !Number.isInteger(x.value));
   const tight = wide && items[1]?.value >= 10; // "520 | 31" needs smaller numbers to stay clear of the dividers
   return (
-    <section className="@container min-w-0 rounded-xl border border-hr-absent/25 bg-white px-3.5 pb-3 pt-2.5 md:px-4 md:pb-4 md:pt-3.5">
+    <section className="@container min-w-0 rounded-xl border border-hr-line bg-white px-3.5 pb-3 pt-2.5 md:px-4 md:pb-4 md:pt-3.5">
       <header className="flex items-baseline justify-between gap-2">
         <h3 className="whitespace-nowrap text-[14px] font-semibold leading-6">{title}</h3>
         <p className="truncate text-[11.5px] leading-5 text-hr-muted">{note}</p>
@@ -126,15 +126,15 @@ export function HistoryCalendar({ year, month, days, today, onSelect, matches }:
             className={`flex min-h-[62px] min-w-0 flex-col rounded-xl border p-1 @min-[480px]:p-1.5 text-left transition focus-visible:outline-2 focus-visible:outline-hr-primary ${s.cell} ${d.date === today ? "ring-2 ring-hr-primary" : ""} ${matches && !matches(d) ? "opacity-30" : ""}`}>
             <span className="flex w-full flex-col items-center justify-between gap-1 @min-[400px]:flex-row">
               <span className={`text-[13px] font-semibold leading-6 tabular-nums @min-[400px]:text-[12.5px] @min-[400px]:leading-5 ${kind === "upcoming" ? "text-hr-muted" : ""}`}>{Number(d.date.slice(8))}</span>
-              {s.icon ? <span className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-[10px] max-sm:h-4 max-sm:w-4 max-sm:text-[8px] @min-[400px]:h-[18px] @min-[400px]:w-[18px] @min-[400px]:text-[9px] ${s.solid}`} aria-hidden>{s.icon}</span> : null}
+              {s.icon ? <span className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-[11px] max-sm:h-4 max-sm:w-4 max-sm:text-[11px] @min-[400px]:h-[18px] @min-[400px]:w-[18px] @min-[400px]:text-[11px] ${s.solid}`} aria-hidden>{s.icon}</span> : null}
             </span>
             {kind !== "upcoming" ? (
-              <span className={`mt-auto hidden w-full truncate text-[10px] font-semibold leading-4 @min-[400px]:block @min-[480px]:text-[11px] @min-[480px]:tracking-normal ${s.text}`} title={label}>
+              <span className={`mt-auto hidden w-full truncate text-[11px] font-semibold leading-4 @min-[400px]:block @min-[480px]:text-[11px] @min-[480px]:tracking-normal ${s.text}`} title={label}>
                 {kind === "late" ? `Late ${d.late_by_min}m` : kind === "weekly_off" ? "Week off" : label}
               </span>
             ) : null}
             {d.check_in ? (
-              <span className={`hidden w-full truncate text-[10px] leading-[14px] tabular-nums text-hr-text @min-[480px]:block @min-[480px]:text-[10.5px] ${d.duration_min ? "@min-[400px]:block" : ""}`}>
+              <span className={`hidden w-full truncate text-[11px] leading-[14px] tabular-nums text-hr-text @min-[480px]:block @min-[480px]:text-[11px] ${d.duration_min ? "@min-[400px]:block" : ""}`}>
                 {d.duration_min ? fmtDuration(d.duration_min) : `In ${fmtTime(d.check_in)}`}
               </span>
             ) : null}
@@ -159,7 +159,7 @@ export function HistoryDayRow({ day: d, longest, regularization, onOpen, onRegul
         className="flex min-w-0 flex-1 items-center gap-2.5 rounded-xl p-1.5 @min-[400px]:gap-3 text-left focus-visible:outline-2 focus-visible:outline-hr-primary">
         <span className={`flex h-[42px] w-[44px] shrink-0 flex-col items-center justify-center rounded-xl border ${s.cell}`}>
           <span className="text-[14px] font-semibold leading-5 tabular-nums">{d.date.slice(8)}</span>
-          <span className="text-[10.5px] font-semibold uppercase leading-3 text-hr-muted">{d.weekday.slice(0, 3)}</span>
+          <span className="text-[11px] font-semibold uppercase leading-3 text-hr-muted">{d.weekday.slice(0, 3)}</span>
         </span>
         <span className="min-w-0 flex-1">
           <span className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[11.5px] leading-5">
