@@ -24,7 +24,7 @@ Every page also uses the shared shell: `PortalSidebar`, `AppHeader` and the kit 
 | M10 | `/dashboard/:org_id/organization-employees/teams/:team_id/exit/:exit_process_id` | `app/(portal)/dashboard/[org_id]/organization-employees/teams/[team_id]/exit/[exit_process_id]/page.tsx` | none | Done |
 | M11 | `/dashboard/:org_id/organization-employees/team-group` | `app/(portal)/dashboard/[org_id]/organization-employees/team-group/page.tsx` | AssignedLeaveTypeSelect, page, TeamMemberAttendancePanel | Done |
 | M12 | `/dashboard/:org_id/organization-employees/team-group/exit-process-report/:user_id` | `app/(portal)/dashboard/[org_id]/organization-employees/team-group/exit-process-report/[user_id]/page.tsx` | none | Done |
-| M13 | `/dashboard/:org_id/organization-employees/roles-designations` | `app/(portal)/dashboard/[org_id]/organization-employees/roles-designations/page.tsx` | PositionsWorkspace | Pending |
+| M13 | `/dashboard/:org_id/organization-employees/roles-designations` | `app/(portal)/dashboard/[org_id]/organization-employees/roles-designations/page.tsx` | PositionsWorkspace | Done |
 | M14 | `/dashboard/:org_id/tasks-management/assign-task-to-employees` | `app/(portal)/dashboard/[org_id]/tasks-management/assign-task-to-employees/page.tsx` | PortalPageLoader, PortalResponseModal | Pending |
 | M15 | `/dashboard/:org_id/tasks-management/manage-employees-tasks` | `app/(portal)/dashboard/[org_id]/tasks-management/manage-employees-tasks/page.tsx` | TaskDesk | Pending |
 | M16 | `/dashboard/:org_id/attendance-management/manage-attendance` | `app/(portal)/dashboard/[org_id]/attendance-management/manage-attendance/page.tsx` | EmployeeAttendanceProfile, ManageAttendanceList | Pending |
