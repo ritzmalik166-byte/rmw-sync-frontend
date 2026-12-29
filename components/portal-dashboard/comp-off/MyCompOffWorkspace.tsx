@@ -1,5 +1,6 @@
 "use client";
 
+import BackCloses from "@/components/portal-dashboard/kit/BackCloses";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
@@ -36,9 +37,9 @@ function formatDate(value: string | null | undefined): string {
 
 function statusBadgeClass(status: string): string {
   const s = status.toLowerCase();
-  if (s === "approved") return "bg-emerald-50 text-emerald-700 ring-emerald-200";
-  if (s === "rejected") return "bg-rose-50 text-rose-700 ring-rose-200";
-  return "bg-amber-50 text-amber-700 ring-amber-200";
+  if (s === "approved") return "bg-hr-success-soft text-hr-success-ink ring-hr-success/25";
+  if (s === "rejected") return "bg-hr-absent-soft text-hr-absent-ink ring-hr-absent/25";
+  return "bg-hr-late-soft text-hr-late-ink ring-hr-late/25";
 }
 
 function workStatusLabel(status: string): string {
@@ -161,42 +162,42 @@ export default function MyCompOffWorkspace() {
   }
 
   return (
-    <div className="min-h-full bg-slate-50/80">
-      <div className="sticky top-0 z-20 border-b border-slate-200 bg-white shadow-sm">
-        <div className="mx-auto flex max-w-5xl items-center gap-3 px-4 py-3">
+    <div className="pb-2">
+      <div className="hrms-card">
+        <div className="flex  items-center gap-3 px-4 py-3">
           <Link
             href={homeHref}
-            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-slate-200 text-slate-500 hover:bg-slate-50"
+            className="flex max-md:hidden h-11 w-11 shrink-0 items-center justify-center rounded-lg border border-hr-field text-hr-muted hover:bg-hr-subtle"
           >
             <ChevronLeft className="h-5 w-5" />
           </Link>
           <div className="min-w-0 flex-1">
-            <h1 className="truncate text-lg font-semibold text-slate-900">
+            <h1 className="truncate text-lg font-semibold text-hr-ink">
               Comp off
             </h1>
-            <p className="text-xs text-slate-500">
+            <p className="text-xs text-hr-muted">
               Track and manage your comp off requests
             </p>
           </div>
           <button
             type="button"
             onClick={() => void loadRequests()}
-            className="flex h-8 w-8 items-center justify-center rounded-lg border border-slate-200 text-slate-500 hover:bg-slate-50"
+            className="flex h-11 w-11 items-center justify-center rounded-lg border border-hr-field text-hr-muted hover:bg-hr-subtle"
             aria-label="Refresh"
           >
             <RefreshCw className={`h-4 w-4 ${loading ? "animate-spin" : ""}`} />
           </button>
         </div>
 
-        <div className="mx-auto max-w-5xl border-t border-slate-100 px-4 py-3">
+        <div className=" border-t border-hr-line px-4 py-3">
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <p className="text-sm text-slate-600">
+            <p className="text-sm text-hr-muted">
               Apply for comp off on dates you have already worked (attendance on
               file).
             </p>
             <Link
               href={applyHref}
-              className="inline-flex items-center gap-1.5 rounded-lg bg-teal-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-teal-700"
+              className="inline-flex items-center gap-1.5 rounded-lg bg-hr-primary px-4 py-2 text-sm font-semibold text-white transition hover:bg-hr-primary-dark"
             >
               <Plus className="h-4 w-4" />
               Apply comp off
@@ -205,9 +206,9 @@ export default function MyCompOffWorkspace() {
         </div>
       </div>
 
-      <div className="mx-auto max-w-5xl space-y-4 px-4 py-4 pb-24 lg:pb-6">
+      <div className=" space-y-4 px-4 py-4 pb-24 lg:pb-6">
         {error ? (
-          <div className="flex items-start gap-2 rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-sm text-rose-700">
+          <div className="flex items-start gap-2 rounded-lg border border-hr-absent/25 bg-hr-absent-soft px-3 py-2 text-sm text-hr-absent-ink">
             <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
             {error}
           </div>
@@ -221,13 +222,13 @@ export default function MyCompOffWorkspace() {
               onClick={() => setStatusFilter(status)}
               className={`rounded-full px-3 py-1 text-xs font-medium capitalize ring-1 ring-inset transition ${
                 statusFilter === status
-                  ? "bg-teal-600 text-white ring-teal-600"
-                  : "bg-white text-slate-500 ring-slate-200 hover:bg-slate-50"
+                  ? "bg-hr-primary text-white ring-hr-primary"
+                  : "bg-white text-hr-muted ring-hr-field hover:bg-hr-subtle"
               }`}
             >
               {status}
               {status === "pending" && pendingCount > 0 ? (
-                <span className="ml-1 rounded-full bg-white/20 px-1.5 py-0.5 text-[10px]">
+                <span className="ml-1 rounded-full bg-white/20 px-1.5 py-0.5 text-[11px]">
                   {pendingCount}
                 </span>
               ) : null}
@@ -237,15 +238,15 @@ export default function MyCompOffWorkspace() {
 
         {loading ? (
           <div className="flex justify-center py-16">
-            <Loader2 className="h-8 w-8 animate-spin text-teal-600" />
+            <Loader2 className="h-8 w-8 animate-spin text-hr-primary" />
           </div>
         ) : filteredRequests.length === 0 ? (
-          <div className="rounded-xl border border-slate-200 bg-white px-6 py-12 text-center">
-            <CalendarCheck className="mx-auto h-9 w-9 text-slate-300" />
-            <p className="mt-3 text-sm font-medium text-slate-800">
+          <div className="rounded-xl border border-hr-field bg-white px-6 py-12 text-center">
+            <CalendarCheck className="mx-auto h-9 w-9 text-hr-idle" />
+            <p className="mt-3 text-sm font-medium text-hr-text">
               No comp off requests
             </p>
-            <p className="mt-1 text-xs text-slate-500">
+            <p className="mt-1 text-xs text-hr-muted">
               {statusFilter === "all"
                 ? "Submit your first comp off request to get started."
                 : `No ${statusFilter} requests found.`}
@@ -253,7 +254,7 @@ export default function MyCompOffWorkspace() {
             {statusFilter === "all" ? (
               <Link
                 href={applyHref}
-                className="mt-4 inline-flex rounded-lg bg-teal-600 px-4 py-2 text-sm font-semibold text-white hover:bg-teal-700"
+                className="mt-4 inline-flex rounded-lg bg-hr-primary px-4 py-2 text-sm font-semibold text-white hover:bg-hr-primary-dark"
               >
                 Apply comp off
               </Link>
@@ -268,14 +269,14 @@ export default function MyCompOffWorkspace() {
               return (
                 <article
                   key={row.id}
-                  className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm"
+                  className="rounded-xl border border-hr-field bg-white p-4 shadow-sm"
                 >
                   <div className="flex flex-wrap items-start justify-between gap-2">
                     <div>
-                      <p className="text-sm font-semibold text-slate-900">
+                      <p className="text-sm font-semibold text-hr-ink">
                         {formatDate(row.compoff_date)}
                       </p>
-                      <p className="text-xs text-slate-500">
+                      <p className="text-xs text-hr-muted">
                         {workStatusLabel(row.work_status)} comp off
                       </p>
                     </div>
@@ -286,41 +287,41 @@ export default function MyCompOffWorkspace() {
                     </span>
                   </div>
 
-                  <div className="mt-3 flex flex-wrap gap-3 text-sm text-slate-700">
+                  <div className="mt-3 flex flex-wrap gap-3 text-sm text-hr-muted">
                     <span className="inline-flex items-center gap-1">
-                      <Clock className="h-3.5 w-3.5 text-emerald-600" />
+                      <Clock className="h-3.5 w-3.5 text-hr-success-ink" />
                       In {formatTimeValue(row.check_in)}
                     </span>
                     <span className="inline-flex items-center gap-1">
-                      <Clock className="h-3.5 w-3.5 text-rose-600" />
+                      <Clock className="h-3.5 w-3.5 text-hr-absent-ink" />
                       Out {formatTimeValue(row.check_out)}
                     </span>
                   </div>
 
-                  <p className="mt-2 line-clamp-3 text-xs text-slate-500">
+                  <p className="mt-2 line-clamp-3 text-xs text-hr-muted">
                     {row.reason}
                   </p>
 
                   {row.reporting_manager_name ? (
-                    <p className="mt-2 text-[11px] text-slate-400">
+                    <p className="mt-2 text-[11px] text-hr-muted">
                       Manager: {row.reporting_manager_name}
                     </p>
                   ) : null}
 
                   {row.review_comment ? (
-                    <p className="mt-2 rounded-lg bg-slate-50 px-3 py-2 text-xs text-slate-600">
+                    <p className="mt-2 rounded-lg bg-hr-subtle px-3 py-2 text-xs text-hr-muted">
                       <span className="font-medium">Review: </span>
                       {row.review_comment}
                     </p>
                   ) : null}
 
                   {canEdit || canDelete ? (
-                    <div className="mt-3 flex gap-2 border-t border-slate-100 pt-3">
+                    <div className="mt-3 flex gap-2 border-t border-hr-line pt-3">
                       {canEdit ? (
                         <button
                           type="button"
                           onClick={() => openEdit(row)}
-                          className="inline-flex items-center gap-1 rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-medium text-slate-600 hover:bg-slate-50"
+                          className="inline-flex items-center gap-1 rounded-lg border border-hr-field px-3 py-1.5 text-xs font-medium text-hr-muted hover:bg-hr-subtle"
                         >
                           <Pencil className="h-3.5 w-3.5" />
                           Edit reason
@@ -330,7 +331,7 @@ export default function MyCompOffWorkspace() {
                         <button
                           type="button"
                           onClick={() => setDeleteTarget(row)}
-                          className="inline-flex items-center gap-1 rounded-lg border border-rose-200 px-3 py-1.5 text-xs font-medium text-rose-600 hover:bg-rose-50"
+                          className="inline-flex items-center gap-1 rounded-lg border border-hr-absent/25 px-3 py-1.5 text-xs font-medium text-hr-absent-ink hover:bg-hr-absent-soft"
                         >
                           <Trash2 className="h-3.5 w-3.5" />
                           Delete
@@ -346,12 +347,12 @@ export default function MyCompOffWorkspace() {
       </div>
 
       {deleteTarget ? (
-        <div className="fixed inset-0 z-50 flex items-end justify-center bg-slate-900/40 p-4 sm:items-center">
-          <div className="w-full max-w-sm rounded-2xl bg-white p-5 shadow-xl">
-            <h3 className="text-base font-semibold text-slate-900">
+        <div className="fixed inset-0 z-50 flex items-end justify-center bg-hr-nav/50 md:items-center md:p-4"><BackCloses onClose={() => setDeleteTarget(null)} />
+          <div className="w-full max-w-sm rounded-xl bg-white p-5 shadow-xl">
+            <h3 className="text-base font-semibold text-hr-ink">
               Delete request?
             </h3>
-            <p className="mt-2 text-sm text-slate-600">
+            <p className="mt-2 text-sm text-hr-muted">
               This will remove your comp off request for{" "}
               {formatDate(deleteTarget.compoff_date)}.
             </p>
@@ -360,7 +361,7 @@ export default function MyCompOffWorkspace() {
                 type="button"
                 onClick={() => setDeleteTarget(null)}
                 disabled={deleting}
-                className="flex-1 rounded-lg border border-slate-200 px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50"
+                className="flex-1 rounded-lg border border-hr-field px-4 py-2 text-sm font-medium text-hr-muted hover:bg-hr-subtle"
               >
                 Cancel
               </button>
@@ -368,7 +369,7 @@ export default function MyCompOffWorkspace() {
                 type="button"
                 onClick={() => void confirmDelete()}
                 disabled={deleting}
-                className="flex-1 rounded-lg bg-rose-600 px-4 py-2 text-sm font-semibold text-white hover:bg-rose-700 disabled:opacity-50"
+                className="flex-1 rounded-lg bg-hr-absent px-4 py-2 text-sm font-semibold text-white hover:bg-hr-absent disabled:opacity-50"
               >
                 {deleting ? "Deleting…" : "Delete"}
               </button>
@@ -378,12 +379,12 @@ export default function MyCompOffWorkspace() {
       ) : null}
 
       {editTarget ? (
-        <div className="fixed inset-0 z-50 flex items-end justify-center bg-slate-900/40 p-4 sm:items-center">
-          <div className="w-full max-w-sm rounded-2xl bg-white p-5 shadow-xl">
-            <h3 className="text-base font-semibold text-slate-900">
+        <div className="fixed inset-0 z-50 flex items-end justify-center bg-hr-nav/50 md:items-center md:p-4"><BackCloses onClose={() => setEditTarget(null)} />
+          <div className="w-full max-w-sm rounded-xl bg-white p-5 shadow-xl">
+            <h3 className="text-base font-semibold text-hr-ink">
               Edit reason
             </h3>
-            <p className="mt-1 text-xs text-slate-500">
+            <p className="mt-1 text-xs text-hr-muted">
               {formatDate(editTarget.compoff_date)} — punches cannot be changed
               here.
             </p>
@@ -391,14 +392,14 @@ export default function MyCompOffWorkspace() {
               rows={3}
               value={editReason}
               onChange={(e) => setEditReason(e.target.value)}
-              className="mt-3 w-full rounded-lg border border-slate-200 px-3 py-2 text-sm outline-none focus:border-teal-400 focus:ring-2 focus:ring-teal-100"
+              className="mt-3 w-full rounded-lg border border-hr-field px-3 py-2 text-sm outline-none focus:border-hr-primary focus:ring-2 focus:ring-hr-line"
             />
             <div className="mt-4 flex gap-2">
               <button
                 type="button"
                 onClick={() => setEditTarget(null)}
                 disabled={saving}
-                className="flex-1 rounded-lg border border-slate-200 px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50"
+                className="flex-1 rounded-lg border border-hr-field px-4 py-2 text-sm font-medium text-hr-muted hover:bg-hr-subtle"
               >
                 Cancel
               </button>
@@ -406,7 +407,7 @@ export default function MyCompOffWorkspace() {
                 type="button"
                 onClick={() => void confirmEdit()}
                 disabled={saving}
-                className="flex-1 rounded-lg bg-teal-600 px-4 py-2 text-sm font-semibold text-white hover:bg-teal-700 disabled:opacity-50"
+                className="flex-1 rounded-lg bg-hr-primary px-4 py-2 text-sm font-semibold text-white hover:bg-hr-primary-dark disabled:opacity-50"
               >
                 {saving ? "Saving…" : "Save"}
               </button>
