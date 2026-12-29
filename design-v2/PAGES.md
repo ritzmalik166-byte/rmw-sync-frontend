@@ -72,7 +72,7 @@ Every page also uses the shared shell: `PortalSidebar`, `AppHeader` and the kit 
 | U12 | `/user-dashboard/:org_id/my-leaves` | `app/(portal)/user-dashboard/[org_id]/my-leaves/page.tsx` | LeavesHome, homeUi | Done |
 | U13 | `/user-dashboard/:org_id/my-team` | `app/(portal)/user-dashboard/[org_id]/my-team/page.tsx` | ui, homeUi, historyUi, CorrectionModal, taskUi, ColleagueProfile, UserAvatar | Done |
 | U14 | `/user-dashboard/:org_id/my-team/manage` | `app/(portal)/user-dashboard/[org_id]/my-team/manage/page.tsx` | StructureWorkspace | Done |
-| U15 | `/user-dashboard/:org_id/my-team/map` | `app/(portal)/user-dashboard/[org_id]/my-team/map/page.tsx` | ui, taskUi, ColleagueProfile | Pending |
+| U15 | `/user-dashboard/:org_id/my-team/map` | `app/(portal)/user-dashboard/[org_id]/my-team/map/page.tsx` | ui, taskUi, ColleagueProfile | Done |
 | U16 | `/user-dashboard/:org_id/assets` | `app/(portal)/user-dashboard/[org_id]/assets/page.tsx` | AssetsWorkspace, homeUi | Pending |
 | U17 | `/user-dashboard/:org_id/meetings` | `app/(portal)/user-dashboard/[org_id]/meetings/page.tsx` | MeetingsPage | Pending |
 | U18 | `/user-dashboard/:org_id/exit-process` | `app/(portal)/user-dashboard/[org_id]/exit-process/page.tsx` | none | Pending |
