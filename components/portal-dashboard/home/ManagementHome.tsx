@@ -3,7 +3,10 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { AlarmClock, Download, Gift, Laptop, ListPlus, MessageSquare, Plane, ReceiptIndianRupee, Send, User, UserCheck, UserPlus, UserX, Video, Wallet, type LucideIcon } from "lucide-react";
+import MyDocumentRequests from "@/components/portal-dashboard/documents/MyDocumentRequests";
+import OverdueDocuments from "@/components/portal-dashboard/documents/OverdueDocuments";
 import MeetingCounter from "@/components/meetings/MeetingCounter";
+import PunchCard from "@/components/portal-dashboard/punch/PunchCard";
 import ExportAllEmployeesAttendanceModal from "@/components/portal-dashboard/attendance/ExportAllEmployeesAttendanceModal";
 import { FloatingAction, IconTile, Skeleton, StatCard, buttonCls, type Tone } from "@/components/portal-dashboard/kit";
 import { DepartmentsCard, PeopleToday, TrendCard, cameIn, countBuckets, toPeople } from "@/components/portal-dashboard/home/attendanceToday";
@@ -104,7 +107,10 @@ export default function ManagementHome({ organization, user, orgId }: { organiza
         {!isAdmin && can("/my-leaves") ? <Link href={`${base}/my-leaves?apply=1`} className={buttonCls("gold", "max-md:hidden")}><Send size={16} aria-hidden /> Apply leave</Link> : null}
       </GreetingBanner>
 
+      <MyDocumentRequests orgId={orgId} />
+      {can("/organization-employees/manage-employees") ? <OverdueDocuments orgId={orgId} /> : null}
       <MeetingCounter orgId={orgId} />
+      {isAdmin ? null : <PunchCard orgId={orgId} onPunched={refresh} />}
       {handover.data ? (
         <Link href={`${base}/asset-management`} className="hrms-card flex items-center gap-3 px-5 py-3 text-[13px] font-semibold transition-colors hover:bg-hr-subtle">
           <IconTile icon={Laptop} tone="amber" />

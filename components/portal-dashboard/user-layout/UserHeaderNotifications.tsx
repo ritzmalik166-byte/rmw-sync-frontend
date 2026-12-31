@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { Bell } from "lucide-react";
 import { useMemo, useState, useSyncExternalStore } from "react";
-import { FaBell, FaCheck, FaCube, FaSitemap, FaTriangleExclamation, FaUserPen, FaXmark } from "react-icons/fa6";
+import { FaBell, FaCheck, FaCube, FaFileArrowUp, FaSitemap, FaTriangleExclamation, FaUserPen, FaXmark } from "react-icons/fa6";
 import { type LeaveRequest, type PortalNotification, fmtDate, postAttendancePolicy, useEmployeePortal } from "@/lib/employeePortal";
 
 const SEEN_EVENT = "employee-notifications-seen";
@@ -24,6 +24,8 @@ function noteHref(orgId: string, type: string) {
   if (type.startsWith("asset") && localStorage.getItem("dashboard_type") === "management") return `/dashboard/${orgId}/asset-management${type === "asset" ? "?view=mine" : ""}`;
   if (type.startsWith("asset")) return `${base}/assets${type === "asset_manage" ? "?view=manage" : ""}`;
   if (type.startsWith("profile")) return `${base}/${type === "profile_mine" ? "my-info" : "my-team"}`;
+  if (type === "document_manage") return `/dashboard/${orgId}/organization-employees/manage-employees/document-requests`;
+  if (type === "document") return localStorage.getItem("dashboard_type") === "management" ? `/dashboard/${orgId}` : `${base}/home`;
   if (type.startsWith("leave")) return `${base}/my-leaves`;
   if (type === "task_manage") return `/dashboard/${orgId}/tasks-management/manage-employees-tasks`;
   if (type === "task") return `${base}/tasks-management`;
@@ -98,7 +100,7 @@ export default function UserHeaderNotifications({ orgId }: { orgId: string }) {
                     <Link href={noteHref(orgId, n.type)} onClick={() => setOpen(false)}
                       className={`flex items-start gap-3 rounded-lg px-3 py-2.5 transition hover:brightness-[0.97] ${n.type === "late_settlement" ? "bg-[#fff1de]" : "bg-hr-fill"}`}>
                       <span className={`mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-[13.5px] text-white ${n.type === "late_settlement" ? "bg-[#fb8c1a]" : "bg-hr-primary"}`} aria-hidden>
-                        {n.type === "late_settlement" ? <FaTriangleExclamation /> : n.type.startsWith("asset") ? <FaCube /> : n.type.startsWith("profile") ? <FaUserPen /> : n.type === "structure" ? <FaSitemap /> : <FaCheck />}
+                        {n.type === "late_settlement" ? <FaTriangleExclamation /> : n.type.startsWith("asset") ? <FaCube /> : n.type.startsWith("profile") ? <FaUserPen /> : n.type.startsWith("document") ? <FaFileArrowUp /> : n.type === "structure" ? <FaSitemap /> : <FaCheck />}
                       </span>
                       <span className="min-w-0 text-[12.5px] leading-5 text-hr-ink">
                         <b className="font-semibold">{n.title}</b>

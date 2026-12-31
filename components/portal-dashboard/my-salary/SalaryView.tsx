@@ -9,7 +9,7 @@ import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxi
 import { HomeCard, HomeEmpty } from "@/components/portal-dashboard/employee-portal/homeUi";
 import { HistoryHero, HistoryTiles, HistoryViewSwitch } from "@/components/portal-dashboard/employee-portal/historyUi";
 import { FixedSalary, MoneyGroup, PayslipBody, PfSteps, SlipButtons, StatusTag, T, quietBtn, smallIcon } from "./salaryUi";
-import { type SalaryMonth, type SalaryOverview, fmtDays, inr } from "@/services/payroll";
+import { PAYSLIP_DOWNLOADS, type SalaryMonth, type SalaryOverview, fmtDays, inr } from "@/services/payroll";
 import { downloadHistoryExcel } from "@/lib/salaryExcel";
 import { fmtDate } from "@/lib/employeePortal";
 
@@ -89,7 +89,7 @@ export default function SalaryView({ overview, months, person, actions, second, 
   const chart = [...chosen].reverse().map((m) => ({ label: m.period_label.slice(0, 3), full: m.period_label, net: m.net_pay, deductions: m.total_deductions, lop: m.lop_amount }));
   const rules: { icon: ReactNode; tone: string; title: string; text: string }[] = [
     { icon: <FaCalendarDays />, tone: T.blue, title: "Days paid", text: `${rates.pay_days_basis === "fixed_30" ? "Every month counts as 30 days" : "All days of the month count"}. Weekly offs, holidays and approved leave are paid.` },
-    { icon: <FaScissors />, tone: T.red, title: "Loss of pay", text: `1 day for an unpaid absence, ${rates.half_day_lop} for a half day and ${rates.late_deduction_days} for every ${rates.lates_per_deduction} late marks.` },
+    { icon: <FaScissors />, tone: T.red, title: "Loss of pay", text: `1 day for an unpaid absence, ${rates.half_day_lop} for a half day and ${rates.late_deduction_days} for every ${rates.lates_per_deduction} late marks.${slip?.attendance?.sandwiches ? " Weekly offs and holidays next to an absence without approved leave count too (sandwich policy)." : ""}` },
     { icon: <FaWallet />, tone: T.green, title: "Earned salary", text: "Fixed salary × days paid ÷ days in the month." },
     { icon: <FaPiggyBank />, tone: T.orange, title: "Provident fund", text: `${mine ? "You pay" : "The employee pays"} ${rates.pf_employee_rate}% of earned basic and special allowance${overview.structure?.pf_wage_mode === "actual" ? "" : `, on up to ${inr(rates.pf_wage_ceiling)}`}. ${mine ? "Your" : "The"} employer adds ${rates.pf_employer_rate}%, of which ${rates.eps_rate}% goes to pension.` },
     { icon: <FaShieldHeart />, tone: T.purple, title: "ESI", text: `${rates.esi_employee_rate}% of earned basic and special allowance, only if they are ${inr(rates.esi_wage_limit)} or less in a full month.` },
@@ -181,19 +181,19 @@ export default function SalaryView({ overview, months, person, actions, second, 
           {view === "pf" ? pfCard("lg:hidden") : null}
           <div className={`grid items-start gap-[14px] min-[1400px]:grid-cols-[minmax(0,2fr)_minmax(0,1fr)] ${show("slip", "history")}`}>
             <HomeCard className={show("slip")} icon={<FaFileInvoice />} iconClassName={`${T.purple} ${smallIcon}`} title={`${slip.period_label} payslip`} subtitle={<span className="flex flex-wrap items-center gap-x-2 gap-y-1">{slip.payslip_no} <StatusTag status={slip.status} /></span>}
-              action={<div className="max-sm:hidden"><SlipButtons label={slip.period_label} busy={busyFor(slip)} onPick={(k) => download(slip, k)} /></div>}>
-              <div className="mb-3 sm:hidden"><SlipButtons label={slip.period_label} busy={busyFor(slip)} onPick={(k) => download(slip, k)} /></div>
+              action={PAYSLIP_DOWNLOADS ? <div className="max-sm:hidden"><SlipButtons label={slip.period_label} busy={busyFor(slip)} onPick={(k) => download(slip, k)} /></div> : undefined}>
+              {PAYSLIP_DOWNLOADS ? <div className="mb-3 sm:hidden"><SlipButtons label={slip.period_label} busy={busyFor(slip)} onPick={(k) => download(slip, k)} /></div> : null}
               <PayslipBody slip={slip} mine={mine} />
               {slip.status !== "finalized" ? <p className="mt-3 flex items-start gap-2 text-[11.5px] leading-[18px] text-hr-muted"><FaCircleInfo className="mt-[2px] shrink-0 text-hr-primary" aria-hidden />Provisional means {mine ? "HR has not closed this month yet" : "this month is not closed yet"}, so an approved correction can still change it.</p> : null}
             </HomeCard>
 
             <HomeCard className={`min-[1400px]:h-0 min-[1400px]:min-h-full min-[1400px]:flex min-[1400px]:flex-col ${show("history")}`} bodyClassName="min-[1400px]:flex min-[1400px]:min-h-0 min-[1400px]:flex-1 min-[1400px]:flex-col" icon={<FaClockRotateLeft />} iconClassName={`${T.blue} ${smallIcon}`} title="Payslip history" subtitle="Tap a month to open it"
-              action={(
+              action={PAYSLIP_DOWNLOADS ? (
                 <div className="flex gap-1.5">
                   {onDownloadAll ? <button type="button" onClick={downloadAll} disabled={zipping} title="Download every listed payslip as PDF" className={`${smallBtn} text-hr-absent-ink hover:border-hr-absent`}><FaFilePdf aria-hidden /> {zipping ? "Preparing…" : "All"}</button> : null}
                   <button type="button" onClick={() => attempt(() => downloadHistoryExcel(chosen, span))} className={`${smallBtn} text-hr-success-ink hover:border-hr-success`}><FaFileExcel aria-hidden /> Excel</button>
                 </div>
-              )}>
+              ) : undefined}>
               {lockedMonth}
               <ul className="mt-2 grid gap-2 sm:max-[1399px]:grid-cols-2 lg:max-[1399px]:max-h-[412px] lg:max-[1399px]:overflow-y-auto [scrollbar-width:thin] min-[1400px]:-mr-2 min-[1400px]:min-h-0 min-[1400px]:flex-1 min-[1400px]:auto-rows-max min-[1400px]:overflow-y-auto min-[1400px]:pr-2">
                 {chosen.map((m) => {

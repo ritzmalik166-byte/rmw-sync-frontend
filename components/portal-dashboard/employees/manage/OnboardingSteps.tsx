@@ -1,5 +1,7 @@
 "use client";
 
+import LastDate, { DUE_ERROR, dueIn, dueIso } from "@/components/portal-dashboard/documents/LastDate";
+import { askForDocuments, fetchDocumentTypes } from "@/services/documentRequests";
 import { useEffect, useState, type FormEvent } from "react";
 import { FaArrowRight, FaCheck, FaEye, FaEyeSlash, FaFileArrowUp, FaUserPlus } from "react-icons/fa6";
 import { ErrorNote, FIELD } from "@/components/portal-dashboard/employee-portal/assets/assetUi";
@@ -183,15 +185,30 @@ const DOCS: { field: EmployeeOnboardingDocumentField; label: string; required?: 
 
 export function DocumentsStep({ orgId, hire, onNext }: StepProps) {
   const [files, setFiles] = useState<Partial<Record<EmployeeOnboardingDocumentField, File>>>({});
+  /** Already on the server, when a later part of saving failed. */
+  const [sent, setSent] = useState<EmployeeOnboardingDocumentField[]>([]);
+  const [later, setLater] = useState(false);
+  const [due, setDue] = useState(() => dueIn(7));
   const { busy, error, setError, save } = useSave();
-  const needed = DOCS.filter((d) => d.required), ready = needed.filter((d) => files[d.field]).length;
+  const needed = DOCS.filter((d) => d.required), ready = needed.filter((d) => files[d.field] || sent.includes(d.field)).length;
   function submit(e: FormEvent) {
     e.preventDefault();
-    const missing = needed.filter((d) => !files[d.field]);
-    if (missing.length) return setError(`Still needed: ${missing.map((m) => m.label).join("; ")}.`);
+    const missing = needed.filter((d) => !files[d.field] && !sent.includes(d.field));
+    if (missing.length && !later) return setError(`Still needed: ${missing.map((m) => m.label).join("; ")}. Or let ${hire.name} upload them later.`);
+    const due_at = dueIso(due);
+    if (missing.length && !due_at) return setError(DUE_ERROR);
     void save(async (token) => {
-      await uploadEmployeeDocuments(token, { org_id: orgId, employee_user_id: hire.id, files });
-      onNext("Documents uploaded.");
+      const chosen = DOCS.filter((d) => files[d.field]).map((d) => d.field);
+      if (chosen.length) {
+        await uploadEmployeeDocuments(token, { org_id: orgId, employee_user_id: hire.id, files });
+        setSent((s) => [...s, ...chosen]);
+        setFiles({});
+      }
+      if (!missing.length) return onNext("Documents uploaded.");
+      const types = await fetchDocumentTypes(orgId);
+      const documents = types.filter((t) => t.files.some((f) => missing.some((m) => m.field === f.field))).map((t) => t.id);
+      await askForDocuments(orgId, { user_ids: [Number(hire.id)], documents, due_at: due_at!, skip_existing: false });
+      onNext(`${hire.name} was asked to upload the missing documents.`);
     });
   }
   return (
@@ -206,8 +223,14 @@ export function DocumentsStep({ orgId, hire, onNext }: StepProps) {
             onPick={(f) => setFiles((p) => { const next = { ...p }; if (f) next[d.field] = f; else delete next[d.field]; return next; })} />
         ))}
       </div>
+      {ready < needed.length ? (
+        <div className="space-y-3 rounded-xl border border-hr-line bg-hr-subtle p-4">
+          <label className="flex cursor-pointer items-start gap-2.5 text-[13px] font-semibold"><input type="checkbox" className="mt-0.5 h-4 w-4 shrink-0 accent-hr-primary" checked={later} disabled={busy} onChange={(e) => { setLater(e.target.checked); setError(null); }} /><span>{hire.name} will upload the missing documents later<span className="block text-[12px] font-normal leading-[18px] text-hr-muted">They see a countdown on their home page. You are told when they upload, or when the last date passes.</span></span></label>
+          {later ? <div className="max-w-[420px]"><LastDate value={due} onChange={setDue} disabled={busy} /></div> : null}
+        </div>
+      ) : null}
       {error ? <ErrorNote>{error}</ErrorNote> : null}
-      <Actions busy={busy} label="Upload and continue" icon={<FaFileArrowUp aria-hidden />} />
+      <Actions busy={busy} label={later && ready < needed.length ? "Ask them and continue" : "Upload and continue"} icon={<FaFileArrowUp aria-hidden />} />
     </form>
   );
 }

@@ -17,6 +17,7 @@ import ExportAttendanceHistoryModal from "@/components/portal-dashboard/attendan
 import AttendanceAnalytics from "@/components/portal-dashboard/employee-portal/AttendanceAnalytics";
 import DayDetailsModal from "@/components/portal-dashboard/employee-portal/DayDetailsModal";
 import LateSettlementCard from "@/components/portal-dashboard/employee-portal/LateSettlementCard";
+import SandwichCard from "@/components/portal-dashboard/employee-portal/SandwichCard";
 import PunchLog from "@/components/portal-dashboard/employee-portal/PunchLog";
 import { DAY_STYLE, type ViewedPerson, HistoryCalendar, HistoryDayRow, HistoryHero, HistoryStatGroup, HistoryTiles } from "@/components/portal-dashboard/employee-portal/historyUi";
 import { HomeCard, HomeEmpty, HomeStatus, ProgressRing } from "@/components/portal-dashboard/employee-portal/homeUi";
@@ -254,6 +255,7 @@ function DaysTab({ orgId, person, dash, month, ym, setYm, onReload, fileName }: 
         </HomeCard>
       </div>
 
+      <SandwichCard data={data?.sandwich} month={label} mine={false} />
       {error ? <ErrorBlock message={error} onRetry={month.reload} /> : null}
 
       {data && s ? (

@@ -4,7 +4,9 @@ import { useState } from "react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { AlarmClock, CalendarCheck, ChartColumn, Clock, Fingerprint, Gift, Laptop, ListChecks, MessageSquare, PencilLine, Plane, ReceiptIndianRupee, RotateCw, Scale, Send, TriangleAlert, User, Users } from "lucide-react";
+import MyDocumentRequests from "@/components/portal-dashboard/documents/MyDocumentRequests";
 import MeetingCounter from "@/components/meetings/MeetingCounter";
+import PunchCard from "@/components/portal-dashboard/punch/PunchCard";
 import GreetingBanner from "@/components/portal-dashboard/home/GreetingBanner";
 import { LeaveBalanceCard, MeetingsCard, TasksCard, WorkWeekCard } from "@/components/portal-dashboard/home/homeCards";
 import { ManagementHomeSkeleton } from "@/components/portal-dashboard/home/ManagementHome";
@@ -20,6 +22,7 @@ import { isNavItemOff } from "@/lib/userDashboardNav";
 import AttendanceMonthCalendar from "./AttendanceMonthCalendar";
 import DayDetailsModal from "./DayDetailsModal";
 import RegularizationModal from "./RegularizationModal";
+import SandwichCard from "./SandwichCard";
 
 const TREND = [
   { id: "present", label: "Present", bar: "bg-hr-success" },
@@ -79,7 +82,9 @@ export default function EmployeeHomeDashboard() {
         {leave ? <Link href={`${base}/my-leaves?apply=1`} className={buttonCls("gold", "max-md:hidden")}><Send size={16} aria-hidden /> Apply leave</Link> : null}
       </GreetingBanner>
 
+      <MyDocumentRequests orgId={orgId} />
       <MeetingCounter orgId={orgId} />
+      <PunchCard orgId={orgId} onPunched={reload} />
       {notice ? (
         <p role="status" className="flex items-center justify-between gap-3 rounded-xl bg-hr-success-soft px-4 py-1 text-[13px] font-medium text-hr-success-ink">
           {notice}<button type="button" onClick={() => setNotice(null)} className="min-h-11 px-2 font-semibold underline">Dismiss</button>
@@ -95,6 +100,8 @@ export default function EmployeeHomeDashboard() {
         <StatCard tone="blue" icon={Clock} label="Average hours" value={<span className="max-sm:text-[22px]">{fmtDuration(s.avg_minutes)}</span>} share={share(s.avg_minutes, shift.essl?.duration_min || 540)} hint={`${fmtDuration(s.total_minutes)} this month`} />
         <StatCard tone="violet" icon={Plane} label="Leave balance" value={totalLeft} share={share(totalLeft, totalQuota)} hint={leaves.map((l) => `${l.short_name ?? l.leave_type_name} ${l.remaining_leaves}`).join(", ") || "No leave types"} />
       </div>
+
+      <SandwichCard data={month.sandwich} month={`${monthName} ${month.year}`} />
 
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
         <SectionCard title="Attendance trend" subtitle="Days in the last 6 months" className="flex flex-col" action={attendance ? <Link href={`${base}/attendance-history/analytics`} className={linkCls}>Full analytics</Link> : null}>

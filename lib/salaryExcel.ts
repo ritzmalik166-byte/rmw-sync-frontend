@@ -68,6 +68,7 @@ function addSlipSheet(wb: Workbook, slip: Payslip, sheetName: string) {
     ["Present days", slip.present_days, "Half days", slip.half_days],
     ["Paid leave", slip.paid_leave_days, "Absent days", slip.absent_days],
     ["Weekly offs and holidays", slip.weekly_off_days + slip.holiday_days, "Late marks", slip.late_count],
+    ...(slip.attendance?.sandwiches ? [["Sandwich days (in loss of pay)", slip.sandwich_days ?? 0, "", ""] as [string, string | number, string, string | number]] : []),
   ];
   for (const p of pairs) {
     const row = ws.addRow(p);
@@ -139,12 +140,12 @@ export async function downloadPayslipExcel(slip: Payslip, mine = true) {
 }
 
 const ALL_COLS: [string, (s: SalaryMonth) => number][] = [
-  ["Payable days", (s) => s.payable_days], ["Loss of pay days", (s) => s.lop_days], ["Fixed salary", (s) => s.fixed_gross], ["Loss of pay", (s) => s.lop_amount],
+  ["Payable days", (s) => s.payable_days], ["Loss of pay days", (s) => s.lop_days], ["Sandwich days", (s) => s.sandwich_days ?? 0], ["Fixed salary", (s) => s.fixed_gross], ["Loss of pay", (s) => s.lop_amount],
   ["Earned salary", (s) => s.gross_earned], ["PF (employee share)", (s) => s.employee_pf], ["ESI", (s) => s.esi_employee], ["Professional tax", (s) => s.professional_tax],
   ["Income tax (TDS)", (s) => s.tds], ["Total deductions", (s) => s.total_deductions], ["Take-home", (s) => s.net_pay], ["Employer PF account", (s) => s.employer_epf], ["Employer pension (EPS)", (s) => s.employer_eps],
 ];
-/** Taxes get a column only when somebody pays them. */
-const colsOf = (rows: SalaryMonth[]) => ALL_COLS.filter(([k, get]) => !["Professional tax", "Income tax (TDS)"].includes(k) || rows.some(get));
+/** Taxes and sandwich days get a column only when somebody has them. */
+const colsOf = (rows: SalaryMonth[]) => ALL_COLS.filter(([k, get]) => !["Professional tax", "Income tax (TDS)", "Sandwich days"].includes(k) || rows.some(get));
 const statusName = (s: SalaryMonth) => (s.status === "finalized" ? "Final" : "Provisional");
 
 /** The rows of `colsOf` with a total under them, after the given leading text columns. */

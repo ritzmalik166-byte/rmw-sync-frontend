@@ -2,11 +2,11 @@
 
 import type { ReactNode } from "react";
 import {
-  FaBriefcase, FaCar, FaCheck, FaCircleHalfStroke, FaFileExcel, FaFilePdf, FaHouse, FaKitMedical, FaLandmark, FaMugHot, FaPiggyBank, FaPlane,
+  FaBriefcase, FaCar, FaCheck, FaCircleHalfStroke, FaFileExcel, FaFilePdf, FaHouse, FaKitMedical, FaLandmark, FaLayerGroup, FaMugHot, FaPiggyBank, FaPlane,
   FaReceipt, FaRegClock, FaShieldHeart, FaStar, FaTriangleExclamation, FaXmark,
 } from "react-icons/fa6";
 import { buttonCls } from "@/components/portal-dashboard/kit";
-import { type SalaryMonth, type SalaryOverview, fmtDays, inr, pfLimitText } from "@/services/payroll";
+import { PAYSLIP_DOWNLOADS, type SalaryMonth, type SalaryOverview, fmtDays, inr, pfLimitText, sandwichNote } from "@/services/payroll";
 
 export const T = {
   green: "bg-hr-success-soft text-hr-success-ink", orange: "bg-hr-late-soft text-hr-late-ink", blue: "bg-hr-half-soft text-hr-primary",
@@ -44,6 +44,7 @@ export function StatusTag({ status }: { status: SalaryMonth["status"] }) {
 
 /** PDF and Excel buttons for one month. `busy` is the format being prepared. */
 export function SlipButtons({ label, busy, onPick, compact = false }: { label: string; busy: "pdf" | "xlsx" | null; onPick: (kind: "pdf" | "xlsx") => void; compact?: boolean }) {
+  if (!PAYSLIP_DOWNLOADS) return null;
   return (
     <div className={compact ? "flex gap-1.5" : "grid grid-cols-2 gap-2 max-sm:w-full sm:flex"}>
       {([["pdf", "PDF", <FaFilePdf key="p" aria-hidden />, "text-hr-absent-ink"], ["xlsx", "Excel", <FaFileExcel key="x" aria-hidden />, "text-hr-success-ink"]] as const).map(([kind, name, icon, color]) => (
@@ -93,12 +94,14 @@ export function PayslipBody({ slip: s, mine = true }: { slip: SalaryMonth; mine?
     { k: "Present", v: s.present_days, icon: <FaCheck />, tone: T.green }, { k: "Half days", v: s.half_days, icon: <FaCircleHalfStroke />, tone: T.yellow },
     { k: "Paid leave", v: s.paid_leave_days, icon: <FaPlane />, tone: T.blue }, { k: "Offs, holidays", v: s.weekly_off_days + s.holiday_days, icon: <FaMugHot />, tone: T.purple },
     { k: "Late marks", v: s.late_count, icon: <FaRegClock />, tone: T.orange }, { k: "Absent", v: s.absent_days, icon: <FaXmark />, tone: T.red },
+    ...(s.attendance?.sandwiches ? [{ k: "Sandwich", v: s.sandwich_days ?? 0, icon: <FaLayerGroup />, tone: T.red }] : []),
   ];
   const notes = [
     s.attendance?.has_records === false && "No attendance was recorded for this month, so no salary was earned.",
     s.attendance?.offs_unpaid && s.attendance.has_records !== false && "Weekly offs and holidays are not paid, because no working day was attended or on paid leave.",
     s.not_joined_days > 0 && `${fmtDays(s.not_joined_days)} days before ${mine ? "you joined" : "the joining date"} are not paid.`,
     s.attendance?.late_leave_days && `${fmtDays(s.attendance.late_leave_days)} late-mark days were covered by casual leave, so they are not deducted.`,
+    sandwichNote(s),
     s.attendance?.payroll_exception && "Attended days count as full days, with no late or half-day cut.",
   ].filter(Boolean) as string[];
 
@@ -143,7 +146,7 @@ export function PayslipBody({ slip: s, mine = true }: { slip: SalaryMonth; mine?
           <p className="text-[12px] leading-5 text-hr-muted"><b className="font-semibold text-hr-ink">{fmtDays(s.payable_days)}</b> of {s.pay_basis_days} days{s.lop_days ? `, ${fmtDays(s.lop_days)} lost` : ""}</p>
         </div>
         <div className="mt-2 h-2 overflow-hidden rounded-full bg-hr-absent-soft" aria-hidden><div className="h-full rounded-full bg-hr-success" style={{ width: `${Math.min(100, (s.payable_days / (s.pay_basis_days || 1)) * 100)}%` }} /></div>
-        <dl className="mt-3 grid grid-cols-3 gap-2 @min-[600px]:grid-cols-6">
+        <dl className={`mt-3 grid grid-cols-3 gap-2 ${days.length > 6 ? "@min-[600px]:grid-cols-7" : "@min-[600px]:grid-cols-6"}`}>
           {days.map((d) => (
             <div key={d.k} className="rounded-xl border border-hr-line bg-hr-subtle px-2 py-2 text-center">
               <dd className="flex items-center justify-center gap-1.5 text-[13.5px] font-medium leading-6 tabular-nums"><span className={`flex h-5 w-5 items-center justify-center rounded-md text-[10.5px] ${d.tone}`} aria-hidden>{d.icon}</span>{fmtDays(d.v)}</dd>

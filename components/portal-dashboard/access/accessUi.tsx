@@ -3,7 +3,7 @@
 import type { ReactNode } from "react";
 import {
   FaAddressBook, FaBoxOpen, FaBuilding, FaBusinessTime, FaCalendarCheck, FaCalendarDays, FaClipboardList, FaClock, FaCoins, FaCommentDots, FaCube, FaGift, FaKey, FaLeaf,
-  FaListCheck, FaMoneyBillWave, FaPuzzlePiece, FaRightFromBracket, FaSitemap, FaTableColumns, FaUmbrellaBeach, FaUser, FaUserCheck, FaUserPlus, FaUserShield, FaUserTie, FaUsers, FaWallet, FaWifi,
+  FaListCheck, FaLocationDot, FaMoneyBillWave, FaPuzzlePiece, FaRightFromBracket, FaSitemap, FaTableColumns, FaUmbrellaBeach, FaUser, FaUserCheck, FaUserPlus, FaUserShield, FaUserTie, FaUsers, FaWallet, FaWifi,
 } from "react-icons/fa6";
 import type { SidebarIcon } from "@/components/portal-dashboard/PortalSidebar";
 import type { Category, Level } from "@/lib/featureAccess";
@@ -13,7 +13,7 @@ const ICONS: Record<string, SidebarIcon> = {
   "my-attendance": FaCalendarDays, "my-leaves": FaLeaf, "my-tasks": FaListCheck, "my-team": FaUsers, "my-assets": FaCube, "my-chat": FaCommentDots, "my-salary": FaWallet,
   "my-exit": FaRightFromBracket, "my-shift-attendance": FaBusinessTime, "my-shift-salary": FaCoins,
   "all-employees": FaAddressBook, "new-hires": FaUserPlus, "background-check": FaUserShield, "leave-requests": FaCalendarCheck, teams: FaSitemap, "all-tasks": FaClipboardList, "assign-tasks": FaUserCheck,
-  attendance: FaCalendarDays, "leave-types": FaUmbrellaBeach, shifts: FaClock, holidays: FaGift, payroll: FaMoneyBillWave, "asset-management": FaBoxOpen, organization: FaBuilding,
+  attendance: FaCalendarDays, "punch-locations": FaLocationDot, "leave-types": FaUmbrellaBeach, shifts: FaClock, holidays: FaGift, payroll: FaMoneyBillWave, "asset-management": FaBoxOpen, organization: FaBuilding,
   "office-ips": FaWifi, roles: FaUserTie, "feature-access": FaKey, dashboards: FaTableColumns,
 };
 export function ServiceIcon({ id }: { id: string }) {

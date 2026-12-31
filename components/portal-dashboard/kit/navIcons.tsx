@@ -1,7 +1,7 @@
 import type { LucideIcon } from "lucide-react";
 import {
-  Banknote, BriefcaseBusiness, Building2, CalendarCheck, CalendarDays, ChartColumn, ClipboardList, Clock, Coins, Fingerprint, FileCheck, Gift, History, KeyRound, LayoutDashboard, Laptop, Leaf,
-  ListChecks, LogOut, MessageSquare, Network, PanelsTopLeft, Plane, ReceiptIndianRupee, Scale, Send, ShieldCheck, User, UserCheck, UserPlus, UserRoundCog, Users, Video, Wallet,
+  Banknote, BriefcaseBusiness, Building2, CalendarCheck, CalendarDays, CalendarX2, ChartColumn, ClipboardList, Clock, Coins, Fingerprint, FileCheck, Gift, History, KeyRound, LayoutDashboard, Laptop, Leaf,
+  ListChecks, LogOut, MapPin, MessageSquare, Network, PanelsTopLeft, Plane, ReceiptIndianRupee, Scale, Send, ShieldCheck, User, UserCheck, UserPlus, UserRoundCog, Users, Video, Wallet,
 } from "lucide-react";
 import type { SidebarIcon } from "@/components/portal-dashboard/PortalSidebar";
 
@@ -24,11 +24,13 @@ export const NavTasks = nav(ListChecks);
 export const NavTaskList = nav(ClipboardList);
 export const NavAssign = nav(UserCheck);
 export const NavAttendance = nav(Fingerprint);
+export const NavPunchPlaces = nav(MapPin);
 export const NavCalendar = nav(CalendarDays);
 export const NavLeaveTypes = nav(Plane);
 export const NavShifts = nav(Clock);
 export const NavHolidays = nav(Gift);
 export const NavPayroll = nav(Wallet);
+export const NavSandwich = nav(CalendarX2);
 export const NavShiftAttendance = nav(FileCheck);
 export const NavShiftSalary = nav(Coins);
 export const NavOrganization = nav(Building2);

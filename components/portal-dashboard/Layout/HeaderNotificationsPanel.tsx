@@ -482,6 +482,7 @@ export default function HeaderNotificationsPanel() {
                     <p className="mt-0.5 text-[11.5px] leading-[17px] text-slate-500">{n.body}</p>
                     <p className="mt-1 text-[11px] text-slate-400">{formatDate(n.created_at.replace(" ", "T"))}</p>
                     {n.type === "task" || n.type === "task_manage" ? <Link href={n.type === "task" ? `/user-dashboard/${orgId}/tasks-management` : `/dashboard/${orgId}/tasks-management/manage-employees-tasks`} onClick={() => setOpen(false)} className="mt-1.5 inline-block text-[11.5px] font-semibold text-hr-primary hover:underline">Open tasks</Link> : null}
+                    {n.type === "document" || n.type === "document_manage" ? <Link href={n.type === "document" ? `/dashboard/${orgId}` : `/dashboard/${orgId}/organization-employees/manage-employees/document-requests`} onClick={() => setOpen(false)} className="mt-1.5 inline-block text-[11.5px] font-semibold text-hr-primary hover:underline">Open documents</Link> : null}
                     {n.type === "structure" ? <Link href={`/dashboard/${orgId}/organization-employees/manage-teams?tab=activity`} onClick={() => setOpen(false)} className="mt-1.5 inline-block text-[11.5px] font-semibold text-hr-primary hover:underline">See all changes</Link> : null}
                   </li>
                 ))}

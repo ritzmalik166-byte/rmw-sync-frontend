@@ -34,7 +34,9 @@ export const SUB_FEATURE_ALIASES: Record<string, string[]> = {
   "create-company-shifts": ["create-new-shift"],
   "manage-employee-salary": ["manage-salary"],
   "shift-attendance": ["manage-attendances"],
+  "punch-locations": ["manage-attendances"],
   "shift-salary": ["manage-salary"],
+  "sandwich-policy": ["manage-salary"],
 };
 
 export const ORG_FEATURES_SESSION_KEY = (orgId: string) => `org_features_${orgId}`;

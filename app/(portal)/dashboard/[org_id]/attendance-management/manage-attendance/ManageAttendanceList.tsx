@@ -102,6 +102,7 @@ function Badge({ bucket }: { bucket: Bucket }) {
 const monthFacts = (r: EmployeeAttendanceRow) => [
   { label: "Present", short: "Pres", value: r.total_present_days, cls: "text-hr-success-ink" }, { label: "Late", short: "Late", value: r.total_check_in_late_days, cls: "text-hr-late-ink" },
   { label: "Absent", short: "Abs", value: r.total_absent_days, cls: "text-hr-absent-ink" }, { label: "Leave", short: "Lv", value: r.total_on_leave_days, cls: "text-hr-primary" },
+  ...(r.total_sandwich_days === undefined ? [] : [{ label: "Sandwich", short: "Sw", value: r.total_sandwich_days, cls: r.total_sandwich_days ? "text-hr-absent-ink" : "" }]),
 ];
 
 /** One category of the day's counts in the page header. Each count lists its people. */
@@ -296,7 +297,7 @@ export default function ManageAttendanceList() {
                 <td className="whitespace-nowrap font-semibold tabular-nums xl:max-[1399px]:hidden">{fmtDuration(p.minutes)}</td>
                 <td><Badge bucket={p.bucket} /></td>
                 <td className="hidden min-[1600px]:table-cell">
-                  <span className="grid grid-cols-4 text-center">
+                  <span className="grid auto-cols-fr grid-flow-col text-center">
                     {monthFacts(p.row).map((m) => <span key={m.label} title={`${m.label} this month`}><b className={`block text-[13px] leading-[18px] tabular-nums ${m.cls}`}>{m.value ?? 0}</b><span className="block text-[11px] leading-[14px] text-hr-muted">{m.short}</span></span>)}
                   </span>
                 </td>
@@ -489,7 +490,7 @@ function PersonSheet({ person: p, date, href, onClose, onExport }: { person: Per
         ))}
       </dl>
       <h3 className="mt-5 text-[13px] font-semibold">This month</h3>
-      <dl className="mt-2 grid grid-cols-4 divide-x divide-hr-line rounded-xl border border-hr-line bg-white py-3 text-center">
+      <dl className="mt-2 grid auto-cols-fr grid-flow-col divide-x divide-hr-line rounded-xl border border-hr-line bg-white py-3 text-center">
         {monthFacts(p.row).map((m) => <div key={m.label} className="flex flex-col-reverse"><dt className="text-[11.5px] leading-4 text-hr-muted">{m.label}</dt><dd className={`text-[17px] font-semibold leading-7 tabular-nums ${m.cls}`}>{m.value ?? 0}</dd></div>)}
       </dl>
       {!href ? <p className="mt-4 flex items-center gap-2.5 rounded-xl bg-hr-late-soft px-3 py-2.5 text-[12.5px] font-medium text-hr-late-ink"><FaLinkSlash className="shrink-0" aria-hidden /> Not linked to a portal user, so there is no history to open.</p> : null}

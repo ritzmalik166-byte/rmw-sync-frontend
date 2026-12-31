@@ -7,13 +7,15 @@ import { HeroRefresh, PageHero } from "@/components/portal-dashboard/home/PageHe
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
-import { FaBoxOpen, FaCalendarCheck, FaCalendarDays, FaCalendarPlus, FaCheck, FaCommentDots, FaEllipsis, FaEnvelope, FaFileArrowUp, FaIdBadge, FaPhone, FaTableCellsLarge, FaTableList, FaTicket, FaUserCheck, FaUserPen, FaUserPlus, FaUserShield, FaUserXmark, FaUsers, FaXmark } from "react-icons/fa6";
+import { FaBoxOpen, FaCalendarCheck, FaCalendarDays, FaCalendarPlus, FaCheck, FaCommentDots, FaEllipsis, FaEnvelope, FaFileArrowUp, FaFileCircleQuestion, FaFileExcel, FaIdBadge, FaPhone, FaTableCellsLarge, FaTableList, FaTicket, FaUserCheck, FaUserPen, FaUserPlus, FaUserShield, FaUserXmark, FaUsers, FaXmark } from "react-icons/fa6";
 import { useManagementDashboardContext } from "@/components/portal-dashboard/Layout/ManagementDashboardContext";
 import { useManagementShell } from "@/components/portal-dashboard/Layout/ManagementShellContext";
 import { ErrorNote, FIELD } from "@/components/portal-dashboard/employee-portal/assets/assetUi";
 import { HomeCard } from "@/components/portal-dashboard/employee-portal/homeUi";
 import { BTN, LeaveSheet } from "@/components/portal-dashboard/employee-portal/leaves/leaveUi";
 import { AssignAssetsForm, DocumentsForm, EditPersonForm, roleName, ScheduleLeaveForm } from "@/components/portal-dashboard/employees/manage/EmployeeForms";
+import AskDocumentsForm from "@/components/portal-dashboard/documents/AskDocumentsForm";
+import ExportInformationForm from "@/components/portal-dashboard/employees/manage/ExportInformationForm";
 import { SearchBox, type Person } from "@/components/portal-dashboard/employees/manage/employeesUi";
 import { PersonPositionDialog } from "@/components/portal-dashboard/positions/PositionDialogs";
 import TicketsForm from "@/components/portal-dashboard/employees/manage/TicketsForm";
@@ -23,7 +25,7 @@ import { fmtDate } from "@/lib/employeePortal";
 import { dedupeOrgUserRows, getAllOrgUsers, isWorkingUser, type OrgUserRow } from "@/services/adminUser";
 
 type Group = "active" | "inactive" | "management";
-type FormKind = "edit" | "role" | "documents" | "leave" | "assets" | "tickets";
+type FormKind = "edit" | "role" | "documents" | "leave" | "assets" | "tickets" | "export" | "ask";
 
 const PAGE = 24;
 const VIEW_KEY = "manage-employees-view";
@@ -108,6 +110,7 @@ export default function ManageEmployeesPage() {
   useEffect(() => {
     const t = window.setTimeout(() => {
       if (localStorage.getItem(VIEW_KEY) === "table") setView("table");
+      if (new URLSearchParams(window.location.search).has("ask")) setForm({ kind: "ask", id: "" });
       void load();
     }, 0);
     return () => window.clearTimeout(t);
@@ -154,7 +157,7 @@ export default function ManageEmployeesPage() {
     const locked = p.left || Boolean(p.leaving);
     return ([
       { kind: "edit", label: "Edit details", icon: <FaUserPen />, off: locked }, { kind: "role", label: "Role & designation", icon: <FaUserShield />, off: locked || !p.active || !can("/organization-employees/roles-designations") },
-      { kind: "documents", label: "Add documents", icon: <FaFileArrowUp /> }, { kind: "leave", label: "Schedule leave", icon: <FaCalendarPlus /> }, { kind: "assets", label: "Assign assets", icon: <FaBoxOpen /> },
+      { kind: "documents", label: "Add documents", icon: <FaFileArrowUp /> }, { kind: "ask", label: "Ask for documents", icon: <FaFileCircleQuestion />, off: p.left }, { kind: "leave", label: "Schedule leave", icon: <FaCalendarPlus /> }, { kind: "assets", label: "Assign assets", icon: <FaBoxOpen /> },
     ] as { kind: FormKind; label: string; icon: ReactNode; off?: boolean }[]).filter((a) => !a.off);
   };
   const actionList = (p: Person) => actions(p).map((a) => (
@@ -226,6 +229,8 @@ export default function ManageEmployeesPage() {
         actions={<>
           {can("/organization-employees/employee-onboarding") ? <Link href={`${base}/organization-employees/employee-onboarding`} className={buttonCls("primary", "max-md:flex-1")}><FaUserPlus aria-hidden /> Add employee</Link> : null}
           <button type="button" disabled={!people.length} onClick={() => open("tickets")} className={buttonCls("secondary", "max-md:flex-1")}><FaTicket aria-hidden /> Tickets</button>
+          <button type="button" disabled={!people.length} onClick={() => open("export")} className={buttonCls("secondary", "max-md:flex-1")}><FaFileExcel aria-hidden /> Export information</button>
+          <Link href={`${base}/organization-employees/manage-employees/document-requests`} className={buttonCls("secondary", "max-md:flex-1")}><FaFileCircleQuestion aria-hidden /> Document requests</Link>
           <HeroRefresh busy={loading} onClick={() => void load(true)} />
         </>} />
 
@@ -253,6 +258,8 @@ export default function ManageEmployeesPage() {
       {error ? <div className="flex flex-wrap items-center gap-2.5 *:first:flex-1"><ErrorNote>{error}</ErrorNote><button type="button" className={BTN.plain} onClick={() => void load(true)}>Try again</button></div> : null}
 
       {form?.kind === "tickets" ? <TicketsForm orgId={orgId} people={people.filter((p) => p.active && !p.leaving)} onClose={close} onDone={done} /> : null}
+      {form?.kind === "ask" && people.length ? <AskDocumentsForm key={`ask-${form.id}`} orgId={orgId} people={people.filter((p) => !p.left)} first={form.id} onClose={close} onDone={done} /> : null}
+      {form?.kind === "export" ? <ExportInformationForm orgId={orgId} people={people} onClose={close} onDone={done} /> : null}
       {common && targetRow && form?.kind === "edit" ? <EditPersonForm key={form.id} {...common} row={targetRow} /> : null}
       {target && form?.kind === "role" ? <PersonPositionDialog key={form.id} orgId={orgParam} userId={Number(target.id)} name={target.name} onClose={close} onDone={(message) => done(message, true)} /> : null}
       {common && form?.kind === "documents" ? <DocumentsForm key={form.id} {...common} /> : null}

@@ -164,6 +164,16 @@ function templatesForOrg(orgId: string | number): NavTemplate[] {
       subFeatureId: "manage-attendances",
     },
     {
+      id: "punch-locations",
+      label: "Punch locations",
+      description: "Where people may punch with the app or website",
+      path: "/attendance-management/punch-locations",
+      icon: MdFactCheck,
+      requiredFeature: "company-attendance-management",
+      parentFeatureKey: "company-attendance-management",
+      subFeatureId: "punch-locations",
+    },
+    {
       id: "manage-leave-types",
       label: "Manage leave types",
       description: "Leave policies",
@@ -182,6 +192,16 @@ function templatesForOrg(orgId: string | number): NavTemplate[] {
       requiredFeature: "payroll-management",
       parentFeatureKey: "payroll-management",
       subFeatureId: "manage-salary",
+    },
+    {
+      id: "sandwich-policy",
+      label: "Sandwich policy",
+      description: "Weekly offs and holidays next to an absence",
+      path: "/organization-payroll-management/sandwich-policy",
+      icon: MdOutlineEventNote,
+      requiredFeature: "payroll-management",
+      parentFeatureKey: "payroll-management",
+      subFeatureId: "sandwich-policy",
     },
     {
       id: "manage-employees-tasks",

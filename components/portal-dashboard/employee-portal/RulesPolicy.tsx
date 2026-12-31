@@ -5,12 +5,13 @@ import Link from "next/link";
 import { useParams } from "next/navigation";
 import {
   FaArrowRightFromBracket, FaArrowRightToBracket, FaBell, FaBriefcase, FaBuilding, FaCalculator, FaCalendarCheck, FaCheck, FaCircleHalfStroke,
-  FaFileExcel, FaFilePdf, FaFingerprint, FaCalendarDays, FaGift, FaHourglassHalf, FaMoon, FaMugHot, FaPalette, FaPenToSquare, FaPersonWalkingArrowRight, FaPlane, FaRegClock,
+  FaFileExcel, FaFilePdf, FaFingerprint, FaCalendarDays, FaGift, FaHourglassHalf, FaLayerGroup, FaMoon, FaMugHot, FaPalette, FaPenToSquare, FaPersonWalkingArrowRight, FaPlane, FaRegClock,
   FaRotateRight, FaScaleBalanced, FaSun, FaTags, FaTriangleExclamation, FaUmbrellaBeach, FaWallet, FaXmark,
 } from "react-icons/fa6";
 import { type RuleLabel, type RuleOutcome, type RuleTone, attendanceRuleLabels, policyGuide } from "@/lib/attendancePolicy";
 import { type RulesData, fmtDate, fmtDuration, fmtShiftTime, fmtTime, useEmployeePortal } from "@/lib/employeePortal";
 import { downloadRulesExcel, downloadRulesPdf } from "@/lib/exportRulesPolicy";
+import { sandwichGuide } from "@/lib/sandwich";
 import { ErrorBlock } from "@/components/portal-dashboard/employee-portal/ui";
 import { HomeCard, HomeEmpty } from "@/components/portal-dashboard/employee-portal/homeUi";
 import { DAY_STYLE, HistoryHero, HistoryTiles, HistoryViewSwitch } from "@/components/portal-dashboard/employee-portal/historyUi";
@@ -321,6 +322,12 @@ export default function RulesPolicy({ management = false }: { management?: boole
                 </p>
               </HomeCard>
           )}
+
+          {data.sandwich ? (
+            <HomeCard className={`${cardCls} ${show("rules")}`} icon={<FaLayerGroup />} iconClassName={`${ICON} bg-hr-absent-soft`} title={data.sandwich.policy_name} subtitle="Weekly offs and holidays next to an absence">
+              <dl className="grid gap-x-8 gap-y-4 md:grid-cols-2">{sandwichGuide(data.sandwich).map((x) => <div key={x.title}><dt className="text-[13.5px] font-semibold leading-5">{x.title}</dt><dd className="mt-1 text-[13px] leading-[21px] text-hr-text">{x.text}</dd></div>)}</dl>
+            </HomeCard>
+          ) : null}
 
           {/* Company details: every row fills its width and its cards share one height */}
           <div className={`grid gap-x-[14px] gap-y-4 transition-opacity md:grid-cols-2 xl:grid-cols-6 ${view === "rules" ? "max-lg:hidden" : ""} ${loading ? "opacity-60" : ""}`}>
