@@ -1,5 +1,6 @@
 "use client";
 
+import dynamic from "next/dynamic";
 import { useState } from "react";
 import { ExternalLink, LocateFixed, MapPin } from "lucide-react";
 import { BTN, LeaveSheet } from "@/components/portal-dashboard/employee-portal/leaves/leaveUi";
@@ -7,6 +8,8 @@ import { ErrorNote } from "@/components/portal-dashboard/employee-portal/assets/
 import { Button, Field, Input } from "@/components/portal-dashboard/kit";
 import { findPosition } from "@/lib/punch/device";
 import { punchApi, type Place, type PunchMethod, type PunchOverview } from "@/services/punch";
+
+const PlaceMap = dynamic(() => import("./PlaceMap"), { ssr: false, loading: () => <div className="h-[300px] rounded-lg border border-hr-line bg-hr-line/40" /> });
 
 export const METHOD_NAME: Record<PunchMethod, string> = { button: "Button", fingerprint: "Fingerprint", face: "Face" };
 const METHOD_NOTE: Record<PunchMethod, string> = { button: "One tap on an approved device", fingerprint: "Fingerprint or face lock of the person's own device", face: "Live face check by our server" };
@@ -21,6 +24,8 @@ export default function PlaceForm({ orgId, place, data, onClose, onSaved }: { or
   const [everyone, setEveryone] = useState(place?.everyone ?? true), [picked, setPicked] = useState(() => new Set(place?.user_ids ?? [])), [find, setFind] = useState("");
   const [busy, setBusy] = useState<string | null>(null), [error, setError] = useState<string | null>(null), [near, setNear] = useState<string | null>(null);
   const at = point.match(POINT), q = find.trim().toLowerCase();
+  const lat = at ? Number(at[1]) : NaN, lng = at ? Number(at[2]) : NaN, metres = Number(radius), { min, max } = data.radius;
+  const onMap = Math.abs(lat) <= 85 && Math.abs(lng) <= 180 ? { lat, lng } : null, circle = Math.min(max, Math.max(min, metres || 100));
   const people = data.people.filter((p) => !q || `${p.name} ${p.emp_code ?? ""}`.toLowerCase().includes(q));
 
   const run = async (text: string, work: () => Promise<void>) => { setBusy(text); setError(null); try { await work(); } catch (e) { setError((e as Error).message); } finally { setBusy(null); } };
@@ -44,7 +49,11 @@ export default function PlaceForm({ orgId, place, data, onClose, onSaved }: { or
           </div>
           <p className="mt-1 text-[12px] leading-[18px] text-hr-muted">{near ?? "In Google Maps, press the right mouse button on the building and choose the numbers to copy them."}</p>
         </div>
-        <Field label="Distance from the point, in metres" htmlFor="place-radius"><Input id="place-radius" type="number" inputMode="numeric" min={data.radius.min} max={data.radius.max} value={radius} onChange={(e) => setRadius(e.target.value)} /><p className="mt-1 text-[12px] leading-[18px] text-hr-muted">Indoors a phone is often 20 to 50 m off, so 100 m works well for one building.</p></Field>
+        <div>
+          <PlaceMap point={onMap} radius={circle} min={min} max={max} onPoint={(p) => { setPoint(`${p.lat}, ${p.lng}`); setNear(null); }} onRadius={(m) => setRadius(String(m))} />
+          <p className="mt-1.5 text-[12px] leading-[18px] text-hr-muted">{onMap ? "Drag the pin, or press on the map, to move the point. Drag the round handle on the circle to change the distance." : "Zoom in and press on the building to set the point."}</p>
+        </div>
+        <Field label="Distance from the point, in metres" htmlFor="place-radius"><Input id="place-radius" type="number" inputMode="numeric" min={min} max={max} value={radius} onChange={(e) => setRadius(e.target.value)} /><p className="mt-1 text-[12px] leading-[18px] text-hr-muted">Indoors a phone is often 20 to 50 m off, so 100 m works well for one building.</p></Field>
         <fieldset><legend className="mb-1.5 text-[12px] font-semibold text-hr-text">Ways to punch here</legend>
           <div className="space-y-2">{(Object.keys(METHOD_NAME) as PunchMethod[]).map((m) => <label key={m} className={option}><input type="checkbox" className={tick} checked={methods.includes(m)} onChange={() => setMethods(methods.includes(m) ? methods.filter((x) => x !== m) : [...methods, m])} /><span><b className="font-semibold">{METHOD_NAME[m]}</b><span className="block text-[12px] leading-[18px] text-hr-muted">{METHOD_NOTE[m]}</span></span></label>)}</div>
         </fieldset>
