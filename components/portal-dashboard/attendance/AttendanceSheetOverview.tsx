@@ -84,6 +84,7 @@ export default function AttendanceSheetOverview({
       color: "text-[#BE185D]",
       accent: "#BE185D",
     },
+    ...(sheetReport.sandwich_days === undefined ? [] : [{ label: "Sandwich", value: sheetReport.sandwich_days, color: "text-[#BE185D]", accent: "#BE185D" }]),
   ];
 
   return (

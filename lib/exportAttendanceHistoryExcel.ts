@@ -66,6 +66,7 @@ function formatSheetReportPayableFormula(sheetReport: AttendanceSheetReport): st
     ...(sheetReport.holidays ? [`+ Holidays (${sheetReport.holidays})`] : []),
     `+ Comp off balance (${sheetReport.comp_off_balance})`,
     `− Late leave deduction (${sheetReport.late_leave_deduction})`,
+    ...(sheetReport.sandwich_days === undefined ? [] : [`− Sandwich days (${sheetReport.sandwich_days})`]),
     `= ${sheetReport.payable_days} payable days`,
   ].join(" ");
 }
@@ -708,6 +709,7 @@ function addOverviewSheet(
         ...(policy
           ? ([["Lates covered by casual leave (days)", sheetReport.late_leaves_used ?? 0], ["Lates cut from salary (days)", sheetReport.late_leave_deduction], ["Holidays", sheetReport.holidays ?? 0]] as [string, number][])
           : ([["Late leave deduction (floor(lates ÷ 3))", sheetReport.late_leave_deduction], ["Short leave (attendance)", sheetReport.short_leaves]] as [string, number][])),
+        ...(sheetReport.sandwich_days === undefined ? [] : ([["Sandwich days cut from salary", sheetReport.sandwich_days]] as [string, number][])),
         ["Total hours worked", `${sheetReport.total_working_hours}h`],
       ]
     : [

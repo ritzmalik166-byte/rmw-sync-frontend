@@ -57,6 +57,8 @@ export type AttendanceSheetReport = {
   weekly_offs: number;
   comp_off_balance: number;
   late_leave_deduction: number;
+  /** Days lost to the sandwich policy, taken off the payable days. Left out without such a policy. */
+  sandwich_days?: number;
   payable_days: number;
   weekly_off_days?: number;
   total_working_minutes: number;
@@ -183,6 +185,8 @@ export type EmployeeAttendanceRow = {
   total_on_leave_days: number;
   total_check_in_on_time_days: number;
   total_check_in_late_days: number;
+  /** Only when the organization has a sandwich policy in this month. */
+  total_sandwich_days?: number;
 };
 
 export type AllUsersAttendanceResponse = {

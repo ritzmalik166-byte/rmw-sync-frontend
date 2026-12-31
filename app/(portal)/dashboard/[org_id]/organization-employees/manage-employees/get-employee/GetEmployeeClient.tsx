@@ -1922,7 +1922,7 @@ export default function GetEmployeeClient({ userId }: { userId: string }) {
   ];
   const monthFacts: [string, ReactNode][] = sheetReport ? [
     ["Payable days", sheetReport.payable_days], ["Working days", sheetReport.working_days], ["Hours worked", `${sheetReport.total_working_hours.toFixed(1)}h`], ["Full days", sheetReport.full_days],
-    ["Half days", sheetReport.half_days], ...(sheetReport.short_leaves ? [["Short leave", sheetReport.short_leaves] as [string, ReactNode]] : []), ["Late marks", sheetReport.late_marks], ["Cut for late marks", sheetReport.late_leave_deduction],
+    ["Half days", sheetReport.half_days], ...(sheetReport.short_leaves ? [["Short leave", sheetReport.short_leaves] as [string, ReactNode]] : []), ["Late marks", sheetReport.late_marks], ["Cut for late marks", sheetReport.late_leave_deduction], ...(sheetReport.sandwich_days === undefined ? [] : [["Sandwich days", sheetReport.sandwich_days] as [string, ReactNode]]),
     ["Absent", sheetReport.absent_days], ["Paid leave", sheetReport.paid_leaves], ["Weekly offs", sheetReport.weekly_offs ?? sheetReport.weekly_off_days ?? 0], ["Comp off", sheetReport.comp_off_balance], ["Days in month", sheetReport.calendar_days_in_month ?? "—"],
   ] : [];
   const assetPopup = assetAddOpen || assetViewTarget || assetEditTarget || assetStatusTarget || assetHandoverTarget || assetReturnTarget;

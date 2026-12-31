@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import type { SandwichMonth, SandwichRules } from "@/lib/sandwich";
 import type { AttendancePolicy } from "@/lib/attendancePolicy";
 
 /** Data layer for the employee self-service pages (server: /api/employee-portal/*). */
@@ -68,7 +69,7 @@ export type DashboardData = {
   };
   shift: ShiftInfo;
   today: (AttendanceDay & { punches: { time: string; device_name: string | null }[] }) | null;
-  month: { year: number; month: number; summary: MonthSummary; days: AttendanceDay[] };
+  month: { year: number; month: number; summary: MonthSummary; days: AttendanceDay[]; sandwich?: SandwichMonth };
   trend: TrendPoint[];
   leaves: LeaveBalance[];
   biometric: { enrolled: { type: string; templates: number }[]; device_code: string | null };
@@ -77,7 +78,7 @@ export type DashboardData = {
   last_sync: string | null;
 };
 
-export type MonthAttendance = { year: number; month: number; summary: MonthSummary; days: AttendanceDay[] };
+export type MonthAttendance = { year: number; month: number; summary: MonthSummary; days: AttendanceDay[]; sandwich?: SandwichMonth };
 
 export type AnalyticsData = {
   monthly: (TrendPoint & { early_exit: number; total_minutes: number; avg_late_min: number })[];
@@ -104,6 +105,8 @@ export type RulesData = {
   checkout_after: string | null;
   weekly_off_days: string[];
   policy?: AttendancePolicy | null;
+  /** The sandwich policy in force today. */
+  sandwich?: SandwichRules | null;
 };
 
 export type PortalNotification = { id: number; type: string; title: string; body: string; is_read: number; created_at: string };

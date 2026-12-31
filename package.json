@@ -15,6 +15,7 @@
     "@capacitor/core": "^8.4.1",
     "@dicebear/core": "^11.2.1",
     "@dicebear/styles": "^11.2.1",
+    "@simplewebauthn/browser": "^14.2.0",
     "d3-selection": "^3.0.1",
     "d3-transition": "^3.0.2",
     "d3-zoom": "^3.0.1",

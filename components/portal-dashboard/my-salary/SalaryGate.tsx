@@ -4,12 +4,13 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { type FormEvent, useState } from "react";
 import { FaEye, FaEyeSlash, FaFileInvoice, FaLock, FaPiggyBank, FaWallet } from "react-icons/fa6";
+import { PAYSLIP_DOWNLOADS } from "@/services/payroll";
 import { T } from "./salaryUi";
 
 const HIDDEN = [
   { icon: <FaWallet />, tone: T.green, title: "Take-home", note: "Salary for each month" },
   { icon: <FaPiggyBank />, tone: T.orange, title: "Provident fund", note: "Your share and your employer's" },
-  { icon: <FaFileInvoice />, tone: T.blue, title: "Payslips", note: "PDF and Excel downloads" },
+  { icon: <FaFileInvoice />, tone: T.blue, title: "Payslips", note: PAYSLIP_DOWNLOADS ? "PDF and Excel downloads" : "Every month, line by line" },
 ];
 
 /** Asks for the login password before any salary figure is loaded. */

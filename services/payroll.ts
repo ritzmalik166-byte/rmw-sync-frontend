@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import type { SandwichItem } from "@/lib/sandwich";
 
 /** Payroll API client (server: /api/payroll/*). */
 
@@ -46,10 +47,15 @@ export type PayrollRates = {
   lates_per_deduction: number; late_deduction_days: number; half_day_lop: number;
 };
 
+/**
+ * Payslip downloads (PDF, Excel and ZIP) on My salary and Payroll. Switched off for now: set to true to bring the buttons back.
+ */
+export const PAYSLIP_DOWNLOADS: boolean = false;
+
 export type PayslipMonth = {
   year: number; month: number; label: string;
   status: "draft" | "finalized" | "not_generated";
-  net_pay: number | null; gross_earned: number | null; payable_days: number | null; lop_days: number | null;
+  net_pay: number | null; gross_earned: number | null; payable_days: number | null; lop_days: number | null; sandwich_days?: number | null;
 };
 
 export type SalaryOverview = {
@@ -63,7 +69,7 @@ export type SalaryOverview = {
 
 export type PayslipDay = {
   date: string; weekday?: string; kind: string; lop: number; late: boolean; late_by_min: number;
-  check_in: string | null; check_out: string | null; duration_min: number; note: string | null;
+  check_in: string | null; check_out: string | null; duration_min: number; note: string | null; sandwich?: boolean;
 };
 
 export type Payslip = {
@@ -71,6 +77,8 @@ export type Payslip = {
   status: "draft" | "finalized"; generated_at: string | null; finalized_at: string | null;
   days_in_month: number; pay_basis_days: number; present_days: number; half_days: number; absent_days: number;
   paid_leave_days: number; unpaid_leave_days: number; weekly_off_days: number; holiday_days: number; regularized_days: number;
+  /** Weekly offs and holidays lost to the sandwich policy. Already part of `lop_days`. */
+  sandwich_days?: number;
   late_count: number; late_deduction_days: number; not_joined_days: number; lop_days: number; payable_days: number;
   fixed_gross: number; earned_basic: number; earned_hra: number; earned_conveyance: number; earned_medical: number;
   earned_special: number; gross_earned: number; lop_amount: number;
@@ -86,6 +94,8 @@ export type Payslip = {
   attendance: {
     join_date: string | null; payroll_exception: boolean; has_records: boolean; short_leave_days: number;
     offs_unpaid?: number; late_leave_days?: number; days?: PayslipDay[];
+    /** Null when the organization had no sandwich policy in this month. */
+    sandwiches?: SandwichItem[] | null;
   } | null;
   calc: {
     structure: { basic: number; hra: number; conveyance: number; medical: number; special_allowance: number; pf_wage_mode: string; effective_from: string };
@@ -277,6 +287,13 @@ export function usePayrollData<T>(loader: (() => Promise<T>) | null, deps: unkno
 export function inr(value: number | null | undefined, opts: { decimals?: boolean } = {}) {
   const v = Number(value) || 0;
   return `₹${v.toLocaleString("en-IN", { minimumFractionDigits: opts.decimals ? 2 : 0, maximumFractionDigits: opts.decimals ? 2 : 0 })}`;
+}
+
+/** Why weekly offs or holidays were not paid, or null. */
+export function sandwichNote(s: Pick<SalaryMonth, "sandwich_days" | "attendance">) {
+  if (!s.sandwich_days) return null;
+  const why = (s.attendance?.sandwiches ?? []).filter((x) => x.days).map((x) => x.note.charAt(0).toLowerCase() + x.note.slice(1)).join("; ");
+  return `Sandwich policy: ${fmtDays(s.sandwich_days)} weekly off or holiday ${s.sandwich_days === 1 ? "day is" : "days are"} not paid${why ? ` (${why})` : ""}. ${s.sandwich_days === 1 ? "It is" : "They are"} part of the days lost.`;
 }
 
 export function fmtDays(v: number | null | undefined) {

@@ -1,5 +1,6 @@
 import { type RuleTone, attendanceRuleLabels, policyGuide } from "@/lib/attendancePolicy";
 import { type RulesData, fmtDate, fmtShiftTime } from "@/lib/employeePortal";
+import { sandwichGuide } from "@/lib/sandwich";
 
 /** Excel and PDF copies of the Rules & policy page. Both are drawn from the same sections, so they always match. */
 
@@ -31,6 +32,7 @@ export function rulesSections(data: RulesData): Section[] {
     out.push({ title: "Attendance rules", head: ["Rule", "Details"], rows: attendanceRuleLabels(null).map((r) => ({ left: r.label, right: r.value })) });
     if (data.leave_types.length) out.push({ title: "Leave policy", head: ["Leave type", "Per year"], rows: data.leave_types.map((l) => ({ left: l.leave_type_name, right: l.yearly_limit != null ? String(Number(l.yearly_limit)) : "-" })) });
   }
+  if (data.sandwich) out.push({ title: data.sandwich.policy_name, head: ["Rule", "Details"], rows: sandwichGuide(data.sandwich).map((r) => ({ left: r.title, right: r.text })) });
   const timings: Row[] = data.essl_shifts.map((s) => ({ left: /shift$/i.test(s.shift_name) ? s.shift_name : `${s.shift_name} shift`, right: `${fmtShiftTime(s.begin_time)} – ${fmtShiftTime(s.end_time)}` }));
   if (data.weekly_off_days.length) timings.push({ left: "Weekly off", right: data.weekly_off_days.join(" and ") });
   if (timings.length) out.push({ title: "Shifts and weekly off", head: ["Name", "Timing"], rows: timings });

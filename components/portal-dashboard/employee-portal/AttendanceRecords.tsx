@@ -16,6 +16,7 @@ import { ErrorBlock } from "@/components/portal-dashboard/employee-portal/ui";
 import { HomeCard, HomeEmpty, ProgressRing } from "@/components/portal-dashboard/employee-portal/homeUi";
 import { HistoryCalendar, HistoryDayRow, HistoryHero, HistoryStatGroup, HistoryTiles, HistoryViewSwitch } from "@/components/portal-dashboard/employee-portal/historyUi";
 import DayDetailsModal from "@/components/portal-dashboard/employee-portal/DayDetailsModal";
+import SandwichCard from "@/components/portal-dashboard/employee-portal/SandwichCard";
 import LateSettlementCard from "@/components/portal-dashboard/employee-portal/LateSettlementCard";
 import RegularizationModal from "@/components/portal-dashboard/employee-portal/RegularizationModal";
 
@@ -194,6 +195,8 @@ export default function AttendanceRecords({ path }: { path: string }) {
           ) : <div className="h-[140px]" />}
         </HomeCard>
       </div>
+
+      <SandwichCard data={data?.sandwich} month={shownMonth} />
 
       {notice ? (
         <p role="status" className="flex items-center justify-between gap-3 rounded-xl bg-hr-success-soft px-4 py-2.5 text-[12.5px] font-medium text-hr-success-ink">

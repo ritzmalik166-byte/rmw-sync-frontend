@@ -37,7 +37,7 @@ export default function SalaryGuide({ slip: s, overview }: { slip: SalaryMonth |
   const capped = structure?.pf_wage_mode !== "actual";
 
   const cuts: { icon: ReactNode; tone: string; name: string; amount: number; goes: string; tag: string; why: string }[] = [
-    { icon: <FaScissors />, tone: T.red, name: "Loss of pay", amount: s?.lop_amount ?? 0, goes: "Not earned", tag: T.red, why: s?.lop_days ? `${fmtDays(s.lop_days)} unpaid days. This is a company rule, not a government cut.` : "For unpaid absence, half days and late marks. A company rule, not a government cut." },
+    { icon: <FaScissors />, tone: T.red, name: "Loss of pay", amount: s?.lop_amount ?? 0, goes: "Not earned", tag: T.red, why: s?.lop_days ? `${fmtDays(s.lop_days)} unpaid days${s.sandwich_days ? `, ${fmtDays(s.sandwich_days)} of them from the sandwich policy` : ""}. This is a company rule, not a government cut.` : "For unpaid absence, half days and late marks. A company rule, not a government cut." },
     { icon: <FaPiggyBank />, tone: T.orange, name: "Provident fund (PF)", amount: s?.employee_pf ?? 0, goes: "Still yours", tag: T.green, why: "Your retirement savings, held in your own PF account." },
     { icon: <FaShieldHeart />, tone: T.purple, name: "ESI", amount: s?.esi_employee ?? 0, goes: "Health cover", tag: T.blue, why: "Medical care and sick pay for lower salaries." },
     ...(r.pt_enabled || s?.professional_tax ? [{ icon: <FaLandmark />, tone: T.blue, name: "Professional tax", amount: s?.professional_tax ?? 0, goes: "State government", tag: T.yellow, why: "A small state tax on salaries." }] : []),

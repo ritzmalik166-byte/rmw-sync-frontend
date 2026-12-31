@@ -4,7 +4,7 @@ import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import { useParams, usePathname } from "next/navigation";
 import {
   NavAccess, NavAnalytics, NavApply, NavAssets, NavAssign, NavAttendance, NavChat, NavCheck, NavDashboard, NavDashboards, NavHistory, NavHolidays, NavLeaves, NavLeaveTypes, NavMeetings, NavNewHire, NavOrganization,
-  NavPayroll, NavPeople, NavPerson, NavRequests, NavRoles, NavRules, NavSalary, NavShiftAttendance, NavShifts, NavShiftSalary, NavTaskList, NavTasks, NavTeams,
+  NavPayroll, NavPeople, NavPerson, NavPunchPlaces, NavRequests, NavRoles, NavRules, NavSalary, NavSandwich, NavShiftAttendance, NavShifts, NavShiftSalary, NavTaskList, NavTasks, NavTeams,
 } from "@/components/portal-dashboard/kit/navIcons";
 import { TeamLinks } from "@/components/portal-dashboard/Layout/Header";
 import PortalSidebar, { readTokenUser, subscribeNoop, type SidebarIcon, type SidebarLink } from "@/components/portal-dashboard/PortalSidebar";
@@ -56,6 +56,9 @@ const GROUPS: { title: string; items: NavItem[] }[] = [
     { id: "company-attendance-management", label: "Attendance", description: "Punches, lates and absences for everyone", icon: NavAttendance, path: "/attendance-management/manage-attendance", children: [
       { id: "manage-attendances", label: "Attendance", icon: NavAttendance, path: "/attendance-management/manage-attendance" },
     ] },
+    { id: "punch-locations", label: "Punch locations", description: "Where people may punch with the app or website", icon: NavPunchPlaces, path: "/attendance-management/punch-locations", features: ["company-attendance-management"], children: [
+      { id: "punch-locations", label: "Punch locations", icon: NavPunchPlaces, path: "/attendance-management/punch-locations" },
+    ] },
     { id: "leave-requests", label: "Leave requests", description: "Leave, attendance queries and corrections to decide", icon: NavRequests, path: "/organization-employees/manage-employee-leaves", features: ["employee-management"], children: [
       { id: "employee-leave-management", label: "Leave requests", icon: NavRequests, path: "/organization-employees/manage-employee-leaves" },
     ] },
@@ -70,6 +73,9 @@ const GROUPS: { title: string; items: NavItem[] }[] = [
     ] },
     { id: "payroll-management", label: "Payroll", description: "Salaries and payslips", icon: NavPayroll, path: "/organization-payroll-management/manage-employee-salary", children: [
       { id: "manage-salary", label: "Payroll", icon: NavPayroll, path: "/organization-payroll-management/manage-employee-salary" },
+    ] },
+    { id: "sandwich-policy", label: "Sandwich policy", description: "Weekly offs and holidays next to an absence", icon: NavSandwich, path: "/organization-payroll-management/sandwich-policy", features: ["payroll-management"], children: [
+      { id: "sandwich-policy", label: "Sandwich policy", icon: NavSandwich, path: "/organization-payroll-management/sandwich-policy" },
     ] },
   ] },
   // Same permissions as Attendance and Payroll (see SUB_FEATURE_ALIASES). Remove this group once the shift calculation replaces them.

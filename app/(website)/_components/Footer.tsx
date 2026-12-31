@@ -45,7 +45,10 @@ export default function Footer() {
         </div>
       </div>
       <div className="border-t border-[var(--line)]">
-        <p className="wrap t-sm py-5">© {new Date().getFullYear()} RMW-HR. All rights reserved.</p>
+        <div className="wrap t-sm flex flex-wrap items-center justify-between gap-x-6 gap-y-1 py-5">
+          <p>© {new Date().getFullYear()} RMW-HR. All rights reserved.</p>
+          <Link className="inline-block py-1.5 hover:text-[var(--accent)] hover:underline" href="/privacy-policy">Privacy Policy</Link>
+        </div>
       </div>
     </footer>
   );

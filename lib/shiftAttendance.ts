@@ -36,7 +36,7 @@ export type AttendanceListData = { period: Period; employees: AttendanceRow[] };
 export type CurrentPay = { net_pay: number; payable_days: number; lop_days: number } | null;
 export type SalaryRow = Person & {
   shifts: UsedShift[]; current: CurrentPay; check_shift: boolean;
-  salary: Pick<SalaryMonth, "fixed_gross" | "payable_days" | "pay_basis_days" | "lop_days" | "lop_amount" | "gross_earned" | "total_deductions" | "net_pay" | "late_count"> | null;
+  salary: Pick<SalaryMonth, "fixed_gross" | "payable_days" | "pay_basis_days" | "lop_days" | "lop_amount" | "gross_earned" | "total_deductions" | "net_pay" | "late_count" | "sandwich_days"> | null;
 };
 export type SalaryListData = { period: Period; employees: SalaryRow[] };
 export type ShiftSalaryData = { period: Period; employee: Person; shifts: UsedShift[]; slip: SalaryMonth | null; current: CurrentPay };
